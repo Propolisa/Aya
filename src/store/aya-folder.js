@@ -13,7 +13,7 @@ export const ayaFolder = reactive({ state: 'browser', name: '' });
 let root = null;
 async function opened() {
   const handle = await recall(KEY).catch(() => null);
-  if (!handle) return navigator.storage.getDirectory();
+  if (!handle) return (await navigator.storage.getDirectory()).getDirectoryHandle('aya', { create: true });
   ayaFolder.name = handle.name;
   if (await handle.queryPermission({ mode: 'readwrite' }) === 'granted') { ayaFolder.state = 'folder'; return handle; }
   ayaFolder.state = 'ask';

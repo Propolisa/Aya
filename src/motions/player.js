@@ -5,8 +5,8 @@ import { load } from './clips.js';
 import { draw, YAW } from './stick.js';
 import { pref, setPref } from '../store/device.js';
 
-export const view = reactive({ mode: pref('motions.view') || 'stick', character: pref('motions.character') || 'xbot', recorded: pref('motions.recorded') === 'true' });
-watch(() => [view.mode, view.character, view.recorded], () => { setPref('motions.view', view.mode); setPref('motions.character', view.character); setPref('motions.recorded', view.recorded); for (const s of shown) attach(s); });
+export const view = reactive({ mode: pref('aya:motions.view') || 'stick', character: pref('aya:motions.character') || 'xbot', recorded: pref('aya:motions.recorded') === 'true' });
+watch(() => [view.mode, view.character, view.recorded], () => { setPref('aya:motions.view', view.mode); setPref('aya:motions.character', view.character); setPref('aya:motions.recorded', view.recorded); for (const s of shown) attach(s); });
 
 // what of a motion plays: its frames as shown, and the frames played
 export const shownOf = (m) => (view.recorded || !m.mended ? m : m.mended);
