@@ -6,6 +6,7 @@
 // back on its own whenever it offers itself again, as its link broke, in its entry, so its calibration holds.
 import { reactive, markRaw, watch } from 'vue';
 import { prefJson, setPref } from '@/store/device.js';
+import { DEV_SERVER } from '@/core/dev-server.js';
 import { signalling, hostOnly, fingerprintOf, verified } from './phone-link.js';
 
 const POLL = 700, OFFERS = 1500, KNOWN = 'aya:mocap-phones';
@@ -18,7 +19,7 @@ watch(() => phones.list.filter((p) => p.device).map(({ id, name, device }) => ({
 
 // (the server's phone details, asked once, again only after a failure)
 let asked = null;
-const info = () => (asked ??= fetch('/api/phone').then((r) => r.json()).catch(() => { asked = null; return null; }));
+const info = () => (!DEV_SERVER ? Promise.resolve(null) : asked ??= fetch('/api/phone').then((r) => r.json()).catch(() => { asked = null; return null; }));
 const LOCAL = /^(localhost|127\.|\[?::1\]?$)/;
 // Aya's HTTPS address; for a phone, by this machine's name on the network (its router's name for it, else name.local)
 // when this page is on localhost
