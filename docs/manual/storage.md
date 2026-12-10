@@ -33,7 +33,9 @@ Everything Aya keeps for you sits in one **Aya folder**, laid out as Aya's own r
 ## In the browser or on your disk
 
 Aya starts with its Aya folder in the browser's own storage (OPFS). Nothing to set up, and it survives reloads. But
-the browser may clear it when space runs low, and you can't open it from your file manager.
+the browser may clear it when space runs low, and you can't open it from your file manager. On a site that hosts other
+apps too, such as a github.io project site, they share that storage: clearing the site's data clears all of them, and
+Aya says so when it starts.
 
 For work you can't afford to lose, or files too large for the browser, choose a folder on your disk:
 Preferences > Storage > Aya Folder > Choose Folder. Aya asks for permission once and remembers the folder. In a new
