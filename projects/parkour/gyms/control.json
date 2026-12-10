@@ -1,0 +1,5771 @@
+{
+  "generator": "control",
+  "settings": {},
+  "level": {
+    "boxes": [
+      {
+        "name": "block 1",
+        "x": 6,
+        "z": 4,
+        "width": 1.4,
+        "depth": 3,
+        "height": 0.618,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "block 2",
+        "x": 7.4,
+        "z": 4,
+        "width": 1.4,
+        "depth": 3,
+        "height": 1.329,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "block 3",
+        "x": 8.8,
+        "z": 4,
+        "width": 1.4,
+        "depth": 3,
+        "height": 1.951,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "block 4",
+        "x": 10.2,
+        "z": 4,
+        "width": 1.4,
+        "depth": 3,
+        "height": 2.333,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "block 5",
+        "x": 11.6,
+        "z": 4,
+        "width": 1.4,
+        "depth": 3,
+        "height": 2.472,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 1",
+        "x": 2.25,
+        "z": 4.15,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.15,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 2",
+        "x": 2.25,
+        "z": 4.45,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.3,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 3",
+        "x": 2.25,
+        "z": 4.75,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.44999999999999996,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 4",
+        "x": 2.25,
+        "z": 5.050000000000001,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.6,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 5",
+        "x": 2.25,
+        "z": 5.3500000000000005,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 6",
+        "x": 2.25,
+        "z": 5.65,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 0.8999999999999999,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 7",
+        "x": 2.25,
+        "z": 5.95,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 1.05,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair 8",
+        "x": 2.25,
+        "z": 6.25,
+        "width": 1.5,
+        "depth": 0.3,
+        "height": 1.2,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stair landing",
+        "x": 2.25,
+        "z": 7.15,
+        "width": 1.5,
+        "depth": 1.5,
+        "height": 1.2,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "barrier low",
+        "x": -6,
+        "z": 5,
+        "width": 1.4,
+        "depth": 0.4,
+        "height": 0.456,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "barrier high",
+        "x": -6,
+        "z": 9,
+        "width": 1.4,
+        "depth": 0.4,
+        "height": 0.886,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "platform east",
+        "x": -0.129,
+        "z": 12.249,
+        "width": 4.86,
+        "depth": 5.902,
+        "height": 0.734,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "platform west",
+        "x": -5.427,
+        "z": 12.558,
+        "width": 4.037,
+        "depth": 3.276,
+        "height": 0.706,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "gap near",
+        "x": 28,
+        "z": 6,
+        "width": 4,
+        "depth": 16,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "gap far",
+        "x": 23.1,
+        "z": 6,
+        "width": 4,
+        "depth": 16,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "vault",
+        "x": 41.8,
+        "z": 6,
+        "width": 0.4,
+        "depth": 16,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "ledge",
+        "x": 52,
+        "z": 6,
+        "width": 4,
+        "depth": 16,
+        "height": 1,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "wall",
+        "x": 80,
+        "z": 10,
+        "width": 16,
+        "depth": 0.5,
+        "height": 3,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "wall turned",
+        "x": 100,
+        "z": 10,
+        "width": 16,
+        "depth": 0.5,
+        "height": 3,
+        "yaw": 0.5,
+        "tags": []
+      },
+      {
+        "name": "wall top",
+        "x": 130,
+        "z": 12,
+        "width": 0.4,
+        "depth": 40,
+        "height": 1,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "edge platform",
+        "x": 150,
+        "z": 12,
+        "width": 6,
+        "depth": 30,
+        "height": 1,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 1",
+        "x": 300,
+        "z": 0,
+        "width": 6.5,
+        "depth": 6.5,
+        "height": 0.15,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 2",
+        "x": 300,
+        "z": 0,
+        "width": 6,
+        "depth": 6,
+        "height": 0.3,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 3",
+        "x": 300,
+        "z": 0,
+        "width": 5.5,
+        "depth": 5.5,
+        "height": 0.45,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 4",
+        "x": 300,
+        "z": 0,
+        "width": 5,
+        "depth": 5,
+        "height": 0.6,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 5",
+        "x": 300,
+        "z": 0,
+        "width": 4.5,
+        "depth": 4.5,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": []
+      },
+      {
+        "name": "stairs 6",
+        "x": 300,
+        "z": 0,
+        "width": 4,
+        "depth": 4,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": []
+      }
+    ],
+    "world": "level",
+    "chairs": [],
+    "touches": [],
+    "items": [],
+    "water": [],
+    "start": [
+      0,
+      0,
+      0
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "owner-tape",
+      "name": "the owner's recording, from its start",
+      "start": [
+        0.015,
+        0,
+        0.204
+      ],
+      "heading": 0.054,
+      "legs": [
+        [
+          0.033,
+          [
+            2.9,
+            5.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            3.4,
+            5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            4.1,
+            4.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            4.6,
+            3.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            4.9,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            5.1,
+            3.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            4.8,
+            3.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            4.3,
+            4.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            3.3,
+            5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            2.3,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            0.9,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -0.3,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.4,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.2,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.6,
+            5.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.8,
+            5.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3,
+            5.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.1,
+            5.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.3,
+            5.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.5,
+            4.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -4.1,
+            4.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -4.6,
+            3.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.2,
+            3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.4,
+            2.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            2.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            2.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.4,
+            2.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.1,
+            3.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -4.3,
+            4.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.8,
+            4.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3,
+            5.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.4,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.8,
+            5.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.4,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.2,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -0.9,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.133,
+          [
+            -0.8,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.5,
+          [
+            -0.7,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -0.8,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.2,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.4,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.5,
+            5.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.7,
+            5.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -1.9,
+            5.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2,
+            5.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.2,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.3,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.6,
+            5.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3,
+            5.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.7,
+            4.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -4.7,
+            3.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            0.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.8,
+            -1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -1.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -2.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.467,
+          [
+            -5.5,
+            -2.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            -2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.8,
+            -1.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.033,
+          [
+            -5.9,
+            -1.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.8,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          0.1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.033,
+          [
+            -6,
+            -1.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.867,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          1.9,
+          [
+            -0.1,
+            1.2
+          ],
+          {}
+        ],
+        [
+          3.967,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          17.767,
+          "jump"
+        ]
+      ],
+      "action": "run-back",
+      "want": {},
+      "checks": [
+        {
+          "id": "against",
+          "settings": {}
+        },
+        {
+          "id": "commit",
+          "settings": {
+            "from": 2.41
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner-gap",
+      "name": "the owner's recording from the platform, the stick turned to the gap",
+      "start": [
+        -1.6,
+        0.734,
+        9.6
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.017,
+          [
+            -2.3,
+            5.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -2.6,
+            5.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3,
+            5.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -3.7,
+            4.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -4.7,
+            3.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            0.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.8,
+            -1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -1.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -2.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.467,
+          [
+            -5.5,
+            -2.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.5,
+            -2.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.6,
+            -2.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.7,
+            -2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.8,
+            -1.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.4
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -5.9,
+            -1.3
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.033,
+          [
+            -5.9,
+            -1.2
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.8,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          0.1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.033,
+          [
+            -6,
+            -1.1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -1
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.9
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.8
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.7
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.067,
+          [
+            -6,
+            -0.6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          0.033,
+          [
+            -6,
+            -0.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.867,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          1.9,
+          [
+            -0.1,
+            1.2
+          ],
+          {}
+        ],
+        [
+          3.967,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          16.567,
+          "jump"
+        ]
+      ],
+      "action": "run-back",
+      "want": {},
+      "checks": [
+        {
+          "id": "against",
+          "settings": {}
+        },
+        {
+          "id": "commit",
+          "settings": {
+            "from": 1.21
+          }
+        }
+      ]
+    },
+    {
+      "id": "close-gap",
+      "name": "the stick turned to a gap a metre beside the run",
+      "start": [
+        27,
+        0.75,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.5,
+          [
+            -5.638,
+            2.052
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "run-back",
+      "want": {},
+      "checks": [
+        {
+          "id": "against",
+          "settings": {}
+        },
+        {
+          "id": "commit",
+          "settings": {
+            "from": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "close-vault",
+      "name": "the stick turned to a vault a metre beside the run",
+      "start": [
+        43,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.5,
+          [
+            -5.638,
+            2.052
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "run-back",
+      "want": {},
+      "checks": [
+        {
+          "id": "against",
+          "settings": {}
+        },
+        {
+          "id": "commit",
+          "settings": {
+            "from": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "close-ledge",
+      "name": "the stick turned to a ledge a metre beside the run",
+      "start": [
+        55,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.5,
+          [
+            -5.638,
+            2.052
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "run-back",
+      "want": {},
+      "checks": [
+        {
+          "id": "against",
+          "settings": {}
+        },
+        {
+          "id": "commit",
+          "settings": {
+            "from": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall-walk",
+      "name": "walked into a wall",
+      "start": [
+        76,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          7,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "wall-run",
+      "name": "run into a wall",
+      "start": [
+        78,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "wall-sprint",
+      "name": "sprinted into a wall",
+      "start": [
+        80,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "wall-slide",
+      "name": "run at a wall 45 degrees off",
+      "start": [
+        74,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            2.475,
+            2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "wall-slide-walk",
+      "name": "walked at a wall 30 degrees off",
+      "start": [
+        74,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          9,
+          [
+            0.7,
+            1.212
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "wall-turned",
+      "name": "run square at a turned wall",
+      "start": [
+        100,
+        0,
+        2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "walls",
+      "want": {},
+      "checks": [
+        {
+          "id": "jolt",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-right-1.4",
+      "name": "the stick reversed to the right at 1.4 m/s",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          2.5,
+          [
+            0.479,
+            -1.316
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-right-3.5",
+      "name": "the stick reversed to the right at 3.5 m/s",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          2.5,
+          [
+            1.197,
+            -3.289
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-right-6",
+      "name": "the stick reversed to the right at 6 m/s, freerunning",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.5,
+          [
+            2.052,
+            -5.638
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-left-1.4",
+      "name": "the stick reversed to the left at 1.4 m/s",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          2.5,
+          [
+            -0.479,
+            -1.316
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-left-3.5",
+      "name": "the stick reversed to the left at 3.5 m/s",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          2.5,
+          [
+            -1.197,
+            -3.289
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "reverse-left-6",
+      "name": "the stick reversed to the left at 6 m/s, freerunning",
+      "start": [
+        180,
+        0,
+        -40
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          2.5,
+          [
+            -2.052,
+            -5.638
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "reverse",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-stand",
+      "name": "reversed on a 0.4 m wall top at 0 m/s",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          3,
+          [
+            0,
+            -1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 1
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-walk",
+      "name": "reversed on a 0.4 m wall top at 1.2 m/s",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            1.2
+          ],
+          {}
+        ],
+        [
+          3,
+          [
+            0,
+            -1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-jog",
+      "name": "reversed on a 0.4 m wall top at 2 m/s",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            2
+          ],
+          {}
+        ],
+        [
+          3,
+          [
+            0,
+            -2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-run",
+      "name": "reversed on a 0.4 m wall top at 3 m/s",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            3
+          ],
+          {}
+        ],
+        [
+          3,
+          [
+            0,
+            -3
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-freerun",
+      "name": "reversed on a 0.4 m wall top at 3.5 m/s, freerunning",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          3,
+          [
+            0,
+            -3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "top-sprint",
+      "name": "reversed on a 0.4 m wall top at 6 m/s, freerunning",
+      "start": [
+        130,
+        1,
+        8
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          1.5,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          3,
+          [
+            0,
+            -6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "ledge turn",
+      "want": {},
+      "checks": [
+        {
+          "id": "turned",
+          "settings": {
+            "from": 1.5
+          }
+        },
+        {
+          "id": "falls",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-1.4",
+      "name": "along an edge 0.2 m in at 1.4 m/s",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-3.5",
+      "name": "along an edge 0.2 m in at 3.5 m/s",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-6",
+      "name": "along an edge 0.2 m in at 6 m/s",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-1.4",
+      "name": "along an edge 0.35 m in at 1.4 m/s",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-3.5",
+      "name": "along an edge 0.35 m in at 3.5 m/s",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-6",
+      "name": "along an edge 0.35 m in at 6 m/s",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-1.4",
+      "name": "along an edge 0.5 m in at 1.4 m/s",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0,
+            1.4
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-3.5",
+      "name": "along an edge 0.5 m in at 3.5 m/s",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-6",
+      "name": "along an edge 0.5 m in at 6 m/s",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-1.4-8",
+      "name": "along an edge 0.2 m in at 1.4 m/s, the stick 8 degrees off it",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0.195,
+            1.386
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-3.5-8",
+      "name": "along an edge 0.2 m in at 3.5 m/s, the stick 8 degrees off it",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0.487,
+            3.466
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.2-6-8",
+      "name": "along an edge 0.2 m in at 6 m/s, the stick 8 degrees off it",
+      "start": [
+        152.8,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0.835,
+            5.942
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-1.4-8",
+      "name": "along an edge 0.35 m in at 1.4 m/s, the stick 8 degrees off it",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0.195,
+            1.386
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-3.5-8",
+      "name": "along an edge 0.35 m in at 3.5 m/s, the stick 8 degrees off it",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0.487,
+            3.466
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.35-6-8",
+      "name": "along an edge 0.35 m in at 6 m/s, the stick 8 degrees off it",
+      "start": [
+        152.65,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0.835,
+            5.942
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-1.4-8",
+      "name": "along an edge 0.5 m in at 1.4 m/s, the stick 8 degrees off it",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            0.195,
+            1.386
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-3.5-8",
+      "name": "along an edge 0.5 m in at 3.5 m/s, the stick 8 degrees off it",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.142857142857143,
+          [
+            0.487,
+            3.466
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-6-8",
+      "name": "along an edge 0.5 m in at 6 m/s, the stick 8 degrees off it",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0.835,
+            5.942
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "edge-0.5-1.4-60",
+      "name": "along an edge 0.5 m in at 1.4 m/s, the stick 60 degrees off it",
+      "start": [
+        152.5,
+        1,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.857142857142858,
+          [
+            1.212,
+            0.7
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "edges",
+      "want": {
+        "base": [
+          -0.1,
+          0.1
+        ]
+      },
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "teeter-run",
+      "name": "run at an edge 50 degrees off it",
+      "start": [
+        150,
+        1,
+        2
+      ],
+      "heading": 0.6981317007977318,
+      "legs": [
+        [
+          2.5,
+          [
+            2.25,
+            2.681
+          ],
+          {}
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "teeter",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "teeter-sprint",
+      "name": "sprinted at an edge 50 degrees off it",
+      "start": [
+        148,
+        1,
+        2
+      ],
+      "heading": 0.6981317007977318,
+      "legs": [
+        [
+          2.6,
+          [
+            3.857,
+            4.596
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "action": "teeter",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "teeter-stop",
+      "name": "run straight at an edge and let go short of it",
+      "start": [
+        148.5,
+        1,
+        2
+      ],
+      "heading": 1.5707963267948966,
+      "legs": [
+        [
+          0.9,
+          [
+            3.5,
+            0
+          ],
+          {}
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "teeter",
+      "want": {},
+      "checks": [
+        {
+          "id": "falls",
+          "settings": {}
+        },
+        {
+          "id": "against",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-0",
+      "name": "the stick held 0 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        -4.2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-45",
+      "name": "the stick held 45 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        217.03,
+        0,
+        -2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0.849,
+            0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-90",
+      "name": "the stick held 90 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        215.8,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            1.2,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-135",
+      "name": "the stick held 135 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        217.03,
+        0,
+        2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0.849,
+            -0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-180",
+      "name": "the stick held 180 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        4.2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-225",
+      "name": "the stick held 225 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        222.97,
+        0,
+        2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -0.849,
+            -0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-270",
+      "name": "the stick held 270 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        224.2,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -1.2,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-1.2-315",
+      "name": "the stick held 315 degrees at 1.2 m/s over open ground, from standing facing north",
+      "start": [
+        222.97,
+        0,
+        -2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -0.849,
+            0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-0",
+      "name": "the stick held 0 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        -12.25
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-45",
+      "name": "the stick held 45 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        211.338,
+        0,
+        -8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            2.475,
+            2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-90",
+      "name": "the stick held 90 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        207.75,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            3.5,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-135",
+      "name": "the stick held 135 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        211.338,
+        0,
+        8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            2.475,
+            -2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-180",
+      "name": "the stick held 180 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        12.25
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-225",
+      "name": "the stick held 225 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        228.662,
+        0,
+        8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -2.475,
+            -2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-270",
+      "name": "the stick held 270 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        232.25,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -3.5,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-3.5-315",
+      "name": "the stick held 315 degrees at 3.5 m/s over open ground, from standing facing north",
+      "start": [
+        228.662,
+        0,
+        -8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -2.475,
+            2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-0",
+      "name": "the stick held 0 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        -21
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            6
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-45",
+      "name": "the stick held 45 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        205.151,
+        0,
+        -14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            4.243,
+            4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-90",
+      "name": "the stick held 90 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        199,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            6,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-135",
+      "name": "the stick held 135 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        205.151,
+        0,
+        14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            4.243,
+            -4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-180",
+      "name": "the stick held 180 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        220,
+        0,
+        21
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -6
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-225",
+      "name": "the stick held 225 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        234.849,
+        0,
+        14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -4.243,
+            -4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-270",
+      "name": "the stick held 270 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        241,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -6,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-open-6-315",
+      "name": "the stick held 315 degrees at 6 m/s over open ground, from standing facing north",
+      "start": [
+        234.849,
+        0,
+        -14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -4.243,
+            4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-0",
+      "name": "the stick held 0 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        -4.2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-45",
+      "name": "the stick held 45 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        297.03,
+        0,
+        -2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0.849,
+            0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-90",
+      "name": "the stick held 90 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        295.8,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            1.2,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-135",
+      "name": "the stick held 135 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        297.03,
+        0,
+        2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0.849,
+            -0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-180",
+      "name": "the stick held 180 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        4.2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -1.2
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-225",
+      "name": "the stick held 225 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        302.97,
+        0,
+        2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -0.849,
+            -0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-270",
+      "name": "the stick held 270 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        304.2,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -1.2,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-1.2-315",
+      "name": "the stick held 315 degrees at 1.2 m/s over stairs, from standing facing north",
+      "start": [
+        302.97,
+        0,
+        -2.97
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -0.849,
+            0.849
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-0",
+      "name": "the stick held 0 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        -12.25
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-45",
+      "name": "the stick held 45 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        291.338,
+        0,
+        -8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            2.475,
+            2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-90",
+      "name": "the stick held 90 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        287.75,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            3.5,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-135",
+      "name": "the stick held 135 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        291.338,
+        0,
+        8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            2.475,
+            -2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-180",
+      "name": "the stick held 180 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        12.25
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -3.5
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-225",
+      "name": "the stick held 225 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        308.662,
+        0,
+        8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -2.475,
+            -2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-270",
+      "name": "the stick held 270 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        312.25,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -3.5,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-3.5-315",
+      "name": "the stick held 315 degrees at 3.5 m/s over stairs, from standing facing north",
+      "start": [
+        308.662,
+        0,
+        -8.662
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -2.475,
+            2.475
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-0",
+      "name": "the stick held 0 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        -21
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            6
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-45",
+      "name": "the stick held 45 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        285.151,
+        0,
+        -14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            4.243,
+            4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-90",
+      "name": "the stick held 90 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        279,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            6,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-135",
+      "name": "the stick held 135 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        285.151,
+        0,
+        14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            4.243,
+            -4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-180",
+      "name": "the stick held 180 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        300,
+        0,
+        21
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -6
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-225",
+      "name": "the stick held 225 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        314.849,
+        0,
+        14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -4.243,
+            -4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-270",
+      "name": "the stick held 270 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        321,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -6,
+            0
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-stairs-6-315",
+      "name": "the stick held 315 degrees at 6 m/s over stairs, from standing facing north",
+      "start": [
+        314.849,
+        0,
+        -14.849
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            -4.243,
+            4.243
+          ],
+          {}
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "action": "speed kept",
+      "want": {},
+      "checks": [
+        {
+          "id": "asked-speed",
+          "settings": {
+            "from": 2
+          }
+        },
+        {
+          "id": "cadence",
+          "settings": {
+            "from": 2
+          }
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "snap": 4,
+    "accel": 12,
+    "jerk": 3000,
+    "hesitation": 0.8,
+    "skate": 0.25,
+    "intersect": 0.05
+  },
+  "id": "control",
+  "name": "control",
+  "results": {}
+}

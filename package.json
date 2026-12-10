@@ -1,0 +1,71 @@
+{
+  "name": "aya",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:https": "vite --mode https --port 5516",
+    "dev:test": "vite --config scripts/vite.test.mjs",
+    "dev:test-https": "vite --config scripts/vite.test.mjs --mode https",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node scripts/gate.mjs",
+    "gate": "node src/core/core.test.mjs && node src/core/refs.test.mjs && node src/core/library.test.mjs && node src/store/store.test.mjs && node src/store/backend.test.mjs && node src/store/saving.test.mjs && node src/store/revisions.test.mjs && node src/store/device.test.mjs && node src/ui/screen/layout.test.mjs && node src/ui/props/props.test.mjs && node src/ui/input/input.test.mjs && node src/input/input.test.mjs && node src/motion/motion.test.mjs && node src/motion/metrics.test.mjs && node src/motion/gym.test.mjs && node src/engines/babylon/babylon.test.mjs && node src/motion/model.test.mjs && node src/motion/runtime.test.mjs 0/3 && node src/motion/runtime.test.mjs 1/3 && node src/motion/runtime.test.mjs 2/3 && node src/motion/time.test.mjs && node src/motion/layers.test.mjs 0/3 && node src/motion/layers.test.mjs 1/3 && node src/motion/layers.test.mjs 2/3 && node src/motion/commands.test.mjs && node src/timeline/ruler.test.mjs && node src/timeline/timeline.test.mjs && node src/playground/onion.test.mjs && node src/playground/sheet.test.mjs && node src/motions/review.test.mjs && node server/migrate-reviews.test.mjs && node server/migrate-links.test.mjs && node server/global.test.mjs && node server/import.test.mjs && node server/migrate-view-model.test.mjs && node server/certs.test.mjs && node server/camera-relay.test.mjs && node src/ui/outliner/outliner.test.mjs && node src/atlas/atlas.test.mjs && node --import ./scripts/node-vite.mjs src/ui/menu.test.mjs && node scripts/review.test.mjs && node scripts/archer.test.mjs && node scripts/action-pack.test.mjs &&node src/motion/authoring.test.mjs && node src/checks/checks.test.mjs && node src/checks/source.test.mjs && node --import ./scripts/node-vite.mjs src/data/data.test.mjs && node src/nodes/nodes.test.mjs && node src/motion/interact.test.mjs && node src/motion/traversal/traversal.test.mjs && node src/scripts/scripts.test.mjs && node src/motion/learned.test.mjs && node src/motion/skeleton.test.mjs && node src/motion/handedness.test.mjs && node src/motion/camera.test.mjs && node src/motion/game/game.test.mjs && node src/training/training.test.mjs && node src/corpus/taxonomy/taxonomy.test.mjs && node src/corpus/obstacles/obstacles.test.mjs && node src/training/pipeline/stages.test.mjs && node src/corpus/weights.test.mjs && node src/motion/trace.test.mjs && node src/motion/selection/selection.test.mjs && node src/mocap/mocap.test.mjs && node src/mocap/imports.test.mjs && node src/ui/regroup.test.mjs && node src/mocap/rig.test.mjs plain && node src/mocap/rig.test.mjs hard && node src/mocap/rig.test.mjs told && node src/mocap/rig.test.mjs sheets && node src/mocap/rig.test.mjs hard-sheets && node src/mocap/rig.test.mjs one-sheet && node src/mocap/rig.test.mjs upright && node src/mocap/rig.test.mjs height && node src/mocap/rig.test.mjs room && node src/mocap/rig.test.mjs room-alone && node src/mocap/rig.test.mjs room-hd && node src/mocap/rig.test.mjs moved && node src/mocap/rig.test.mjs shrunk && node src/mocap/rig.test.mjs blind && node src/mocap/markers.test.mjs && node src/mocap/keypoints.test.mjs && node src/mocap/sync.test.mjs && node src/mocap/moved.test.mjs && node src/mocap/landmarks.test.mjs && node src/mocap/footage.test.mjs && node src/playtest/report.test.mjs && node src/speech/speech.test.mjs && node src/clips/clips.test.mjs && node src/clips/markers.test.mjs && node src/clips/time-warp.test.mjs && node src/clips/pin.test.mjs && node exports/runtime/shims/zod.test.mjs && node exports/codegen/analysis.mjs && node exports/codegen/seam.test.mjs && node exports/equivalence/scenes.test.mjs --no-godot && node exports/equivalence/equivalence.mjs babylon --packages=hello && node exports/equivalence/equivalence.mjs babylon --packages=action-pack && node exports/equivalence/equivalence.mjs babylon --packages=default && node exports/equivalence/equivalence.mjs babylon --packages=archer"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.330",
+    "@anthropic-ai/sdk": "^0.135.0",
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@huggingface/transformers": "^4.3.2",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/javascript": "^1.5.6",
+    "@lucide/vue": "^1.77.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "@noble/hashes": "^2.5.0",
+    "@tanstack/ai": "^1.8.0",
+    "@tanstack/ai-anthropic": "^1.2.1",
+    "@tanstack/ai-client": "^1.2.1",
+    "@tanstack/ai-ollama": "^1.1.1",
+    "@tanstack/ai-vue": "^1.1.1",
+    "@tanstack/vue-virtual": "^3.13.54",
+    "@vueuse/core": "^15.0.0",
+    "babylonjs": "^8.32.0",
+    "babylonjs-loaders": "^8.32.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "fflate": "^0.8.4",
+    "jsqr": "^1.4.0",
+    "marked": "^18.3.0",
+    "mediabunny": "^1.66.5",
+    "parakeet.js": "^1.4.4",
+    "reka-ui": "^2.11.0",
+    "splitpanes": "4.1.2",
+    "tailwind-merge": "^3.7.1",
+    "transformers-modnet": "npm:@huggingface/transformers@3.0.0-alpha.0",
+    "vue": "^3.5.46",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "babylonjs-serializers": "^8.32.0",
+    "playwright": "1.56.1",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vite": "^8.3.8"
+  },
+  "overrides": {
+    "transformers-modnet": {
+      "onnxruntime-web": "1.17.1"
+    }
+  }
+}

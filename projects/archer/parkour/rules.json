@@ -1,0 +1,12 @@
+{
+  "id": "rules",
+  "link": {
+    "library": "presets",
+    "id": "rules",
+    "base": {
+      "name": "Rules",
+      "method": "rules"
+    }
+  },
+  "override": {}
+}

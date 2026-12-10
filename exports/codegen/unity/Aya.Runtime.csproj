@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The runtime as Unity compiles it: C# 9 on the .NET Standard 2.1 API surface (Mono, IL2CPP and CoreCLR players) -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <Optimize>true</Optimize>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>CS8632;CS0162;CS0164;CS0168;CS0219;CS1998;CS8321;CS0649;CS0414;CS1717</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../support/*.cs" />
+    <Compile Include="../gen/*.cs" />
+    <Compile Include="../gen/passes/*.cs" />
+  </ItemGroup>
+  <!-- and the Unity glue (exports/unity) against Unity's own assemblies, where copied from an editor's Data/Managed/UnityEngine -->
+  <PropertyGroup>
+    <Unity>$(MSBuildThisFileDirectory)../../../.tools/unity/assemblies/</Unity>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(Unity)UnityEngine.CoreModule.dll')">
+    <Compile Include="../../unity/Assets/Aya/**/*.cs" Exclude="../../unity/Assets/Aya/Runtime/**" />
+    <Compile Include="../../unity/check/*.cs" />
+    <Reference Include="$(Unity)*.dll" />
+  </ItemGroup>
+</Project>

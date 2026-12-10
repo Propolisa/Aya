@@ -1,0 +1,10 @@
+{
+  "id": "talk",
+  "label": "Talk",
+  "short": "Talk",
+  "type": "button",
+  "group": "Actions",
+  "icon": "message-circle",
+  "describe": "Held: talk, standing or seated; held long, on the phone",
+  "offered": true
+}

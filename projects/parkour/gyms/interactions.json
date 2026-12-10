@@ -1,0 +1,997 @@
+{
+  "generator": "interactions",
+  "settings": {
+    "seats": [
+      0.35,
+      0.45,
+      0.55
+    ],
+    "crate": [
+      0.7,
+      0.4,
+      0.45
+    ],
+    "pool": {
+      "depth": 2.5,
+      "level": -0.2
+    }
+  },
+  "level": {
+    "start": [
+      -13.4,
+      0,
+      4
+    ],
+    "boxes": [
+      {
+        "name": "table 1",
+        "x": -15,
+        "z": 4,
+        "width": 0.7,
+        "depth": 0.7,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": [
+          "table"
+        ]
+      },
+      {
+        "name": "table 2",
+        "x": -15,
+        "z": 0,
+        "width": 0.7,
+        "depth": 0.7,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": [
+          "table"
+        ]
+      },
+      {
+        "name": "table 3",
+        "x": -19,
+        "z": 4,
+        "width": 0.7,
+        "depth": 0.7,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": [
+          "table"
+        ]
+      },
+      {
+        "name": "table 4",
+        "x": -19,
+        "z": 0,
+        "width": 0.7,
+        "depth": 0.7,
+        "height": 0.75,
+        "yaw": 0,
+        "tags": [
+          "table"
+        ]
+      },
+      {
+        "name": "bench north",
+        "x": -17,
+        "z": 8,
+        "width": 2,
+        "depth": 0.4,
+        "height": 0.45,
+        "yaw": 0,
+        "tags": [
+          "bench"
+        ]
+      },
+      {
+        "name": "bench south",
+        "x": -17,
+        "z": -4,
+        "width": 2,
+        "depth": 0.4,
+        "height": 0.45,
+        "yaw": 0,
+        "tags": [
+          "bench"
+        ]
+      },
+      {
+        "name": "planter east",
+        "x": -13,
+        "z": -4.5,
+        "width": 1.2,
+        "depth": 1.2,
+        "height": 0.5,
+        "yaw": 0,
+        "tags": [
+          "planter"
+        ]
+      },
+      {
+        "name": "planter west",
+        "x": -21.5,
+        "z": 7.5,
+        "width": 1.2,
+        "depth": 1.2,
+        "height": 0.5,
+        "yaw": 0,
+        "tags": [
+          "planter"
+        ]
+      },
+      {
+        "name": "garden wall south",
+        "x": -11,
+        "z": -3,
+        "width": 0.3,
+        "depth": 6,
+        "height": 1.8,
+        "yaw": 0,
+        "tags": [
+          "wall"
+        ]
+      },
+      {
+        "name": "garden wall north",
+        "x": -11,
+        "z": 6,
+        "width": 0.3,
+        "depth": 8,
+        "height": 1.8,
+        "yaw": 0,
+        "tags": [
+          "wall"
+        ]
+      },
+      {
+        "name": "terrace",
+        "x": 0,
+        "z": 16.9,
+        "width": 20,
+        "depth": 10.2,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": [
+          "terrace"
+        ]
+      },
+      {
+        "name": "terrace west",
+        "x": -6.5,
+        "z": 10.9,
+        "width": 7,
+        "depth": 1.8,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": [
+          "terrace"
+        ]
+      },
+      {
+        "name": "terrace east",
+        "x": 6.5,
+        "z": 10.9,
+        "width": 7,
+        "depth": 1.8,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": [
+          "terrace"
+        ]
+      },
+      {
+        "name": "house",
+        "x": 6,
+        "z": 19,
+        "width": 8,
+        "depth": 6,
+        "height": 4.4,
+        "yaw": 0,
+        "tags": [
+          "house"
+        ]
+      },
+      {
+        "name": "dock",
+        "x": 17,
+        "z": 10.5,
+        "width": 8,
+        "depth": 4,
+        "height": 1.2,
+        "yaw": 0,
+        "tags": [
+          "dock"
+        ]
+      },
+      {
+        "name": "seat 0.35",
+        "x": 30,
+        "z": 0,
+        "width": 1.2,
+        "depth": 0.5,
+        "height": 0.35,
+        "yaw": 0,
+        "tags": [
+          "seat"
+        ]
+      },
+      {
+        "name": "seat 0.45",
+        "x": 33,
+        "z": 0,
+        "width": 1.2,
+        "depth": 0.5,
+        "height": 0.45,
+        "yaw": 0,
+        "tags": [
+          "seat"
+        ]
+      },
+      {
+        "name": "seat 0.55",
+        "x": 36,
+        "z": 0,
+        "width": 1.2,
+        "depth": 0.5,
+        "height": 0.55,
+        "yaw": 0,
+        "tags": [
+          "seat"
+        ]
+      }
+    ],
+    "chairs": [
+      {
+        "x": -14,
+        "z": 4,
+        "yaw": -1.5707963267948966
+      },
+      {
+        "x": -16,
+        "z": 4,
+        "yaw": 1.5707963267948966
+      },
+      {
+        "x": -14,
+        "z": 0,
+        "yaw": -1.5707963267948966
+      },
+      {
+        "x": -16,
+        "z": 0,
+        "yaw": 1.5707963267948966
+      },
+      {
+        "x": -18,
+        "z": 4,
+        "yaw": -1.5707963267948966
+      },
+      {
+        "x": -20,
+        "z": 4,
+        "yaw": 1.5707963267948966
+      },
+      {
+        "x": -18,
+        "z": 0,
+        "yaw": -1.5707963267948966
+      },
+      {
+        "x": -20,
+        "z": 0,
+        "yaw": 1.5707963267948966
+      }
+    ],
+    "touches": [
+      {
+        "name": "intercom",
+        "x": 6.6,
+        "y": 2.25,
+        "z": 15.97
+      },
+      {
+        "name": "parcel",
+        "x": -15,
+        "y": 0.82,
+        "z": 0.25
+      },
+      {
+        "name": "hook",
+        "x": 14.2,
+        "y": 1.95,
+        "z": 8.47
+      }
+    ],
+    "items": [
+      {
+        "name": "crate",
+        "item": "crate",
+        "x": 3,
+        "z": 6,
+        "yaw": 0,
+        "size": [
+          0.7,
+          0.4,
+          0.45
+        ]
+      }
+    ],
+    "water": [
+      {
+        "name": "pool",
+        "x": 50.5,
+        "z": -45,
+        "radius": 3,
+        "bank": 4,
+        "depth": 2.5,
+        "level": -0.2
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "sit-cafe",
+      "name": "sit at the café",
+      "start": [
+        -13.4,
+        0,
+        4
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          0.06666666666666667,
+          [
+            -1.3,
+            0
+          ],
+          {}
+        ],
+        [
+          2.933333333333333,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1
+        }
+      }
+    },
+    {
+      "id": "sit-cafe-walk",
+      "name": "walk up to a café chair and sit",
+      "start": [
+        -13.2,
+        0,
+        4.8
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          6,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1
+        },
+        "x": [
+          -14.4,
+          -13.7
+        ],
+        "z": [
+          3.7,
+          4.3
+        ]
+      }
+    },
+    {
+      "id": "sit-bench",
+      "name": "sit on a bench",
+      "start": [
+        -17,
+        0,
+        8.6
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1
+        }
+      }
+    },
+    {
+      "id": "sit-planter",
+      "name": "sit on a planter from standing",
+      "start": [
+        -13,
+        0,
+        -3.5
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1
+        }
+      }
+    },
+    {
+      "id": "sit-planter-stand",
+      "name": "sit on a planter, stand up",
+      "start": [
+        -13,
+        0,
+        -3.5
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          0.03333333333333333,
+          [
+            0,
+            -1.3
+          ],
+          {}
+        ],
+        [
+          2.966666666666667,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          2,
+          [
+            0,
+            1.3
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1,
+          "stand": 1
+        }
+      }
+    },
+    {
+      "id": "seat-0.35",
+      "name": "sit on a 0.35 m seat, stand up",
+      "start": [
+        30,
+        0,
+        0.9
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          2,
+          [
+            0,
+            1.3
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1,
+          "stand": 1
+        }
+      }
+    },
+    {
+      "id": "seat-0.45",
+      "name": "sit on a 0.45 m seat, stand up",
+      "start": [
+        33,
+        0,
+        0.9
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          2,
+          [
+            0,
+            1.3
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1,
+          "stand": 1
+        }
+      }
+    },
+    {
+      "id": "seat-0.55",
+      "name": "sit on a 0.55 m seat, stand up",
+      "start": [
+        36,
+        0,
+        0.9
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          2,
+          [
+            0,
+            1.3
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "sit": 1,
+          "stand": 1
+        }
+      }
+    },
+    {
+      "id": "bench-jump",
+      "name": "running past a bench jumps, not sits",
+      "start": [
+        -20,
+        0,
+        8.7
+      ],
+      "heading": 1.5707963267948966,
+      "legs": [
+        [
+          2,
+          [
+            3,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.6666666666666666,
+          "jump"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "jump": 1
+        }
+      }
+    },
+    {
+      "id": "touch-intercom",
+      "name": "touch the intercom",
+      "start": [
+        6.4,
+        0.9,
+        15
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "reach": 1
+        },
+        "touched": "intercom"
+      }
+    },
+    {
+      "id": "touch-parcel",
+      "name": "touch the parcel",
+      "start": [
+        -15.2,
+        0,
+        -0.7
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "reach": 1
+        },
+        "touched": "parcel"
+      }
+    },
+    {
+      "id": "touch-intercom-walk",
+      "name": "walk up to the intercom and touch it",
+      "start": [
+        5.6,
+        0.9,
+        14.9
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          7,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "reach": 1
+        },
+        "touched": "intercom"
+      }
+    },
+    {
+      "id": "touch-hook",
+      "name": "touch the hook",
+      "start": [
+        14.2,
+        0,
+        7.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "reach": 1
+        },
+        "touched": "hook"
+      }
+    },
+    {
+      "id": "crate",
+      "name": "pick up the crate, carry it, put it down",
+      "start": [
+        3,
+        0,
+        4.9
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.6666666666666665,
+          [
+            0,
+            0
+          ],
+          {}
+        ],
+        [
+          2.6666666666666665,
+          [
+            -1.2,
+            0
+          ],
+          {}
+        ],
+        [
+          4.666666666666667,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          0.1,
+          "use"
+        ],
+        [
+          7.333333333333333,
+          "use"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "pick": 1,
+          "put": 1
+        },
+        "crate": [
+          [
+            -1.8,
+            1.6
+          ],
+          [
+            4.5,
+            6.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sneak",
+      "name": "sneaking across the plaza",
+      "start": [
+        -2,
+        0,
+        -4
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            1
+          ],
+          {
+            "sneak": 1
+          }
+        ]
+      ],
+      "taps": [],
+      "want": {
+        "none": true,
+        "row": "Generated sneak",
+        "upright": 0
+      }
+    },
+    {
+      "id": "sneak-jump",
+      "name": "jumping while sneaking",
+      "start": [
+        -2,
+        0,
+        -4
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            1
+          ],
+          {
+            "sneak": 1
+          }
+        ]
+      ],
+      "taps": [
+        [
+          1.5,
+          "jump"
+        ]
+      ],
+      "want": {
+        "moves": {
+          "jump": 1
+        },
+        "upright": 0
+      }
+    },
+    {
+      "id": "use-nothing",
+      "name": "pressing use during a stop, nothing to use",
+      "start": [
+        0,
+        0,
+        -6
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          1.5,
+          [
+            0,
+            -3
+          ],
+          {}
+        ],
+        [
+          2.3333333333333335,
+          [
+            0,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [
+        [
+          2.1666666666666665,
+          "use"
+        ]
+      ],
+      "want": {
+        "none": true,
+        "stands": true
+      }
+    },
+    {
+      "id": "wade",
+      "name": "wading into the pool",
+      "start": [
+        44,
+        0,
+        -45
+      ],
+      "heading": 1.5707963267948966,
+      "legs": [
+        [
+          8,
+          [
+            1.3,
+            0
+          ],
+          {}
+        ]
+      ],
+      "taps": [],
+      "want": {
+        "none": true,
+        "base": [
+          -1.6,
+          -1.3
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "snap": 4,
+    "accel": 12,
+    "hesitation": 0.8,
+    "skate": 0.25
+  },
+  "results": {}
+}

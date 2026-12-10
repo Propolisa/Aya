@@ -1,0 +1,306 @@
+{
+  "name": "Mannequin",
+  "model": "quaternius2",
+  "skeleton": "quaternius2",
+  "pipeline": "hello",
+  "layers": [
+    {
+      "kind": "state-machine",
+      "name": "Body",
+      "settings": {
+        "states": [
+          {
+            "name": "Move",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius/Idle_Loop"
+                },
+                {
+                  "clip": "quaternius/Walk_Loop"
+                },
+                {
+                  "clip": "quaternius/Jog_Fwd_Loop"
+                },
+                {
+                  "clip": "quaternius/Sprint_Loop"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Crouch",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius/Crouch_Idle_Loop"
+                },
+                {
+                  "clip": "quaternius/Crouch_Fwd_Loop"
+                }
+              ]
+            },
+            "fastest": 1.4
+          },
+          {
+            "name": "Jump",
+            "clip": "quaternius/Jump_Start",
+            "loop": false,
+            "launch": 4.2
+          },
+          {
+            "name": "Fall",
+            "clip": "quaternius/Jump_Loop"
+          },
+          {
+            "name": "Land",
+            "clip": "quaternius/Jump_Land",
+            "loop": false,
+            "speed": 1.5
+          },
+          {
+            "name": "Roll",
+            "clip": "quaternius/Roll_RM",
+            "loop": false,
+            "root": "motion"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "Move-Crouch",
+            "from": "Move",
+            "to": "Crouch",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "true"
+              }
+            ],
+            "blend": 0.25
+          },
+          {
+            "id": "Crouch-Move",
+            "from": "Crouch",
+            "to": "Move",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "false"
+              }
+            ],
+            "blend": 0.25
+          },
+          {
+            "id": "Any-Jump",
+            "from": "Any",
+            "to": "Jump",
+            "when": [
+              {
+                "if": "jump",
+                "is": "pressed"
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          },
+          {
+            "id": "Any-Fall",
+            "from": "Any",
+            "to": "Fall",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "false"
+              },
+              {
+                "if": "rising",
+                "is": "below",
+                "value": 0
+              },
+              {
+                "if": "clearance",
+                "is": "above",
+                "value": 0.4
+              }
+            ],
+            "blend": 0.3
+          },
+          {
+            "id": "Jump-Land",
+            "from": "Jump",
+            "to": "Land",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          },
+          {
+            "id": "Fall-Land",
+            "from": "Fall",
+            "to": "Land",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          },
+          {
+            "id": "Land-Move",
+            "from": "Land",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 1.5
+              }
+            ],
+            "blend": 0.25
+          },
+          {
+            "id": "Land-Move-2",
+            "from": "Land",
+            "to": "Move",
+            "when": [],
+            "end": true,
+            "blend": 0.3
+          },
+          {
+            "id": "Move-Roll",
+            "from": "Move",
+            "to": "Roll",
+            "when": [
+              {
+                "if": "down",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.15
+          },
+          {
+            "id": "Roll-Move",
+            "from": "Roll",
+            "to": "Move",
+            "when": [],
+            "end": true,
+            "blend": 0.25
+          }
+        ]
+      }
+    },
+    {
+      "kind": "state-machine",
+      "name": "Upper Body",
+      "mask": {
+        "groups": [],
+        "bones": [
+          "Chest"
+        ]
+      },
+      "settings": {
+        "states": [
+          {
+            "name": "Free"
+          },
+          {
+            "name": "Jab",
+            "clip": "quaternius/Punch_Jab",
+            "loop": false,
+            "speed": 1.3
+          },
+          {
+            "name": "Cross",
+            "clip": "quaternius/Punch_Cross",
+            "loop": false,
+            "speed": 1.3
+          },
+          {
+            "name": "Interact",
+            "clip": "quaternius/Interact",
+            "loop": false,
+            "speed": 1.5
+          }
+        ],
+        "transitions": [
+          {
+            "id": "Free-Jab",
+            "from": "Free",
+            "to": "Jab",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.1
+          },
+          {
+            "id": "Jab-Cross",
+            "from": "Jab",
+            "to": "Cross",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.1
+          },
+          {
+            "id": "Jab-Free",
+            "from": "Jab",
+            "to": "Free",
+            "when": [],
+            "end": true,
+            "blend": 0.25
+          },
+          {
+            "id": "Cross-Free",
+            "from": "Cross",
+            "to": "Free",
+            "when": [],
+            "end": true,
+            "blend": 0.25
+          },
+          {
+            "id": "Free-Interact",
+            "from": "Free",
+            "to": "Interact",
+            "when": [
+              {
+                "if": "use",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.15
+          },
+          {
+            "id": "Interact-Free",
+            "from": "Interact",
+            "to": "Free",
+            "when": [],
+            "end": true,
+            "blend": 0.25
+          }
+        ]
+      }
+    }
+  ],
+  "ui": {
+    "folds": {
+      "finishing": false
+    }
+  }
+}

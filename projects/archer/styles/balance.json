@@ -1,0 +1,22 @@
+{
+  "id": "balance",
+  "link": {
+    "library": "presets",
+    "id": "balance",
+    "base": {
+      "from": "clips",
+      "clips": [
+        "generated/balance_walk_beam_s7.bvh",
+        "generated/balance_tightrope_s7.bvh",
+        "generated/balance_tightrope_s42.bvh"
+      ],
+      "neutral": [
+        "100style/Neutral_FW.bvh",
+        "hold/S0_normal_walk_0.bvh",
+        "hold/S0_normal_walk_1.bvh"
+      ],
+      "amount": 1.5
+    }
+  },
+  "override": {}
+}

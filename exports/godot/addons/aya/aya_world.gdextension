@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "aya_world_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+windows.debug.x86_64 = "res://addons/aya/bin/aya_world.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/aya/bin/aya_world.windows.template_release.x86_64.dll"
+linux.debug.x86_64 = "res://addons/aya/bin/libaya_world.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/aya/bin/libaya_world.linux.template_release.x86_64.so"
+macos.debug = "res://addons/aya/bin/libaya_world.macos.template_debug.framework"
+macos.release = "res://addons/aya/bin/libaya_world.macos.template_release.framework"

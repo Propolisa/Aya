@@ -1,0 +1,36 @@
+{
+  "contract": "layer",
+  "stage": "pose",
+  "inputs": [
+    {
+      "name": "reach",
+      "type": "number",
+      "default": 4,
+      "min": 1,
+      "max": 10,
+      "options": [],
+      "description": "How far ahead it looks for a ledge, m"
+    },
+    {
+      "name": "most",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1.5,
+      "options": [],
+      "description": "The most the head turns, radians"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 4,
+      "min": 0.5,
+      "max": 20,
+      "options": [],
+      "description": "How fast the look eases, per second"
+    }
+  ],
+  "source": "// A pose layer: the head turns to look at the nearest ledge ahead, eased in and out.\n// Cost: the world is asked ten times a second, not every frame; each frame only eases the turn.\nexport const describe = 'The head looks at the nearest ledge ahead';\n\nconst FAN = [-0.6, -0.3, 0, 0.3, 0.6];\nconst clamp = (v, most) => Math.max(-most, Math.min(most, v));\n\nexport function make(inputs, ctx) {\n  const from = [0, 0, 0], dir = [0, 0, 0], ledge = [0, 0, 0];\n  let found = false, asked = -1, yaw = 0, pitch = 0;\n  // the nearest face along a fan of rays at knee height, a ledge when its top is a step up\n  const look = () => {\n    const { position, heading, base } = ctx.character;\n    let near = inputs.reach;\n    found = false;\n    for (const turn of FAN) {\n      dir[0] = Math.sin(heading + turn); dir[2] = Math.cos(heading + turn);\n      from[0] = position[0]; from[1] = base + 0.4; from[2] = position[2];\n      const hit = ctx.world.ray(from, dir, near);\n      const top = hit && ctx.world.ground(hit.at[0] + dir[0] * 0.1, hit.at[2] + dir[2] * 0.1);\n      if (!hit || top === null || top - base < 0.3) continue;\n      near = Math.hypot(hit.at[0] - from[0], hit.at[2] - from[2]);\n      ledge[0] = hit.at[0]; ledge[1] = top; ledge[2] = hit.at[2]; found = true;\n    }\n  };\n  return (f) => {\n    if (ctx.time - asked > 0.1 && ctx.world?.ray) { asked = ctx.time; look(); }\n    let wantYaw = 0, wantPitch = 0;\n    const head = found && ctx.joint('Head');\n    if (head) {\n      const dx = ledge[0] - head[0], dz = ledge[2] - head[2], turn = Math.atan2(dx, dz) - ctx.character.heading;\n      wantYaw = clamp(Math.atan2(Math.sin(turn), Math.cos(turn)), inputs.most);\n      wantPitch = clamp(Math.atan2(ledge[1] - head[1], Math.hypot(dx, dz)), inputs.most);\n      f.marks.push({ at: ledge, kind: 'target' });\n    }\n    const ease = Math.min(1, ctx.dt * inputs.speed);\n    yaw += (wantYaw - yaw) * ease;\n    pitch += (wantPitch - pitch) * ease;\n    const { up, right } = ctx.axes;\n    ctx.turn('Neck', up, yaw * f.weight / 2);\n    ctx.turn('Head', up, yaw * f.weight / 2);\n    // (looking up turns back about the right axis)\n    ctx.turn('Head', right, pitch * f.weight);\n  };\n}\n",
+  "id": "look-at-ledge",
+  "name": "look-at-ledge"
+}

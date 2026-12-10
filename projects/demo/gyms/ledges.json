@@ -1,0 +1,5022 @@
+{
+  "generator": "ledges",
+  "settings": {
+    "from": 0.5,
+    "to": 2.2,
+    "step": 0.1,
+    "speeds": [
+      1.5,
+      3.5,
+      6
+    ],
+    "lane": 4,
+    "width": 2,
+    "depth": 8,
+    "settle": 1.5
+  },
+  "level": {
+    "boxes": [
+      {
+        "name": "ledge 0.5",
+        "x": -34,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.5,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.6",
+        "x": -30,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.6,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.7",
+        "x": -26,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.7,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.8",
+        "x": -22,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.8,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.9",
+        "x": -18,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.0",
+        "x": -14,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.1",
+        "x": -10,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.2",
+        "x": -6,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.3",
+        "x": -2,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.3,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.4",
+        "x": 2,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.4,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.5",
+        "x": 6,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.5,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.6",
+        "x": 10,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.6,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.7",
+        "x": 14,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.7,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.8",
+        "x": 18,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.8,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.9",
+        "x": 22,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.9,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.0",
+        "x": 26,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.1",
+        "x": 30,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2.1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.2",
+        "x": 34,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2.2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      }
+    ],
+    "start": [
+      -34,
+      0,
+      -4.53125
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "ledge-0.5-1.5",
+      "name": "ledge 0.5 m at 1.5 m/s",
+      "start": [
+        -34,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.5-3.5",
+      "name": "ledge 0.5 m at 3.5 m/s",
+      "start": [
+        -34,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.5-6",
+      "name": "ledge 0.5 m at 6 m/s",
+      "start": [
+        -34,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-1.5",
+      "name": "ledge 0.6 m at 1.5 m/s",
+      "start": [
+        -30,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-3.5",
+      "name": "ledge 0.6 m at 3.5 m/s",
+      "start": [
+        -30,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-6",
+      "name": "ledge 0.6 m at 6 m/s",
+      "start": [
+        -30,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-1.5",
+      "name": "ledge 0.7 m at 1.5 m/s",
+      "start": [
+        -26,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-3.5",
+      "name": "ledge 0.7 m at 3.5 m/s",
+      "start": [
+        -26,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-6",
+      "name": "ledge 0.7 m at 6 m/s",
+      "start": [
+        -26,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-1.5",
+      "name": "ledge 0.8 m at 1.5 m/s",
+      "start": [
+        -22,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-3.5",
+      "name": "ledge 0.8 m at 3.5 m/s",
+      "start": [
+        -22,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-6",
+      "name": "ledge 0.8 m at 6 m/s",
+      "start": [
+        -22,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-1.5",
+      "name": "ledge 0.9 m at 1.5 m/s",
+      "start": [
+        -18,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-3.5",
+      "name": "ledge 0.9 m at 3.5 m/s",
+      "start": [
+        -18,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-6",
+      "name": "ledge 0.9 m at 6 m/s",
+      "start": [
+        -18,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-1.5",
+      "name": "ledge 1.0 m at 1.5 m/s",
+      "start": [
+        -14,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-3.5",
+      "name": "ledge 1.0 m at 3.5 m/s",
+      "start": [
+        -14,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-6",
+      "name": "ledge 1.0 m at 6 m/s",
+      "start": [
+        -14,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-1.5",
+      "name": "ledge 1.1 m at 1.5 m/s",
+      "start": [
+        -10,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-3.5",
+      "name": "ledge 1.1 m at 3.5 m/s",
+      "start": [
+        -10,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-6",
+      "name": "ledge 1.1 m at 6 m/s",
+      "start": [
+        -10,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-1.5",
+      "name": "ledge 1.2 m at 1.5 m/s",
+      "start": [
+        -6,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-3.5",
+      "name": "ledge 1.2 m at 3.5 m/s",
+      "start": [
+        -6,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-6",
+      "name": "ledge 1.2 m at 6 m/s",
+      "start": [
+        -6,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-1.5",
+      "name": "ledge 1.3 m at 1.5 m/s",
+      "start": [
+        -2,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-3.5",
+      "name": "ledge 1.3 m at 3.5 m/s",
+      "start": [
+        -2,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-6",
+      "name": "ledge 1.3 m at 6 m/s",
+      "start": [
+        -2,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-1.5",
+      "name": "ledge 1.4 m at 1.5 m/s",
+      "start": [
+        2,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-3.5",
+      "name": "ledge 1.4 m at 3.5 m/s",
+      "start": [
+        2,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-6",
+      "name": "ledge 1.4 m at 6 m/s",
+      "start": [
+        2,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-1.5",
+      "name": "ledge 1.5 m at 1.5 m/s",
+      "start": [
+        6,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-3.5",
+      "name": "ledge 1.5 m at 3.5 m/s",
+      "start": [
+        6,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-6",
+      "name": "ledge 1.5 m at 6 m/s",
+      "start": [
+        6,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-1.5",
+      "name": "ledge 1.6 m at 1.5 m/s",
+      "start": [
+        10,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-3.5",
+      "name": "ledge 1.6 m at 3.5 m/s",
+      "start": [
+        10,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-6",
+      "name": "ledge 1.6 m at 6 m/s",
+      "start": [
+        10,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-1.5",
+      "name": "ledge 1.7 m at 1.5 m/s",
+      "start": [
+        14,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-3.5",
+      "name": "ledge 1.7 m at 3.5 m/s",
+      "start": [
+        14,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-6",
+      "name": "ledge 1.7 m at 6 m/s",
+      "start": [
+        14,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-1.5",
+      "name": "ledge 1.8 m at 1.5 m/s",
+      "start": [
+        18,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-3.5",
+      "name": "ledge 1.8 m at 3.5 m/s",
+      "start": [
+        18,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-6",
+      "name": "ledge 1.8 m at 6 m/s",
+      "start": [
+        18,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-1.5",
+      "name": "ledge 1.9 m at 1.5 m/s",
+      "start": [
+        22,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-3.5",
+      "name": "ledge 1.9 m at 3.5 m/s",
+      "start": [
+        22,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-6",
+      "name": "ledge 1.9 m at 6 m/s",
+      "start": [
+        22,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-1.5",
+      "name": "ledge 2.0 m at 1.5 m/s",
+      "start": [
+        26,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-3.5",
+      "name": "ledge 2.0 m at 3.5 m/s",
+      "start": [
+        26,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-6",
+      "name": "ledge 2.0 m at 6 m/s",
+      "start": [
+        26,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-1.5",
+      "name": "ledge 2.1 m at 1.5 m/s",
+      "start": [
+        30,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-3.5",
+      "name": "ledge 2.1 m at 3.5 m/s",
+      "start": [
+        30,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-6",
+      "name": "ledge 2.1 m at 6 m/s",
+      "start": [
+        30,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-1.5",
+      "name": "ledge 2.2 m at 1.5 m/s",
+      "start": [
+        34,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-3.5",
+      "name": "ledge 2.2 m at 3.5 m/s",
+      "start": [
+        34,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-6",
+      "name": "ledge 2.2 m at 6 m/s",
+      "start": [
+        34,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "snap": 4,
+    "accel": 12,
+    "hesitation": 0.8,
+    "skate": 0.25
+  },
+  "results": {
+    "pipeline:first-cut": {
+      "at": "2026-11-23T20:38:08.932Z",
+      "runtime": "pipeline:first-cut",
+      "scenarios": {
+        "ledge-0.5-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 5.8x at frame 121: LeftElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.3 m/s^2 at frame 122 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 3,
+            "accel": 28.3,
+            "kept": 1,
+            "skate": 0.057,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.5-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 4x at frame 155: Head, null -> null)",
+            "acceleration 30.4 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 1.88"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 1,
+            "accel": 30.4,
+            "kept": 0.54,
+            "skate": 0.098,
+            "floating": 0,
+            "stride": null,
+            "moves": 2,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.5-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 29.8 m/s^2 at frame 144 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.93 m/s fell to 2.3",
+            "floating 0.17 s at frame 114 (null): the hips fall at -3.5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 123 (null): the hips fall at 0.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 29.8,
+            "kept": 0.59,
+            "skate": 0.152,
+            "floating": 0.54,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.6-1.5": {
+          "passed": false,
+          "problems": [
+            "5 pose snaps (worst 6.4x at frame 90: RightWrist, mantle pipeline -> mantle pipeline)",
+            "acceleration 17.7 m/s^2 at frame 89 (mantle pipeline)",
+            "floating 0.2 s at frame 108 (null): the hips fall at -0.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 5,
+            "accel": 17.7,
+            "kept": 0.86,
+            "skate": 0.057,
+            "floating": 0.2,
+            "stride": null,
+            "moves": 3,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.6-3.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 5.1x at frame 120: LeftElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 12.6 m/s^2 at frame 127 (null)"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 3,
+            "accel": 12.6,
+            "kept": 0.83,
+            "skate": 0.106,
+            "floating": 0,
+            "stride": null,
+            "moves": 2,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.6-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.7-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.7-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.7-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.8-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.6 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.8-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.8-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.9-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 5.5 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-0.9-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52",
+            "floating 0.17 s at frame 119 (mantle pipeline): the hips fall at 4.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0.17,
+            "stride": null,
+            "moves": 3,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-0.9-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-1.0-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.0-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.0-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.1-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 2.1 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.1-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 4.6 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.1-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.2-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.2-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 4.2 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.2-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.3-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.3-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 3.7 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.3-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 4.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.4-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.4-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 3.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.4-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.5-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.17 s at frame 113 (mantle pipeline): the hips fall at -6.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.17,
+            "stride": null,
+            "moves": 3,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.5-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2.8 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.5-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 2.7 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.6-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.2 s at frame 113 (mantle pipeline): the hips fall at -24.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.2,
+            "stride": null,
+            "moves": 3,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.6-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2.4 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.6-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 1.6 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.7-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.7-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.7-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 0.5 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.8-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.8-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 1.5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.8-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at -0.6 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.9-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-1.9-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 1.1 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-1.9-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at -1.7 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-2.0-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.0-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 4.9x at frame 125: RightKnee, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.7 m/s^2 at frame 118 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 2.72 m/s fell to 0.01",
+            "floating 0.17 s at frame 104 (null): the hips fall at -0.8 m/s^2, not gravity's",
+            "floating 0.4 s at frame 124 (mantle pipeline): the hips fall at -20.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 1,
+            "accel": 28.7,
+            "kept": 0,
+            "skate": 0.149,
+            "floating": 0.57,
+            "stride": null,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.0-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.1-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.1-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 5.2x at frame 125: RightKnee, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.7 m/s^2 at frame 118 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 2.72 m/s fell to 0.01",
+            "floating 0.17 s at frame 104 (null): the hips fall at -0.8 m/s^2, not gravity's",
+            "floating 0.2 s at frame 124 (mantle pipeline): the hips fall at -85.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 1,
+            "accel": 28.7,
+            "kept": 0,
+            "skate": 0.149,
+            "floating": 0.37,
+            "stride": null,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.1-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 21.6 m/s^2 at frame 141 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.55 m/s fell to 0.12",
+            "floating 0.17 s at frame 145 (mantle pipeline): the hips fall at -71.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 0,
+            "accel": 21.6,
+            "kept": 0.03,
+            "skate": 0.137,
+            "floating": 0.17,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.2-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.2-3.5": {
+          "passed": false,
+          "problems": [
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 8.7,
+            "kept": 1,
+            "skate": 0.106,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.2-6": {
+          "passed": false,
+          "problems": [
+            "floating 0.17 s at frame 106 (null): the hips fall at -2.1 m/s^2, not gravity's",
+            "floating 0.23 s at frame 115 (null): the hips fall at 0.2 m/s^2, not gravity's",
+            "floating 0.27 s at frame 143 (stop pipeline): the hips fall at 2.1 m/s^2, not gravity's",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 0,
+            "accel": 9.8,
+            "kept": 1,
+            "skate": 0.137,
+            "floating": 0.67,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0,
+            "top": 0
+          }
+        }
+      }
+    },
+    "character:runner": {
+      "at": "2026-11-23T20:38:18.632Z",
+      "runtime": "character:runner",
+      "scenarios": {
+        "ledge-0.5-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 5.8x at frame 121: LeftElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.3 m/s^2 at frame 122 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 3,
+            "accel": 28.3,
+            "kept": 1,
+            "skate": 0.057,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.5-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 4x at frame 155: Head, null -> null)",
+            "acceleration 30.4 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 1.88"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 1,
+            "accel": 30.4,
+            "kept": 0.54,
+            "skate": 0.098,
+            "floating": 0,
+            "stride": null,
+            "moves": 2,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.5-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 29.8 m/s^2 at frame 144 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.93 m/s fell to 2.3",
+            "floating 0.17 s at frame 114 (null): the hips fall at -3.5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 123 (null): the hips fall at 0.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 29.8,
+            "kept": 0.59,
+            "skate": 0.152,
+            "floating": 0.54,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.6-1.5": {
+          "passed": false,
+          "problems": [
+            "5 pose snaps (worst 6.4x at frame 90: RightWrist, mantle pipeline -> mantle pipeline)",
+            "acceleration 17.7 m/s^2 at frame 89 (mantle pipeline)",
+            "floating 0.2 s at frame 108 (null): the hips fall at -0.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 5,
+            "accel": 17.7,
+            "kept": 0.86,
+            "skate": 0.057,
+            "floating": 0.2,
+            "stride": null,
+            "moves": 3,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.6-3.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 5.1x at frame 120: LeftElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 12.6 m/s^2 at frame 127 (null)"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 3,
+            "accel": 12.6,
+            "kept": 0.83,
+            "skate": 0.106,
+            "floating": 0,
+            "stride": null,
+            "moves": 2,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.6-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.7-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.7-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.7-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.8-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.6 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.8-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.8-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.9-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 5.5 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-0.9-3.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 5.8x at frame 113: Chest3, mantle pipeline -> mantle pipeline)",
+            "acceleration 14.6 m/s^2 at frame 115 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.51 m/s fell to 2.52",
+            "floating 0.17 s at frame 119 (mantle pipeline): the hips fall at 4.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 4,
+            "accel": 14.6,
+            "kept": 0.72,
+            "skate": 0.151,
+            "floating": 0.17,
+            "stride": null,
+            "moves": 3,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-0.9-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-1.0-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.0-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.0-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.1-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 2.1 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.1-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 4.6 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.1-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.2-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.2-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 4.2 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.2-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.2,
+            "top": 1.2
+          }
+        },
+        "ledge-1.3-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.3-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 3.7 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.3-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 4.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.3,
+            "top": 1.3
+          }
+        },
+        "ledge-1.4-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.4-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 3.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.4-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.4,
+            "top": 1.4
+          }
+        },
+        "ledge-1.5-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.17 s at frame 113 (mantle pipeline): the hips fall at -6.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.17,
+            "stride": null,
+            "moves": 3,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.5-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2.8 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.5-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 2.7 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.5,
+            "top": 1.5
+          }
+        },
+        "ledge-1.6-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.2 s at frame 113 (mantle pipeline): the hips fall at -24.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.2,
+            "stride": null,
+            "moves": 3,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.6-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2.4 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.6-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 1.6 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.6,
+            "top": 1.6
+          }
+        },
+        "ledge-1.7-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.7-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 2 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.7-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at 0.5 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.7,
+            "top": 1.7
+          }
+        },
+        "ledge-1.8-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.8-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 1.5 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.8-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at -0.6 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.8,
+            "top": 1.8
+          }
+        },
+        "ledge-1.9-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-1.9-3.5": {
+          "passed": false,
+          "problems": [
+            "acceleration 19.9 m/s^2 at frame 88 (mantle pipeline)",
+            "floating 0.23 s at frame 87 (mantle pipeline): the hips fall at -12.3 m/s^2, not gravity's",
+            "floating 0.37 s at frame 97 (mantle pipeline): the hips fall at 1.1 m/s^2, not gravity's",
+            "floating 0.37 s at frame 139 (null): the hips fall at 2.9 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 0,
+            "accel": 19.9,
+            "kept": 0.87,
+            "skate": 0.198,
+            "floating": 0.97,
+            "stride": null,
+            "moves": 3,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-1.9-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)",
+            "floating 0.3 s at frame 126 (mantle pipeline): the hips fall at -1.7 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0.3,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 1.9,
+            "top": 1.9
+          }
+        },
+        "ledge-2.0-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.0-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 4.9x at frame 125: RightKnee, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.7 m/s^2 at frame 118 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 2.72 m/s fell to 0.01",
+            "floating 0.17 s at frame 104 (null): the hips fall at -0.8 m/s^2, not gravity's",
+            "floating 0.4 s at frame 124 (mantle pipeline): the hips fall at -20.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 1,
+            "accel": 28.7,
+            "kept": 0,
+            "skate": 0.149,
+            "floating": 0.57,
+            "stride": null,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.0-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 22.3 m/s^2 at frame 124 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 1,
+            "snaps": 0,
+            "accel": 22.3,
+            "kept": 0.82,
+            "skate": 0.137,
+            "floating": 0,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 2,
+            "top": 2
+          }
+        },
+        "ledge-2.1-1.5": {
+          "passed": false,
+          "problems": [
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.23",
+            "floating 0.53 s at frame 111 (mantle pipeline): the hips fall at -8.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 9.3,
+            "kept": 0.15,
+            "skate": 0.066,
+            "floating": 0.53,
+            "stride": null,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.1-3.5": {
+          "passed": false,
+          "problems": [
+            "1 pose snaps (worst 5.2x at frame 125: RightKnee, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.7 m/s^2 at frame 118 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 2.72 m/s fell to 0.01",
+            "floating 0.17 s at frame 104 (null): the hips fall at -0.8 m/s^2, not gravity's",
+            "floating 0.2 s at frame 124 (mantle pipeline): the hips fall at -85.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 1,
+            "accel": 28.7,
+            "kept": 0,
+            "skate": 0.149,
+            "floating": 0.37,
+            "stride": null,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.1-6": {
+          "passed": false,
+          "problems": [
+            "acceleration 21.6 m/s^2 at frame 141 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 3.55 m/s fell to 0.12",
+            "floating 0.17 s at frame 145 (mantle pipeline): the hips fall at -71.3 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 0,
+            "accel": 21.6,
+            "kept": 0.03,
+            "skate": 0.137,
+            "floating": 0.17,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 2.1,
+            "top": 2.1
+          }
+        },
+        "ledge-2.2-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.2-3.5": {
+          "passed": false,
+          "problems": [
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 0,
+            "accel": 8.7,
+            "kept": 1,
+            "skate": 0.106,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.2-6": {
+          "passed": false,
+          "problems": [
+            "floating 0.17 s at frame 106 (null): the hips fall at -2.1 m/s^2, not gravity's",
+            "floating 0.23 s at frame 115 (null): the hips fall at 0.2 m/s^2, not gravity's",
+            "floating 0.27 s at frame 143 (stop pipeline): the hips fall at 2.1 m/s^2, not gravity's",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 0,
+            "accel": 9.8,
+            "kept": 1,
+            "skate": 0.137,
+            "floating": 0.67,
+            "stride": 1.48,
+            "moves": 2,
+            "base": 0,
+            "top": 0
+          }
+        }
+      }
+    },
+    "character:cautious": {
+      "at": "2026-11-23T20:38:49.767Z",
+      "runtime": "character:cautious",
+      "scenarios": {
+        "ledge-0.5-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 5.8x at frame 121: LeftElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 28.3 m/s^2 at frame 122 (mantle pipeline)"
+          ],
+          "metrics": {
+            "problems": 2,
+            "snaps": 3,
+            "accel": 28.3,
+            "kept": 1,
+            "skate": 0.057,
+            "floating": 0,
+            "stride": null,
+            "moves": 3,
+            "base": 0.5,
+            "top": 0.5
+          }
+        },
+        "ledge-0.6-1.5": {
+          "passed": false,
+          "problems": [
+            "5 pose snaps (worst 6.4x at frame 90: RightWrist, mantle pipeline -> mantle pipeline)",
+            "acceleration 17.7 m/s^2 at frame 89 (mantle pipeline)",
+            "floating 0.2 s at frame 108 (null): the hips fall at -0.2 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 5,
+            "accel": 17.7,
+            "kept": 0.86,
+            "skate": 0.057,
+            "floating": 0.2,
+            "stride": null,
+            "moves": 3,
+            "base": 0.6,
+            "top": 0.6
+          }
+        },
+        "ledge-0.7-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.7,
+            "top": 0.7
+          }
+        },
+        "ledge-0.8-1.5": {
+          "passed": false,
+          "problems": [
+            "4 pose snaps (worst 8.2x at frame 140: RightCollar, null -> null)",
+            "acceleration 17.6 m/s^2 at frame 107 (mantle pipeline)",
+            "floating 0.3 s at frame 87 (mantle pipeline): the hips fall at 0.9 m/s^2, not gravity's",
+            "floating 0.27 s at frame 105 (mantle pipeline): the hips fall at 5.6 m/s^2, not gravity's",
+            "floating 0.27 s at frame 122 (null): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 5,
+            "snaps": 4,
+            "accel": 17.6,
+            "kept": 0.95,
+            "skate": 0.09,
+            "floating": 0.84,
+            "stride": null,
+            "moves": 3,
+            "base": 0.8,
+            "top": 0.8
+          }
+        },
+        "ledge-0.9-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 5.5 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 0.9,
+            "top": 0.9
+          }
+        },
+        "ledge-1.0-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 3.8 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1,
+            "top": 1
+          }
+        },
+        "ledge-1.1-1.5": {
+          "passed": false,
+          "problems": [
+            "2 pose snaps (worst 4.9x at frame 116: RightElbow, mantle pipeline -> mantle pipeline)",
+            "acceleration 15.8 m/s^2 at frame 116 (mantle pipeline)",
+            "hesitation entering mantle pipeline: 1.5 m/s fell to 0.58",
+            "floating 0.43 s at frame 113 (mantle pipeline): the hips fall at 2.1 m/s^2, not gravity's"
+          ],
+          "metrics": {
+            "problems": 4,
+            "snaps": 2,
+            "accel": 15.8,
+            "kept": 0.38,
+            "skate": 0.09,
+            "floating": 0.43,
+            "stride": null,
+            "moves": 3,
+            "base": 1.1,
+            "top": 1.1
+          }
+        },
+        "ledge-1.2-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.15 to 1.25"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.3-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.25 to 1.35"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.4-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.35 to 1.45"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.5-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.45 to 1.55"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.6-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.55 to 1.65"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.7-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.65 to 1.75"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.8-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.75 to 1.85"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-1.9-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.85 to 1.95"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.0-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 1.95 to 2.05"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.1-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.05 to 2.15"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        },
+        "ledge-2.2-1.5": {
+          "passed": false,
+          "problems": [
+            "3 pose snaps (worst 15.4x at frame 93: RightKnee, null -> null)",
+            "onto|climb|mantle 0 of 1",
+            "base 0.00 not in 2.15 to 2.25"
+          ],
+          "metrics": {
+            "problems": 3,
+            "snaps": 3,
+            "accel": 5.8,
+            "kept": 1,
+            "skate": 0.033,
+            "floating": 0,
+            "stride": null,
+            "moves": 1,
+            "base": 0,
+            "top": 0
+          }
+        }
+      }
+    }
+  },
+  "id": "ledges",
+  "name": "ledges"
+}

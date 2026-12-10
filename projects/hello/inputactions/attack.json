@@ -1,0 +1,10 @@
+{
+  "id": "attack",
+  "label": "Attack",
+  "short": "Attack",
+  "type": "button",
+  "group": "Combat",
+  "icon": "hand-fist",
+  "describe": "A punch: a jab, then a cross if pressed again",
+  "offered": true
+}

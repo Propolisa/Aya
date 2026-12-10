@@ -1,0 +1,35 @@
+{
+  "id": "keyboard",
+  "link": {
+    "library": "presets",
+    "id": "keyboard-mouse"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "aim",
+            "action": "aim",
+            "controls": [
+              "mouse/right",
+              "keyboard/KeyF"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "fire",
+            "action": "fire",
+            "controls": [
+              "mouse/left",
+              "keyboard/KeyR"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "action": "none",
+  "situation": "water",
+  "height": [
+    0.3,
+    1.25
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "hold": false,
+  "commit": "start",
+  "layers": []
+}

@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- A test clip for the Mocap workspace (scripts/mocap/clip.mjs records it): a realistic person (?model=, Sophie by
+     default, or Adam; Mixamo rigs) facing the camera, arms
+     down, then waving her right hand, then holding an OK sign: thumb and index tips touching, the other fingers up.
+     fist-ok: both hands up beside the shoulders, palms to the camera, first in fists, then in OK signs.
+     march: in full view, knees lifting in turn as she steps to her right and back.
+     contacts: a right hand on the chest, a clap, a right hand on the cheek, fists, OK signs, then the left hand on the
+     chest with the right on the cheek; window.measure() gives the pose's contacts and finger closure.
+     gestures: both hands over the eyes, a hand over the mouth, a finger on the lips, a hand to the ear, a salute, palms
+     together, hands on the hips, each hand on a target (window.targets, set by clip.mjs from aya's contacts.js) on her skin;
+     window.joints() gives her joints by name.
+     ?camera=azimuth,height,distance (degrees round her from her front toward her right, m, m): a level camera there
+     instead, aimed at her at its height; window.view() gives it as aya's rig does (mocap/triangulate.js), in the
+     scene's axes with z turned round (right-handed, y up). -->
+<meta charset="utf-8">
+<title>Mocap test clip</title>
+<style>html, body { margin: 0; background: #d8d8d4; } canvas { display: block; width: 1280px; height: 720px; }</style>
+<canvas id="view" width="1280" height="720"></canvas>
+<script src="/node_modules/babylonjs/babylon.js"></script>
+<script src="/node_modules/babylonjs-loaders/babylonjs.loaders.min.js"></script>
+<script>
+const engine = new BABYLON.Engine(document.getElementById('view'), true, { preserveDrawingBuffer: true }), scene = new BABYLON.Scene(engine);
+scene.clearColor = BABYLON.Color4.FromHexString('#d8d8d4ff');
+new BABYLON.HemisphericLight('sky', new BABYLON.Vector3(0, 1, 0.3), scene).intensity = 0.9;
+const sun = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(-0.3, -0.6, -1), scene); sun.intensity = 1.2;
+const V = (x, y, z) => new BABYLON.Vector3(x, y, z), Q = BABYLON.Quaternion;
+let nodes = {}, rest = new Map(), F, R, U = V(0, 1, 0);
+
+const node = (name) => nodes[name];
+const world = (n) => { if (n.parent) world(n.parent); n.computeWorldMatrix(true); return n; };
+const dirOf = (a, b) => world(node(b)).absolutePosition.subtract(world(node(a)).absolutePosition).normalize();
+// (world directions into a node's parent's space, where its own turn acts: the glTF root mirrors z, so turns are found
+// there, each checked against Babylon's own quaternion maths rather than assumed)
+const toParent = (n, v) => BABYLON.Vector3.TransformNormal(v, world(n.parent).getWorldMatrix().clone().invert()).normalize();
+const near = (a, b) => BABYLON.Vector3.Distance(a.normalize(), b.normalize()) < 1e-3;
+function fromTo(a, b) {
+  const axis = BABYLON.Vector3.Cross(a, b), angle = Math.acos(Math.min(1, Math.max(-1, BABYLON.Vector3.Dot(a.normalize(), b.normalize()))));
+  if (axis.length() < 1e-9) return Q.Identity();
+  const q = Q.RotationAxis(axis.normalize(), angle);
+  return near(a.applyRotationQuaternion(q), b) ? q : Q.RotationAxis(axis.normalize(), -angle);
+}
+// a node turned so what points `now` in its parent's space points `want`
+function turnToward(n, now, want) {
+  const delta = fromTo(now, want), was = n.rotationQuaternion, v = now.applyRotationQuaternion(Q.Inverse(was));
+  n.rotationQuaternion = [delta.multiply(was), was.multiply(delta)].find((q) => near(v.applyRotationQuaternion(q), want)) ?? delta.multiply(was);
+}
+const offsetOf = (a, b) => node(b).position.applyRotationQuaternion(node(a).rotationQuaternion);
+function aim(a, b, want) { turnToward(node(a), offsetOf(a, b), toParent(node(a), want)); }
+// a hand turned so its fingers point `along` and its knuckles run from the index's to the little finger's `across`
+function orient(side, along, across) {
+  const hand = `${side}Hand`, n = node(hand);
+  aim(hand, `${side}HandMiddle1`, along);
+  const ax = offsetOf(hand, `${side}HandMiddle1`).normalize(), flat = (v) => v.subtract(ax.scale(BABYLON.Vector3.Dot(v, ax)));
+  turnToward(n, flat(offsetOf(hand, `${side}HandPinky1`).subtract(offsetOf(hand, `${side}HandIndex1`))), flat(toParent(n, across)));
+}
+const finger = (side, name, dirs) => dirs.forEach((d, k) => aim(`${side}Hand${name}${k + 1}`, `${side}Hand${name}${k + 2}`, d));
+const lerp = (a, b, t) => a.scale(1 - t).add(b.scale(t));
+const smooth = (t) => { const s = Math.min(1, Math.max(0, t)); return s * s * (3 - 2 * s); };
+
+// the pose at t s: each a set of world directions, the phases eased into each other
+const CLIP = new URLSearchParams(location.search).get('clip') ?? 'wave-ok';
+function poseAt(t) {
+  for (const [n, q] of rest) n.rotationQuaternion = q.clone();
+  if (CLIP === 'clap') return clapAt(t);
+  if (CLIP === 'march') return marchAt(t);
+  if (CLIP === 'fist-ok') return fistOkAt(t);
+  if (CLIP === 'contacts') return holdsAt(t, CONTACTS, contactPose);
+  if (CLIP === 'gestures') return holdsAt(t, GESTURES, gesturePose);
+  const L = R.scale(-1), wave = 0.5 * Math.sin(2 * Math.PI * 1.6 * (t - 1));
+  const down = { upper: U.scale(-1).add(R.scale(0.18)), fore: U.scale(-1).add(F.scale(0.15)), along: U.scale(-1), across: F.scale(-1) };
+  const waving = { upper: R.scale(0.8).add(U.scale(0.3)), fore: U.scale(Math.cos(wave)).add(R.scale(Math.sin(wave))), along: U.scale(Math.cos(wave)).add(R.scale(Math.sin(wave))), across: R.scale(Math.cos(wave)).subtract(U.scale(Math.sin(wave))) };
+  const ok = { upper: R.scale(0.7).add(U.scale(-0.55)).add(F.scale(0.2)), fore: U.scale(0.9).add(F.scale(0.25)).add(R.scale(0.15)), along: U, across: R.scale(0.35).add(F.scale(-0.95)) };
+  const w1 = smooth((t - 1) / 0.5) * (1 - smooth((t - 3.4) / 0.5)), w2 = smooth((t - 3.4) / 0.5), arm = {};
+  for (const k of Object.keys(down)) arm[k] = lerp(lerp(down[k], waving[k], w1), ok[k], w2).normalize();
+  for (const side of ['Left', 'Right']) {
+    const out = side === 'Right' ? R : L, a = side === 'Right' ? arm : { upper: U.scale(-1).add(L.scale(0.18)), fore: U.scale(-1).add(F.scale(0.15)), along: U.scale(-1), across: F.scale(-1) };
+    aim(`${side}Arm`, `${side}ForeArm`, a.upper); aim(`${side}ForeArm`, `${side}Hand`, a.fore); orient(side, a.along, a.across);
+    const along = a.along, palm = side === 'Right' ? BABYLON.Vector3.Cross(a.across, a.along).normalize() : F;
+    const straight = (spread) => [0, 1, 2].map(() => along.add(out.scale(spread)).normalize());
+    const relaxed = (spread) => [0.15, 0.3, 0.35].map((c) => along.add(palm.scale(c)).add(out.scale(spread)).normalize());
+    const open = side === 'Right' && w1 > 0.5;
+    const okSign = side === 'Right' && w2 > 0.5;
+    finger(side, 'Middle', open || okSign ? straight(0) : relaxed(0));
+    finger(side, 'Ring', open || okSign ? straight(0.12) : relaxed(0.08));
+    finger(side, 'Pinky', open || okSign ? straight(0.25) : relaxed(0.15));
+    finger(side, 'Index', okSign ? [along.add(palm.scale(0.9)), palm.add(along.scale(-0.6)).add(out.scale(-0.25)), along.scale(-1).add(out.scale(-0.4)).add(palm.scale(-0.2))] : open ? straight(-0.1) : relaxed(-0.08));
+    finger(side, 'Thumb', okSign ? [out.scale(-0.7).add(palm.scale(0.7)).add(along.scale(0.1)), along.scale(0.7).add(palm.scale(0.6)), along.add(out.scale(0.35)).add(palm.scale(-0.1))] : [out.scale(-0.6).add(along.scale(0.4)).add(palm.scale(0.3)), out.scale(-0.3).add(along.scale(0.8)), along]);
+  }
+  scene.render();
+}
+
+// the march clip: in full view, the knees lifting in turn (0.8 a second each) as she steps 0.5 m to her right and back
+// over 6 s, the arms swinging against the legs
+let placedAt = null;
+function marchAt(t) {
+  const phase = 2 * Math.PI * 0.8 * t, L = R.scale(-1);
+  for (const side of ['Right', 'Left']) {
+    const k = Math.max(0, Math.sin(phase + (side === 'Right' ? 0 : Math.PI))), out = side === 'Right' ? R : L, swing = Math.sin(phase + (side === 'Right' ? Math.PI : 0));
+    aim(`${side}UpLeg`, `${side}Leg`, U.scale(-1).add(F.scale(3 * k)).add(out.scale(0.05)).normalize());
+    aim(`${side}Leg`, `${side}Foot`, U.scale(-1).add(F.scale(-0.2 * k)).normalize());
+    aim(`${side}Arm`, `${side}ForeArm`, U.scale(-1).add(out.scale(0.15)).add(F.scale(0.35 * swing)).normalize());
+    aim(`${side}ForeArm`, `${side}Hand`, U.scale(-1).add(F.scale(0.3 + 0.3 * swing)).normalize());
+  }
+  const root = scene.getMeshByName('__root__'); placedAt ??= root.position.clone();
+  root.position = placedAt.add(R.scale(0.5 * (1 - Math.cos(2 * Math.PI * t / 6)) / 2));
+  scene.render();
+}
+
+// the clap clip: arms down, then palms together before the chest, then the right hand flat on the chest
+function clapAt(t) {
+  const L = R.scale(-1), w1 = smooth((t - 0.8) / 0.5) * (1 - smooth((t - 2.4) / 0.5)), w2 = smooth((t - 2.4) / 0.5);
+  for (const side of ['Left', 'Right']) {
+    const out = side === 'Right' ? R : L, down = { upper: U.scale(-1).add(out.scale(0.18)), fore: U.scale(-1).add(F.scale(0.15)), along: U.scale(-1), across: F.scale(-1) };
+    const clap = { upper: U.scale(-0.75).add(F.scale(0.5)).add(out.scale(0.3)), fore: F.scale(0.5).add(out.scale(-0.8)).add(U.scale(0.3)), along: U.scale(0.7).add(F.scale(0.6)).add(out.scale(-0.25)), across: U.scale(-0.6).add(F.scale(0.7)) };
+    const chest = side === 'Right' ? { upper: U.scale(-0.85).add(F.scale(0.35)).add(R.scale(0.3)), fore: L.scale(0.85).add(U.scale(0.5)).add(F.scale(0.2)), along: L.scale(0.85).add(U.scale(0.5)), across: U.scale(-1) } : down;
+    const a = {}; for (const k of Object.keys(down)) a[k] = lerp(lerp(down[k], clap[k], w1), chest[k], w2).normalize();
+    aim(`${side}Arm`, `${side}ForeArm`, a.upper); aim(`${side}ForeArm`, `${side}Hand`, a.fore); orient(side, a.along, a.across);
+    for (const [name, spread] of [['Index', -0.05], ['Middle', 0], ['Ring', 0.05], ['Pinky', 0.1]]) finger(side, name, [0, 1, 2].map(() => a.along.add(out.scale(spread)).normalize()));
+    finger(side, 'Thumb', [out.scale(-0.5).add(a.along.scale(0.6)), a.along, a.along]);
+  }
+  scene.render();
+}
+
+// the fist-ok clip: arms down, then both hands up beside the shoulders, palms to the camera, in fists, then in OK signs
+function fistOkAt(t) {
+  const L = R.scale(-1), up = smooth((t - 0.6) / 0.6), ok = smooth((t - 3.2) / 0.4);
+  for (const side of ['Left', 'Right']) {
+    const out = side === 'Right' ? R : L, down = { upper: U.scale(-1).add(out.scale(0.18)), fore: U.scale(-1).add(F.scale(0.15)), along: U.scale(-1), across: F.scale(-1) };
+    const raised = { upper: U.scale(-0.55).add(out.scale(0.8)).add(F.scale(0.15)), fore: U.add(F.scale(0.15)), along: U, across: out };
+    const a = {}; for (const k of Object.keys(down)) a[k] = lerp(down[k], raised[k], up).normalize();
+    aim(`${side}Arm`, `${side}ForeArm`, a.upper); aim(`${side}ForeArm`, `${side}Hand`, a.fore); orient(side, a.along, a.across);
+    // (the palm faces the camera, F; a finger curls toward it)
+    const along = a.along, palm = F, fist = [palm.add(along.scale(0.4)), along.scale(-1).add(palm.scale(0.5)), palm.scale(-1).add(along.scale(-0.6))];
+    if (ok < 0.5) {
+      for (const name of ['Index', 'Middle', 'Ring', 'Pinky']) finger(side, name, fist.map((d) => d.normalize()));
+      finger(side, 'Thumb', [out.scale(-0.6).add(palm.scale(0.6)), out.scale(-1).add(palm.scale(0.5)).add(along.scale(0.2)), out.scale(-1).add(along.scale(-0.2))]);
+    } else {
+      for (const [name, spread] of [['Middle', 0], ['Ring', 0.12], ['Pinky', 0.25]]) finger(side, name, [0, 1, 2].map(() => along.add(out.scale(spread)).normalize()));
+      finger(side, 'Index', [along.add(palm.scale(0.9)), palm.add(along.scale(-0.6)).add(out.scale(-0.25)), along.scale(-1).add(out.scale(-0.4)).add(palm.scale(-0.2))]);
+      finger(side, 'Thumb', [out.scale(-0.7).add(palm.scale(0.7)).add(along.scale(0.1)), along.scale(0.7).add(palm.scale(0.6)), along.add(out.scale(0.35)).add(palm.scale(-0.1))]);
+    }
+  }
+  scene.render();
+}
+
+// the contacts clip: poses held CONTACTS.hold s each, eased into each other over CONTACTS.ease s; hands placed by a
+// two-bone reach so a palm lies on the body where a pose says, the pose's number shown in a block at the bottom left
+const CONTACTS = { hold: 2.2, ease: 0.5, poses: ['rest', 'chest', 'clap', 'face', 'fist', 'ok', 'both'] };
+const at = (name) => world(node(name)).absolutePosition.clone();
+const handLength = (side) => BABYLON.Vector3.Distance(at(`${side}Hand`), at(`${side}HandMiddle1`));
+const palmOut = (side, along, across) => (side === 'Right' ? BABYLON.Vector3.Cross(across, along) : BABYLON.Vector3.Cross(along, across)).normalize();
+// the first point of Michelle's skin a ray from `from` toward `to` meets, else `to`
+function surface(from, to) {
+  const hit = scene.pickWithRay(new BABYLON.Ray(from, to.subtract(from).normalize(), 2), (m) => m.isVisible);
+  return hit?.hit ? hit.pickedPoint : to;
+}
+// an arm's upper and fore directions putting its palm's middle at `palm` (on the skin), the elbow toward `pole`
+function reach(side, palm, along, across, pole) {
+  const out = palmOut(side, along, across), wrist = palm.subtract(out.scale(0.015)).subtract(along.scale(handLength(side) / 2));
+  const s = at(`${side}Arm`), a = BABYLON.Vector3.Distance(s, at(`${side}ForeArm`)), b = BABYLON.Vector3.Distance(at(`${side}ForeArm`), at(`${side}Hand`));
+  const toWrist = wrist.subtract(s), d = Math.min(toWrist.length(), (a + b) * 0.999), u = toWrist.normalize();
+  const bend = pole.subtract(u.scale(BABYLON.Vector3.Dot(pole, u))).normalize(), cos = (a * a + d * d - b * b) / (2 * a * d);
+  const elbow = s.add(u.scale(a * cos)).add(bend.scale(a * Math.sqrt(Math.max(0, 1 - cos * cos))));
+  return { upper: elbow.subtract(s).normalize(), fore: wrist.subtract(elbow).normalize(), along, across };
+}
+// each finger's world directions for a hand way and a shape
+function fingersOf(side, { along, across }, shape) {
+  const out = side === 'Right' ? R : R.scale(-1), palm = palmOut(side, along, across), n = (v) => v.normalize();
+  const straight = (spread) => [0, 1, 2].map(() => n(along.add(out.scale(spread))));
+  const fist = [palm.add(along.scale(0.4)), along.scale(-1).add(palm.scale(0.5)), palm.scale(-1).add(along.scale(-0.6))].map(n);
+  const ok = { Index: [along.add(palm.scale(0.9)), palm.add(along.scale(-0.6)).add(out.scale(-0.25)), along.scale(-1).add(out.scale(-0.4)).add(palm.scale(-0.2))].map(n),
+    Thumb: [out.scale(-0.7).add(palm.scale(0.7)).add(along.scale(0.1)), along.scale(0.7).add(palm.scale(0.6)), along.add(out.scale(0.35)).add(palm.scale(-0.1))].map(n) };
+  const flat = { Index: straight(-0.05), Middle: straight(0), Ring: straight(0.05), Pinky: straight(0.1), Thumb: [n(out.scale(-0.5).add(along.scale(0.6))), along, along] };
+  if (shape === 'fist') return { Index: fist, Middle: fist, Ring: fist, Pinky: fist, Thumb: [out.scale(-0.6).add(palm.scale(0.6)), out.scale(-1).add(palm.scale(0.5)).add(along.scale(0.2)), out.scale(-1).add(along.scale(-0.2))].map(n) };
+  if (shape === 'ok') return { ...flat, Middle: straight(0), Ring: straight(0.12), Pinky: straight(0.25), ...ok };
+  if (shape === 'point') return { Index: straight(0), Middle: fist, Ring: fist, Pinky: fist, Thumb: [out.scale(-0.6).add(palm.scale(0.6)), out.scale(-1).add(palm.scale(0.5)).add(along.scale(0.2)), out.scale(-1).add(along.scale(-0.2))].map(n) };
+  return flat;
+}
+// a pose's arm and fingers on a side, each a world direction
+function contactPose(name, side) {
+  const out = side === 'Right' ? R : R.scale(-1), L = R.scale(-1);
+  const down = { upper: U.scale(-1).add(out.scale(0.18)).normalize(), fore: U.scale(-1).add(F.scale(0.15)).normalize(), along: U.scale(-1), across: F.scale(-1) };
+  const raised = { upper: U.scale(-0.55).add(out.scale(0.8)).add(F.scale(0.15)).normalize(), fore: U.add(F.scale(0.15)).normalize(), along: U, across: out };
+  const chestAt = (h) => surface(at('Spine2').add(F).add(U.scale(h)), at('Spine2').add(U.scale(h)));
+  const onChest = () => reach(side, chestAt(-0.04), out.scale(-0.85).add(U.scale(0.5)).normalize(), U.scale(-1), U.scale(-1).add(out.scale(0.6)).add(F.scale(-0.2)));
+  const cheek = at('Head').add(U.scale(0.07)).add(F.scale(0.06)), onFace = () => reach(side, surface(cheek.add(out), cheek), U.add(F.scale(0.15)).normalize(), F.scale(side === 'Right' ? 1 : -1), U.scale(-1).add(F.scale(0.4)).add(out.scale(0.5)));
+  const clap = chestAt(-0.08).add(F.scale(0.22)), together = () => reach(side, clap, U.scale(0.7).add(F.scale(0.6)).normalize(), U.scale(-0.6).add(F.scale(0.7)).normalize(), U.scale(-1).add(out.scale(0.5)));
+  const arm = { rest: () => down, chest: () => (side === 'Right' ? onChest() : down), clap: together, face: () => (side === 'Right' ? onFace() : down), fist: () => raised, ok: () => raised, both: () => (side === 'Right' ? onFace() : onChest()) }[name]();
+  return { ...arm, fingers: fingersOf(side, arm, { fist: 'fist', ok: 'ok' }[name] ?? 'flat') };
+}
+function setPose(a, b, k, poseOf) {
+  for (const side of ['Left', 'Right']) {
+    const p = poseOf(a, side), q = poseOf(b, side), mix = (u, v) => lerp(u, v, k).normalize();
+    aim(`${side}Arm`, `${side}ForeArm`, mix(p.upper, q.upper)); aim(`${side}ForeArm`, `${side}Hand`, mix(p.fore, q.fore)); orient(side, mix(p.along, q.along), mix(p.across, q.across));
+    for (const f of Object.keys(p.fingers)) finger(side, f, p.fingers[f].map((d, i) => mix(d, q.fingers[f][i])));
+  }
+}
+function holdsAt(t, { hold, ease, poses }, poseOf) {
+  const step = hold + ease, i = Math.min(Math.floor(t / step), poses.length - 1), k = smooth((t - i * step - hold) / ease);
+  setPose(poses[i], poses[(i + 1) % poses.length], k, poseOf);
+  scene.render();
+  // (the pose shown: grey 30 for the first, 60 for the second, ...)
+  const shown = ((k < 0.5 ? i : i + 1) % poses.length + 1) * 30 / 255;
+  engine.enableScissor(0, 0, 40, 40); engine.clear(new BABYLON.Color4(shown, shown, shown, 1), true, false); engine.disableScissor();
+}
+
+// the gestures clip: each hand's palm or index tip on a target's skin (window.targets: { at, out }, the target and the
+// way out of the body there), the hand facing its way (fingers along, palm toward normal), the elbow toward pole
+const GESTURES = { hold: 2.2, ease: 0.5, poses: ['rest', 'eyes', 'mouth', 'lips', 'ear', 'salute', 'palms', 'hips'] };
+const skin = (id) => { const t = window.targets[id], at = V(...t.at), out = V(...t.out); return surface(at.add(out.scale(0.1)), at.subtract(out.scale(0.1))); };
+function onTarget(side, id, along, normal, pole, tip = false) {
+  const a = along.normalize(), n = normal.subtract(a.scale(BABYLON.Vector3.Dot(normal, a))).normalize();
+  const across = side === 'Right' ? BABYLON.Vector3.Cross(a, n) : BABYLON.Vector3.Cross(n, a);
+  return reach(side, tip ? skin(id).subtract(a.scale(window.tipReach[side])) : skin(id), a, across.normalize(), pole);
+}
+function gesturePose(name, side) {
+  const out = side === 'Right' ? R : R.scale(-1), own = side.toLowerCase(), inward = out.scale(-1), down = U.scale(-1), B3 = BABYLON.Vector3;
+  const rest = { upper: down.add(out.scale(0.18)).normalize(), fore: down.add(F.scale(0.15)).normalize(), along: down, across: F.scale(-1) };
+  const arm = {
+    rest: () => rest,
+    eyes: () => onTarget(side, `${own} eye`, U.add(inward.scale(0.25)), F.scale(-1), down.add(out.scale(0.6)).add(F.scale(0.3))),
+    mouth: () => (side === 'Right' ? onTarget(side, 'mouth', inward.add(U.scale(0.3)), F.scale(-1), down.add(out.scale(0.5)).add(F.scale(0.3))) : rest),
+    lips: () => (side === 'Right' ? onTarget(side, 'mouth', U, inward, down.add(out.scale(0.3)).add(F.scale(0.4)), true) : rest),
+    ear: () => (side === 'Right' ? onTarget(side, `${own} ear`, U.add(F.scale(-0.2)), inward, out.scale(0.8).add(down.scale(0.4))) : rest),
+    salute: () => (side === 'Right' ? onTarget(side, `${own} brow`, inward.scale(0.8).add(U.scale(0.4)), down.scale(0.7).add(F.scale(0.3)), out.add(F.scale(0.3)).add(down.scale(0.2)), true) : rest),
+    palms: () => reach(side, at('Spine2').add(F.scale(0.25)), U.scale(0.7).add(F.scale(0.6)).normalize(), U.scale(-0.6).add(F.scale(0.7)).normalize(), down.add(out.scale(0.5))),
+    hips: () => onTarget(side, `${own} hip`, down.scale(0.6).add(F.scale(0.6)), inward, out.add(F.scale(-0.5))),
+  }[window.targets ? name : 'rest']();
+  return { ...arm, fingers: fingersOf(side, arm, { lips: 'point' }[name] ?? 'flat') };
+}
+// her joints by name (in the scene's space), for clip.mjs to place targets and measure them
+window.joints = () => ({ ...Object.fromEntries(Object.keys(nodes).map((name) => [name, at(name).asArray()])), HeadLeft: headLeft(node('Head')) });
+// (a point a metre to the head's left, the way its bone's x axis points: the head's frame turns with it)
+const headLeft = (n) => n.getAbsolutePosition().add(BABYLON.Vector3.TransformNormal(new BABYLON.Vector3(1, 0, 0), n.getWorldMatrix()).normalize()).asArray();
+window.gestures = GESTURES;
+
+// the person's measures in a pose (hand lengths): palms to the chest, face and each other, fingertips to the palm, thumb to index
+window.measure = () => {
+  const palm = (s) => at(`${s}Hand`).add(at(`${s}HandMiddle1`)).scale(0.5), d = (u, v) => BABYLON.Vector3.Distance(u, v), hl = handLength('Right');
+  const closure = (s) => ['Index', 'Middle', 'Ring', 'Pinky'].reduce((sum, f) => sum + d(at(`${s}Hand${f}4`), palm(s)), 0) / 4 / handLength(s);
+  return { chest: d(palm('Right'), at('Spine2')) / hl, face: d(palm('Right'), at('Head')) / hl, clap: d(palm('Right'), palm('Left')) / hl,
+    leftChest: d(palm('Left'), at('Spine2')) / handLength('Left'), closure: (closure('Right') + closure('Left')) / 2, ok: d(at('RightHandThumb4'), at('RightHandIndex4')) / hl };
+};
+window.contacts = CONTACTS;
+// (m from a palm's middle to its index tip, the hand open)
+window.tipReach = {};
+
+// the camera placed round her (azimuth degrees from her front toward her right, height and distance m), level
+function placeCamera(camera, hips, azimuth, height, distance) {
+  const a = azimuth * Math.PI / 180, way = F.scale(Math.cos(a)).add(R.scale(Math.sin(a)));
+  camera.fov = 55 * Math.PI / 180; camera.position = V(hips.x, height, hips.z).add(way.scale(distance)); camera.setTarget(V(hips.x, height, hips.z));
+  camera.computeWorldMatrix(true);
+  const flip = (v) => [v.x, v.y, -v.z], axis = (x, y, z) => flip(camera.getDirection(V(x, y, z)));
+  window.view = () => { const R = [axis(1, 0, 0), axis(0, -1, 0), axis(0, 0, 1)], C = flip(camera.position);
+    return { R, t: R.map((r) => -(r[0] * C[0] + r[1] * C[1] + r[2] * C[2])), f: 0.5 / Math.tan(camera.fov / 2), aspect: 16 / 9 }; };
+}
+BABYLON.SceneLoader.ImportMeshAsync('', '/models/', `${new URLSearchParams(location.search).get('model') ?? 'Sophie'}.glb`, scene).then((loaded) => {
+  loaded.animationGroups.forEach((g) => g.stop());
+  for (const n of scene.transformNodes) { const name = n.name.replace(/^mixamorig\d*:/, ''); nodes[name] = n; n.rotationQuaternion ??= Q.FromEulerVector(n.rotation); rest.set(n, n.rotationQuaternion.clone()); }
+  const hips = world(node('Hips')).absolutePosition;
+  R = dirOf('LeftShoulder', 'RightShoulder'); R.y = 0; R.normalize();
+  F = BABYLON.Vector3.Cross(R, U).normalize();
+  // (the camera in front of her, framing her from the knees to well over her head)
+  // (the raised hand's reach over her head kept in frame with a margin; fist-ok framed from the hips, so the hands show large)
+  const near = CLIP === 'contacts' || CLIP === 'gestures', top = world(node('HeadTop_End')).absolutePosition.y + (near ? 0.15 : 0.5), knees = CLIP === 'fist-ok' ? hips.y - 0.2 : near ? hips.y - 0.1 : CLIP === 'march' ? -0.15 : world(node('LeftLeg')).absolutePosition.y - 0.05, fov = Math.PI / 3;
+  const centre = V(hips.x, (top + knees) / 2, hips.z), distance = (top - knees) / 2 / Math.tan(fov / 2);
+  const camera = new BABYLON.UniversalCamera('camera', centre.add(F.scale(distance)), scene);
+  camera.fov = fov; camera.minZ = 0.05; camera.setTarget(centre);
+  const placed = new URLSearchParams(location.search).get('camera');
+  if (placed) placeCamera(camera, hips, ...placed.split(',').map(Number));
+  for (const side of ['Left', 'Right']) window.tipReach[side] = BABYLON.Vector3.Distance(at(`${side}Hand`).add(at(`${side}HandMiddle1`)).scale(0.5), at(`${side}HandIndex4`));
+  poseAt(0); window.ready = true;
+});
+</script>

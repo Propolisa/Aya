@@ -1,0 +1,20 @@
+{
+  "id": "step",
+  "link": {
+    "library": "presets",
+    "id": "step",
+    "base": {
+      "action": "step",
+      "situation": "step",
+      "height": [
+        0.25,
+        0.45
+      ],
+      "width": [
+        0.6,
+        100
+      ]
+    }
+  },
+  "override": {}
+}

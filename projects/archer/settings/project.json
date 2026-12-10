@@ -1,0 +1,8 @@
+{
+  "id": "project",
+  "name": "project",
+  "title": "Archer",
+  "description": "An archer made of nodes: hold Fire to draw a bow aimed where the camera looks, let go to loose the arrow. The bow is a Script beside the Character's graph.",
+  "template": true,
+  "model": "akai"
+}

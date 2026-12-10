@@ -1,0 +1,5 @@
+.godot/
+bin/
+obj/
+demo/package/
+demo/models/

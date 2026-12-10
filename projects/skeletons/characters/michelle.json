@@ -1,0 +1,15 @@
+{
+  "model": "michelle",
+  "skeleton": "michelle",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [],
+  "rules": [],
+  "drivers": [],
+  "ui": {
+    "nodes": {},
+    "frames": []
+  },
+  "id": "michelle",
+  "name": "michelle"
+}

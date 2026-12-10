@@ -1,0 +1,1 @@
+{ "id": "lmm-mix", "name": "Learned Motion Matching, trained on blends", "stages": { "latent": { "method": "learned", "settings": { "weights": "fit/learn/out/lmm-mix.bin" } }, "synthesis": { "method": "decompressor" } } }

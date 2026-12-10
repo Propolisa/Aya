@@ -1,0 +1,102 @@
+{
+  "id": "rocks",
+  "name": "rocks",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Rocks",
+    "inputs": [
+      {
+        "name": "pull",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far the fire action is pulled"
+      },
+      {
+        "name": "reaches",
+        "type": "bool",
+        "default": true,
+        "description": "The aim within her reach (Face's reaches): out of it she will not wind up"
+      },
+      {
+        "name": "wound",
+        "type": "number",
+        "description": "How far the throw is wound up (Wind's amount), read as the step before had it"
+      },
+      {
+        "name": "thrown",
+        "type": "event",
+        "description": "The stone let go (the Throw Clip's released), read as the step before had it"
+      },
+      {
+        "name": "arc",
+        "type": "list",
+        "of": {
+          "type": "point"
+        },
+        "description": "The arc the stone would fly let go now (Throw Arc's points)"
+      },
+      {
+        "name": "hit",
+        "type": "bool",
+        "description": "Whether the arc meets the scene"
+      },
+      {
+        "name": "at",
+        "type": "point",
+        "description": "Where it meets it"
+      },
+      {
+        "name": "normal",
+        "type": "vector",
+        "description": "The way the surface faces there"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "pull",
+        "type": "number",
+        "description": "The pull, while no stone is held: what draws the bow"
+      },
+      {
+        "name": "wind",
+        "type": "number",
+        "description": "The pull, while a stone is held: what winds up the throw"
+      },
+      {
+        "name": "throw",
+        "type": "number",
+        "description": "Where the Throw Clip stands: the wind-up, held at the carry while a stone is in hand"
+      },
+      {
+        "name": "holding",
+        "type": "number",
+        "description": "How far the hand is closed on a stone, 0 to 1"
+      },
+      {
+        "name": "stone",
+        "type": "unknown",
+        "description": "The stone in the hand as a shape in the right wrist's frame: { kind: 'ball', bone, centre, radius }"
+      },
+      {
+        "name": "lying",
+        "type": "list",
+        "of": {
+          "type": "point"
+        },
+        "description": "Where the stones lie about her start, for Thrown to lay"
+      },
+      {
+        "name": "props",
+        "type": "props",
+        "description": "The stone in the hand, and the arc and reticle of its throw"
+      }
+    ],
+    "state": {
+      "lying": null,
+      "holding": false,
+      "grip": 0
+    }
+  }
+}

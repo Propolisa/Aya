@@ -1,0 +1,42 @@
+{
+  "action": "jump",
+  "situation": "stride",
+  "height": [
+    0.3,
+    2.5
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.5,
+  "input": "button",
+  "button": "jump",
+  "style": "",
+  "hold": false,
+  "commit": "start",
+  "layers": [
+    {
+      "kind": "foot-placement",
+      "name": "Foot Placement",
+      "settings": {
+        "floor": "treads"
+      }
+    },
+    {
+      "kind": "push-out",
+      "name": "Push Out",
+      "settings": {
+        "parts": [
+          "RightAnkle",
+          "LeftAnkle",
+          "RightToe",
+          "LeftToe"
+        ],
+        "margin": 0.04
+      }
+    }
+  ],
+  "id": "jump",
+  "name": "jump"
+}

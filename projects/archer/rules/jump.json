@@ -1,0 +1,14 @@
+{
+  "id": "jump",
+  "link": {
+    "library": "presets",
+    "id": "jump",
+    "base": {
+      "action": "jump",
+      "situation": "stride",
+      "input": "button",
+      "button": "jump"
+    }
+  },
+  "override": {}
+}

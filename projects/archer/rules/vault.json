@@ -1,0 +1,21 @@
+{
+  "id": "vault",
+  "link": {
+    "library": "presets",
+    "id": "vault",
+    "base": {
+      "action": "jump",
+      "situation": "obstacle",
+      "height": [
+        0.3,
+        1.2
+      ],
+      "width": [
+        0.05,
+        0.6
+      ],
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

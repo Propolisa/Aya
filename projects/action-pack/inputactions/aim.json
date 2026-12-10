@@ -1,0 +1,10 @@
+{
+  "id": "aim",
+  "label": "Aim",
+  "short": "Aim",
+  "type": "button",
+  "group": "Combat",
+  "icon": "crosshair",
+  "describe": "Held: aim the pistol where the camera looks",
+  "offered": true
+}

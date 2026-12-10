@@ -1,0 +1,8 @@
+{
+  "id": "sneak",
+  "link": {
+    "library": "presets",
+    "id": "sneak"
+  },
+  "override": {}
+}

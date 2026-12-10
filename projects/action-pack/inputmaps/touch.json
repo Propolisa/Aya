@@ -1,0 +1,208 @@
+{
+  "id": "touch",
+  "link": {
+    "library": "presets",
+    "id": "touch"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "Eat",
+            "action": "item",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 0,
+                "slots": 10,
+                "icon": "utensils"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Throw",
+            "action": "item",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 1,
+                "slots": 10,
+                "hold": 0.6,
+                "icon": "send"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Water",
+            "action": "tool",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 2,
+                "slots": 10,
+                "icon": "droplets"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Chop",
+            "action": "tool",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 3,
+                "slots": 10,
+                "hold": 2.5,
+                "icon": "axe"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Yes",
+            "action": "emote",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 4,
+                "slots": 10,
+                "icon": "thumbs-up"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "No",
+            "action": "emote",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 5,
+                "slots": 10,
+                "hold": 1.5,
+                "icon": "thumbs-down"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Idle",
+            "action": "idle",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 6,
+                "slots": 10,
+                "icon": "hourglass"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Dance",
+            "action": "dance",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 7,
+                "slots": 10,
+                "icon": "party-popper"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Carry",
+            "action": "carry",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 8,
+                "slots": 10,
+                "toggle": true,
+                "icon": "package"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Zombie",
+            "action": "zombie",
+            "controls": [
+              "touch/extra"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "touch/slide",
+                "slot": 9,
+                "slots": 10,
+                "toggle": true,
+                "icon": "skull"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "dance",
+  "label": "Dance",
+  "short": "Dance",
+  "type": "button",
+  "group": "Actions",
+  "icon": "disc-3",
+  "describe": "Dance until moving again",
+  "offered": true
+}

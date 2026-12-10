@@ -1,0 +1,15 @@
+{
+  "model": "xbot",
+  "skeleton": "xbot",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [],
+  "rules": [],
+  "drivers": [],
+  "ui": {
+    "nodes": {},
+    "frames": []
+  },
+  "id": "xbot",
+  "name": "xbot"
+}

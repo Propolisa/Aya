@@ -1,0 +1,254 @@
+{
+  "id": "gamepad",
+  "link": {
+    "library": "project:example:hello",
+    "id": "gamepad"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "cast",
+            "action": "cast",
+            "controls": [
+              "gamepad/dpadUp"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "reload",
+            "action": "reload",
+            "controls": [
+              "gamepad/dpadLeft"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "aim",
+            "action": "aim",
+            "controls": [
+              "gamepad/leftTrigger"
+            ],
+            "trigger": {
+              "kind": "held",
+              "settings": {
+                "threshold": 0.5
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "heavy",
+            "action": "heavy",
+            "controls": [
+              "gamepad/buttonNorth"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Eat",
+            "action": "item",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 0,
+                "slots": 10,
+                "icon": "utensils"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Throw",
+            "action": "item",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 1,
+                "slots": 10,
+                "hold": 0.6,
+                "icon": "send"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Water",
+            "action": "tool",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 2,
+                "slots": 10,
+                "icon": "droplets"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Chop",
+            "action": "tool",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 3,
+                "slots": 10,
+                "hold": 2.5,
+                "icon": "axe"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Yes",
+            "action": "emote",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 4,
+                "slots": 10,
+                "icon": "thumbs-up"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "No",
+            "action": "emote",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 5,
+                "slots": 10,
+                "hold": 1.5,
+                "icon": "thumbs-down"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Idle",
+            "action": "idle",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 6,
+                "slots": 10,
+                "icon": "hourglass"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Dance",
+            "action": "dance",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 7,
+                "slots": 10,
+                "icon": "party-popper"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Carry",
+            "action": "carry",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 8,
+                "slots": 10,
+                "toggle": true,
+                "icon": "package"
+              }
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "Zombie",
+            "action": "zombie",
+            "controls": [
+              "gamepad/dpadRight"
+            ],
+            "trigger": {
+              "kind": "wheel",
+              "settings": {
+                "stick": "gamepad/rightStick",
+                "slot": 9,
+                "slots": 10,
+                "toggle": true,
+                "icon": "skull"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

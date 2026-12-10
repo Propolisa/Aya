@@ -1,0 +1,47 @@
+{
+  "model": "xbot",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [
+    {
+      "kind": "style",
+      "name": "Tired",
+      "enabled": true,
+      "weight": 0.6,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "style": "tired"
+      }
+    },
+    {
+      "kind": "balance",
+      "name": "Balance",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "margin": 0.03,
+        "steps": 3
+      }
+    }
+  ],
+  "rules": [
+    "ledge"
+  ],
+  "id": "tired-walker",
+  "name": "tired walker"
+}

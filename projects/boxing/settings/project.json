@@ -1,0 +1,8 @@
+{
+  "id": "project",
+  "name": "project",
+  "title": "Boxing",
+  "description": "Boxing poses and two short animations posed with IK on the arms and legs: guard, jab, cross, hook, uppercut, a guard bounce and a jab-cross. The tutorial Posing with IK makes them.",
+  "template": true,
+  "model": "akai"
+}

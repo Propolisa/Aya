@@ -1,0 +1,13 @@
+{
+  "id": "stand-to-walk",
+  "link": {
+    "library": "presets",
+    "id": "stand-to-walk",
+    "base": {
+      "action": "stand",
+      "situation": "seated",
+      "input": "stick"
+    }
+  },
+  "override": {}
+}

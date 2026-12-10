@@ -1,0 +1,8 @@
+{
+  "id": "fire",
+  "label": "Loose",
+  "short": "Fire",
+  "type": "button",
+  "describe": "Pressed while drawn: loose the arrow",
+  "offered": true
+}

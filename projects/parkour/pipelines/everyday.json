@@ -1,0 +1,24 @@
+{
+  "stages": {
+    "ground": {
+      "method": "locked",
+      "settings": {
+        "shown": true,
+        "restep": 0.1,
+        "release": 0.1
+      }
+    },
+    "balance": {
+      "method": "centre",
+      "settings": {
+        "corrects": "beyond"
+      }
+    },
+    "flight": {
+      "method": "airborne",
+      "settings": {
+        "absorb": 0.18
+      }
+    }
+  }
+}

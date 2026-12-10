@@ -1,0 +1,33 @@
+{
+  "title": "The bow held at each aim",
+  "character": "archer",
+  "heading": 70,
+  "eye": [0, 1.45, 0],
+  "seconds": 3,
+  "sheets": [{ "label": "full", "actions": { "fire": 1 } }, { "label": "half", "actions": { "fire": 0.5 } }],
+  "pitches": [-45, -20, 0, 20, 45],
+  "yaws": [-60, -30, 0, 30, 60, 180],
+  "views": { "profile": { "around": 90, "focus": "Neck", "distance": 2.1 }, "front": { "around": 40, "focus": "Neck", "distance": 2.1 } },
+  "sweep": { "label": "sweep", "around": 65, "focus": "Chest4", "distance": 3, "actions": { "fire": 1 },
+    "keys": [[0, 0, 0], [1.5, 0, 0], [2.25, 45, 0], [3.75, -45, 0], [4.5, 0, 0], [5.5, 0, 50], [7.5, 0, -50], [8.5, 0, 0], [9, 0, 0]] },
+  "shots": [
+    { "label": "bow hand", "seconds": 3, "actions": { "fire": 1 }, "view": { "around": 60, "focus": "LeftWrist", "distance": 0.45, "ahead": 0 } },
+    { "label": "bow hand, inside", "seconds": 3, "actions": { "fire": 1 }, "view": { "around": 150, "focus": "LeftWrist", "distance": 0.45, "ahead": 0 } },
+    { "label": "string hand at anchor", "seconds": 3, "actions": { "fire": 1 }, "view": { "around": 20, "focus": "RightWrist", "distance": 0.45, "ahead": 0 } },
+    { "label": "string hand, front", "seconds": 3, "actions": { "fire": 1 }, "view": { "around": 0, "focus": "RightWrist", "distance": 0.6, "ahead": 0 } },
+    { "label": "at release", "seconds": 3.25, "release": 3, "actions": { "fire": 1 }, "view": { "around": 20, "focus": "RightWrist", "distance": 0.6, "ahead": 0 } }
+  ],
+  "measures": [
+    { "name": "spine tilt", "tilt": ["Hips", "Neck"] },
+    { "name": "head nod", "nod": ["Chest4", "Head"] },
+    { "name": "bow arm to aim", "across": ["LeftShoulder", "LeftWrist"] },
+    { "name": "arrow to aim", "across": ["RightWrist", "LeftWrist"] },
+    { "name": "bow elbow", "angle": ["LeftShoulder", "LeftElbow", "LeftWrist"] },
+    { "name": "string elbow", "angle": ["RightShoulder", "RightElbow", "RightWrist"] },
+    { "name": "string off arrow", "line": "RightWrist", "from": "LeftWrist" },
+    { "name": "string to anchor", "distance": ["RightWrist", "Head"], "offset": [0, -0.08, 0] },
+    { "name": "string elbow up", "rise": ["RightWrist", "RightElbow"] },
+    { "name": "bow hand inside", "inside": "LeftWrist", "body": ["Hips", "Chest", "Chest2", "Chest3", "Chest4", "Neck"], "radius": 0.1 },
+    { "name": "string hand inside", "inside": "RightWrist", "body": ["Hips", "Chest", "Chest2", "Chest3", "Chest4", "Neck"], "radius": 0.1 }
+  ]
+}

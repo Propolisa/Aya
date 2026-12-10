@@ -1,0 +1,10 @@
+# Unity's own folders, and the runtime record.mjs copies in from exports/codegen
+Library/
+Temp/
+Logs/
+UserSettings/
+obj/
+*.csproj
+*.sln
+Assets/Aya/Runtime/
+Assets/Aya/Runtime.meta

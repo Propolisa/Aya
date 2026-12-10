@@ -1,0 +1,170 @@
+{
+  "id": "quiver",
+  "name": "quiver",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Quiver",
+    "inputs": [
+      {
+        "name": "pull",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far aim is held: draws while held, lets down once let go"
+      },
+      {
+        "name": "fire",
+        "type": "event",
+        "description": "Fire pressed: looses the arrow once drawn"
+      },
+      {
+        "name": "released",
+        "type": "event",
+        "description": "The bow let go (its Clip's released), read as the step before had it"
+      },
+      {
+        "name": "raised",
+        "type": "bool",
+        "description": "The bow raised (Draw's raised), read as the step before had it"
+      },
+      {
+        "name": "reaches",
+        "type": "bool",
+        "default": true,
+        "description": "The aim within her reach (Face's reaches): out of it she will not draw"
+      },
+      {
+        "name": "faced",
+        "type": "bool",
+        "default": true,
+        "description": "Turned to the aim (Face's faced): the arrow is taken once she is"
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "min": 0,
+        "default": 10,
+        "description": "Arrows she carries when full"
+      },
+      {
+        "name": "keys",
+        "type": "unknown",
+        "default": {
+          "gripped": 0.4,
+          "cleared": 0.9,
+          "mouth": 0.3,
+          "pinch": 0.09
+        },
+        "description": "The take Clip's times, s: the arrow pinched (gripped) and out of the quiver (cleared), where the draw begins; the quiver's mouth, m along an arrow from its nock; and the pinch, m from the wrist along the hand"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "raised",
+        "type": "bool",
+        "description": "What raises the bow: Draw's raised, lowered at once where she cannot aim"
+      },
+      {
+        "name": "pull",
+        "type": "number",
+        "description": "What draws the bow: a little while an arrow is taken, raising it, then the pull"
+      },
+      {
+        "name": "ready",
+        "type": "number",
+        "description": "1 once the arrow is in hand, at the string"
+      },
+      {
+        "name": "taken",
+        "type": "number",
+        "description": "How far through taking an arrow, the take Clip's time: 0 the hand by her side, 1 out of the quiver"
+      },
+      {
+        "name": "taking",
+        "type": "number",
+        "description": "1 while an arrow is taken or put back"
+      },
+      {
+        "name": "pinching",
+        "type": "number",
+        "description": "1 while the fingers pinch the arrow taken"
+      },
+      {
+        "name": "pinched",
+        "type": "unknown",
+        "description": "The arrow pinched as a shape in the right wrist's frame: { kind: 'rod', bone, from, to, radius }"
+      },
+      {
+        "name": "arrow",
+        "type": "unknown",
+        "description": "The arrow on the string, for the bow to draw: { ids, line } (its pieces and their line), null with none"
+      },
+      {
+        "name": "look",
+        "type": "unknown",
+        "description": "How a loosed arrow looks: the model's own arrow, as props laid along it (Projectiles' look)"
+      },
+      {
+        "name": "loose",
+        "type": "event",
+        "description": "An arrow drawn and let go: what flies"
+      },
+      {
+        "name": "shoot",
+        "type": "event",
+        "description": "Fire pressed while drawn: what looses the Bow clip"
+      },
+      {
+        "name": "drawn",
+        "type": "bool",
+        "description": "Whether the arrow is drawn on the string, ready to loose"
+      },
+      {
+        "name": "following",
+        "type": "number",
+        "description": "1 for a while after a loose, as the string hand follows through"
+      },
+      {
+        "name": "holding",
+        "type": "number",
+        "description": "How far the hand is closed on arrows picked up, 0 to 1"
+      },
+      {
+        "name": "bundle",
+        "type": "unknown",
+        "description": "The arrows in hand as a shape in the right wrist's frame: { kind: 'rod', bone, from, to, radius }"
+      },
+      {
+        "name": "props",
+        "type": "props",
+        "description": "The arrows: in the quiver, in hand and taken"
+      },
+      {
+        "name": "left",
+        "type": "number",
+        "description": "Arrows in the quiver"
+      }
+    ],
+    "state": {
+      "left": null,
+      "nocked": false,
+      "drew": false,
+      "armed": false,
+      "fromHand": false,
+      "hand": 0,
+      "quiet": 0,
+      "grip": 0,
+      "letDown": null,
+      "lowered": false,
+      "loosed": 1000000000.0,
+      "at": 0,
+      "way": 0,
+      "carried": 0,
+      "putBacks": 0,
+      "rate": 0,
+      "stowing": false,
+      "clip": 0
+    }
+  }
+}

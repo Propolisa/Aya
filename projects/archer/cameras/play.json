@@ -1,0 +1,16 @@
+{
+  "id": "play",
+  "link": {
+    "library": "presets",
+    "id": "shoulder",
+    "base": {
+      "name": "Over the Shoulder",
+      "distance": 2.8,
+      "nearest": 1.2,
+      "shoulder": 0.6,
+      "pivot": "head",
+      "lag": 0.08
+    }
+  },
+  "override": {}
+}

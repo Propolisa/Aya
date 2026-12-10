@@ -1,0 +1,15 @@
+# Aya's settings. Secrets never go here.
+# Read on every request, so edits apply without a restart.
+
+assistant:
+  provider: claude-code      # claude-code: Claude Code on this machine with your Claude login
+                             # anthropic: the Claude API with ANTHROPIC_API_KEY | ollama: a local model
+  model: claude-opus-5-5
+  effort: medium             # low | medium | high | xhigh | max: how hard Claude thinks before acting
+  maxTokens: 64000           # the longest reply (anthropic, ollama)
+  fallbacks: default         # anthropic: when a request is declined, the API retries on a fitting model; "none" turns it off
+  promptCache: short         # anthropic: none | short | long, reuse the system prompt and tools between turns
+
+  ollama:                    # used when provider is ollama
+    model: mychen76/qwen3_cline_roocode:14b
+    contextTokens: 8192

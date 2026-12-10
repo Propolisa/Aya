@@ -1,0 +1,17 @@
+{
+  "id": "wade",
+  "link": {
+    "library": "presets",
+    "id": "wade",
+    "base": {
+      "action": "none",
+      "situation": "water",
+      "height": [
+        0.3,
+        1.25
+      ],
+      "input": "auto"
+    }
+  },
+  "override": {}
+}

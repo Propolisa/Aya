@@ -1,0 +1,172 @@
+# The zero-shot vocabulary: the action types of shipped games' animation sets, by genre, each written as a few short
+# HumanML3D-style sentences whose text embeddings are averaged into one per type (motionpatches.py tags). Edit freely and
+# bump `version`. Ids are the action taxonomy's (src/corpus/taxonomy/taxonomy.js) where it has the type; a finer genre type
+# names the taxonomy type it refines as its `parent`.
+version: 2
+groups:
+  - id: locomotion
+    name: Locomotion
+    genre: third-person action, open world
+    types:
+      - { id: idle, phrases: [a person stands still, a person stands idle and shifts their weight, a person waits in place] }
+      - { id: walk, phrases: [a person walks forward, a person walks forward at a normal pace, someone walks in a straight line] }
+      - { id: backward, phrases: [a person walks backwards, a person steps backward slowly, someone walks back while facing forward] }
+      - { id: jog, phrases: [a person jogs forward, a person jogs at a steady pace, someone jogs lightly] }
+      - { id: run, phrases: [a person runs forward, a person runs fast in a straight line, someone runs forward quickly] }
+      - { id: sprint, phrases: [a person sprints as fast as they can, a person sprints forward, someone dashes forward at full speed] }
+      - { id: strafe, phrases: [a person side steps to the left, a person walks sideways to the right, someone strafes sideways while facing forward] }
+      - { id: walk-circle, parent: turn, phrases: [a person walks in a circle, a person walks along a curve, someone walks around in a circle] }
+      - { id: turn-in-place, parent: turn, phrases: [a person turns around in place, a person turns to the left on the spot, someone turns around 180 degrees] }
+      - { id: start, parent: start-stop, phrases: [a person starts walking from standing, a person begins to run from a standstill, someone stands still then starts to walk] }
+      - { id: stop, parent: start-stop, phrases: [a person runs and comes to a stop, a person walks then stops, someone stops suddenly while running] }
+      - { id: pivot, parent: turn, phrases: [a person runs and quickly changes direction, a person turns sharply while running, someone plants a foot and pivots to run the other way] }
+      - { id: crouch-walk, phrases: [a person walks forward while crouching, a person moves forward bent low, someone walks crouched down] }
+      - { id: crouched, phrases: [a person crouches down, a person squats down and stands back up, someone kneels down on one knee] }
+      - { id: prone, phrases: [a person lies down on their stomach, a person goes prone on the ground, someone lies flat on the floor] }
+      - { id: crawl, parent: prone, phrases: [a person crawls forward on hands and knees, a person crawls on the ground, someone crawls on all fours] }
+      - { id: skip, parent: jump, phrases: [a person skips forward, a person skips happily, someone skips along] }
+      - { id: hop, parent: jump, phrases: [a person hops on one foot, a person hops forward on one leg, someone hops in place] }
+  - id: traversal
+    name: Traversal
+    genre: third-person action, parkour, platformer
+    types:
+      - { id: jump, phrases: [a person jumps up in place, a person jumps forward, someone jumps with both feet] }
+      - { id: jump-run, parent: jump, phrases: [a person runs and jumps forward, a person takes a running jump, someone runs then leaps] }
+      - { id: gap-jump, phrases: [a person jumps across a gap, a person does a long jump, someone leaps over a wide gap] }
+      - { id: precision-jump, parent: gap-jump, phrases: [a person jumps with both feet and lands precisely, a person jumps from one spot to another and balances, someone makes a careful standing jump forward] }
+      - { id: drop, phrases: [a person jumps down from a ledge, a person drops down from a height and lands, someone jumps off a high platform] }
+      - { id: vault, phrases: [a person vaults over an obstacle, a person runs and vaults over a low wall, someone puts a hand on a box and jumps over it] }
+      - { id: climb-over, parent: vault, phrases: [a person climbs over a low wall, a person climbs over a fence, someone clambers over an obstacle] }
+      - { id: mantle, phrases: [a person pulls themselves up onto a ledge, a person climbs up onto a high platform, someone hoists themselves up onto a wall] }
+      - { id: climb, phrases: [a person climbs up a wall, a person climbs upward using hands and feet, someone scales a wall] }
+      - { id: ladder, parent: climb, phrases: [a person climbs up a ladder, a person climbs down a ladder, someone climbs a ladder hand over hand] }
+      - { id: ledge-hang, parent: climb, phrases: [a person hangs from a ledge by their hands, a person hangs and shimmies sideways along a ledge, someone hangs from a bar] }
+      - { id: step-up, phrases: [a person steps up onto a box, a person steps up onto a platform, someone steps up onto a step] }
+      - { id: step-down, phrases: [a person steps down off a box, a person steps down from a platform, someone steps off a ledge] }
+      - { id: stairs-up, phrases: [a person walks up the stairs, a person climbs a flight of stairs, someone goes upstairs] }
+      - { id: stairs-down, phrases: [a person walks down the stairs, a person descends a staircase, someone goes downstairs] }
+      - { id: slope-up, phrases: [a person walks up a slope, a person walks uphill, someone walks up a ramp] }
+      - { id: slope-down, phrases: [a person walks down a slope, a person walks downhill, someone walks down a ramp] }
+      - { id: slide, phrases: [a person runs and slides on the ground, a person slides feet first, someone slides under an obstacle] }
+      - { id: ducking, phrases: [a person ducks under an obstacle, a person bends down to pass under a bar, someone ducks their head while walking] }
+      - { id: roll, phrases: [a person rolls forward on the ground, a person does a forward roll, someone lands and rolls] }
+      - { id: dodge, parent: ducking, phrases: [a person dodges to the side, a person jumps to the side to dodge, someone dives out of the way] }
+      - { id: flip, phrases: [a person does a backflip, a person does a front flip, someone flips in the air] }
+      - { id: cartwheel, parent: flip, phrases: [a person does a cartwheel, a person does a cartwheel to the side, someone does a handspring] }
+      - { id: wall-run, phrases: [a person runs along a wall, a person runs up a wall and jumps off, someone kicks off a wall] }
+      - { id: wall-jump, parent: wall-run, phrases: [a person jumps off a wall, a person kicks off one wall to another, someone wall jumps upward] }
+      - { id: balance, phrases: [a person walks on a balance beam, a person balances with arms out, someone walks carefully on a narrow beam] }
+      - { id: swim, phrases: [a person swims forward, a person does the breaststroke, someone swims freestyle] }
+      - { id: zipline, phrases: [a person hangs from a rope with both hands and slides, a person holds on overhead and swings forward, someone grabs a zipline overhead] }
+  - id: cover
+    name: Cover and Stealth
+    genre: shooter, stealth
+    types:
+      - { id: take-cover, phrases: [a person runs and crouches behind cover, a person presses their back against a wall, someone takes cover behind a low wall] }
+      - { id: peek, phrases: [a person leans out to look around a corner, a person peeks over cover, someone leans to the side to look] }
+      - { id: sneak, phrases: [a person sneaks forward on tiptoes, a person walks stealthily, someone creeps forward quietly] }
+      - { id: takedown, phrases: [a person grabs someone from behind, a person sneaks up and attacks from behind, someone chokes another person from behind] }
+      - { id: carry-body, parent: carry, phrases: [a person carries someone over their shoulder, a person drags a heavy body backwards, someone carries a person on their back] }
+  - id: shooter
+    name: Shooter
+    genre: shooter
+    types:
+      - { id: aim, phrases: [a person aims a rifle, a person holds a gun up and aims, someone points a pistol forward] }
+      - { id: aim-walk, phrases: [a person walks forward while aiming a gun, a person moves sideways holding a rifle up, someone walks slowly aiming a weapon] }
+      - { id: reload, phrases: [a person reloads a gun, a person changes the magazine of a rifle, someone reloads a weapon] }
+      - { id: throw, phrases: [a person throws a ball overhand, a person throws a grenade, someone throws something far] }
+      - { id: hit-react, phrases: [a person gets hit and staggers back, a person flinches as if hit, someone is struck and recoils] }
+      - { id: death, phrases: [a person gets shot and falls to the ground, a person collapses and dies, someone falls down dead] }
+      - { id: knockdown, phrases: [a person is knocked down and gets back up, a person falls backward onto the ground, someone is knocked off their feet] }
+  - id: melee
+    name: Melee and Fighting
+    genre: fighting, action
+    types:
+      - { id: punch, phrases: [a person punches forward, a person throws a punch with the right hand, someone punches several times] }
+      - { id: kick, phrases: [a person kicks forward, a person does a high kick, someone kicks with the right leg] }
+      - { id: combo, phrases: [a person punches and then kicks, a person throws a combination of punches, someone does a fighting combo] }
+      - { id: block, phrases: [a person raises their arms to block, a person blocks a punch, someone guards their face] }
+      - { id: boxing-stance, phrases: [a person bounces in a boxing stance, a person moves around like a boxer, someone shadow boxes] }
+      - { id: grab-throw, phrases: [a person grabs someone and throws them, a person wrestles an opponent, someone tackles another person] }
+      - { id: stagger, phrases: [a person staggers backwards, a person loses balance and stumbles back, someone reels from a blow] }
+      - { id: taunt, phrases: [a person beckons with their hand, a person taunts an opponent, someone flexes their muscles] }
+      - { id: sword, phrases: [a person swings a sword, a person slashes with a sword, someone attacks with a sword in both hands] }
+      - { id: spear, phrases: [a person thrusts a spear forward, a person stabs with a long pole, someone jabs with a spear] }
+      - { id: axe, phrases: [a person swings an axe overhead, a person chops downward with an axe, someone swings a heavy weapon] }
+      - { id: dual, phrases: [a person attacks with two swords, a person slashes with both hands alternately, someone fights with a weapon in each hand] }
+      - { id: martial-arts, phrases: [a person does martial arts moves, a person practices karate, someone performs a kung fu routine] }
+  - id: sports
+    name: Sports
+    genre: sports
+    types:
+      - { id: football, phrases: [a person kicks a soccer ball, a person dribbles a ball with their feet, someone kicks a ball] }
+      - { id: basketball, phrases: [a person dribbles a basketball, a person shoots a basketball, someone jumps and shoots a ball] }
+      - { id: tennis, phrases: [a person swings a tennis racket, a person serves a tennis ball, someone hits a forehand] }
+      - { id: golf, phrases: [a person swings a golf club, a person putts a golf ball, someone takes a golf swing] }
+      - { id: baseball, phrases: [a person swings a baseball bat, a person pitches a baseball, someone throws a pitch] }
+      - { id: skating, phrases: [a person ice skates forward, a person glides on skates, someone skates with long strides] }
+      - { id: skiing, phrases: [a person skis down a slope, a person moves like skiing, someone pushes with ski poles] }
+      - { id: cycling, phrases: [a person rides a bicycle, a person pedals a bike, someone cycles] }
+      - { id: exercise, phrases: [a person does jumping jacks, a person does squats, someone does push ups] }
+      - { id: stretch, phrases: [a person stretches their arms, a person stretches their legs, someone does a warm up stretch] }
+  - id: social
+    name: Social and Emotes
+    genre: RPG, social
+    types:
+      - { id: wave, parent: touch, phrases: [a person waves hello, a person waves with the right hand, someone waves goodbye] }
+      - { id: bow, phrases: [a person bows, a person takes a deep bow, someone bows politely] }
+      - { id: cheer, phrases: [a person cheers with both arms up, a person celebrates, someone jumps for joy] }
+      - { id: clap, phrases: [a person claps their hands, a person applauds, someone claps] }
+      - { id: high-five, parent: touch, phrases: [a person gives a high five, a person raises a hand to high five, someone slaps hands with another person] }
+      - { id: dance, phrases: [a person dances, a person dances energetically, someone dances to music] }
+      - { id: talk, phrases: [a person talks with hand gestures, a person gestures while speaking, someone explains something with their hands] }
+      - { id: point, parent: touch, phrases: [a person points forward, a person points at something, someone points with the right hand] }
+      - { id: salute, phrases: [a person salutes, a person gives a military salute, someone salutes with the right hand] }
+      - { id: shrug, phrases: [a person shrugs, a person shrugs their shoulders, someone shrugs with palms up] }
+      - { id: sit, phrases: [a person sits down on a chair, a person sits down, someone sits on a seat] }
+      - { id: stand-up, phrases: [a person stands up from a chair, a person gets up from sitting, someone rises from a seat] }
+      - { id: lie-down, parent: prone, phrases: [a person lies down on their back, a person gets up from lying on the floor, someone lies down to rest] }
+  - id: interaction
+    name: Interaction
+    genre: RPG, adventure, survival
+    types:
+      - { id: pick, phrases: [a person picks something up from the ground, a person bends down and picks up an object, someone lifts a box from the floor] }
+      - { id: put, phrases: [a person puts something down on the ground, a person places an object on a table, someone sets a box down] }
+      - { id: carry, phrases: [a person carries a box, a person walks while carrying something heavy, someone carries an object with both hands] }
+      - { id: reach, phrases: [a person reaches up for something, a person reaches out with one hand, someone reaches for a shelf] }
+      - { id: push, phrases: [a person pushes something heavy, a person pushes a door open, someone pushes a cart] }
+      - { id: pull, parent: push, phrases: [a person pulls a rope, a person pulls something toward them, someone pulls a lever] }
+      - { id: open-door, phrases: [a person opens a door and walks through, a person turns a door handle, someone opens a door] }
+      - { id: open-chest, phrases: [a person kneels and opens a chest, a person lifts a lid, someone opens a box on the floor] }
+      - { id: eat-drink, phrases: [a person drinks from a cup, a person eats something, someone brings food to their mouth] }
+      - { id: craft, phrases: [a person hammers something, a person works with their hands at a table, someone saws wood] }
+      - { id: phone, phrases: [a person talks on the phone, a person holds a phone to their ear, someone answers a phone call] }
+  - id: survival
+    name: Horror and Survival
+    genre: horror, survival
+    types:
+      - { id: limp, phrases: [a person limps forward, a person walks with a limp, someone drags an injured leg] }
+      - { id: stumble, phrases: [a person stumbles and almost falls, a person trips and catches themselves, someone loses balance while walking] }
+      - { id: injured, phrases: [a person walks holding their stomach in pain, a person walks injured and hunched over, someone clutches a wounded arm] }
+      - { id: zombie, phrases: [a person walks like a zombie, a person shambles forward with arms out, someone staggers like a zombie] }
+      - { id: drunk, phrases: [a person walks drunk, a person sways and staggers while walking, someone walks unsteadily] }
+      - { id: fall, phrases: [a person falls down, a person falls to their knees, someone falls over] }
+      - { id: get-up, parent: stand-up, phrases: [a person gets up off the ground, a person stands up from the floor, someone picks themselves up from the ground] }
+  - id: vehicles
+    name: Vehicles and Mounts
+    genre: open world, racing
+    types:
+      - { id: enter-vehicle, phrases: [a person opens a car door and gets in, a person ducks into a car seat, someone climbs into a vehicle] }
+      - { id: exit-vehicle, phrases: [a person gets out of a car, a person steps out of a vehicle, someone climbs out of a car] }
+      - { id: ride-horse, phrases: [a person rides a horse, a person bounces in a saddle, someone gallops on horseback] }
+      - { id: mount, phrases: [a person climbs onto a horse, a person swings a leg over to mount, someone gets onto a bike] }
+      - { id: drive, phrases: [a person sits and turns a steering wheel, a person drives a car, someone steers with both hands] }
+  - id: idle-variety
+    name: Idle Variety
+    genre: all
+    types:
+      - { id: look-around, phrases: [a person looks around, a person turns their head to look left and right, someone looks around curiously] }
+      - { id: fidget, phrases: [a person fidgets while standing, a person shifts from foot to foot, someone scratches their head] }
+      - { id: yawn-stretch, phrases: [a person yawns and stretches, a person stretches their arms above their head, someone stretches their back] }
+      - { id: arms-crossed, phrases: [a person stands with arms crossed, a person folds their arms, someone waits with crossed arms] }
+      - { id: check-watch, phrases: [a person checks their watch, a person looks at their wrist, someone looks at the time] }

@@ -1,0 +1,19 @@
+{
+  "action": "mantle",
+  "situation": "ledge",
+  "height": [
+    0.3,
+    2.5
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "commit": "start",
+  "layers": [],
+  "id": "ledge",
+  "name": "ledge"
+}

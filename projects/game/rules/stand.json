@@ -1,0 +1,8 @@
+{
+  "id": "stand",
+  "link": {
+    "library": "presets",
+    "id": "stand"
+  },
+  "override": {}
+}

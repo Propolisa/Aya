@@ -1,0 +1,39 @@
+{
+  "model": "xbot",
+  "pipeline": "everyday",
+  "detail": "high",
+  "layers": [
+    {
+      "kind": "feet-clear",
+      "name": "Feet Clear",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "aside": [
+          "pick",
+          "carry",
+          "put"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    "sit",
+    "stand",
+    "stand-to-walk",
+    "touch",
+    "carry",
+    "pick",
+    "put",
+    "sneak",
+    "wade"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+ "compile": {
+  "version": 6,
+  "digest": "3bd7ba13e713d75f"
+ },
+ "quality": {
+  "version": 4,
+  "digest": "b14b9604e53dd28b"
+ },
+ "rotations": {
+  "version": 1,
+  "digest": "b91f417f21faad82"
+ },
+ "analyse": {
+  "version": 4,
+  "digest": "cbefecc5a5ed3159"
+ },
+ "taxonomy": {
+  "version": 1,
+  "digest": "f2908b0f7d7d08d5"
+ },
+ "obstacles": {
+  "version": 2,
+  "digest": "d90ebe7942dedcec"
+ },
+ "fit": {
+  "version": 2,
+  "digest": "19dbfceef1f301f3"
+ },
+ "export": {
+  "version": 10,
+  "digest": "2c1bc8a0e5ec779a"
+ },
+ "model": {
+  "version": 18,
+  "digest": "b0733284215e408d"
+ }
+}

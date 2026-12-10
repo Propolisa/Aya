@@ -1,0 +1,152 @@
+{
+  "id": "default",
+  "link": {
+    "library": "presets",
+    "id": "default",
+    "base": {
+      "name": "Default",
+      "stages": {
+        "moves": {
+          "method": "dct",
+          "settings": {
+            "clean": 0.03
+          }
+        },
+        "transition": {
+          "method": "inertial",
+          "settings": {
+            "chain": true,
+            "layers": true
+          }
+        },
+        "ground": {
+          "method": "locked",
+          "settings": {
+            "reach": 1.03,
+            "second": "shown",
+            "sole": "lower",
+            "contact": "near",
+            "slow": 2,
+            "release": 0.08,
+            "released": "whole",
+            "overreach": 0.055,
+            "rises": true,
+            "heel": 1,
+            "rate": 0.25,
+            "cycle": 0.25,
+            "slope": 0.1,
+            "restep": 0.08,
+            "resteps": "spot",
+            "clear": 0.05,
+            "shown": "moves",
+            "stairs": "walked",
+            "landed": "follows",
+            "soles": "contacts",
+            "touches": "ground"
+          }
+        },
+        "balance": {
+          "method": "centre",
+          "settings": {
+            "corrects": "beyond"
+          }
+        },
+        "synthesis": {
+          "method": "smooth",
+          "settings": {
+            "ease": 0.05,
+            "eases": "upper",
+            "idle": "clip"
+          }
+        },
+        "flight": {
+          "method": "airborne",
+          "settings": {
+            "absorb": 0.18,
+            "lands": "footfall",
+            "bends": "ballistic"
+          }
+        },
+        "steer": {
+          "method": "predicted",
+          "settings": {
+            "turn": "stepped",
+            "spot": "stepped",
+            "cancel": true,
+            "tail": true,
+            "runout": true,
+            "teeter": true,
+            "brace": true
+          }
+        },
+        "covariance": {
+          "method": "field"
+        },
+        "select": {
+          "method": "scored",
+          "settings": {
+            "scorers": [
+              {
+                "kind": "rule",
+                "enabled": true,
+                "weight": 1,
+                "settings": {}
+              },
+              {
+                "kind": "strain",
+                "enabled": true,
+                "weight": 1,
+                "settings": {}
+              },
+              {
+                "kind": "momentum",
+                "enabled": true,
+                "weight": 1,
+                "settings": {}
+              },
+              {
+                "kind": "source",
+                "enabled": true,
+                "weight": 1,
+                "settings": {
+                  "costs": {
+                    "PARC": 0.5
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "warp": {
+          "method": "warped",
+          "settings": {
+            "over": -1,
+            "risen": 0.55,
+            "face": "legs",
+            "rise": "hips",
+            "late": "join",
+            "obstacle": "cleared",
+            "runup": "switched",
+            "drift": "straight",
+            "clearance": 0.1,
+            "lean": 30,
+            "keep": true,
+            "shortest": 0.1,
+            "strain": 1,
+            "leap": "lip",
+            "airtime": "gravity",
+            "falls": "gravity",
+            "landing": "top",
+            "hands": "top",
+            "carry": "ballistic",
+            "pace": [
+              0.6,
+              2
+            ]
+          }
+        }
+      }
+    }
+  },
+  "override": {}
+}

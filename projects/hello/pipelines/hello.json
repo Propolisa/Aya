@@ -1,0 +1,5 @@
+{
+  "stages": {
+    "synthesis": { "method": "rest" }
+  }
+}

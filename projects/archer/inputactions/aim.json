@@ -1,0 +1,8 @@
+{
+  "id": "aim",
+  "label": "Aim",
+  "short": "Aim",
+  "type": "button",
+  "describe": "Held: draw a bow; let go before loosing to let it down",
+  "offered": true
+}

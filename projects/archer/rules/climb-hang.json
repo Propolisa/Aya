@@ -1,0 +1,22 @@
+{
+  "id": "climb-hang",
+  "link": {
+    "library": "presets",
+    "id": "climb-hang",
+    "base": {
+      "action": "hang",
+      "situation": "ledge",
+      "height": [
+        2.2,
+        2.9
+      ],
+      "width": [
+        0.2,
+        2
+      ],
+      "style": "freerun",
+      "hold": true
+    }
+  },
+  "override": {}
+}

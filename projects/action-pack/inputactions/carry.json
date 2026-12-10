@@ -1,0 +1,10 @@
+{
+  "id": "carry",
+  "label": "Carry",
+  "short": "Carry",
+  "type": "button",
+  "group": "Actions",
+  "icon": "package",
+  "describe": "Carry something heavy in both arms",
+  "offered": true
+}

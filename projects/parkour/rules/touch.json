@@ -1,0 +1,75 @@
+{
+  "action": "reach",
+  "situation": "touch",
+  "height": [
+    0.3,
+    2.4
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.6,
+  "input": "button",
+  "button": "use",
+  "hold": false,
+  "commit": "start",
+  "layers": [
+    {
+      "kind": "reach",
+      "name": "Right Hand",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "part": "RightWrist",
+        "space": "found",
+        "target": [
+          0.25,
+          1.3,
+          0.45
+        ],
+        "socket": "right",
+        "timing": "peak",
+        "chain": 6,
+        "steps": 12,
+        "short": 0.06
+      }
+    },
+    {
+      "kind": "reach",
+      "name": "Left Hand",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "part": "LeftWrist",
+        "space": "found",
+        "target": [
+          0.25,
+          1.3,
+          0.45
+        ],
+        "socket": "right",
+        "timing": "peak",
+        "chain": 6,
+        "steps": 12,
+        "short": 0.06
+      }
+    }
+  ]
+}

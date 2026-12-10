@@ -1,0 +1,25 @@
+// The pose-fix layer kinds, each registered by its own module
+import './two-bone-ik.js';
+import './chain-ik.js';
+import './foot-placement.js';
+import './look-at.js';
+import './stride-warp.js';
+import './stance-width.js';
+import './feet-clear.js';
+import './limbs-clear.js';
+import './orientation-warp.js';
+import './slope-warp.js';
+import './spring-bones.js';
+import './pose.js';
+import './lean.js';
+import './teeter.js';
+import './brace.js';
+import './grip.js';
+import './hand-grip.js';
+import './copy-bone.js';
+import './mirror.js';
+import './transform-bone.js';
+import './tremor.js';
+import './mocap.js';
+import './clip.js';
+import './state-machine.js';

@@ -1,0 +1,7 @@
+{
+  "name": "Aya.Editor",
+  "rootNamespace": "Aya.Unity",
+  "references": ["Aya", "glTFast"],
+  "includePlatforms": ["Editor"],
+  "allowUnsafeCode": true
+}

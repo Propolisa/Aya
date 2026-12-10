@@ -1,0 +1,22 @@
+{
+  "id": "leap-off",
+  "link": {
+    "library": "presets",
+    "id": "leap-off",
+    "base": {
+      "action": "jump",
+      "situation": "drop",
+      "height": [
+        2.2,
+        8
+      ],
+      "distance": 4,
+      "speed": [
+        2.5,
+        100
+      ],
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

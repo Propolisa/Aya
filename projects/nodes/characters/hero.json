@@ -1,0 +1,11 @@
+{
+  "model": "xbot",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [
+    { "kind": "style", "name": "Style", "settings": { "style": "old", "play": "pose" } },
+    { "kind": "balance", "name": "Balance" },
+    { "kind": "push-out", "name": "Push Out" }
+  ],
+  "rules": ["ledge"]
+}

@@ -1,0 +1,1038 @@
+{
+  "data": {
+    "hands": {
+      "fps": 30,
+      "parts": [
+        "LeftThumb1",
+        "LeftThumb2",
+        "LeftThumb3",
+        "LeftIndex1",
+        "LeftIndex2",
+        "LeftIndex3",
+        "LeftMiddle1",
+        "LeftMiddle2",
+        "LeftMiddle3",
+        "LeftRing1",
+        "LeftRing2",
+        "LeftRing3",
+        "LeftPinky1",
+        "LeftPinky2",
+        "LeftPinky3",
+        "RightThumb1",
+        "RightThumb2",
+        "RightThumb3",
+        "RightIndex1",
+        "RightIndex2",
+        "RightIndex3",
+        "RightMiddle1",
+        "RightMiddle2",
+        "RightMiddle3",
+        "RightRing1",
+        "RightRing2",
+        "RightRing3",
+        "RightPinky1",
+        "RightPinky2",
+        "RightPinky3"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "LeftThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6965260331469922,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5970223141259934,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148760839956,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348405414552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645405527361,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857587071792,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3885143449429056,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572761215376,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.537620888295012,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949243664819,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406494095006,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254227532397,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361774747778,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430365666247,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882862458735,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.963558185417193,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721420170612,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.4273798802338298,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.966798192579461,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411020268317,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979856225827,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810283940945,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152417388561,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3797668811445091,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895590308153,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350939174852,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649583037352,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129620915191,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.923925019463953,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848290662832885,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713311788897,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3439712544289293,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6965260331469922,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5970223141259934,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148760839956,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348405414552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645405527361,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857587071792,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3885143449429056,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572761215376,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.537620888295012,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949243664819,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406494095006,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254227532397,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361774747778,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430365666247,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882862458735,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.963558185417193,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721420170612,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.4273798802338298,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.966798192579461,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411020268317,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979856225827,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810283940945,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152417388561,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3797668811445091,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895590308153,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350939174852,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649583037352,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129620915191,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.923925019463953,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848290662832885,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19611613513818402,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713311788897,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3439712544289293,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 1
+    }
+  },
+  "tracks": [],
+  "tags": [
+    "boxing",
+    "pose"
+  ]
+}

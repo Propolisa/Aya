@@ -1,0 +1,1717 @@
+{
+  "model": "xbot",
+  "skeleton": "",
+  "pipeline": "default",
+  "parkour": "rules",
+  "detail": "high",
+  "layers": [
+    {
+      "kind": "foot-placement",
+      "name": "Foot Placement",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "reach": 0.97,
+        "most": 0.3,
+        "halflife": 0.08,
+        "tilt": 25,
+        "foot": "kept",
+        "span": 0.08,
+        "floor": "treads",
+        "ahead": 0.12,
+        "step": 0.5,
+        "moves": false,
+        "tilts": "tread"
+      }
+    },
+    {
+      "kind": "feet-clear",
+      "name": "Feet Clear",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "margin": 0.05,
+        "push": 0.35,
+        "floor": true,
+        "sunk": 0.06,
+        "ease": 0.12,
+        "soft": 0.02,
+        "edge": 0.1,
+        "aside": [
+          "pick",
+          "carry",
+          "put"
+        ]
+      }
+    },
+    {
+      "kind": "lean",
+      "name": "Sprint Lean",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chains": [
+          "spine"
+        ],
+        "turn": 0.9,
+        "accel": 0,
+        "most": 25,
+        "halflife": 0.15,
+        "over": "data",
+        "centre": "leaned",
+        "speeds": [
+          4.5,
+          5.5
+        ]
+      }
+    },
+    {
+      "kind": "spring-bones",
+      "name": "Body Sway",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chains": [
+          "head"
+        ],
+        "halflife": 0.05,
+        "limit": 8,
+        "inertia": 0.25
+      }
+    },
+    {
+      "kind": "teeter",
+      "name": "Teeter",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "arms": [
+          0.7,
+          1.45,
+          0.15
+        ],
+        "lean": 15,
+        "rise": 0.15,
+        "fall": 0.3
+      }
+    },
+    {
+      "kind": "brace",
+      "name": "Brace",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "hand": "nearer",
+        "drop": 0.15,
+        "clear": 0.01,
+        "lean": 35,
+        "rise": 0.1,
+        "fall": 0.25
+      }
+    },
+    {
+      "kind": "grip",
+      "name": "Grip",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "palm": 0.04,
+        "lip": 0.06,
+        "near": 0.2,
+        "ease": 0.25
+      }
+    },
+    {
+      "kind": "limbs-clear",
+      "name": "Limbs Clear",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "limbs": [
+          "arms"
+        ],
+        "margin": 0.005,
+        "ease": 0.08,
+        "aside": [],
+        "body": true
+      }
+    },
+    {
+      "kind": "action",
+      "name": "Aiming",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "action": {
+            "value": "aim",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "prompt": {
+            "value": "Draw",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "promptHeld": {
+            "value": "Let Down",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "action",
+      "name": "Fire",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "action": {
+            "value": "fire",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "prompt": {
+            "value": "",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "promptHeld": {
+            "value": "",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "view-ray",
+      "name": "View",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "past": {
+            "value": true,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "raycast",
+      "name": "Sight",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "from": {
+            "input": "View.from",
+            "space": "character",
+            "socket": "spine"
+          },
+          "dir": {
+            "input": "View.dir",
+            "space": "character",
+            "socket": "spine"
+          },
+          "far": {}
+        }
+      }
+    },
+    {
+      "kind": "smooth",
+      "name": "Aim",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "value": {
+            "input": "Sight.at",
+            "space": "character",
+            "socket": "spine"
+          },
+          "halflife": {
+            "value": 0.15,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "rocks",
+      "name": "Rocks",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Aiming.value"
+          },
+          "reaches": {
+            "input": "Face.reaches"
+          },
+          "wound": {
+            "input": "Wind.amount"
+          },
+          "thrown": {
+            "input": "Throw.released"
+          },
+          "arc": {
+            "input": "Throw Arc.points"
+          },
+          "hit": {
+            "input": "Throw Arc.hit"
+          },
+          "at": {
+            "input": "Throw Arc.at"
+          },
+          "normal": {
+            "input": "Throw Arc.normal"
+          }
+        }
+      }
+    },
+    {
+      "kind": "charge",
+      "name": "Wind",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Rocks.wind",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "value": 0.5,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "letGo": {},
+          "fall": {
+            "value": 0.1,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "quiver",
+      "name": "Quiver",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Rocks.pull"
+          },
+          "released": {
+            "input": "Bow.released"
+          },
+          "raised": {
+            "input": "Draw.raised"
+          },
+          "reaches": {
+            "input": "Face.reaches"
+          },
+          "faced": {
+            "input": "Face.faced"
+          },
+          "keys": {
+            "value": {
+              "up": 0.2,
+              "gripped": 0.6,
+              "cleared": 1.1,
+              "let": 1.5735481371211177,
+              "stowed": 1.1500000000000004,
+              "stowing": 2.806937460307905,
+              "enters": 2.0314541232125585,
+              "mouth": 0.3,
+              "pinch": 0.09,
+              "palm": [
+                -0.065,
+                -0.022,
+                0
+              ],
+              "nock": 0.37
+            }
+          },
+          "fire": {
+            "input": "Fire.pressed"
+          }
+        }
+      }
+    },
+    {
+      "kind": "charge",
+      "name": "Draw",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Quiver.pull",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {},
+          "letGo": {},
+          "fall": {},
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "charge",
+      "name": "Raise",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Quiver.raised",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "value": 0.3,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "letGo": {},
+          "fall": {
+            "value": 0.4,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "charge",
+      "name": "Hold",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Quiver.ready",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "value": 0.35,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "letGo": {},
+          "fall": {
+            "value": 0.15,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "charge",
+      "name": "Follow",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Quiver.following",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "value": 0.05,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "letGo": {},
+          "fall": {
+            "value": 0.25,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "face-toward",
+      "name": "Face",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "target": {
+            "input": "Arc.aim",
+            "space": "character",
+            "socket": "spine"
+          },
+          "on": {
+            "input": "Draw.raised",
+            "space": "character",
+            "socket": "spine"
+          },
+          "slack": {
+            "value": 10,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "offset": {
+            "value": 70,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "reach": {}
+        }
+      }
+    },
+    {
+      "kind": "face-toward",
+      "name": "Face Throw",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "target": {
+            "input": "Aim.value",
+            "space": "character",
+            "socket": "spine"
+          },
+          "on": {
+            "input": "Wind.raised",
+            "space": "character",
+            "socket": "spine"
+          },
+          "slack": {
+            "value": 30,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "offset": {
+            "value": 70,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "reach": {}
+        }
+      }
+    },
+    {
+      "kind": "angles",
+      "name": "Aim Angles",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "target": {
+            "input": "Arc.aim",
+            "space": "character",
+            "socket": "spine"
+          },
+          "height": {}
+        }
+      }
+    },
+    {
+      "kind": "map-range",
+      "name": "Aim Pitch",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "value": {
+            "input": "Aim Angles.pitch",
+            "space": "character",
+            "socket": "spine"
+          },
+          "fromMin": {
+            "value": -60,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "fromMax": {
+            "value": 60,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "toMin": {},
+          "toMax": {},
+          "clamp": {}
+        }
+      }
+    },
+    {
+      "kind": "look-at",
+      "name": "Watch",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "space": "input",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "socket": "head",
+        "input": "Aim.value",
+        "by": "",
+        "chains": [
+          "spine",
+          "head"
+        ],
+        "spread": 0.35,
+        "axis": "facing",
+        "yaw": 70,
+        "pitch": 45,
+        "down": 10,
+        "halflife": 0.15
+      }
+    },
+    {
+      "kind": "focus",
+      "name": "Focus",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "amount": {
+            "input": "Draw.amount",
+            "space": "character",
+            "socket": "spine"
+          },
+          "held": {
+            "input": "Draw.held",
+            "space": "character",
+            "socket": "spine"
+          },
+          "at": {
+            "input": "Sight.at",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "name": "Bow",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "clip": "bow",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {
+          "aim": {
+            "input": "Face.within",
+            "space": "character",
+            "socket": "spine"
+          },
+          "draw": {
+            "input": "Draw.amount",
+            "space": "character",
+            "socket": "spine"
+          },
+          "raised": {
+            "input": "Raise.amount",
+            "space": "character",
+            "socket": "spine"
+          },
+          "held": {
+            "input": "Hold.amount",
+            "space": "character",
+            "socket": "spine"
+          },
+          "power": {
+            "input": "Draw.power",
+            "space": "character",
+            "socket": "spine"
+          },
+          "pitch": {
+            "input": "Aim Pitch.result",
+            "space": "character",
+            "socket": "spine"
+          },
+          "loosed": {
+            "input": "Follow.amount",
+            "space": "character",
+            "socket": "spine"
+          },
+          "shoot": {
+            "input": "Quiver.shoot",
+            "space": "character",
+            "socket": "spine"
+          }
+        },
+        "facing": "character",
+        "morphs": {}
+      }
+    },
+    {
+      "kind": "tremor",
+      "name": "Strain",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "input": "Focus.strain",
+      "settings": {
+        "chains": [
+          "left_arm",
+          "right_arm"
+        ],
+        "degrees": 0.1,
+        "hz": 9
+      }
+    },
+    {
+      "kind": "ballistic",
+      "name": "Arc",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "from": {
+            "input": "Bow Drawn.tip",
+            "space": "character",
+            "socket": "spine"
+          },
+          "target": {
+            "input": "Aim.value",
+            "space": "character",
+            "socket": "spine"
+          },
+          "slowest": {},
+          "fastest": {},
+          "power": {
+            "input": "Draw.power",
+            "space": "character",
+            "socket": "spine"
+          },
+          "gravity": {},
+          "trace": {
+            "input": "Draw.held",
+            "space": "character",
+            "socket": "spine"
+          },
+          "flight": {},
+          "step": {},
+          "along": {
+            "input": "Bow Drawn.way",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "name": "Throw",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "clip": "throw",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {
+          "wind": {
+            "input": "Rocks.throw",
+            "space": "character",
+            "socket": "spine"
+          },
+          "aim": {
+            "input": "Face.within",
+            "space": "character",
+            "socket": "spine"
+          },
+          "pitch": {
+            "input": "Aim Pitch.result",
+            "space": "character",
+            "socket": "spine"
+          }
+        },
+        "facing": "character",
+        "morphs": {}
+      }
+    },
+    {
+      "kind": "ballistic",
+      "name": "Throw Arc",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "from": {
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "input": "",
+            "space": "socket",
+            "socket": "RightWrist"
+          },
+          "target": {
+            "input": "Sight.at",
+            "space": "character",
+            "socket": "spine"
+          },
+          "slowest": {
+            "value": 5,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "fastest": {
+            "value": 19,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "power": {
+            "input": "Wind.power",
+            "space": "character",
+            "socket": "spine"
+          },
+          "gravity": {},
+          "trace": {
+            "input": "Wind.held",
+            "space": "character",
+            "socket": "spine"
+          },
+          "flight": {},
+          "step": {}
+        }
+      }
+    },
+    {
+      "kind": "projectiles",
+      "name": "Thrown",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "fire": {
+            "input": "Throw.released",
+            "space": "character",
+            "socket": "spine"
+          },
+          "from": {
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "input": "",
+            "space": "socket",
+            "socket": "RightWrist"
+          },
+          "velocity": {
+            "input": "Throw Arc.velocity",
+            "space": "character",
+            "socket": "spine"
+          },
+          "gravity": {},
+          "life": {},
+          "stuck": {},
+          "keep": {
+            "value": true,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "mass": {
+            "value": 0.6,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "roll": {
+            "value": true,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "bounce": {},
+          "rolling": {},
+          "kickers": {
+            "value": [
+              "LeftToe",
+              "RightToe",
+              "LeftAnkle",
+              "RightAnkle"
+            ],
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "into": {},
+          "pushes": {
+            "input": "Arrows.struck",
+            "space": "character",
+            "socket": "spine"
+          },
+          "lying": {
+            "input": "Rocks.lying",
+            "space": "character",
+            "socket": "spine"
+          },
+          "item": {
+            "value": "rock",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "asset": {
+            "value": "sphere",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "size": {
+            "value": [
+              0.11,
+              0.09,
+              0.1
+            ],
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "colour": {
+            "value": "#8a8580",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "hand-grip",
+      "name": "Hold Stone",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "hand": "Right",
+        "grip": "hold",
+        "shape": "ball",
+        "size": [
+          0.08,
+          0.3,
+          0.1
+        ],
+        "space": "character",
+        "target": [
+          0.25,
+          1,
+          0.4
+        ],
+        "socket": "spine",
+        "input": "",
+        "by": "",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "geometry": "Rocks.stone",
+        "place": "fingers",
+        "from": "shoulder"
+      },
+      "input": "Rocks.holding"
+    },
+    {
+      "kind": "hand-grip",
+      "name": "Hold Arrows",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "hand": "Right",
+        "grip": "hold",
+        "shape": "ball",
+        "size": [
+          0.08,
+          0.3,
+          0.1
+        ],
+        "space": "character",
+        "target": [
+          0.25,
+          1,
+          0.4
+        ],
+        "socket": "spine",
+        "input": "",
+        "by": "",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "geometry": "Quiver.bundle",
+        "place": "fingers",
+        "from": "shoulder"
+      },
+      "input": "Quiver.holding"
+    },
+    {
+      "kind": "charge",
+      "name": "Taking",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "pull": {
+            "input": "Quiver.taking",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "value": 0.15,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "letGo": {},
+          "fall": {
+            "value": 0.3,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "follow": {}
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "name": "Take",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "clip": "take",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {
+          "taken": {
+            "input": "Quiver.taken",
+            "space": "character",
+            "socket": "spine"
+          }
+        },
+        "facing": "character",
+        "morphs": {}
+      },
+      "input": "Taking.amount"
+    },
+    {
+      "kind": "hand-grip",
+      "name": "Pinch Arrow",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "hand": "Right",
+        "grip": "pinch",
+        "shape": "ball",
+        "size": [
+          0.08,
+          0.3,
+          0.1
+        ],
+        "space": "character",
+        "target": [
+          0.25,
+          1,
+          0.4
+        ],
+        "socket": "spine",
+        "input": "",
+        "by": "",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "geometry": "Quiver.pinched",
+        "place": "fingers",
+        "from": "shoulder"
+      },
+      "input": "Quiver.pinching"
+    },
+    {
+      "kind": "projectiles",
+      "name": "Arrows",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "fire": {
+            "input": "Quiver.loose",
+            "space": "character",
+            "socket": "spine"
+          },
+          "from": {
+            "input": "Bow Drawn.tip",
+            "space": "character",
+            "socket": "spine"
+          },
+          "velocity": {
+            "input": "Arc.velocity",
+            "space": "character",
+            "socket": "spine"
+          },
+          "gravity": {},
+          "life": {},
+          "stuck": {},
+          "keep": {
+            "value": true,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "mass": {},
+          "roll": {},
+          "bounce": {
+            "value": 0.1,
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "rolling": {},
+          "kickers": {},
+          "into": {},
+          "pushes": {},
+          "lying": {},
+          "item": {
+            "value": "arrow",
+            "input": "",
+            "space": "character",
+            "socket": "spine"
+          },
+          "asset": {},
+          "size": {},
+          "colour": {},
+          "look": {
+            "input": "Quiver.look",
+            "space": "character",
+            "socket": "spine"
+          },
+          "turn": {
+            "input": "Follow Arrow.turn",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    },
+    {
+      "kind": "score",
+      "name": "Score",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "struck": {
+            "input": "Arrows.struck"
+          },
+          "smashed": {
+            "input": "Thrown.struck"
+          }
+        }
+      }
+    },
+    {
+      "kind": "targets",
+      "name": "Target Dummies",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "struck": {
+            "input": "Arrows.struck"
+          },
+          "smashed": {
+            "input": "Thrown.struck"
+          }
+        }
+      }
+    },
+    {
+      "kind": "look-at",
+      "name": "Aim Arrow",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "input": "Hold.amount",
+      "settings": {
+        "space": "input",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "socket": "head",
+        "input": "Face.within",
+        "by": "",
+        "chains": [
+          "spine"
+        ],
+        "spread": 0.6,
+        "axis": "between",
+        "from": {
+          "socket": "RightWrist",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "input": "Bow Drawn.nocked"
+        },
+        "to": {
+          "socket": "LeftWrist",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "input": "Bow Drawn.tipped"
+        },
+        "yaw": 90,
+        "pitch": 60,
+        "halflife": 0.03
+      }
+    },
+    {
+      "kind": "bow",
+      "name": "Bow Drawn",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "draw": {
+            "input": "Draw.amount"
+          },
+          "raised": {
+            "input": "Raise.amount"
+          },
+          "held": {
+            "input": "Hold.amount"
+          },
+          "drawing": {
+            "input": "Draw.held"
+          },
+          "arrow": {
+            "input": "Quiver.arrow"
+          },
+          "arc": {
+            "input": "Arc.points"
+          },
+          "hit": {
+            "input": "Arc.hit"
+          },
+          "at": {
+            "input": "Arc.at"
+          },
+          "normal": {
+            "input": "Arc.normal"
+          }
+        }
+      }
+    },
+    {
+      "kind": "follow",
+      "name": "Follow Arrow",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "inputs": {
+          "flying": {
+            "input": "Arrows.flying",
+            "space": "character",
+            "socket": "spine"
+          },
+          "time": {
+            "input": "Arc.time",
+            "space": "character",
+            "socket": "spine"
+          },
+          "drawing": {
+            "input": "Draw.held",
+            "space": "character",
+            "socket": "spine"
+          },
+          "drawn": {
+            "input": "Quiver.drawn",
+            "space": "character",
+            "socket": "spine"
+          },
+          "holding": {
+            "input": "Fire.held",
+            "space": "character",
+            "socket": "spine"
+          },
+          "aiming": {
+            "input": "Aiming.pressed",
+            "space": "character",
+            "socket": "spine"
+          }
+        }
+      }
+    }
+  ],
+  "rules": [
+    "vault",
+    "gap",
+    "step",
+    "high-step",
+    "mantle",
+    "climb",
+    "climb-hang",
+    "climb-up",
+    "leap-off",
+    "land-roll",
+    "drop-roll",
+    "drop",
+    "jump",
+    "balance",
+    "climb-tree",
+    "sit",
+    "stand",
+    "stand-to-walk",
+    "touch",
+    "high-five",
+    "carry",
+    "pick",
+    "put",
+    "sneak",
+    "wade"
+  ],
+  "face": {
+    "cage": [],
+    "reach": 0.3
+  },
+  "geometry": [],
+  "drivers": [],
+  "ui": {
+    "nodes": {},
+    "frames": [
+      {
+        "label": "Archery",
+        "nodes": [
+          "layer:Sight",
+          "layer:Aim",
+          "layer:Rocks",
+          "layer:Wind",
+          "layer:Quiver",
+          "layer:Draw",
+          "layer:Raise",
+          "layer:Hold",
+          "layer:Follow",
+          "layer:Face",
+          "layer:Face Throw",
+          "layer:Aim Angles",
+          "layer:Aim Pitch",
+          "layer:Arc",
+          "layer:Throw Arc",
+          "layer:Thrown",
+          "layer:Taking",
+          "layer:Arrows",
+          "layer:Score",
+          "layer:Target Dummies",
+          "layer:Bow Drawn"
+        ]
+      }
+    ]
+  },
+  "id": "archer",
+  "name": "Archer"
+}

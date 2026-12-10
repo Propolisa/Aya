@@ -1,0 +1,21 @@
+{
+  "id": "mantle",
+  "link": {
+    "library": "presets",
+    "id": "mantle",
+    "base": {
+      "action": "mantle",
+      "situation": "ledge",
+      "height": [
+        0.7,
+        1.2
+      ],
+      "width": [
+        0.2,
+        2
+      ],
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

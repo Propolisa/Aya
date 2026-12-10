@@ -1,0 +1,21 @@
+{
+  "contract": "check",
+  "stage": "pose",
+  "inputs": [
+    {
+      "name": "hand",
+      "type": "choice",
+      "default": "RightWrist",
+      "min": 0,
+      "max": 0,
+      "options": [
+        "RightWrist",
+        "LeftWrist"
+      ],
+      "description": "The hand measured"
+    }
+  ],
+  "source": "// A quality check: one value a frame over a played track, for the Gym and the graphs.\n// Cost: make() runs once per instance; what it returns runs every frame, so make no arrays, objects or closures there.\n// frame: at (the root), joints (in the world, skeleton order), contact, hands, move, base, dt. prev: the frame before.\n// ctx: inputs, time, dt, world, character, checks, bone(name), joint(name).\nexport const describe = 'How high a hand is over the ground under it';\nexport const unit = 'm';\n\nexport function make(inputs, ctx) {\n  return (frame, prev, world) => {\n    const hand = ctx.joint(inputs.hand);\n    if (!hand || !world) return null;\n    return hand[1] - (world.ground(hand[0], hand[2]) ?? frame.base);\n  };\n}\n",
+  "id": "hand-height",
+  "name": "hand-height"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "gamepad",
+  "link": {
+    "library": "presets",
+    "id": "xbox"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "attack",
+            "action": "attack",
+            "controls": [
+              "gamepad/rightShoulder"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

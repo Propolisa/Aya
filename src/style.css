@@ -1,0 +1,305 @@
+@import "tailwindcss";
+@import "./themes/xbokkes.css";
+@import "./themes/paper.css";
+@import "./themes/synth.css";
+/* The projects' files are data, not sources: a datablock saved (the working project's or a named one's) never reloads the page. */
+@source not "../project";
+@source not "../projects";
+
+/* Blender's dark theme by default. <html> carries the theme (data-theme: blender, or a family from src/themes) and its
+   scheme (data-scheme: dark or light); data-scheme="light" is Aya's light Blender. Components use these tokens only. */
+@custom-variant dark (&:where(html:not([data-scheme=light]) *));
+
+:root {
+  color-scheme: dark;
+  /* the screen: the window behind the areas, the top and status bars, area headers and regions */
+  --window: #161616; --topbar: #232323; --header: #303030; --region: #282828; --region-side: #303030;
+  /* panels and widgets */
+  --panel: #3a3a3a; --panel-header: #3d3d3d; --widget: #545454; --widget-hover: #656565; --field: #1d1d1d; --menu: #181818;
+  --outline: #242424; --select: #4772b3; --select-soft: rgba(71, 114, 179, 0.35); --text-hi: #ffffff;
+  /* Blender's edit-mode colours: a selected vertex and edge, and a mesh's wire set apart from the cage's */
+  --vertex-select: #ff8500; --edge-select: #ffa000; --mesh-wire: #3fc2d0;
+  --background: var(--region); --card: #333333; --foreground: #e6e6e6; --muted-foreground: #a3a3a3; --border: #3d3d3d;
+  --ground: #4a4a50; --left: #ff6b61; --right: #6aa2ff; --mid: #e6e6e6; --good: #5cb86d; --weak: #e2b13c; --fail: #ec5f57;
+  --secondary: #3d3d3d; --primary: var(--select); --primary-foreground: #ffffff; --overlay: rgba(0, 0, 0, 0.7); --ring: var(--select);
+  --selected: rgba(71, 114, 179, 0.28); --accent: #454545;
+  /* Blender's density at 16 px to the rem: 20 px widgets, 26 px headers, 12 px text, small radii; the rem is the
+     resolution scale's (html below), so all of it scales together */
+  --row: calc(1.25rem * var(--density, 1)); --header-h: calc(1.625rem * var(--density, 1)); --statusbar-h: calc(1.375rem * var(--density, 1)); --gap-w: 2px; --ui-text: 0.75rem; --ui-text-sm: 0.6875rem;
+  --area-radius: 0.3125rem; --widget-radius: 0.1875rem; --corner: 0.875rem; --edge: 0.3125rem; --main-min: 7.5rem;
+  --secondary-foreground: var(--foreground); --accent-foreground: var(--foreground); --input: var(--border);
+  --destructive: var(--fail); --muted: var(--secondary); --popover: var(--menu); --popover-foreground: var(--foreground);
+  --sidebar: var(--region-side); --sidebar-foreground: var(--foreground); --sidebar-accent: var(--secondary); --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border); --sidebar-ring: var(--ring); --sidebar-primary: var(--primary); --sidebar-primary-foreground: var(--primary-foreground);
+}
+:root[data-scheme=light] {
+  color-scheme: light;
+  --window: #c9c9c4; --topbar: #e2e2de; --header: #e8e8e4; --region: #f4f4f2; --region-side: #ececea;
+  --panel: #ffffff; --panel-header: #f6f6f4; --widget: #dcdcd8; --widget-hover: #d0d0cb; --field: #ffffff; --menu: #ffffff;
+  --outline: #c4c4bf; --select: #2f6fd1; --select-soft: rgba(47, 111, 209, 0.18); --text-hi: #000000;
+  --vertex-select: #ff8500; --edge-select: #ff9900; --mesh-wire: #13808c;
+  --card: #ffffff; --foreground: #1d1d1f; --muted-foreground: #6b6b70; --border: #d9d9d6;
+  --ground: #b9b9b4; --left: #d2453d; --right: #2f6fd1; --mid: #2a2a2e; --good: #2e8b57; --weak: #c08a12; --fail: #b8402f;
+  --secondary: #e8e8e4; --overlay: rgba(0, 0, 0, 0.55); --selected: rgba(47, 111, 209, 0.12); --accent: #e8e8e4;
+}
+@theme inline {
+  --color-window: var(--window); --color-topbar: var(--topbar); --color-header: var(--header); --color-region: var(--region);
+  --color-region-side: var(--region-side); --color-panel: var(--panel); --color-panel-header: var(--panel-header);
+  --color-widget: var(--widget); --color-widget-hover: var(--widget-hover); --color-field: var(--field); --color-menu: var(--menu);
+  --color-outline: var(--outline); --color-select: var(--select); --color-select-soft: var(--select-soft); --color-text-hi: var(--text-hi);
+  --color-background: var(--background); --color-card: var(--card); --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground); --color-border: var(--border); --color-secondary: var(--secondary);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-ring: var(--ring);
+  --color-good: var(--good); --color-weak: var(--weak); --color-fail: var(--fail); --color-overlay: var(--overlay);
+  --color-selected: var(--selected); --color-secondary-foreground: var(--secondary-foreground); --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground); --color-input: var(--input); --color-destructive: var(--destructive);
+  --color-muted: var(--muted); --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground); --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground); --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --spacing-row: var(--row); --spacing-header: var(--header-h); --spacing-status: var(--statusbar-h); --spacing-gap: var(--gap-w);
+  --spacing-corner: var(--corner); --spacing-edge: var(--edge); --spacing-main-min: var(--main-min);
+  --text-ui: var(--ui-text); --text-ui-sm: var(--ui-text-sm);
+  --radius-area: var(--area-radius); --radius-widget: var(--widget-radius);
+  --radius-sm: 0.125rem; --radius-md: 0.1875rem; --radius-lg: 0.3125rem; --radius-xl: 0.4375rem;
+  --font-sans: Inter, "Segoe UI Variable Text", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+/* Preferences > Interface > Resolution Scale (everything) and Density (rows, headers and gaps, text kept) */
+html { font-size: calc(var(--ui-scale, 1) * 100%); }
+body { margin: 0; background: var(--window-image), var(--window); background-attachment: fixed; color: var(--foreground); font: var(--ui-text)/1.35 var(--font-sans); }
+/* Effects a theme can turn on, none in Blender's: an image behind the areas, glass (surfaces translucent over a blur of
+   what is behind), glow on what is hovered, selected or focused, and the time and curve of every change and entrance */
+:root {
+  --window-image: linear-gradient(transparent, transparent); --glass-blur: 0px;
+  --glow-hover: 0 0 0 transparent; --glow-select: 0 0 0 transparent; --glow-focus: 0 0 0 transparent;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --duration: 0ms; --duration-enter: 0ms; --press: 1;
+}
+/* (each effect only where the theme names it in data-effects, so Blender's widgets keep their own shadows and transforms) */
+/* (blur only where something floats over content: an area over the window's smooth image needs none, and blurring
+   one that holds a 3D view costs frames) */
+:root[data-effects~=glass] :is(.bg-menu, .bg-popover, .bg-tooltip, [role=tooltip], [role=menu], [role=dialog]) {
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+}
+:root[data-effects~=motion] :is(button, [role=button], [role=tab], [role=menuitem], [role=option], input, select) {
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease), box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+:root[data-effects~=motion] :is(button, [role=button], [role=tab], [role=menuitem]):active:not(:disabled) { transform: scale(var(--press)); }
+:root[data-effects~=glow] :is(button, [role=button], [role=tab], [role=menuitem], [role=option]):hover:not(:disabled) { box-shadow: var(--glow-hover); }
+:root[data-effects~=glow] :is(.bg-select, .ui-button.primary, .bg-menu-active, .bg-field-active, [aria-current=page], [aria-pressed=true], [aria-selected=true], [data-state=checked]) { box-shadow: var(--glow-select); }
+:root[data-effects~=glow] :focus-visible { outline: none; box-shadow: var(--glow-focus); }
+@keyframes theme-pop { from { opacity: 0; transform: translateY(4px) scale(0.97); } }
+@keyframes theme-rise { from { opacity: 0; transform: translateY(10px); } }
+:root[data-effects~=motion] :is([role=menu], [role=tooltip], [role=dialog], [role=listbox], [data-slot$=content]) { animation: theme-pop var(--duration-enter) var(--ease) both; }
+:root[data-effects~=motion] [data-area] { animation: theme-rise var(--duration-enter) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { :root[data-effects] * { animation: none !important; transition: none !important; } }
+* { box-sizing: border-box; border-color: var(--border); }
+
+/* ui-panels */
+/* Panels, property fields, menus and tooltips, after Blender's interface: drawn from the base tokens above, so they
+   follow the theme; --row is the interface's unit, as Blender's widget height. */
+:root {
+  --row: calc(1.25rem * var(--density, 1)); --panel-header-height: calc(var(--row) * 1.25); --panel-pad: calc(var(--row) * 0.4); --panel-gap: calc(0.25rem * var(--density, 1));
+  --tab-size: calc(var(--row) * 1.4); --tab-gap: calc(var(--row) * 0.4); --panel-radius: 0.3rem; --field-radius: 0.25rem;
+  /* Blender's property split: labels right-aligned in the left 40%, values beside them */
+  --split-label: 40%; --split-gap: calc(var(--row) * 0.4); --subpanel-indent: calc(var(--row) * 0.95);
+  --panel-outline: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --field-outline: color-mix(in srgb, var(--card), black 18%); --field-emboss: color-mix(in srgb, black 15%, transparent);
+  --field-shadow: inset 0 0 0 1px var(--field-outline), 0 1px 0 var(--field-emboss);
+  --region-tabs: color-mix(in srgb, var(--background), black 18%);
+  --tab: color-mix(in srgb, var(--background), var(--foreground) 6%); --tab-hover: color-mix(in srgb, var(--background), var(--foreground) 12%);
+  --panel: color-mix(in srgb, var(--card), var(--foreground) 3%); --panel-header: color-mix(in srgb, var(--card), var(--foreground) 7%);
+  --panel-title: var(--foreground); --label: var(--muted-foreground);
+  --field: color-mix(in srgb, var(--card), var(--foreground) 16%); --field-hover: color-mix(in srgb, var(--card), var(--foreground) 22%);
+  --field-active: color-mix(in srgb, var(--card), var(--foreground) 30%); --field-edit: color-mix(in srgb, var(--background), black 30%);
+  --field-inset: color-mix(in srgb, var(--background), black 12%); --field-inset-hover: color-mix(in srgb, var(--background), var(--foreground) 6%);
+  --field-foreground: var(--foreground);
+  --overridden: #19c3c3; --field-overridden: color-mix(in srgb, var(--field), var(--overridden));
+  --field-overridden-hover: color-mix(in srgb, var(--field-hover), var(--overridden)); --field-overridden-active: color-mix(in srgb, var(--field-active), var(--overridden));
+  --selection: color-mix(in srgb, var(--ring), black 30%); --selection-muted: color-mix(in srgb, var(--ring) 30%, transparent); --selection-foreground: #ffffff;
+  --tooltip: color-mix(in srgb, var(--background), black 45%); --tooltip-foreground: #f0f0f0; --tooltip-muted: #a8a8ad;
+  --menu: color-mix(in srgb, var(--background), black 35%); --menu-foreground: #e8e8e8; --menu-muted: #9a9aa0;
+  --menu-active: var(--selection); --menu-active-foreground: #ffffff; --menu-separator: color-mix(in srgb, var(--menu), white 12%);
+}
+/* icons in their theme colour by role, as Blender's theme (UI_icons.hh) and bylonder's --bl-icon-* */
+:root { --icon-scene: #cccccc; --icon-collection: #ffffff; --icon-object: #e19658; --icon-object-data: #00d4a3; --icon-modifier: #74a2ff; --icon-shading: #cc6670; --icon-folder: #ccad63; }
+:root[data-scheme=light] { --icon-scene: #5a5a5a; --icon-collection: #3a3a3a; --icon-object: #c26b25; --icon-object-data: #008f6d; --icon-modifier: #3f6fd8; --icon-shading: #b0414e; --icon-folder: #9c7c2c; }
+@theme inline {
+  --color-icon-scene: var(--icon-scene); --color-icon-collection: var(--icon-collection); --color-icon-object: var(--icon-object);
+  --color-icon-object-data: var(--icon-object-data); --color-icon-modifier: var(--icon-modifier); --color-icon-shading: var(--icon-shading); --color-icon-folder: var(--icon-folder);
+}
+/* a value a linked datablock overrides, as Blender's Overridden state: its fields blend half into the state's color */
+[data-overridden] { --field: var(--field-overridden); --field-hover: var(--field-overridden-hover); --field-active: var(--field-overridden-active); }
+@theme inline {
+  --color-region: var(--region); --color-region-tabs: var(--region-tabs); --color-tab: var(--tab); --color-tab-hover: var(--tab-hover);
+  --color-panel: var(--panel); --color-panel-header: var(--panel-header); --color-panel-title: var(--panel-title); --color-label: var(--label);
+  --color-field: var(--field); --color-field-hover: var(--field-hover); --color-field-active: var(--field-active); --color-field-edit: var(--field-edit);
+  --color-field-inset: var(--field-inset); --color-field-inset-hover: var(--field-inset-hover); --color-field-foreground: var(--field-foreground);
+  --color-selection: var(--selection); --color-selection-muted: var(--selection-muted); --color-selection-foreground: var(--selection-foreground);
+  --color-tooltip: var(--tooltip); --color-tooltip-foreground: var(--tooltip-foreground); --color-tooltip-muted: var(--tooltip-muted);
+  --color-menu: var(--menu); --color-menu-foreground: var(--menu-foreground); --color-menu-muted: var(--menu-muted);
+  --color-menu-active: var(--menu-active); --color-menu-active-foreground: var(--menu-active-foreground); --color-menu-separator: var(--menu-separator);
+  --color-overridden: var(--overridden); --radius-panel: var(--panel-radius); --radius-field: var(--field-radius);
+  --shadow-panel: inset 0 0 0 1px var(--panel-outline); --shadow-field: var(--field-shadow);
+}
+
+/* ui-input */
+:root { --menu-row: calc(1.375rem * var(--density, 1)); --gesture: var(--foreground); --gesture-subtract: var(--fail); }
+@theme inline {
+  --color-gesture: var(--gesture); --color-gesture-subtract: var(--gesture-subtract);
+}
+
+/* ed-viewport */
+/* The Timeline's strips (a gait row, a move), its playhead as Blender's strips and current frame, and its branches. */
+:root {
+  --strip: color-mix(in srgb, var(--select) 40%, var(--panel)); --strip-move: color-mix(in srgb, var(--weak) 45%, var(--panel)); --playhead: var(--select);
+  --branch: color-mix(in srgb, var(--foreground) 30%, var(--view-back)); --branch-shown: var(--select);
+}
+@theme inline {
+  --color-strip: var(--strip); --color-strip-move: var(--strip-move); --color-playhead: var(--playhead);
+  --color-branch: var(--branch); --color-branch-shown: var(--branch-shown);
+}
+/* ui-outliner */
+/* Blender's Outliner and Data API rows: alternate rows a shade apart, each level indented by --indent. */
+:root { --row-alt: color-mix(in srgb, var(--background), var(--foreground) 3%); --indent: calc(var(--row) * 0.8); }
+@theme inline {
+  --color-row-alt: var(--row-alt); --spacing-indent: var(--indent);
+}
+/* atlas */
+/* Points coloured by group take these in order (the dataviz reference palette's dark and light steps), then Other. The
+   2D views draw their grid and axes in these. */
+:root {
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #0ca30c;
+  --series-7: #9085e9; --series-8: #e66767; --series-other: color-mix(in srgb, var(--muted-foreground), var(--region) 30%);
+  --view-back: color-mix(in srgb, var(--region), black 12%); --view-grid: color-mix(in srgb, var(--view-back), var(--foreground) 6%);
+  --view-grid-major: color-mix(in srgb, var(--view-back), var(--foreground) 12%); --view-axis: color-mix(in srgb, var(--view-back), var(--foreground) 24%);
+  --view-cursor: var(--left); --view-gap: var(--weak);
+  /* Blender's axis colours: X red, Y green, Z blue */
+  --axis-x: #ff3352; --axis-y: #8bdc00; --axis-z: #2890ff;
+}
+:root[data-scheme=light] {
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; --series-6: #008300;
+  --series-7: #6250d6; --series-8: #e34948;
+}
+@theme inline {
+  --color-view-back: var(--view-back); --color-view-grid: var(--view-grid); --color-view-axis: var(--view-axis); --color-view-gap: var(--view-gap);
+}
+/* touch controls */
+/* The Play area's touch widgets and context prompt, over the 3D view in either theme: a dark fill, light edges and text,
+   the big button amber. */
+:root {
+  --touch-fill: rgba(0, 0, 0, 0.25); --touch-edge: rgba(255, 255, 255, 0.45); --touch-knob: rgba(255, 255, 255, 0.35);
+  --touch-big: rgba(255, 170, 60, 0.35); --touch-big-edge: rgba(255, 190, 90, 0.7); --touch-text: #ffffff; --touch-shadow: rgba(0, 0, 0, 0.9);
+  --prompt: rgba(0, 0, 0, 0.55); --prompt-hover: rgba(0, 0, 0, 0.7); --prompt-foreground: #ffffff; --prompt-key: rgba(255, 255, 255, 0.2);
+}
+@theme inline {
+  --color-prompt: var(--prompt); --color-prompt-hover: var(--prompt-hover); --color-prompt-foreground: var(--prompt-foreground); --color-prompt-key: var(--prompt-key);
+}
+/* QR codes */
+/* dark on light in either theme, as phone cameras read them */
+:root { --qr-light: #ffffff; --qr-dark: #000000; }
+@theme inline { --color-qr-light: var(--qr-light); --color-qr-dark: var(--qr-dark); }
+/* onion skins */
+/* the ghosts before the frame shown orange and after it blue, both apart from the default characters' skin and the
+   ground's green; the neutral grey their colour can fade toward */
+:root { --onion-before: #ff7a1a; --onion-after: #2f6bff; --onion-neutral: #8c8c8c; }
+@theme inline { --color-onion-before: var(--onion-before); --color-onion-after: var(--onion-after); --color-onion-neutral: var(--onion-neutral); }
+/* the sprite sheet: white behind the ghosts, the frame shown in a dark ink, the time under each cell */
+/* the Blueprint ghost style's fill between its lines */
+:root { --blueprint-fill: #f4f1e8; }
+@theme inline { --color-blueprint-fill: var(--blueprint-fill); }
+:root { --sheet-background: #ffffff; --sheet-current: #2b2f38; --sheet-label: #6b7080; }
+@theme inline { --color-sheet-background: var(--sheet-background); --color-sheet-current: var(--sheet-current); --color-sheet-label: var(--sheet-label); }
+/* nodes */
+/* a State Machine's causality pulse (nodes/pulse.js): a flash on a row, a name or a node, a light along a wire */
+@keyframes node-pulse { from { background: rgb(255 255 255 / 0.5); box-shadow: 0 0 8px 2px rgb(255 255 255 / 0.55); } to { background: transparent; box-shadow: none; } }
+@keyframes wire-pulse { from { stroke-dashoffset: 0.25; opacity: 1; } 90% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+.node-pulse { animation: node-pulse 0.55s ease-out both; }
+.wire-pulse { animation: wire-pulse 0.45s linear both; }
+/* The Node Editor, after Blender's: socket colours by the data they carry, node headers by kind, the selected node's
+   outline orange and the active one's white, frames tinted, the dot grid behind. */
+:root {
+  --socket-intent: #70b2ff; --socket-latent: #6363c7; --socket-coefficients: #b5739d; --socket-pose: #00d6a3;
+  --socket-contacts: #ed9e5c; --socket-events: #cca6d6; --socket-move: #63c763; --socket-model: #c7c729;
+  --node-input: #7a3540; --node-output: #7a3540; --node-build: #3b5959; --node-model: #3b5959; --node-stage: #246283;
+  --node-layer: #1d725e; --node-rule: #79461d; --node-gait: #79461d; --node-behaviour: #79461d; --node-driver: #5b3f86; --node-groupin: #7a3540; --node-groupout: #7a3540;
+  --node-category-input: #7a3540; --node-category-animation: #6b5a1f; --node-category-constraint: #4b4b8f; --node-category-contact: #1d725e;
+  --node-category-warp: #246283; --node-category-secondary: #3a6b2e; --node-category-utility: #3b5959; --node-category-gameplay: #7d3a68; --node-category-script: #4d4d4d;
+  --socket-value: #a1a1a1; --socket-state: #e3d39a;
+  --node-back: color-mix(in srgb, var(--region), black 25%); --node-grid: color-mix(in srgb, var(--node-back), var(--foreground) 14%);
+  --node-body: color-mix(in srgb, var(--region), var(--foreground) 6%);
+  --node-selected: #ed5700; --node-active: #ffffff; --node-live: var(--good); --node-mute: #b33a3a; --node-reset: #ff8a1f;
+  --node-frame: color-mix(in srgb, var(--foreground) 7%, transparent); --node-frame-part: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  --node-link-outline: color-mix(in srgb, var(--node-back), black 40%);
+}
+:root[data-scheme=light] {
+  --node-back: color-mix(in srgb, var(--region), black 9%); --node-grid: color-mix(in srgb, var(--node-back), black 14%);
+  --node-body: var(--panel); --node-active: #000000; --node-link-outline: color-mix(in srgb, var(--node-back), black 25%);
+}
+@theme inline {
+  --color-node-back: var(--node-back); --color-node-body: var(--node-body); --color-node-selected: var(--node-selected);
+  --color-node-active: var(--node-active); --color-node-live: var(--node-live); --color-node-mute: var(--node-mute); --color-node-reset: var(--node-reset); --color-node-frame: var(--node-frame);
+  --color-node-frame-part: var(--node-frame-part);
+}
+:root[data-input='gamepad'], :root[data-input='gamepad'] * { cursor: none !important; }
+
+/* hud motion: panels and their buttons slide in one after another (--i), the focused button breathes its glow */
+@keyframes hud-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes hud-panel-in { from { opacity: 0; transform: translateX(24px) scale(0.98); } }
+@keyframes hud-breathe { 50% { box-shadow: 0 0 0 2px var(--hud-accent), 0 0 30px var(--hud-glow); } }
+.hud-in { animation: hud-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
+.hud-panel-in { animation: hud-panel-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hud-focus { box-shadow: 0 0 0 2px var(--hud-accent), 0 0 18px var(--hud-glow); animation: hud-breathe 1.6s ease-in-out infinite; }
+.hud-in.hud-focus { animation: hud-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both, hud-breathe 1.6s ease-in-out 300ms infinite; animation-delay: calc(var(--i, 0) * 45ms + 60ms), 300ms; }
+@media (prefers-reduced-motion: reduce) { .hud-in, .hud-panel-in, .hud-focus { animation: none; } }
+
+/* hud */
+/* The game overlay's menus and button prompts (input/prompts.js), as a console overlay: dark glass over the view in
+   either theme, one vivid accent that glows on the focused choice, keycaps light, a pad's face buttons in its colours. */
+:root {
+  --hud-back: rgba(10, 14, 22, 0.84); --hud-raised: rgba(30, 38, 54, 0.92); --hud-edge: rgba(255, 255, 255, 0.12);
+  --hud-text: #f3f6fb; --hud-muted: rgba(225, 232, 244, 0.6); --hud-accent: #22e39a; --hud-accent-text: #04140d;
+  --hud-glow: color-mix(in srgb, var(--hud-accent) 55%, transparent); --hud-shade: rgba(0, 0, 0, 0.45); --hud-radius: 16px;
+  --keycap: #e8ecf2; --keycap-edge: #8e98a8; --keycap-text: #0e131b;
+  --pad-south: #4cc24f; --pad-east: #ef4a4f; --pad-west: #3d8bff; --pad-north: #ffbf2e; --pad-face-text: #ffffff; --pad-other: #3a4458;
+  --ps-south: #7fa8ff; --ps-east: #ff6b7d; --ps-west: #f08bd6; --ps-north: #3fd8b4;
+}
+@theme inline {
+  --color-hud-back: var(--hud-back); --color-hud-raised: var(--hud-raised); --color-hud-edge: var(--hud-edge); --color-hud-text: var(--hud-text);
+  --color-hud-muted: var(--hud-muted); --color-hud-accent: var(--hud-accent); --color-hud-accent-text: var(--hud-accent-text); --color-hud-shade: var(--hud-shade);
+  --color-keycap: var(--keycap); --color-keycap-edge: var(--keycap-edge); --color-keycap-text: var(--keycap-text); --radius-hud: var(--hud-radius);
+}
+
+/* The controls every panel, header and page shares, as Blender's widgets: a button (`primary` or aria-pressed for the
+   one to press or the one on), a switch (role=switch, aria-checked), a text field, and a list of rows (checkboxes, picks) grouped in one box. Sized by --row,
+   so a denser or touch layout is one --density. */
+@utility ui-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; height: var(--row); padding-inline: 0.5rem; white-space: nowrap;
+  border-radius: var(--field-radius); background: var(--field); color: var(--field-foreground); box-shadow: var(--field-shadow);
+  &:hover { background: var(--field-hover); }
+  &:active { background: var(--field-active); }
+  &:disabled { opacity: 0.5; pointer-events: none; }
+  &:is(.primary, [aria-pressed=true]) { background: var(--select); color: var(--text-hi); }
+  &:is(.primary, [aria-pressed=true]):hover { background: color-mix(in srgb, var(--select), white 10%); }
+}
+@utility ui-switch {
+  position: relative; flex: none; width: calc(var(--row) * 1.8); height: var(--row); padding: 0; border: 0; border-radius: 999px;
+  background: var(--field-inset); box-shadow: var(--field-shadow); cursor: pointer;
+  &::after { content: ''; position: absolute; top: 15%; left: 8%; width: calc(var(--row) * 0.7); height: 70%; border-radius: 50%; background: var(--muted-foreground); transition: left var(--duration) var(--ease), background var(--duration) var(--ease); }
+  &[aria-checked=true] { background: var(--select); }
+  &[aria-checked=true]::after { left: calc(92% - var(--row) * 0.7); background: var(--text-hi); }
+  &:disabled { opacity: 0.5; pointer-events: none; }
+}
+@utility ui-text {
+  height: var(--row); min-width: 0; padding-inline: 0.5rem; border: 0; outline: none; font: inherit;
+  border-radius: var(--field-radius); background: var(--field-inset); color: var(--field-foreground); box-shadow: var(--field-shadow);
+  &:hover { background: var(--field-inset-hover); }
+  &:focus { background: var(--field-edit); box-shadow: inset 0 0 0 1px var(--select); }
+  &::placeholder { color: var(--muted-foreground); }
+}
+@utility ui-list {
+  display: flex; flex-direction: column; overflow: hidden; border-radius: var(--panel-radius); background: var(--panel); box-shadow: inset 0 0 0 1px var(--panel-outline);
+  & > * { display: flex; align-items: center; gap: 0.5rem; min-height: var(--row); padding-inline: 0.5rem; }
+  & > * + * { border-top: 1px solid var(--panel-outline); }
+  & input[type=checkbox] { margin: 0; accent-color: var(--select); }
+}

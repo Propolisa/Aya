@@ -1,0 +1,11 @@
+{
+  "id": "mannequin-f",
+  "link": {
+    "library": "project:example:hello",
+    "id": "mannequin"
+  },
+  "override": {
+    "name": "Mannequin F",
+    "model": "quaternius2f"
+  }
+}

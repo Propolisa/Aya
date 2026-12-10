@@ -1,0 +1,108 @@
+{
+  "data": {},
+  "tracks": [],
+  "tags": [
+    "archer",
+    "bow",
+    "hands"
+  ],
+  "influence": {
+    "weights": {},
+    "blend": "auto"
+  },
+  "inputs": [
+    {
+      "name": "held",
+      "type": "number",
+      "default": 0,
+      "description": "How firmly the string hand holds the string: 1 hooked, 0 let go",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pose",
+      "type": "pose",
+      "description": "The fingers gripping and drawing"
+    }
+  ],
+  "layers": [
+    {
+      "kind": "clip",
+      "name": "Bow Grip",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "clip": "pose-bow-grip",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {},
+        "facing": "character",
+        "morphs": {}
+      }
+    },
+    {
+      "kind": "clip",
+      "name": "Release",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "clip": "pose-release",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {},
+        "facing": "character",
+        "morphs": {}
+      }
+    },
+    {
+      "kind": "clip",
+      "name": "Hook",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "input": "held",
+      "settings": {
+        "clip": "pose-draw-hook",
+        "speed": 1,
+        "loop": false,
+        "follow": false,
+        "rest": false,
+        "root": "origin",
+        "inputs": {},
+        "facing": "character",
+        "morphs": {}
+      }
+    }
+  ]
+}

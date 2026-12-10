@@ -1,0 +1,39 @@
+{
+  "id": "follow",
+  "name": "follow",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Follow Arrow",
+    "inputs": [
+      { "name": "flying", "type": "unknown", "description": "The arrows flying (Arrows' flying)" },
+      { "name": "time", "type": "number", "description": "s the drawn arc flies to where it lands (Arc's time)" },
+      { "name": "drawing", "type": "bool", "description": "Whether the arc is drawn, so its time is the next arrow's (Draw's held)" },
+      { "name": "drawn", "type": "bool", "description": "Whether she is ready to loose, when the loose prompt hints a hold follows (Quiver's drawn)" },
+      { "name": "holding", "type": "bool", "description": "Whether the loose button is held: an arrow loosed with it held is followed while it stays held (Fire's held)" },
+      { "name": "aiming", "type": "event", "description": "Aim pressed: the view comes back at once (Aiming's pressed)" },
+      { "name": "into", "type": "warp", "default": { "keys": [{ "t": 0, "v": 1 }, { "t": 0.1, "v": 6 }] }, "description": "How slowly time passes from the release, keyed in motion s after it (a Time Warp: 1 normal, 6 a sixth as fast; 0.1 s easing to 6x plays in about 0.35 s)" },
+      { "name": "out", "type": "warp", "default": { "keys": [{ "t": -0.1, "v": 6 }, { "t": 0, "v": 1 }] }, "description": "How slowly time passes about the impact, keyed in motion s before and after it (0.1 s easing from 6x slow plays in about 0.35 s); a key near 20 just after is a hit-stop" },
+      { "name": "tap", "type": "number", "min": 0, "default": 0.2, "description": "s after the release the button must still be held for the view to follow: a tap, quicker, shoots plainly" },
+      { "name": "ease", "type": "number", "min": 0.05, "default": 0.3, "description": "s the view eases out onto the chase spot" },
+      { "name": "behind", "type": "number", "default": 1.6, "description": "m the eye sits behind the arrow" },
+      { "name": "above", "type": "number", "default": 0.3, "description": "m the eye sits above it" },
+      { "name": "side", "type": "number", "default": 0.45, "description": "m the eye sits to its right, the arrow a third into the frame" },
+      { "name": "lead", "type": "number", "default": 2.5, "description": "m ahead along its flight the view looks" },
+      { "name": "halflife", "type": "number", "min": 0.005, "default": 0.06, "description": "s the eye's critically damped spring takes halfway to the chase spot" },
+      { "name": "widen", "type": "number", "min": 0, "max": 1, "default": 0.3, "description": "The share the field of view widens by while following, for the arrow's speed" },
+      { "name": "shake", "type": "number", "min": 0, "default": 0.8, "description": "Degrees the view shakes by while following" },
+      { "name": "steer", "type": "number", "min": 0, "default": 1, "description": "How far the arrow turns for each degree the view turns while it is followed (0: it flies its arc)" },
+      { "name": "hold", "type": "number", "min": 0, "default": 0.6, "description": "s the view holds where the arrow stopped" },
+      { "name": "returning", "type": "number", "min": 0.05, "default": 0.5, "description": "s the view eases back to her" },
+      { "name": "letGo", "type": "number", "min": 0.05, "default": 0.25, "description": "s time and the view ease back when the button is let go" },
+      { "name": "longest", "type": "number", "min": 0, "default": 2, "description": "s a miss or a ricochet is followed at most" }
+    ],
+    "outputs": [
+      { "name": "following", "type": "bool", "description": "Whether the view follows an arrow now" },
+      { "name": "slowness", "type": "number", "description": "How slowly time passes now (1 normal)" },
+      { "name": "turn", "type": "unknown", "description": "The turn the view steers the followed arrow by this step (Arrows' turn)" }
+    ],
+    "state": { "phase": "off", "seen": null, "name": null, "flown": 0, "since": 0, "impact": null, "flight": 0, "back": 0, "over": 0.5, "from": 0, "slowFrom": 1, "slow": 1, "pull": 0, "way": [0, 0, 1], "at": [0, 0, 0], "eye": [], "look": [], "own": null, "steered": false }
+  }
+}
