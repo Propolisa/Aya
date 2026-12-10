@@ -40,7 +40,7 @@ export const PREFERENCES = [
   { key: 'aya:mocap-room', label: 'Mocap shows the Room view in place of the camera' },
   { key: 'aya:recent', label: 'Recent search items' },
   { key: 'aya.training.skip.', label: 'Dismissed training notices' },
-  { key: 'motions.', label: 'Motions browser view' },
+  { key: 'aya:motions.', label: 'Motions browser view' },
   { key: 'aya:phone:', label: 'Use on Phone prompt' },
   { key: 'aya:dont-ask:', label: 'Questions no longer asked' },
 ];
@@ -58,8 +58,8 @@ export const setPref = (key, value) => {
   try { localStorage.setItem(key, typeof value === 'object' ? JSON.stringify(value) : String(value)); } catch { /* storage off: lasts the session */ }
 };
 
-// clears this origin's storage of preferences; nothing writes them back before the page reloads
+// clears Aya's preferences, not other sites' on the same origin; nothing writes them back before the page reloads
 export const resetPreferences = () => {
   resetting = true;
-  try { localStorage.clear(); sessionStorage.clear(); } catch { /* storage off: nothing kept */ }
+  try { for (const store of [localStorage, sessionStorage]) for (const key of Array.from({ length: store.length }, (_, i) => store.key(i))) if (key.startsWith('aya')) store.removeItem(key); } catch { /* storage off: nothing kept */ }
 };

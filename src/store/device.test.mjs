@@ -6,13 +6,16 @@ import { fileURLToPath } from 'node:url';
 
 const storage = () => {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), clear: () => m.clear(), get size() { return m.size; } };
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
 };
 const projectTouched = () => { throw new Error('a reset reached IndexedDB, where projects and recovery snapshots are kept'); };
 for (const [name, value] of [['localStorage', storage()], ['sessionStorage', storage()], ['indexedDB', new Proxy({}, { get: projectTouched })]])
   Object.defineProperty(globalThis, name, { value, configurable: true });
 
-const { pref, prefJson, setPref, resetPreferences } = await import('./device.js');
+const { pref, prefJson, setPref, resetPreferences, PREFERENCES } = await import('./device.js');
+
+// every key starts with aya, so sites sharing the origin (github.io project sites) never meet
+assert.deepEqual(PREFERENCES.filter((p) => !p.key.startsWith('aya')), []);
 
 setPref('aya:theme', 'light');
 setPref('aya:keymap', { 'screen.x': ['F2'] });
@@ -23,8 +26,10 @@ assert.equal(pref('aya:camera:demo'), '4.20', 'a listed prefix covers its keys')
 assert.throws(() => setPref('aya:unlisted', 1), /not listed/, 'a new preference must be listed to be kept');
 
 sessionStorage.setItem('aya:gym:watch', '{}');
+localStorage.setItem('warmux.settings', '{}');
 resetPreferences();
-assert.equal(localStorage.size + sessionStorage.size, 0, 'every preference is cleared');
+assert.equal(localStorage.length + sessionStorage.length, 1, 'every preference is cleared');
+assert.equal(localStorage.getItem('warmux.settings'), '{}', 'another site on the origin keeps its own');
 setPref('aya:theme', 'dark');
 assert.equal(pref('aya:theme', 'default'), 'default', 'nothing is written back before the reload');
 

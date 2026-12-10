@@ -31,9 +31,9 @@ const run = (name, input = {}) => page.evaluate(([n, i]) => globalThis.aya.run(n
 const opened = async (query = '') => { await page.goto(`${base}${query}`); await page.waitForFunction(() => globalThis.aya?.run, null, { timeout: 60000 }); await page.waitForTimeout(3000); };
 // a file in this browser's storage (OPFS), null when missing
 const stored = (path) => page.evaluate(async (parts) => {
-  try { let dir = await navigator.storage.getDirectory(); for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p); return await (await (await dir.getFileHandle(parts.at(-1))).getFile()).text(); } catch { return null; }
+  try { let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('aya'); for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p); return await (await (await dir.getFileHandle(parts.at(-1))).getFile()).text(); } catch { return null; }
 }, path.split('/'));
-const projectNames = () => page.evaluate(async () => { const out = []; try { for await (const [n] of (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('data')).getDirectoryHandle('projects')).entries()) out.push(n); } catch {} return out; });
+const projectNames = () => page.evaluate(async () => { const out = []; try { for await (const [n] of (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('aya')).getDirectoryHandle('data')).getDirectoryHandle('projects')).entries()) out.push(n); } catch {} return out; });
 let ok = true;
 const check = (label, pass) => { console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}`); ok &&= !!pass; };
 
