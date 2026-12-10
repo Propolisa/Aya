@@ -4,6 +4,7 @@
 // https server only when the device trusts it.
 import { reactive, ref } from 'vue';
 import { pref, setPref } from '@/store/device.js';
+import { DEV_SERVER } from '@/core/dev-server.js';
 
 const DAY = 864e5;
 export const phoneOpen = ref(false);
@@ -26,6 +27,7 @@ async function trustsAuthority() {
 
 export async function checkDevice() {
   phone.trusted = phone.webgpu = null;
+  if (!DEV_SERVER) return;
   phone.info ??= await fetch('/api/phone').then((r) => (r.ok ? r.json() : null), () => null);
   if (!phone.info) return;
   [phone.trusted, phone.webgpu] = await Promise.all([trustsAuthority(), navigator.gpu?.requestAdapter().then(Boolean, () => false) ?? false]);
