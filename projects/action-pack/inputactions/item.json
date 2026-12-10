@@ -1,0 +1,10 @@
+{
+  "id": "item",
+  "label": "Item",
+  "short": "Item",
+  "type": "button",
+  "group": "Actions",
+  "icon": "utensils",
+  "describe": "Tapped, eat or drink; held, throw",
+  "offered": true
+}

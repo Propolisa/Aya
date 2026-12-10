@@ -1,0 +1,8 @@
+{
+  "id": "default",
+  "link": {
+    "library": "presets",
+    "id": "default"
+  },
+  "override": {}
+}

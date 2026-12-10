@@ -1,0 +1,10 @@
+{
+  "id": "drive",
+  "label": "Drive",
+  "short": "Drive",
+  "type": "button",
+  "group": "Actions",
+  "icon": "car",
+  "describe": "Sit at a wheel; again to get out",
+  "offered": true
+}

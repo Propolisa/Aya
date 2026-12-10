@@ -1,0 +1,20 @@
+{
+  "id": "sneak",
+  "link": {
+    "library": "presets",
+    "id": "sneak",
+    "base": {
+      "from": "clips",
+      "clips": [
+        "generated/sneak_crouch_walk_s42_clean.bvh",
+        "generated/sneak_crouch_walk_s7_clean.bvh"
+      ],
+      "neutral": [
+        "100style/Neutral_FW.bvh",
+        "hold/S0_normal_walk_0.bvh",
+        "hold/S0_normal_walk_1.bvh"
+      ]
+    }
+  },
+  "override": {}
+}

@@ -1,0 +1,8 @@
+{
+  "id": "drop",
+  "link": {
+    "library": "presets",
+    "id": "drop"
+  },
+  "override": {}
+}

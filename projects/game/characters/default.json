@@ -1,0 +1,11 @@
+{
+  "id": "default",
+  "link": {
+    "library": "presets",
+    "id": "default"
+  },
+  "override": {
+    "skeleton": "xbot",
+    "detail": "medium"
+  }
+}

@@ -1,0 +1,1 @@
+{ "id": "pca-decoder", "name": "PCA latent, learned decompressor", "stages": { "latent": { "method": "learned", "settings": { "weights": "tools/learn/weights/pca-decoder.bin" } }, "synthesis": { "method": "decompressor" } } }

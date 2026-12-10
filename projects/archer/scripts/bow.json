@@ -1,0 +1,108 @@
+{
+  "id": "bow",
+  "name": "bow",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "inputs": [
+      {
+        "name": "draw",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far the string is drawn"
+      },
+      {
+        "name": "raised",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far the bow is raised: 1 upright along the fist, 0 carried by her side"
+      },
+      {
+        "name": "held",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How firmly the string hand holds the string: the bow upright along the fist at 1, carried by her side at 0"
+      },
+      {
+        "name": "drawing",
+        "type": "bool",
+        "description": "The string held: the arrow nocked, the arc and the reticle shown"
+      },
+      {
+        "name": "arrow",
+        "type": "unknown",
+        "default": null,
+        "description": "The arrow on the string (the quiver's arrow): its pieces drawn from the string to the rest"
+      },
+      {
+        "name": "arc",
+        "type": "list",
+        "of": {
+          "type": "point"
+        },
+        "description": "Where an arrow loosed now would fly"
+      },
+      {
+        "name": "hit",
+        "type": "bool",
+        "description": "The arc meets the scene"
+      },
+      {
+        "name": "at",
+        "type": "point",
+        "description": "Where it lands"
+      },
+      {
+        "name": "normal",
+        "type": "vector",
+        "default": [
+          0,
+          1,
+          0
+        ],
+        "description": "The surface it lands on faces"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "props",
+        "type": "props",
+        "description": "The bow, its string, the arrow, the arc and the reticle"
+      },
+      {
+        "name": "tip",
+        "type": "point",
+        "description": "Where the arrow on the string ends, its tip: where a loosed arrow leaves from and the arc a shot would fly begins"
+      },
+      {
+        "name": "way",
+        "type": "vector",
+        "description": "The way the arrow on the string points: the way a loosed arrow flies"
+      },
+      {
+        "name": "nocked",
+        "type": "point",
+        "description": "Where the arrow is nocked, in the string hand's own frame (RightWrist): what aims the arrow holds it by"
+      },
+      {
+        "name": "tipped",
+        "type": "point",
+        "description": "The arrow's tip in the bow hand's own frame (LeftWrist)"
+      }
+    ],
+    "state": {
+      "hooked": false,
+      "let": false,
+      "mid": null,
+      "v": [
+        0,
+        0,
+        0
+      ],
+      "arrow": null
+    }
+  }
+}

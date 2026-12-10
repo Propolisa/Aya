@@ -1,0 +1,21 @@
+{
+  "action": "jump",
+  "situation": "gap",
+  "height": [
+    0.6,
+    10
+  ],
+  "width": [
+    0.3,
+    3
+  ],
+  "distance": 4,
+  "input": "auto",
+  "button": "jump",
+  "style": "freerun",
+  "hold": false,
+  "commit": "start",
+  "layers": [],
+  "id": "gap",
+  "name": "gap"
+}

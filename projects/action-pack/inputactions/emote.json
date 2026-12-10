@@ -1,0 +1,10 @@
+{
+  "id": "emote",
+  "label": "Emote",
+  "short": "Emote",
+  "type": "button",
+  "group": "Actions",
+  "icon": "hand-heart",
+  "describe": "Tapped, nod; held, shake the head; with a torch, raise the lantern; leaning, call out",
+  "offered": true
+}

@@ -1,0 +1,7354 @@
+{
+  "data": {
+    "body": {
+      "fps": 30,
+      "parts": [
+        "root",
+        "Hips",
+        "Chest",
+        "Chest2",
+        "Chest3",
+        "Chest4",
+        "Neck",
+        "Head",
+        "RightCollar",
+        "RightShoulder",
+        "RightElbow",
+        "RightWrist",
+        "LeftCollar",
+        "LeftShoulder",
+        "LeftElbow",
+        "LeftWrist",
+        "RightHip",
+        "RightKnee",
+        "RightAnkle",
+        "RightToe",
+        "LeftHip",
+        "LeftKnee",
+        "LeftAnkle",
+        "LeftToe"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "root",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "root",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "root",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9769663390276356,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9769663390276356,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9769663390276356,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9528044214130488,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9769663390276356,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9769663390276356,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -2.0249771297321366e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.21339346851986538,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.21339346851986538,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.21339346851986538,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.30358480616747885,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.21339346851986538,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.21339346851986538,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1.2299441679230204e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -1.6996046230401366e-18,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.15110075573035808,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.15110075573035853,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.15110075573035828,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.4477110376222027,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.15110075573067303,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.15110075573035803,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.04805140973897683,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.0480514097389767,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.04805140973897651,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.49406646259926795,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.04805140973897459,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.04805140973897659,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.6465036315468161,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.6465036315468161,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.646503631546816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.4937258816686129,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.6465036315467849,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.6465036315468162,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7462524224661449,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7462524224661448,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.7462524224661448,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5582901674724784,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.7462524224661083,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.7462524224661449,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3133286462379047,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.3133286462379048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.3133286462379045,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.7839593268986391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.31332864623790707,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.3133286462379049,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.06697679899279751,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.0669767989927977,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.0669767989927976,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.2783524088094561,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.06697679899274614,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.0669767989927975,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5881213408100123,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.5881213408100124,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.5881213408100121,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.3352634003160547,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.5881213408100143,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.5881213408100124,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7425985162436238,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7425985162436239,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.7425985162436236,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.44218340390286454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.7425985162436259,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.742598516243624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9999999999999993,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9999999999999999,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9999999999999993,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1.0000000000000002,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9999999999999996,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9999999999999994,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 6.938893903907228e-18,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -3.469446951953614e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -8.326672684688674e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -6.938893903907228e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 6.938893903907228e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 6.938893903907228e-18,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.1102230246251565e-16,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -1.6653345369377348e-16,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -1.1102230246251565e-16,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -2.7755575615628914e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -5.551115123125783e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0625224722981768,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.16408818553670307,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.0625224722982596,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.003076660507364923,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.06252247229823214,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.06252247229817735,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7606140539017752,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7670475650519982,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.760614053901891,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5378559933641672,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.7606140539018529,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.7606140539017751,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3743333301135005,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2779090335651976,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.3743333301134147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.5101600985780941,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.37433333011342623,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.37433333011350023,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5267179125784197,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5545084935128861,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.5267179125783034,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.6711468828663044,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.5267179125783537,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.5267179125784199,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.13446633464162022,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.37735070553867994,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.1344663346414163,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.03471301441140433,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.13446633464176055,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.1344663346416201,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.2686233509804108,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7111289270433494,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.26862335097992945,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5072490492722785,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.2686233509803022,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.2686233509804109,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.26461300148429084,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.20757400315955318,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2646130014844029,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.11392751901001683,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.26461300148429384,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2646130014842906,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9163734280311584,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.5557113705548528,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9163734280312965,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.8535302742463599,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9163734280311685,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9163734280311584,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9999999999999996,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9999999999999999,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9999999999999999,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9999999999999993,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -2.7755575615628914e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -2.7755575615628914e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -1.3877787807814457e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -2.0816681711721685e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 6.938893903907228e-18,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 2.2551405187698492e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -1.3877787807814457e-17,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -2.0816681711721685e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9851904026062263,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9851904026062263,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9851904026062263,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.998736054748,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9851904026062261,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9851904026062263,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.14333713215653862,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1433371321565386,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1433371321565386,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.00683308373086642,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1433371321565385,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1433371321565386,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.005462018368647931,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.005462018368647931,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.005462018368647958,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.011900325894401265,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.005462018368645544,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.005462018368648042,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09393882856977312,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09393882856977312,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09393882856977315,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.04835270578503907,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.0939388285697735,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.0939388285697732,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9022873164082458,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9022873164082458,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9022873164082458,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9389613870722243,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9022873164082463,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9022873164082457,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.43079266525371435,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.43079266525371424,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.43079266525371424,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.3437376321794243,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.43079266525371285,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.4307926652537142,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0070437422028220495,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.0070437422028220426,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.007043742202822022,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.004840518815599201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.007043742202822063,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.007043742202822001,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.015673669263675943,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.015673669263675916,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.01567366926367586,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.013134808285051688,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.015673669263675832,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.01567366926367575,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9491625553540541,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9491625553540542,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9491625553540545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9348483078003984,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9491625553540686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9491625553540544,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.29565757903474144,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.29565757903474144,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.29565757903474144,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.3501095172886216,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.295657579034696,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.29565757903474144,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.030847039481053194,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.03084703948105322,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.030847039481053284,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.022870441880041132,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.03084703948105347,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.03084703948105339,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.10356398808625938,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.10356398808625936,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.10356398808625934,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.054395865604597936,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.10356398808625987,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.10356398808625926,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9508589616649491,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9508589616649491,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.950858961664949,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9366214423934951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9508589616649608,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9508589616649491,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.30116662733068067,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.3011666273306801,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.3011666273306798,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.3463648910629523,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.3011666273306429,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.30116662733068034,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.005620698044202759,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.005620698044202759,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.005620698044202759,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.03342912399152772,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.005620698044202787,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.005620698044202676,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.071654067276142,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.07165406727614197,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.07165406727614199,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.04067099158906648,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.07165406727614212,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.07165406727614189,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8939130853772593,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8939130853772591,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8939130853772584,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9272628461874312,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.893913085377259,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8939130853772591,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.4479784643177573,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.44797846431775606,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.44797846431775545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.37294572733833464,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.44797846431775684,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.44797846431775673,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.005801924007188007,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.005801924007188042,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.0058019240071880505,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.014653700459689367,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.0058019240071881225,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.005801924007187998,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.014178468768829732,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.014178468768829736,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.014178468768829769,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.029670989253893436,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.01417846876883017,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.014178468768829939,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9839180898001187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.983918089800118,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.983918089800117,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9969526811858558,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9839180898001177,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9839180898001183,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.15724301641952051,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1572430164195198,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1572430164195197,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.029725587837895914,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.15724301641952115,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.15724301641952035,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.03587716887162033,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.0358771688716202,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.03587716887162019,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.04271766664454517,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.0358771688716204,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.03587716887162026,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.07676363139622142,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.07676363139622139,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.07676363139622135,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.05811146066373688,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.07676363139622189,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.07676363139622151,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 28
+    },
+    "points": {
+      "fps": 30,
+      "parts": [
+        "left_arm",
+        "right_arm",
+        "left_leg",
+        "right_leg"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "left_arm",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0989311945775596,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.059374320092879754,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09893119457772406,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.1223471813436332,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09893119457767555,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.0989311945775596,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_arm",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3595939238577146,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1.3795939369373698,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1.359593923857665,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1.3595939203741305,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1.3595939238577377,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1.3595939238577146,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_arm",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.29913791262435585,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5806018487002942,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.29913791262426226,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.20066008895416074,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.2991379126243799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.29913791262435585,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.07762491245253011,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.07762491245253011,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.07762491245253011,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.019875251042906716,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.07762491245243583,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.07762491245253011,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3795939305543545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 1.3795939305543545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 1.3795939305543545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 1.3795939425985522,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 1.3795939305543128,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 1.3795939305543545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.14097377418061294,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.14097377418061294,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.14097377418061294,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.6001587680431018,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.1409737741805586,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.14097377418061294,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16021416175136372,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.16021416175136372,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.16021416175136372,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.16021417192989834,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.16021416175138845,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.16021416175136372,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08181153529742624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.08181153529742624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.08181153529742624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.08181153986459938,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.08181153529741686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.08181153529742624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.20005333398392283,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.20005333398392283,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.20005333398392283,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.20005335227572876,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.20005333398386796,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.20005333398392283,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19056193072133681,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.19056193072133681,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.19056193072133681,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1905619315847566,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.19056193072133665,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.19056193072133681,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.081811536264432,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.081811536264432,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.081811536264432,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.08181153763225224,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.08181153626443138,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.081811536264432,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2199739470045658,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2199739470045658,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2199739470045658,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.21997394776388526,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.21997394700456502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2199739470045658,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 30
+    },
+    "hands": {
+      "fps": 30,
+      "parts": [
+        "LeftThumb1",
+        "LeftThumb2",
+        "LeftThumb3",
+        "LeftIndex1",
+        "LeftIndex2",
+        "LeftIndex3",
+        "LeftMiddle1",
+        "LeftMiddle2",
+        "LeftMiddle3",
+        "LeftRing1",
+        "LeftRing2",
+        "LeftRing3",
+        "LeftPinky1",
+        "LeftPinky2",
+        "LeftPinky3",
+        "RightThumb1",
+        "RightThumb2",
+        "RightThumb3",
+        "RightIndex1",
+        "RightIndex2",
+        "RightIndex3",
+        "RightMiddle1",
+        "RightMiddle2",
+        "RightMiddle3",
+        "RightRing1",
+        "RightRing2",
+        "RightRing3",
+        "RightPinky1",
+        "RightPinky2",
+        "RightPinky3"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "LeftThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.15,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.3,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.5,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.75,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            },
+            {
+              "t": 0.9,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 1
+    }
+  },
+  "tracks": [],
+  "tags": [
+    "boxing"
+  ],
+  "influence": {
+    "weights": {},
+    "blend": "auto"
+  },
+  "inputs": [
+    {
+      "name": "left_arm",
+      "type": "point",
+      "default": [
+        0.7567374,
+        1.4425939299999997,
+        0.00025524
+      ],
+      "description": "Where the left arm's end reaches, keyed"
+    },
+    {
+      "name": "right_arm",
+      "type": "point",
+      "default": [
+        -0.7567374,
+        1.4425939299999997,
+        0.00025524
+      ],
+      "description": "Where the right arm's end reaches, keyed"
+    },
+    {
+      "name": "left_leg",
+      "type": "point",
+      "default": [
+        0.10745749,
+        0.08181153999999996,
+        0.00098069
+      ],
+      "description": "Where the left leg's end reaches, keyed"
+    },
+    {
+      "name": "right_leg",
+      "type": "point",
+      "default": [
+        -0.10745749,
+        0.08181153999999996,
+        0.00098069
+      ],
+      "description": "Where the right leg's end reaches, keyed"
+    }
+  ],
+  "outputs": [],
+  "layers": [
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Arm IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_arm",
+        "space": "input",
+        "input": "left_arm",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": false
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Arm IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_arm",
+        "space": "input",
+        "input": "right_arm",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": false
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Leg IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_leg",
+        "space": "input",
+        "input": "left_leg",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": true
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Leg IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_leg",
+        "space": "input",
+        "input": "right_leg",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "die",
+  "label": "Die",
+  "short": "Die",
+  "type": "button",
+  "group": "Actions",
+  "icon": "skull",
+  "describe": "Fall dead; again to get up",
+  "offered": true
+}

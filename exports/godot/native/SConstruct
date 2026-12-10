@@ -1,0 +1,6 @@
+# The aya_world GDExtension: the World's scene queries, built against godot-cpp (MIT).
+# scons GODOT_CPP=<godot-cpp checkout> [platform=linux|macos] [target=template_release]
+import os
+env = SConscript(os.path.join(ARGUMENTS.get('GODOT_CPP', '../../../.tools/godot-cpp-src/godot-cpp'), 'SConstruct'))
+lib = env.SharedLibrary('../addons/aya/bin/aya_world{}{}'.format(env['suffix'], env['SHLIBSUFFIX']), Glob('src/*.cpp'))
+Default(lib)

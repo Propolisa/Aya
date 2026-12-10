@@ -1,0 +1,15 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Aya</RootNamespace>
+    <!-- (optimised as an export is, in the editor and its runs too; an export compiled ahead, ReadyToRun) -->
+    <Optimize>true</Optimize>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../codegen/support/Aya.Js.csproj" />
+  </ItemGroup>
+</Project>

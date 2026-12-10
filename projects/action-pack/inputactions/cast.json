@@ -1,0 +1,10 @@
+{
+  "id": "cast",
+  "label": "Cast",
+  "short": "Cast",
+  "type": "button",
+  "group": "Combat",
+  "icon": "sparkles",
+  "describe": "Held: ready a spell; attack to cast it",
+  "offered": true
+}

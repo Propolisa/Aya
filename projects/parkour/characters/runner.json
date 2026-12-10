@@ -1,0 +1,120 @@
+{
+  "model": "xbot",
+  "skeleton": "xbot",
+  "pipeline": "parkour",
+  "detail": "high",
+  "layers": [
+    {
+      "kind": "foot-placement",
+      "name": "Foot Placement",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "floor": "treads",
+        "moves": false
+      }
+    },
+    {
+      "kind": "feet-clear",
+      "name": "Feet Clear",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "margin": 0.05,
+        "push": 0.35,
+        "floor": true,
+        "ease": 0.12,
+        "soft": 0.02,
+        "aside": [
+          "pick",
+          "carry",
+          "put"
+        ]
+      }
+    },
+    {
+      "kind": "teeter",
+      "name": "Teeter",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "arms": [
+          0.7,
+          1.45,
+          0.15
+        ],
+        "lean": 15,
+        "rise": 0.08,
+        "fall": 0.3
+      }
+    },
+    {
+      "kind": "brace",
+      "name": "Brace",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "hand": "nearer",
+        "drop": 0.15,
+        "clear": 0.02,
+        "rise": 0.06,
+        "fall": 0.25
+      }
+    }
+  ],
+  "rules": [
+    "vault",
+    "gap",
+    "step",
+    "mantle",
+    "climb",
+    "drop",
+    "jump",
+    "balance",
+    "climb-tree"
+  ],
+  "drivers": [],
+  "ui": {
+    "nodes": {
+      "stage:warp": [
+        778,
+        730
+      ]
+    },
+    "frames": []
+  },
+  "id": "runner",
+  "name": "runner"
+}

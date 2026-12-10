@@ -1,0 +1,40 @@
+{
+  "id": "score",
+  "name": "score",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Score",
+    "inputs": [
+      {
+        "name": "struck",
+        "type": "unknown",
+        "description": "What an arrow struck this step: { at, tags, data }, else null"
+      },
+      {
+        "name": "smashed",
+        "type": "unknown",
+        "description": "What a thrown stone struck this step: { at, tags, data }, else null; a dummy hit calls out"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "score",
+        "type": "number",
+        "description": "The points scored so far"
+      },
+      {
+        "name": "props",
+        "type": "props",
+        "description": "What the dummies call out, above their heads"
+      }
+    ],
+    "state": {
+      "score": 0,
+      "last": "",
+      "since": 1000,
+      "wtf": 0,
+      "said": []
+    }
+  }
+}

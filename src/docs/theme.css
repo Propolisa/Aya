@@ -1,0 +1,10 @@
+/* The manual's --bl-* tokens (docs.css shares them with Blender-style shells) from the app's own (style.css). */
+:root {
+  --bl-back: var(--window); --bl-topbar: var(--topbar); --bl-header: var(--header); --bl-region: var(--region); --bl-viewport: var(--region);
+  --bl-panel-header: var(--panel-header); --bl-gap: var(--outline); --bl-text: var(--foreground); --bl-text-dim: var(--muted-foreground);
+  --bl-text-sel: var(--text-hi); --bl-select: var(--select); --bl-hover: var(--widget-hover); --bl-widget: var(--widget);
+  --bl-widget-hi: var(--widget-hover); --bl-widget-line: var(--border); --bl-wcol-outline: var(--outline); --bl-field: var(--field);
+  --bl-link: color-mix(in oklab, var(--select), var(--foreground) 35%); --bl-list-select: var(--selected); --bl-list-active: var(--select-soft); --bl-radius: var(--widget-radius);
+  --bl-status-done: var(--good); --bl-status-partial: var(--weak); --bl-shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --bl-font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}

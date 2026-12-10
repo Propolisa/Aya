@@ -1,0 +1,21 @@
+{
+  "action": "mantle",
+  "situation": "ledge",
+  "height": [
+    0.45,
+    1.2
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "style": "freerun",
+  "hold": false,
+  "commit": "start",
+  "layers": [],
+  "id": "mantle",
+  "name": "mantle"
+}

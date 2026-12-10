@@ -1,0 +1,173 @@
+{
+  "action": "none",
+  "situation": "trunk",
+  "height": [
+    2.2,
+    100
+  ],
+  "width": [
+    0.1,
+    0.6
+  ],
+  "distance": 0.6,
+  "input": "stick",
+  "button": "jump",
+  "style": "freerun",
+  "hold": false,
+  "keep": true,
+  "commit": "start",
+  "layers": [
+    {
+      "kind": "chain-ik",
+      "name": "Right Hand",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.7,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_arm",
+        "above": 1,
+        "space": "found",
+        "target": [
+          0.3,
+          1.5,
+          0.5
+        ],
+        "socket": "spine",
+        "iterations": 10,
+        "tolerance": 0.001
+      }
+    },
+    {
+      "kind": "chain-ik",
+      "name": "Left Hand",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.7,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_arm",
+        "above": 1,
+        "space": "found",
+        "target": [
+          0.3,
+          1.5,
+          0.5
+        ],
+        "socket": "spine",
+        "iterations": 10,
+        "tolerance": 0.001
+      }
+    },
+    {
+      "kind": "look-at",
+      "name": "Look Up",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "space": "character",
+        "target": [
+          0,
+          2.4,
+          0.6
+        ],
+        "socket": "head",
+        "chains": [
+          "spine",
+          "head"
+        ],
+        "spread": 0.4,
+        "axis": "facing",
+        "yaw": 70,
+        "pitch": 40,
+        "halflife": 0.12
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Foot",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_leg",
+        "space": "found",
+        "target": [
+          0.25,
+          1.2,
+          0.45
+        ],
+        "socket": "spine",
+        "pole": [
+          1,
+          0,
+          1
+        ],
+        "soft": 0.05,
+        "keep": false,
+        "mix": "pose"
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Foot",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_leg",
+        "space": "found",
+        "target": [
+          0.25,
+          1.2,
+          0.45
+        ],
+        "socket": "spine",
+        "pole": [
+          -1,
+          0,
+          1
+        ],
+        "soft": 0.05,
+        "keep": false,
+        "mix": "pose"
+      }
+    }
+  ],
+  "id": "climb-tree",
+  "name": "climb-tree"
+}

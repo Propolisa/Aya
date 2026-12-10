@@ -1,0 +1,2429 @@
+{
+  "data": {
+    "body": {
+      "fps": 30,
+      "parts": [
+        "root",
+        "Hips",
+        "Chest",
+        "Chest2",
+        "Chest3",
+        "Chest4",
+        "Neck",
+        "Head",
+        "RightCollar",
+        "RightShoulder",
+        "RightElbow",
+        "RightWrist",
+        "LeftCollar",
+        "LeftShoulder",
+        "LeftElbow",
+        "LeftWrist",
+        "RightHip",
+        "RightKnee",
+        "RightAnkle",
+        "RightToe",
+        "LeftHip",
+        "LeftKnee",
+        "LeftAnkle",
+        "LeftToe"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "root",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "root",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8400009870529175,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "root",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.0547542997259067,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -2.2416493778909727e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.33606831715702556,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Hips",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3615479570539852e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.996225599170148,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08091233700729246,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.980500257365482e-15,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.031428478774796056,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest2",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest3",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest4",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Neck",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9962255963430904,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08200071014164922,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0005545518365868472,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Head",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.02846290918686814,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightCollar",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.4477110478721628,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.49406646512961366,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.4937258828437229,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightShoulder",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5582901559742239,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7839593302351636,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.27835242345175093,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.33526338785948095,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightElbow",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.44218339821475783,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9999999999999993,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -1.3877787807814457e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightWrist",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftCollar",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0030766603826199584,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5378559878780155,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5101601014987619,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftShoulder",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.671146885043376,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.03471301610866703,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5072490342980515,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.11392752016161056,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftElbow",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8535302829227323,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftWrist",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -2.7321894746634712e-17,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9987360547567691,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.006833084136933849,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.01190032594293422,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightHip",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.048352705534573076,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.938961388019808,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.34373762959583093,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.004840518784784866,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightKnee",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0131348081694636,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9348483096938716,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3501095123462152,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.022870442124856685,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightAnkle",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.05439586477131897,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightToe",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9366214455628874,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.34636488250957287,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.03342912451503096,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftHip",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.04067099101294064,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9272628431609778,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3729457349370086,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.014653700172894597,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftKnee",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.02967098846609669,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9969526813438793,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.029725586993520313,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.042717666656258216,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftAnkle",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.05811145837597817,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftToe",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 1
+    },
+    "points": {
+      "fps": 30,
+      "parts": [
+        "left_arm",
+        "right_arm",
+        "left_leg",
+        "right_leg"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "left_arm",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.12234717951669634,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_arm",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3595939238577146,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_arm",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.20066007953970602,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.01987524080720228,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1.3795939305543545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_arm",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6001587762371188,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16021416175136372,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.08181153529742624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "left_leg",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.20005333398392283,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.19056193072133681,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.081811536264432,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "right_leg",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2199739470045658,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 30
+    },
+    "hands": {
+      "fps": 30,
+      "parts": [
+        "LeftThumb1",
+        "LeftThumb2",
+        "LeftThumb3",
+        "LeftIndex1",
+        "LeftIndex2",
+        "LeftIndex3",
+        "LeftMiddle1",
+        "LeftMiddle2",
+        "LeftMiddle3",
+        "LeftRing1",
+        "LeftRing2",
+        "LeftRing3",
+        "LeftPinky1",
+        "LeftPinky2",
+        "LeftPinky3",
+        "RightThumb1",
+        "RightThumb2",
+        "RightThumb3",
+        "RightIndex1",
+        "RightIndex2",
+        "RightIndex3",
+        "RightMiddle1",
+        "RightMiddle2",
+        "RightMiddle3",
+        "RightRing1",
+        "RightRing2",
+        "RightRing3",
+        "RightPinky1",
+        "RightPinky2",
+        "RightPinky3"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "LeftThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "LeftPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.696526050567627,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.597022294998169,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.3980148732662201,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.588348388671875,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7844645380973816,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2913857698440552,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.38851433992385864,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8741572499275208,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5376209020614624,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8372949361801147,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5023406744003296,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8589254021644592,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8526361584663391,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.5129430294036865,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.26749882102012634,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9635581970214844,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9040721654891968,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.42737987637519836,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9667981863021851,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.2555411159992218,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.21791979670524597,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9708810448646545,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9197152256965637,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.37976688146591187,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371831655502,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9480895400047302,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3020350933074951,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.16666649281978607,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9663129448890686,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9239250421524048,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.32848289608955383,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.1961161345243454,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9182713031768799,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.34397125244140625,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 1
+    }
+  },
+  "tracks": [],
+  "tags": [
+    "boxing"
+  ],
+  "influence": {
+    "weights": {},
+    "blend": "auto"
+  },
+  "inputs": [
+    {
+      "name": "left_arm",
+      "type": "point",
+      "default": [
+        0.7567374,
+        1.4425939299999997,
+        0.00025524
+      ],
+      "description": "Where the left arm's end reaches, keyed"
+    },
+    {
+      "name": "right_arm",
+      "type": "point",
+      "default": [
+        -0.7567374,
+        1.4425939299999997,
+        0.00025524
+      ],
+      "description": "Where the right arm's end reaches, keyed"
+    },
+    {
+      "name": "left_leg",
+      "type": "point",
+      "default": [
+        0.10745749,
+        0.08181153999999996,
+        0.00098069
+      ],
+      "description": "Where the left leg's end reaches, keyed"
+    },
+    {
+      "name": "right_leg",
+      "type": "point",
+      "default": [
+        -0.10745749,
+        0.08181153999999996,
+        0.00098069
+      ],
+      "description": "Where the right leg's end reaches, keyed"
+    }
+  ],
+  "outputs": [],
+  "layers": [
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Arm IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_arm",
+        "space": "input",
+        "input": "left_arm",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": false
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Arm IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_arm",
+        "space": "input",
+        "input": "right_arm",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": false
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Leg IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_leg",
+        "space": "input",
+        "input": "left_leg",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": true
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Leg IK",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_leg",
+        "space": "input",
+        "input": "right_leg",
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "pole": [
+          0,
+          0,
+          0
+        ],
+        "keep": true
+      }
+    }
+  ]
+}

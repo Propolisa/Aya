@@ -1,0 +1,12 @@
+{
+  "id": "climb-up",
+  "link": {
+    "library": "presets",
+    "id": "climb-up",
+    "base": {
+      "action": "climb-up",
+      "situation": "hang"
+    }
+  },
+  "override": {}
+}

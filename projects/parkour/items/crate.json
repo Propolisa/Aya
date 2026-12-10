@@ -1,0 +1,33 @@
+{
+  "size": [
+    0.7,
+    0.4,
+    0.45
+  ],
+  "mass": 8,
+  "sockets": [
+    {
+      "name": "right",
+      "part": "RightWrist",
+      "at": [
+        0.42,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "left",
+      "part": "LeftWrist",
+      "at": [
+        -0.42,
+        0,
+        0
+      ]
+    }
+  ],
+  "hold": {
+    "ahead": 0.2,
+    "below": 0.3,
+    "ease": 0.1
+  }
+}

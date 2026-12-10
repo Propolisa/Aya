@@ -1,0 +1,42 @@
+{
+  "id": "land-roll",
+  "link": {
+    "library": "presets",
+    "id": "land-roll",
+    "base": {
+      "action": "roll",
+      "situation": "landing",
+      "height": [
+        2,
+        8
+      ],
+      "layers": [
+        {
+          "kind": "push-out",
+          "name": "Out of the Ground",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "parts": [
+              "RightWrist",
+              "LeftWrist",
+              "Head"
+            ],
+            "margin": 0.1,
+            "chain": 3,
+            "steps": 4
+          }
+        }
+      ]
+    }
+  },
+  "override": {}
+}

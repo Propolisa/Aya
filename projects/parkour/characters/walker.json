@@ -1,0 +1,18 @@
+{
+  "model": "xbot",
+  "pipeline": "parkour",
+  "detail": "high",
+  "layers": [],
+  "rules": [
+    "step",
+    "drop",
+    "jump"
+  ],
+  "drivers": [],
+  "ui": {
+    "nodes": {},
+    "frames": []
+  },
+  "id": "walker",
+  "name": "walker"
+}

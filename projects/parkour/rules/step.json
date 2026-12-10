@@ -1,0 +1,21 @@
+{
+  "action": "step",
+  "situation": "step",
+  "height": [
+    0.25,
+    0.45
+  ],
+  "width": [
+    0.6,
+    100
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "style": "",
+  "hold": false,
+  "commit": "start",
+  "layers": [],
+  "id": "step",
+  "name": "step"
+}

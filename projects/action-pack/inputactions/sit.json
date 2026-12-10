@@ -1,0 +1,10 @@
+{
+  "id": "sit",
+  "label": "Sit",
+  "short": "Sit",
+  "type": "button",
+  "group": "Actions",
+  "icon": "armchair",
+  "describe": "Sit down where standing; again to stand",
+  "offered": true
+}

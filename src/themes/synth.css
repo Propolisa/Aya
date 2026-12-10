@@ -1,0 +1,57 @@
+/* Synth: a neon night. Deep violet glass over a sunset horizon and a receding grid, magenta for what is picked and
+   cyan for focus, both glowing; motion snappy. Its light scheme is a pastel daybreak of the same. */
+:root[data-theme=synth] {
+  color-scheme: dark;
+  --window: #0b0220;
+  --window-image: linear-gradient(transparent 62%, rgba(255, 43, 214, 0.16) 62.2%, transparent 75%),
+    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.07) 0 1px, transparent 1px 4rem),
+    repeating-linear-gradient(0deg, rgba(255, 43, 214, 0.07) 0 1px, transparent 1px 4rem),
+    radial-gradient(60rem 30rem at 50% 62%, rgba(255, 106, 0, 0.22), transparent 70%),
+    linear-gradient(#12032e, #070114);
+  --topbar: rgba(22, 6, 48, 0.6); --header: rgba(40, 14, 78, 0.6); --region: rgba(20, 6, 44, 0.68); --region-side: rgba(28, 9, 58, 0.72);
+  --card: rgba(36, 12, 70, 0.75); --background: var(--region);
+  --foreground: #f6eaff; --muted-foreground: #b29cd6; --text-hi: #ffffff; --border: rgba(255, 43, 214, 0.18);
+  --neon-pink: #ff2bd6; --neon-cyan: #00f0ff;
+  --select: #c21fa5; --select-soft: rgba(255, 43, 214, 0.25); --selected: rgba(255, 43, 214, 0.16);
+  --ring: var(--neon-cyan); --primary: var(--select); --accent: rgba(255, 255, 255, 0.07); --secondary: rgba(255, 255, 255, 0.07);
+  --widget: rgba(255, 255, 255, 0.07); --widget-hover: rgba(255, 43, 214, 0.18);
+  --panel: rgba(255, 255, 255, 0.03); --panel-header: rgba(255, 255, 255, 0.06); --panel-outline: rgba(255, 43, 214, 0.14);
+  --field: rgba(255, 255, 255, 0.07); --field-hover: rgba(255, 255, 255, 0.12); --field-active: rgba(255, 43, 214, 0.3);
+  --field-edit: rgba(0, 0, 0, 0.5); --field-inset: rgba(0, 0, 0, 0.3); --field-inset-hover: rgba(255, 255, 255, 0.06);
+  --field-outline: rgba(0, 240, 255, 0.14); --field-emboss: transparent;
+  --region-tabs: rgba(0, 0, 0, 0.3); --tab: rgba(255, 255, 255, 0.05); --tab-hover: rgba(255, 43, 214, 0.16);
+  --selection: #c21fa5; --selection-muted: rgba(255, 43, 214, 0.25);
+  --menu: rgba(16, 4, 36, 0.84); --menu-separator: rgba(255, 43, 214, 0.18); --menu-active: rgba(255, 43, 214, 0.35);
+  --tooltip: rgba(12, 3, 28, 0.9); --row-alt: rgba(255, 255, 255, 0.025);
+  --area-radius: 0.25rem; --panel-radius: 0.2rem; --widget-radius: 0.15rem; --field-radius: 0.15rem;
+  --glass-blur: 12px;
+  --glow-hover: 0 0 0 1px rgba(0, 240, 255, 0.45), 0 0 12px rgba(0, 240, 255, 0.3);
+  --glow-select: 0 0 0 1px rgba(255, 43, 214, 0.85), 0 0 16px rgba(255, 43, 214, 0.55), 0 0 32px rgba(255, 43, 214, 0.2);
+  --glow-focus: 0 0 0 2px var(--neon-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
+  --ease: cubic-bezier(0.3, 1.4, 0.4, 1); --duration: 110ms; --duration-enter: 220ms; --press: 0.95;
+  --hud-accent: var(--neon-pink);
+}
+:root[data-theme=synth][data-scheme=light] {
+  color-scheme: light;
+  --window: #fbe9ff;
+  --window-image: repeating-linear-gradient(90deg, rgba(0, 163, 180, 0.08) 0 1px, transparent 1px 4rem),
+    repeating-linear-gradient(0deg, rgba(194, 24, 155, 0.07) 0 1px, transparent 1px 4rem),
+    linear-gradient(#ffe4f6, #e3f6ff);
+  --topbar: rgba(255, 255, 255, 0.55); --header: rgba(255, 255, 255, 0.66); --region: rgba(255, 255, 255, 0.62); --region-side: rgba(255, 250, 255, 0.7);
+  --card: rgba(255, 255, 255, 0.8);
+  --foreground: #2a0b4a; --muted-foreground: #7a5f9a; --text-hi: #000000; --border: rgba(194, 24, 155, 0.16);
+  --neon-pink: #c2189b; --neon-cyan: #0093a6;
+  --select: #c2189b; --select-soft: rgba(194, 24, 155, 0.16); --selected: rgba(194, 24, 155, 0.1);
+  --accent: rgba(42, 11, 74, 0.05); --secondary: rgba(42, 11, 74, 0.05);
+  --widget: rgba(255, 255, 255, 0.75); --widget-hover: rgba(255, 228, 246, 0.95);
+  --panel: rgba(255, 255, 255, 0.5); --panel-header: rgba(255, 255, 255, 0.72); --panel-outline: rgba(194, 24, 155, 0.12);
+  --field: rgba(42, 11, 74, 0.05); --field-hover: rgba(42, 11, 74, 0.085); --field-active: rgba(194, 24, 155, 0.2);
+  --field-edit: #ffffff; --field-inset: rgba(42, 11, 74, 0.05); --field-inset-hover: rgba(42, 11, 74, 0.08); --field-outline: rgba(0, 147, 166, 0.16);
+  --region-tabs: rgba(42, 11, 74, 0.04); --tab: rgba(255, 255, 255, 0.5); --tab-hover: rgba(255, 255, 255, 0.85);
+  --selection: #f3a8e0; --selection-foreground: #2a0b4a; --selection-muted: rgba(194, 24, 155, 0.2);
+  --menu: rgba(255, 250, 255, 0.88); --menu-foreground: #2a0b4a; --menu-muted: #7a5f9a; --menu-separator: rgba(194, 24, 155, 0.14);
+  --menu-active: #c2189b; --tooltip: rgba(42, 11, 74, 0.92); --row-alt: rgba(42, 11, 74, 0.025);
+  --glow-hover: 0 0 0 1px rgba(0, 147, 166, 0.35), 0 0 10px rgba(0, 147, 166, 0.22);
+  --glow-select: 0 0 0 1px rgba(194, 24, 155, 0.6), 0 0 14px rgba(194, 24, 155, 0.3);
+  --glow-focus: 0 0 0 2px var(--neon-cyan), 0 0 18px rgba(0, 147, 166, 0.4);
+}

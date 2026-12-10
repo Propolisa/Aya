@@ -1,0 +1,10 @@
+{
+  "id": "torch",
+  "label": "Torch",
+  "short": "Torch",
+  "type": "button",
+  "group": "Actions",
+  "icon": "flashlight",
+  "describe": "Carry a torch, walking with ceremony",
+  "offered": true
+}

@@ -1,0 +1,10 @@
+{
+  "id": "heavy",
+  "label": "Heavy Attack",
+  "short": "Heavy Attack",
+  "type": "button",
+  "group": "Combat",
+  "icon": "sword",
+  "describe": "A sword stroke: tapped, a slash (again soon after, the next of three); held, a heavy combo; moving, a lunge; sprinting, a dash; ready, a finisher; crouched, a rising hook",
+  "offered": true
+}

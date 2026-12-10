@@ -1,0 +1,10 @@
+{
+  "id": "zombie",
+  "label": "Zombie",
+  "short": "Zombie",
+  "type": "button",
+  "group": "Actions",
+  "icon": "ghost",
+  "describe": "Shamble as a zombie; again to stop",
+  "offered": true
+}

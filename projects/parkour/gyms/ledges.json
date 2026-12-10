@@ -1,0 +1,2486 @@
+{
+  "generator": "ledges",
+  "settings": {
+    "from": 0.5,
+    "to": 2.2,
+    "step": 0.1,
+    "speeds": [
+      1.5,
+      3.5,
+      6
+    ],
+    "lane": 4,
+    "width": 2,
+    "depth": 8,
+    "settle": 1.5
+  },
+  "level": {
+    "boxes": [
+      {
+        "name": "ledge 0.5",
+        "x": -34,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.5,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.6",
+        "x": -30,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.6,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.7",
+        "x": -26,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.7,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.8",
+        "x": -22,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.8,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 0.9",
+        "x": -18,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 0.9,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.0",
+        "x": -14,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.1",
+        "x": -10,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.2",
+        "x": -6,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.3",
+        "x": -2,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.3,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.4",
+        "x": 2,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.4,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.5",
+        "x": 6,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.5,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.6",
+        "x": 10,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.6,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.7",
+        "x": 14,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.7,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.8",
+        "x": 18,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.8,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 1.9",
+        "x": 22,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 1.9,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.0",
+        "x": 26,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.1",
+        "x": 30,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2.1,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      },
+      {
+        "name": "ledge 2.2",
+        "x": 34,
+        "z": 4,
+        "width": 2,
+        "depth": 8,
+        "height": 2.2,
+        "yaw": 0,
+        "tags": [
+          "ledge",
+          "mantle"
+        ]
+      }
+    ],
+    "start": [
+      -34,
+      0,
+      -4.53125
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "ledge-0.5-1.5",
+      "name": "ledge 0.5 m at 1.5 m/s",
+      "start": [
+        -34,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.5-3.5",
+      "name": "ledge 0.5 m at 3.5 m/s",
+      "start": [
+        -34,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.5-6",
+      "name": "ledge 0.5 m at 6 m/s",
+      "start": [
+        -34,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.45,
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-1.5",
+      "name": "ledge 0.6 m at 1.5 m/s",
+      "start": [
+        -30,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-3.5",
+      "name": "ledge 0.6 m at 3.5 m/s",
+      "start": [
+        -30,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.6-6",
+      "name": "ledge 0.6 m at 6 m/s",
+      "start": [
+        -30,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-1.5",
+      "name": "ledge 0.7 m at 1.5 m/s",
+      "start": [
+        -26,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-3.5",
+      "name": "ledge 0.7 m at 3.5 m/s",
+      "start": [
+        -26,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.7-6",
+      "name": "ledge 0.7 m at 6 m/s",
+      "start": [
+        -26,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.65,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-1.5",
+      "name": "ledge 0.8 m at 1.5 m/s",
+      "start": [
+        -22,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-3.5",
+      "name": "ledge 0.8 m at 3.5 m/s",
+      "start": [
+        -22,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.8-6",
+      "name": "ledge 0.8 m at 6 m/s",
+      "start": [
+        -22,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.75,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-1.5",
+      "name": "ledge 0.9 m at 1.5 m/s",
+      "start": [
+        -18,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-3.5",
+      "name": "ledge 0.9 m at 3.5 m/s",
+      "start": [
+        -18,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-0.9-6",
+      "name": "ledge 0.9 m at 6 m/s",
+      "start": [
+        -18,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-1.5",
+      "name": "ledge 1.0 m at 1.5 m/s",
+      "start": [
+        -14,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-3.5",
+      "name": "ledge 1.0 m at 3.5 m/s",
+      "start": [
+        -14,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.0-6",
+      "name": "ledge 1.0 m at 6 m/s",
+      "start": [
+        -14,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          0.95,
+          1.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-1.5",
+      "name": "ledge 1.1 m at 1.5 m/s",
+      "start": [
+        -10,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-3.5",
+      "name": "ledge 1.1 m at 3.5 m/s",
+      "start": [
+        -10,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.1-6",
+      "name": "ledge 1.1 m at 6 m/s",
+      "start": [
+        -10,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.05,
+          1.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-1.5",
+      "name": "ledge 1.2 m at 1.5 m/s",
+      "start": [
+        -6,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-3.5",
+      "name": "ledge 1.2 m at 3.5 m/s",
+      "start": [
+        -6,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.2-6",
+      "name": "ledge 1.2 m at 6 m/s",
+      "start": [
+        -6,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-1.5",
+      "name": "ledge 1.3 m at 1.5 m/s",
+      "start": [
+        -2,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-3.5",
+      "name": "ledge 1.3 m at 3.5 m/s",
+      "start": [
+        -2,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.3-6",
+      "name": "ledge 1.3 m at 6 m/s",
+      "start": [
+        -2,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.25,
+          1.35
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-1.5",
+      "name": "ledge 1.4 m at 1.5 m/s",
+      "start": [
+        2,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-3.5",
+      "name": "ledge 1.4 m at 3.5 m/s",
+      "start": [
+        2,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.4-6",
+      "name": "ledge 1.4 m at 6 m/s",
+      "start": [
+        2,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.35,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-1.5",
+      "name": "ledge 1.5 m at 1.5 m/s",
+      "start": [
+        6,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-3.5",
+      "name": "ledge 1.5 m at 3.5 m/s",
+      "start": [
+        6,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.5-6",
+      "name": "ledge 1.5 m at 6 m/s",
+      "start": [
+        6,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.45,
+          1.55
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-1.5",
+      "name": "ledge 1.6 m at 1.5 m/s",
+      "start": [
+        10,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-3.5",
+      "name": "ledge 1.6 m at 3.5 m/s",
+      "start": [
+        10,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.6-6",
+      "name": "ledge 1.6 m at 6 m/s",
+      "start": [
+        10,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-1.5",
+      "name": "ledge 1.7 m at 1.5 m/s",
+      "start": [
+        14,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-3.5",
+      "name": "ledge 1.7 m at 3.5 m/s",
+      "start": [
+        14,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.7-6",
+      "name": "ledge 1.7 m at 6 m/s",
+      "start": [
+        14,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.65,
+          1.75
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-1.5",
+      "name": "ledge 1.8 m at 1.5 m/s",
+      "start": [
+        18,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-3.5",
+      "name": "ledge 1.8 m at 3.5 m/s",
+      "start": [
+        18,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.8-6",
+      "name": "ledge 1.8 m at 6 m/s",
+      "start": [
+        18,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.75,
+          1.85
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-1.5",
+      "name": "ledge 1.9 m at 1.5 m/s",
+      "start": [
+        22,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-3.5",
+      "name": "ledge 1.9 m at 3.5 m/s",
+      "start": [
+        22,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-1.9-6",
+      "name": "ledge 1.9 m at 6 m/s",
+      "start": [
+        22,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.85,
+          1.95
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-1.5",
+      "name": "ledge 2.0 m at 1.5 m/s",
+      "start": [
+        26,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-3.5",
+      "name": "ledge 2.0 m at 3.5 m/s",
+      "start": [
+        26,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.0-6",
+      "name": "ledge 2.0 m at 6 m/s",
+      "start": [
+        26,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-1.5",
+      "name": "ledge 2.1 m at 1.5 m/s",
+      "start": [
+        30,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-3.5",
+      "name": "ledge 2.1 m at 3.5 m/s",
+      "start": [
+        30,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.1-6",
+      "name": "ledge 2.1 m at 6 m/s",
+      "start": [
+        30,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.05,
+          2.15
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-1.5",
+      "name": "ledge 2.2 m at 1.5 m/s",
+      "start": [
+        34,
+        0,
+        -4.53125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.02,
+          [
+            0,
+            1.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-3.5",
+      "name": "ledge 2.2 m at 3.5 m/s",
+      "start": [
+        34,
+        0,
+        -8.78125
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.94,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    },
+    {
+      "id": "ledge-2.2-6",
+      "name": "ledge 2.2 m at 6 m/s",
+      "start": [
+        34,
+        0,
+        -15.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.83,
+          [
+            0,
+            6
+          ],
+          {
+            "freerun": 1
+          }
+        ],
+        [
+          1.5,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          }
+        ]
+      ],
+      "want": {
+        "moves": {
+          "onto|climb|mantle": 1
+        },
+        "base": [
+          2.15,
+          2.25
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "snap": 4,
+    "accel": 12,
+    "hesitation": 0.8,
+    "skate": 0.25,
+    "intersect": 0.05
+  },
+  "results": {},
+  "id": "ledges",
+  "name": "ledges"
+}

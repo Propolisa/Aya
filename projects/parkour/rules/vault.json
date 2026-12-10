@@ -1,0 +1,21 @@
+{
+  "action": "jump",
+  "situation": "obstacle",
+  "height": [
+    0.3,
+    1.2
+  ],
+  "width": [
+    0.05,
+    0.6
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "style": "freerun",
+  "hold": false,
+  "commit": "start",
+  "layers": [],
+  "id": "vault",
+  "name": "vault"
+}

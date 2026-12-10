@@ -1,0 +1,11 @@
+{
+  "model": "xbot",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [],
+  "rules": [
+    "ledge"
+  ],
+  "id": "runner",
+  "name": "runner"
+}

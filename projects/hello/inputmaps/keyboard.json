@@ -1,0 +1,33 @@
+{
+  "id": "keyboard",
+  "link": {
+    "library": "presets",
+    "id": "keyboard-mouse"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "attack",
+            "action": "attack",
+            "controls": [
+              "mouse/left"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "interact",
+            "action": "use",
+            "controls": [
+              "keyboard/KeyF"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

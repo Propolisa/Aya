@@ -1,0 +1,10 @@
+{
+  "id": "tool",
+  "label": "Tool",
+  "short": "Tool",
+  "type": "button",
+  "group": "Actions",
+  "icon": "axe",
+  "describe": "Standing: tapped, water; held, chop. Crouched: tapped, plant; held, harvest",
+  "offered": true
+}

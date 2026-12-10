@@ -1,0 +1,10 @@
+{
+  "id": "reload",
+  "label": "Reload",
+  "short": "Reload",
+  "type": "button",
+  "group": "Combat",
+  "icon": "rotate-ccw",
+  "describe": "Reload the pistol",
+  "offered": true
+}

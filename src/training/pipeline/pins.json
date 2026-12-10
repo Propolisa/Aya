@@ -1,0 +1,37 @@
+{
+  "exports": [
+    {
+      "from": {
+        "low": "pins/live-export-low.bin",
+        "medium": "pins/live-export-medium.bin",
+        "high": "pins/live-export-high.bin"
+      },
+      "sha256": {
+        "low": "5cf2afa5cb933dad5fd2b1a910b2ef6ecdfb985f7427108ca39cebc7d6f6e176",
+        "medium": "325593859e5b9b76f5323d89511d08f60bb6930d415048095309e813e6f56f04",
+        "high": "0b700acc8149e33494180f46e1735f38e172632871137c24a2452f44adfcf00e"
+      },
+      "trains": [
+        "roll",
+        "hang",
+        "climb-up",
+        "mantle",
+        "step"
+      ],
+      "reason": "The live export (as of 2026-11-26) with only the moves of the kinds this training trains (landing rolls, hangs, climb-ups, and mantles and steps, a rise a mantle only when a hand bore on the top) and its still stands, as 100STYLE's Neutral idle: retrained content drifts near the gyms' thresholds (repacking the live export alone flips 3 control scenarios), so the swap adds these and keeps the rest as live",
+      "stands": true
+    }
+  ],
+  "cycles": [
+    {
+      "sets": [
+        "bath",
+        "dijon",
+        "dorn"
+      ],
+      "from": "pins/runner-cycles-2026-11-23.bin",
+      "sha256": "ba16572dcc52416a33bc1b3a43f669fd0d661a939a562f11eb82f2a6e1b78260",
+      "reason": "The runners' gait cycles as the live export of 2026-11-23 has them: their corrected toes and collars (compile versions 2 to 4) blend them into run-ups, where their own faults (Bath P006's thigh into the ground, sprint snaps, stop floats) cost the owner's control gym 6 scenarios"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+/* Paper: ink on warm paper, as a printed manual. A book face, hairline rules, square corners, no shadow, glass or glow,
+   and a red pencil for what is picked; changes ease in quietly. Its dark scheme is cream ink on charcoal stock. */
+:root[data-theme=paper][data-scheme] {
+  color-scheme: light;
+  --font-sans: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
+  --window: #e7e1d3; --topbar: #f1ecdf; --header: #f1ecdf; --region: #faf7ef; --region-side: #f4efe3;
+  --card: #fffdf7; --background: var(--region);
+  --foreground: #221f1a; --muted-foreground: #776f62; --text-hi: #000000; --border: #d6cdb9;
+  --select: #b8392a; --select-soft: rgba(184, 57, 42, 0.16); --selected: rgba(184, 57, 42, 0.1); --ring: var(--select); --primary: var(--select);
+  --accent: #ece5d5; --secondary: #ece5d5;
+  --widget: #ece5d5; --widget-hover: #e2d9c5;
+  --panel: #fffdf7; --panel-header: #f6f1e5; --panel-outline: #d6cdb9;
+  --field: #fffdf7; --field-hover: #f6f0e2; --field-active: #efe6d2; --field-edit: #ffffff;
+  --field-inset: #f4eee1; --field-inset-hover: #efe7d6; --field-outline: #cfc4ad; --field-emboss: transparent;
+  --region-tabs: #ece5d5; --tab: #f4efe3; --tab-hover: #fffdf7;
+  --selection: #ebb3a6; --selection-foreground: #221f1a; --selection-muted: rgba(184, 57, 42, 0.18);
+  --menu: #fffdf7; --menu-foreground: #221f1a; --menu-muted: #776f62; --menu-separator: #e2d9c5; --menu-active: #b8392a;
+  --tooltip: #221f1a; --tooltip-foreground: #f4efe3; --tooltip-muted: #c3b9a6; --row-alt: #f6f1e5;
+  --area-radius: 0; --panel-radius: 0; --widget-radius: 0; --field-radius: 0;
+  --duration: 120ms; --duration-enter: 200ms; --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:root[data-theme=paper][data-scheme=dark] {
+  color-scheme: dark;
+  --window: #141311; --topbar: #1c1b18; --header: #24221e; --region: #1f1d1a; --region-side: #24221e;
+  --card: #2a2824;
+  --foreground: #ebe4d4; --muted-foreground: #9b9282; --text-hi: #ffffff; --border: #3a3731;
+  --select: #e0674f; --select-soft: rgba(224, 103, 79, 0.2); --selected: rgba(224, 103, 79, 0.14);
+  --accent: #2f2c27; --secondary: #2f2c27;
+  --widget: #2f2c27; --widget-hover: #39352f;
+  --panel: #262420; --panel-header: #2c2925; --panel-outline: #3a3731;
+  --field: #1a1916; --field-hover: #22201c; --field-active: #2f2b25; --field-edit: #12110f;
+  --field-inset: #191815; --field-inset-hover: #201e1b; --field-outline: #3f3b34;
+  --region-tabs: #191815; --tab: #24221e; --tab-hover: #2f2c27;
+  --selection: #c4513b; --selection-muted: rgba(224, 103, 79, 0.22);
+  --menu: #24221e; --menu-foreground: #ebe4d4; --menu-muted: #9b9282; --menu-separator: #3a3731; --menu-active: #c4513b;
+  --tooltip: #ebe4d4; --tooltip-foreground: #221f1a; --tooltip-muted: #6e665a; --row-alt: #23211d;
+}

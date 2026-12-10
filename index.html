@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// the first paint in the kept theme's window colour (each theme's --window), until its styles apply (preferences.js)
+{
+  const WINDOW = { blender: ['#161616', '#c9c9c4'], xbokkes: ['#040706', '#dfe8e2'], paper: ['#141311', '#e7e1d3'], synth: ['#0b0220', '#fbe9ff'] };
+  let theme = 'blender', scheme = 'dark';
+  try { theme = localStorage.getItem('aya:theme') ?? theme; scheme = localStorage.getItem('aya:scheme') ?? scheme; } catch {}
+  if (theme === 'dark' || theme === 'light') [theme, scheme] = ['blender', theme];
+  if (scheme === 'system') scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  Object.assign(document.documentElement.style, { background: (WINDOW[theme] ?? WINDOW.blender)[+(scheme === 'light')], colorScheme: scheme });
+}
+</script>
+<script>
+// Cross-origin isolation (public/isolation-sw.js where the host sends no headers): a page not isolated yet stops here,
+// before the app loads, and loads again once the worker controls it, one quick extra load on a first visit. Without
+// service workers, or should the worker fail, the app runs as it is.
+if (!crossOriginIsolated && isSecureContext && navigator.serviceWorker && !navigator.serviceWorker.controller) {
+  const KEY = 'aya:isolation', tried = (() => { try { return sessionStorage.getItem(KEY); } catch { return 'unknown'; } })();
+  if (!tried) {
+    window.stop();
+    const again = () => location.reload(), without = () => { sessionStorage.setItem(KEY, 'failed'); again(); };
+    navigator.serviceWorker.addEventListener('controllerchange', again, { once: true });
+    navigator.serviceWorker.register('isolation-sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active.postMessage('claim'), without);
+    setTimeout(without, 5000);
+  }
+}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aya</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#232323">
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

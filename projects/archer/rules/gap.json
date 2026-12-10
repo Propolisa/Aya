@@ -1,0 +1,22 @@
+{
+  "id": "gap",
+  "link": {
+    "library": "presets",
+    "id": "gap",
+    "base": {
+      "action": "jump",
+      "situation": "gap",
+      "height": [
+        0.6,
+        10
+      ],
+      "width": [
+        0.3,
+        3
+      ],
+      "distance": 2.5,
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

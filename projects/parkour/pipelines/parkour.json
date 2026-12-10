@@ -1,0 +1,163 @@
+{
+  "id": "parkour",
+  "name": "parkour",
+  "stages": {
+    "analysis": {
+      "method": "export",
+      "settings": {}
+    },
+    "basis": {
+      "method": "energy",
+      "settings": {
+        "tau": 0.95
+      }
+    },
+    "latent": {
+      "method": "pca-control",
+      "settings": {
+        "dims": 8,
+        "control": 1,
+        "moves": "projected"
+      }
+    },
+    "covariance": {
+      "method": "field",
+      "settings": {
+        "anchors": 32,
+        "rank": 8,
+        "near": 32,
+        "shrink": 8,
+        "solves": "global"
+      }
+    },
+    "moves": {
+      "method": "dct",
+      "settings": {
+        "timing": "linear",
+        "degrees": 0.5,
+        "speed": 0.05,
+        "turn": 0.05,
+        "height": 0.01,
+        "contact": 0.05
+      }
+    },
+    "order": {
+      "method": "coverage",
+      "settings": {
+        "spacing": 2
+      }
+    },
+    "travel": {
+      "method": "paced",
+      "settings": {
+        "halflife": 0.3,
+        "rise": 4,
+        "brake": 5,
+        "warp": 0.35
+      }
+    },
+    "synthesis": {
+      "method": "smooth",
+      "settings": {
+        "neighbours": 3,
+        "most": 48,
+        "width": 0.25
+      }
+    },
+    "balance": {
+      "method": "centre",
+      "settings": {
+        "margin": 0.01,
+        "steps": 2,
+        "corrects": "beyond"
+      }
+    },
+    "transition": {
+      "method": "inertial",
+      "settings": {
+        "fade": 0.4,
+        "halflife": 0.1,
+        "match": true,
+        "chain": true,
+        "layers": true
+      }
+    },
+    "ground": {
+      "method": "locked",
+      "settings": {
+        "rest": 0.08,
+        "hand": 0.06,
+        "near": 0.08,
+        "still": 3,
+        "most": 0.15,
+        "halflife": 0.06,
+        "on": 0.5,
+        "off": 0.3,
+        "rate": 0.25,
+        "cycle": 0.25,
+        "reach": 1.03,
+        "second": "shown",
+        "solve": "legs",
+        "steps": 2,
+        "sole": "lower",
+        "contact": "near",
+        "slow": 2,
+        "release": 0.08,
+        "released": "feet",
+        "rises": true,
+        "heel": 1,
+        "slope": 0.1,
+        "restep": 0.15,
+        "stairs": "walked"
+      }
+    },
+    "flight": {
+      "method": "airborne",
+      "settings": {
+        "gravity": 9.81,
+        "landing": 0.06,
+        "absorb": 0.18
+      }
+    },
+    "warp": {
+      "method": "warped",
+      "settings": {
+        "take": 0.3,
+        "pace": [
+          0.6,
+          1.6
+        ],
+        "stretch": 1,
+        "air": 1.3,
+        "commit": 0.5,
+        "over": -1,
+        "stride": 0,
+        "keep": false,
+        "risen": 0.55,
+        "face": "legs",
+        "rise": "hips",
+        "late": "join",
+        "obstacle": "cleared",
+        "runup": "switched",
+        "drift": "straight",
+        "clearance": 0.1,
+        "lean": 30,
+        "shortest": 0.1,
+        "strain": 1,
+        "leap": "lip",
+        "airtime": "gravity"
+      }
+    },
+    "steer": {
+      "method": "predicted",
+      "settings": {
+        "tail": true,
+        "turn": "stepped",
+        "teeter": true,
+        "brace": true,
+        "runout": true,
+        "spot": "stepped"
+      }
+    }
+  }
+}

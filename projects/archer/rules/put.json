@@ -1,0 +1,77 @@
+{
+  "id": "put",
+  "link": {
+    "library": "presets",
+    "id": "put",
+    "base": {
+      "action": "put",
+      "situation": "carrying",
+      "input": "button",
+      "button": "use",
+      "label": "Put Down",
+      "layers": [
+        {
+          "kind": "reach",
+          "name": "Right Hand",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "part": "RightWrist",
+            "space": "socket",
+            "target": [
+              0.25,
+              1.3,
+              0.45
+            ],
+            "socket": "right",
+            "timing": "release",
+            "chain": 3,
+            "steps": 6,
+            "short": 0,
+            "lay": true,
+            "palm": "socket"
+          }
+        },
+        {
+          "kind": "reach",
+          "name": "Left Hand",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "part": "LeftWrist",
+            "space": "socket",
+            "target": [
+              0.25,
+              1.3,
+              0.45
+            ],
+            "socket": "left",
+            "timing": "release",
+            "chain": 3,
+            "steps": 6,
+            "short": 0,
+            "lay": true,
+            "palm": "socket"
+          }
+        }
+      ]
+    }
+  },
+  "override": {}
+}

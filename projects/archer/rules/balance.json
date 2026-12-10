@@ -1,0 +1,130 @@
+{
+  "id": "balance",
+  "link": {
+    "library": "presets",
+    "id": "balance",
+    "base": {
+      "action": "none",
+      "situation": "beam",
+      "height": [
+        0.3,
+        100
+      ],
+      "width": [
+        0.05,
+        0.5
+      ],
+      "layers": [
+        {
+          "kind": "style",
+          "name": "Balance Walk",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "style": "balance",
+            "play": "steer"
+          }
+        },
+        {
+          "kind": "two-bone-ik",
+          "name": "Right Arm Out",
+          "enabled": true,
+          "weight": 0.9,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "chain": "right_arm",
+            "space": "character",
+            "target": [
+              0.65,
+              1.42,
+              0.1
+            ],
+            "socket": "spine",
+            "input": "",
+            "by": "",
+            "pole": [
+              0,
+              -0.4,
+              -1
+            ],
+            "soft": 0,
+            "keep": false,
+            "mix": "target"
+          }
+        },
+        {
+          "kind": "two-bone-ik",
+          "name": "Left Arm Out",
+          "enabled": true,
+          "weight": 0.9,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "chain": "left_arm",
+            "space": "character",
+            "target": [
+              -0.65,
+              1.42,
+              0.1
+            ],
+            "socket": "spine",
+            "input": "",
+            "by": "",
+            "pole": [
+              0,
+              -0.4,
+              -1
+            ],
+            "soft": 0,
+            "keep": false,
+            "mix": "target"
+          }
+        },
+        {
+          "kind": "stance-width",
+          "name": "Narrow Steps",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "scale": 0.3,
+            "reach": 0.97,
+            "most": 0.3,
+            "halflife": 0.08,
+            "tilt": 25,
+            "foot": "kept"
+          }
+        }
+      ]
+    }
+  },
+  "override": {}
+}

@@ -1,0 +1,43 @@
+{
+  "id": "drop-roll",
+  "link": {
+    "library": "presets",
+    "id": "drop-roll",
+    "base": {
+      "action": "roll",
+      "situation": "drop",
+      "height": [
+        2.2,
+        8
+      ],
+      "distance": 1.2,
+      "layers": [
+        {
+          "kind": "push-out",
+          "name": "Out of the Ground",
+          "enabled": true,
+          "weight": 1,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "parts": [
+              "RightWrist",
+              "LeftWrist",
+              "Head"
+            ],
+            "margin": 0.1,
+            "chain": 3,
+            "steps": 4
+          }
+        }
+      ]
+    }
+  },
+  "override": {}
+}

@@ -1,0 +1,124 @@
+{
+  "action": "none",
+  "situation": "beam",
+  "height": [
+    0.3,
+    100
+  ],
+  "width": [
+    0.05,
+    0.5
+  ],
+  "distance": 1.5,
+  "input": "auto",
+  "button": "jump",
+  "style": "",
+  "hold": false,
+  "keep": false,
+  "commit": "start",
+  "layers": [
+    {
+      "kind": "style",
+      "name": "Balance Walk",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "style": "balance",
+        "play": "steer"
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Right Arm Out",
+      "enabled": true,
+      "weight": 0.5,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "right_arm",
+        "space": "character",
+        "target": [
+          0.7,
+          1.4,
+          0.05
+        ],
+        "socket": "spine",
+        "pole": [
+          0,
+          -1,
+          0
+        ],
+        "soft": 0,
+        "keep": false
+      }
+    },
+    {
+      "kind": "two-bone-ik",
+      "name": "Left Arm Out",
+      "enabled": true,
+      "weight": 0.5,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "chain": "left_arm",
+        "space": "character",
+        "target": [
+          -0.7,
+          1.4,
+          0.05
+        ],
+        "socket": "spine",
+        "pole": [
+          0,
+          -1,
+          0
+        ],
+        "soft": 0,
+        "keep": false
+      }
+    },
+    {
+      "kind": "stance-width",
+      "name": "Narrow Steps",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "scale": 0.3,
+        "reach": 0.97,
+        "most": 0.3,
+        "halflife": 0.08,
+        "tilt": 25
+      }
+    }
+  ],
+  "id": "balance",
+  "name": "balance"
+}

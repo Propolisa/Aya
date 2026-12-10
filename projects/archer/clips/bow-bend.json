@@ -1,0 +1,137 @@
+{
+  "data": {
+    "body": {
+      "fps": 30,
+      "parts": [
+        "Chest"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "Chest",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8709011859031343,
+              "interp": "bezier"
+            },
+            {
+              "t": 1,
+              "v": 0.9999020577116174,
+              "interp": "bezier"
+            },
+            {
+              "t": 2,
+              "v": 0.8609799806460551,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.17636163539330424,
+              "interp": "bezier"
+            },
+            {
+              "t": 1,
+              "v": 0.0014050478508477705,
+              "interp": "bezier"
+            },
+            {
+              "t": 2,
+              "v": -0.1739280211285704,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.04661691458583372,
+              "interp": "bezier"
+            },
+            {
+              "t": 1,
+              "v": 0.009631570048232068,
+              "interp": "bezier"
+            },
+            {
+              "t": 2,
+              "v": 0.06329928326603028,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "Chest",
+          "index": 3,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.45634916591181707,
+              "interp": "bezier"
+            },
+            {
+              "t": 1,
+              "v": 0.010056524400430424,
+              "interp": "bezier"
+            },
+            {
+              "t": 2,
+              "v": 0.4737675771209186,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 30
+    }
+  },
+  "tracks": [],
+  "tags": [
+    "archer",
+    "bow"
+  ],
+  "influence": {
+    "weights": {
+      "Chest": 1
+    },
+    "blend": "replace"
+  },
+  "inputs": [
+    {
+      "name": "pitch",
+      "type": "number",
+      "default": 0.5,
+      "description": "The aim's pitch, from 60 degrees down to 60 up",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pose",
+      "type": "pose",
+      "description": "The waist bent along the aim"
+    }
+  ],
+  "layers": [],
+  "time": {
+    "input": "pitch",
+    "span": [
+      0,
+      2
+    ],
+    "mode": "follow",
+    "halflife": 0.05,
+    "looses": ""
+  }
+}

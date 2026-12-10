@@ -1,0 +1,21 @@
+{
+  "id": "climb",
+  "link": {
+    "library": "presets",
+    "id": "climb",
+    "base": {
+      "action": "mantle",
+      "situation": "ledge",
+      "height": [
+        1.2,
+        2.3
+      ],
+      "width": [
+        0.2,
+        2
+      ],
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

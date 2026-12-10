@@ -1,0 +1,14 @@
+; Aya in Godot: the addon (addons/aya: the generated runtime and Godot's atomic units), the demo and the headless
+; equivalence server (harness)
+config_version=5
+
+[application]
+config/name="Aya"
+run/main_scene="res://demo/main.tscn"
+config/features=PackedStringArray("4.7", "C#")
+
+[dotnet]
+project/assembly_name="Aya"
+
+[physics]
+common/physics_ticks_per_second=60

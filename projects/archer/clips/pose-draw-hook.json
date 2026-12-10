@@ -1,0 +1,543 @@
+{
+  "data": {
+    "hands": {
+      "fps": 30,
+      "parts": [
+        "RightThumb1",
+        "RightThumb2",
+        "RightThumb3",
+        "RightIndex1",
+        "RightIndex2",
+        "RightIndex3",
+        "RightMiddle1",
+        "RightMiddle2",
+        "RightMiddle3",
+        "RightRing1",
+        "RightRing2",
+        "RightRing3",
+        "RightPinky1",
+        "RightPinky2",
+        "RightPinky3"
+      ],
+      "values": [],
+      "fcurves": [
+        {
+          "part": "RightThumb1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5076730825668095,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6092076990801714,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6092076990801714,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.19876159799998133,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.4969039949999533,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.8447367914999205,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.6115766297251507,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.20385887657505025,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightThumb3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.7644707871564383,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9641038936585159,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.2461761404634471,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.11990473704382681,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.987786345286996,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.3683436942973824,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightIndex3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9243494646357224,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9689124217106447,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.24740395925452294,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0707372016677029,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9974949866040544,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.4161468365471424,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightMiddle3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9092974268256817,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9505953358446189,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.29405359608657466,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.0995037190209989,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.07038614639074844,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9925446087190489,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.09950371902099893,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.41408157895264425,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightRing3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9047847566537996,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.1483404529302446,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.06995459022936736,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky1",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.9864590540566247,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.14834045293024462,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.9880810715337754,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky2",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.04112062865662613,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 0,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0.14834045293024462,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 1,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.5684642972259725,
+              "interp": "bezier"
+            }
+          ]
+        },
+        {
+          "part": "RightPinky3",
+          "index": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": -0.8092239818516447,
+              "interp": "bezier"
+            }
+          ]
+        }
+      ],
+      "frames": 1
+    }
+  },
+  "tracks": [],
+  "tags": [
+    "archer",
+    "bow",
+    "hands",
+    "pose"
+  ],
+  "influence": {
+    "weights": {},
+    "blend": "auto"
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "pose",
+      "type": "pose",
+      "description": "The string hand in a three-finger draw"
+    }
+  ],
+  "layers": []
+}

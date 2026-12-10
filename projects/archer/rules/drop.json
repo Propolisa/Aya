@@ -1,0 +1,17 @@
+{
+  "id": "drop",
+  "link": {
+    "library": "presets",
+    "id": "drop",
+    "base": {
+      "action": "down",
+      "situation": "drop",
+      "height": [
+        0.45,
+        2.2
+      ],
+      "distance": 1.2
+    }
+  },
+  "override": {}
+}

@@ -1,0 +1,5 @@
+{
+  "id": "mannequin-f",
+  "link": { "library": "project:example:action-pack", "id": "mannequin" },
+  "override": { "name": "Mannequin F", "model": "quaternius2f" }
+}

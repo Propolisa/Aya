@@ -1,0 +1,48 @@
+{
+  "id": "default",
+  "link": {
+    "library": "presets",
+    "id": "default"
+  },
+  "override": {
+    "stages.balance.settings.corrects": "all",
+    "stages.balance.settings.margin": 0.01,
+    "stages.balance.settings.steps": 2,
+    "stages.warp.settings.take": 0.3,
+    "stages.warp.settings.pace": [
+      0.6,
+      1.6
+    ],
+    "stages.warp.settings.stretch": 1,
+    "stages.warp.settings.air": 1.3,
+    "stages.warp.settings.commit": 0.5,
+    "stages.warp.settings.over": 0,
+    "stages.warp.settings.stride": 0,
+    "stages.warp.settings.keep": false,
+    "stages.warp.settings.risen": 1,
+    "stages.warp.settings.face": "marks",
+    "stages.warp.settings.late": "push",
+    "stages.warp.settings.obstacle": "recorded",
+    "stages.warp.settings.drift": "recorded",
+    "stages.warp.settings.lean": 0,
+    "stages.warp.settings.clearance": 0,
+    "stages.warp.settings.runup": "kept",
+    "stages.warp.settings.push": 0,
+    "stages.warp.settings.shortest": 0,
+    "stages.warp.settings.leap": "recorded",
+    "stages.warp.settings.momentum": 0,
+    "stages.warp.settings.strain": 0,
+    "stages.warp.settings.rise": "share",
+    "stages.warp.settings.landing": "recorded",
+    "stages.warp.settings.hands": "recorded",
+    "stages.warp.settings.airtime": "recorded",
+    "stages.latent": {
+      "method": "learned",
+      "settings": {
+        "weights": "tools/learn/weights/lmm.bin",
+        "precision": "i8",
+        "moves": "projected"
+      }
+    }
+  }
+}

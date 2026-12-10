@@ -1,0 +1,8 @@
+{
+  "id": "vault",
+  "link": {
+    "library": "presets",
+    "id": "vault"
+  },
+  "override": {}
+}

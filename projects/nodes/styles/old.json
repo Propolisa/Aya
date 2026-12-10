@@ -1,0 +1,6 @@
+{
+  "from": "clips",
+  "clips": ["100style/Old_FW.bvh"],
+  "neutral": ["100style/Neutral_FW.bvh"],
+  "amount": 1
+}

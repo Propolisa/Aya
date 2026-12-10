@@ -1,0 +1,1328 @@
+{
+  "generator": "course",
+  "settings": {
+    "only": ""
+  },
+  "level": {
+    "world": "town",
+    "boxes": [],
+    "start": [
+      0,
+      0,
+      0
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "bench-freerun",
+      "name": "bench, freerun",
+      "start": [
+        -17,
+        0,
+        -1
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            -3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "vault",
+      "want": {
+        "moves": {
+          "vault": 1
+        }
+      }
+    },
+    {
+      "id": "low-wall-freerun",
+      "name": "low wall, freerun",
+      "start": [
+        -18,
+        0,
+        -2
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          2,
+          [
+            -3.5,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "vault",
+      "want": {
+        "moves": {
+          "vault": 1
+        },
+        "x": [
+          -30,
+          -21.2
+        ]
+      }
+    },
+    {
+      "id": "rails-0-6-0-9-1-0-freerun",
+      "name": "rails 0.6, 0.9, 1.0, freerun",
+      "start": [
+        13,
+        0,
+        -4
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.667,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "vault",
+      "want": {
+        "moves": {
+          "vault": 3
+        }
+      }
+    },
+    {
+      "id": "freerunning-crouched-into-the-low-wall",
+      "name": "freerunning crouched into the low wall",
+      "start": [
+        -18,
+        0,
+        -2
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          2,
+          [
+            -3.5,
+            0
+          ],
+          {
+            "freerun": 1,
+            "sneak": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "vault",
+      "want": {
+        "moves": {
+          "vault": 1
+        },
+        "x": [
+          -30,
+          -21.2
+        ],
+        "upright": 0
+      }
+    },
+    {
+      "id": "terrace-ledge-0-9-freerun",
+      "name": "terrace ledge 0.9, freerun",
+      "start": [
+        -6,
+        0,
+        6.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2.5,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "onto",
+      "want": {
+        "moves": {
+          "onto|gap|mantle|step": 1
+        },
+        "base": [
+          0.85,
+          3
+        ]
+      }
+    },
+    {
+      "id": "dock-1-2-freerun",
+      "name": "dock 1.2, freerun",
+      "start": [
+        17,
+        0,
+        5.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "onto",
+      "want": {
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "crate-then-roof-freerun",
+      "name": "crate then roof, freerun",
+      "start": [
+        1,
+        0.9,
+        12.3
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3.667,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "onto",
+      "want": {
+        "base": [
+          2.85,
+          2.95
+        ]
+      }
+    },
+    {
+      "id": "car-freerun",
+      "name": "car, freerun",
+      "start": [
+        5.5,
+        -0.2,
+        -8
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            -3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "onto",
+      "want": {
+        "base": [
+          0.7,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "garden-wall-freerun",
+      "name": "garden wall, freerun",
+      "start": [
+        -7.5,
+        0,
+        -3
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          3.667,
+          [
+            -3.5,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "climb",
+      "want": {
+        "moves": {
+          "climb": 1
+        },
+        "x": [
+          -30,
+          -12
+        ]
+      }
+    },
+    {
+      "id": "off-the-terrace-walking",
+      "name": "off the terrace, walking",
+      "start": [
+        -6,
+        0.9,
+        11.2
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            -1.3
+          ],
+          {},
+          null
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "drop",
+      "want": {
+        "moves": {
+          "down|gap|drop": 1
+        },
+        "base": [
+          -0.05,
+          0.05
+        ]
+      }
+    },
+    {
+      "id": "off-the-shop-roof-freerun",
+      "name": "off the shop roof, freerun",
+      "start": [
+        -4,
+        2.9,
+        17
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          2,
+          [
+            0,
+            -3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "drop",
+      "want": {
+        "moves": {
+          "down|gap|drop": 1
+        },
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "gaps-from-the-dock-freerun",
+      "name": "gaps from the dock, freerun",
+      "start": [
+        17,
+        1.2,
+        9.2
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "gap",
+      "want": {
+        "moves": {
+          "jump|gap": 1,
+          "onto|gap|mantle|step": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "house-roof-onto-the-red-roof-freerun",
+      "name": "house roof onto the red roof, freerun",
+      "start": [
+        2.17,
+        4.4,
+        17.98
+      ],
+      "heading": 1.509750028258516,
+      "legs": [
+        [
+          2.733,
+          [
+            5.9879999999999995,
+            0.366
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ],
+        [
+          2,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "gap",
+      "want": {
+        "moves": {
+          "jump|gap": 1
+        },
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "jump-standing-three-times",
+      "name": "jump standing, three times",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5.333,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          0.333,
+          "jump"
+        ],
+        [
+          2,
+          "jump"
+        ],
+        [
+          3.667,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 3
+        }
+      }
+    },
+    {
+      "id": "jump-walking-twice",
+      "name": "jump walking, twice",
+      "start": [
+        0,
+        0,
+        -2
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            -1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          0.667,
+          "jump"
+        ],
+        [
+          2.5,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 2
+        }
+      }
+    },
+    {
+      "id": "jump-running-twice",
+      "name": "jump running, twice",
+      "start": [
+        -1,
+        0,
+        -4
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            -3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          0.833,
+          "jump"
+        ],
+        [
+          2,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 2
+        },
+        "keepSpeed": 0.75
+      }
+    },
+    {
+      "id": "jump-freerunning-twice",
+      "name": "jump freerunning, twice",
+      "start": [
+        1,
+        0,
+        -6
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          4.333,
+          [
+            0,
+            -3.5
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [
+        [
+          0.833,
+          "jump"
+        ],
+        [
+          3.167,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 2
+        },
+        "keepSpeed": 0.75
+      }
+    },
+    {
+      "id": "running-past-a-bench-jumps-not-sits",
+      "name": "running past a bench jumps, not sits",
+      "start": [
+        -20,
+        0,
+        8.7
+      ],
+      "heading": 1.5707963267948966,
+      "legs": [
+        [
+          2,
+          [
+            3,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          0.667,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 1
+        }
+      }
+    },
+    {
+      "id": "jumping-during-a-stop",
+      "name": "jumping during a stop",
+      "start": [
+        0,
+        0,
+        -6
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          1.5,
+          [
+            0,
+            -3
+          ],
+          {},
+          null
+        ],
+        [
+          2.333,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          2.167,
+          "jump"
+        ]
+      ],
+      "action": "jump",
+      "want": {
+        "moves": {
+          "jump|gap": 1
+        },
+        "stands": true
+      }
+    },
+    {
+      "id": "terrace-ledge-walking-stops",
+      "name": "terrace ledge, walking stops",
+      "start": [
+        -6,
+        0,
+        7
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          4,
+          [
+            0,
+            1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "walking takes steps only",
+      "want": {
+        "none": true,
+        "base": [
+          -0.05,
+          0.05
+        ],
+        "z": [
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "id": "bench-walking-stops",
+      "name": "bench, walking stops",
+      "start": [
+        -17,
+        0,
+        -1.5
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            -1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "walking takes steps only",
+      "want": {
+        "none": true,
+        "z": [
+          -3.6,
+          -2
+        ]
+      }
+    },
+    {
+      "id": "through-the-gate-walking",
+      "name": "through the gate, walking",
+      "start": [
+        -8,
+        0,
+        1
+      ],
+      "heading": -1.5707963267948966,
+      "legs": [
+        [
+          5,
+          [
+            -1.3,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "walking takes steps only",
+      "want": {
+        "none": true,
+        "x": [
+          -30,
+          -13
+        ]
+      }
+    },
+    {
+      "id": "staircase-walking",
+      "name": "staircase, walking",
+      "start": [
+        0,
+        0,
+        7
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "stairs",
+      "want": {
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "staircase-running-up",
+      "name": "staircase, running up",
+      "start": [
+        0,
+        0,
+        6
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "stairs",
+      "want": {
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "staircase-running-down",
+      "name": "staircase, running down",
+      "start": [
+        0,
+        0.9,
+        14
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          3,
+          [
+            0,
+            -3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "stairs",
+      "want": {
+        "base": [
+          -0.05,
+          0.05
+        ]
+      }
+    },
+    {
+      "id": "dock-stairs-walking",
+      "name": "dock stairs, walking",
+      "start": [
+        10.2,
+        0.9,
+        10
+      ],
+      "heading": 1.5707963267948966,
+      "legs": [
+        [
+          4,
+          [
+            1.3,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "stairs",
+      "want": {
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "ramp-walking",
+      "name": "ramp, walking",
+      "start": [
+        8,
+        0,
+        1
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          11,
+          [
+            0,
+            1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "ramps and slopes",
+      "want": {
+        "none": true,
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "down-the-street-walking",
+      "name": "down the street, walking",
+      "start": [
+        0,
+        0,
+        -5
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          15,
+          [
+            0,
+            -1.3
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "ramps and slopes",
+      "want": {
+        "none": true,
+        "z": [
+          -30,
+          -20
+        ]
+      }
+    },
+    {
+      "id": "along-the-garden-wall-balancing",
+      "name": "along the garden wall, balancing",
+      "start": [
+        -11,
+        1.8,
+        3
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            1
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "action": "balance",
+      "want": {
+        "none": true,
+        "base": [
+          1.75,
+          1.85
+        ],
+        "x": [
+          -11.1,
+          -10.9
+        ],
+        "row": "Generated balance"
+      }
+    },
+    {
+      "id": "climbing-the-tree-letting-go",
+      "name": "climbing the tree, letting go",
+      "start": [
+        9.5,
+        0,
+        -21.6
+      ],
+      "heading": 3.141592653589793,
+      "legs": [
+        [
+          5,
+          [
+            0,
+            -1
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ],
+        [
+          3.333,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [
+        [
+          6.333,
+          "jump"
+        ]
+      ],
+      "action": "tree",
+      "want": {
+        "stands": true,
+        "top": 0
+      }
+    },
+    {
+      "id": "goal-shop-roof-freerun",
+      "name": "goal: shop roof, freerun",
+      "start": [
+        0,
+        0,
+        5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          20,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        -4,
+        19
+      ],
+      "action": "route",
+      "want": {
+        "base": [
+          2.85,
+          2.95
+        ]
+      }
+    },
+    {
+      "id": "goal-shop-roof-walking-out-of-reach",
+      "name": "goal: shop roof, walking (out of reach)",
+      "start": [
+        0,
+        0,
+        5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          15,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        -4,
+        19
+      ],
+      "action": "route",
+      "want": {
+        "base": [
+          0.85,
+          0.95
+        ]
+      }
+    },
+    {
+      "id": "goal-courtyard-walking-the-gate",
+      "name": "goal: courtyard, walking (the gate)",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          20,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        -17,
+        -2
+      ],
+      "action": "route",
+      "want": {
+        "none": true,
+        "x": [
+          -18,
+          -16
+        ]
+      }
+    },
+    {
+      "id": "goal-dock-top-walking-its-stairs",
+      "name": "goal: dock top, walking (its stairs)",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          25,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        17,
+        10.5
+      ],
+      "action": "route",
+      "want": {
+        "base": [
+          1.15,
+          1.25
+        ]
+      }
+    },
+    {
+      "id": "goal-block-top-freerun",
+      "name": "goal: block top, freerun",
+      "start": [
+        15,
+        -0.2,
+        -8.5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          6.667,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        15,
+        -5
+      ],
+      "action": "route",
+      "want": {
+        "moves": {
+          "climb": 1
+        },
+        "base": [
+          1.95,
+          2.05
+        ]
+      }
+    },
+    {
+      "id": "goal-high-roof-across-the-gaps-freerun",
+      "name": "goal: high roof across the gaps, freerun",
+      "start": [
+        17,
+        0,
+        5
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          13.333,
+          [
+            0,
+            0
+          ],
+          {
+            "freerun": 1
+          },
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        17,
+        20
+      ],
+      "action": "route",
+      "want": {
+        "base": [
+          1.55,
+          1.65
+        ]
+      }
+    },
+    {
+      "id": "goal-lower-square-walking",
+      "name": "goal: lower square, walking",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          30,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        0,
+        -30
+      ],
+      "action": "route",
+      "want": {
+        "base": [
+          -1.8,
+          -1.7
+        ]
+      }
+    },
+    {
+      "id": "goal-out-the-south-gate-to-the-bridge-walking",
+      "name": "goal: out the south gate to the bridge, walking",
+      "start": [
+        0,
+        0,
+        -30
+      ],
+      "heading": 0,
+      "legs": [
+        [
+          50,
+          [
+            0,
+            0
+          ],
+          {},
+          null
+        ]
+      ],
+      "taps": [],
+      "goal": [
+        0,
+        -66
+      ],
+      "action": "route",
+      "want": {
+        "none": true,
+        "z": [
+          -68,
+          -62
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "snap": 4,
+    "accel": 12,
+    "hesitation": 0.8,
+    "skate": 0.25,
+    "intersect": 0.05
+  },
+  "results": {},
+  "id": "course",
+  "name": "course"
+}

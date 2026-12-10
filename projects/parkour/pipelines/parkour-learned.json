@@ -1,0 +1,126 @@
+{
+  "id": "parkour-learned",
+  "name": "parkour, learned",
+  "stages": {
+    "analysis": {
+      "method": "export",
+      "settings": {}
+    },
+    "basis": {
+      "method": "energy",
+      "settings": {
+        "tau": 0.95
+      }
+    },
+    "latent": {
+      "method": "learned",
+      "settings": {
+        "weights": "tools/learn/weights/lmm.bin",
+        "precision": "i8",
+        "moves": "projected"
+      }
+    },
+    "covariance": {
+      "method": "global",
+      "settings": {}
+    },
+    "moves": {
+      "method": "dct",
+      "settings": {
+        "timing": "linear",
+        "degrees": 0.5,
+        "speed": 0.05,
+        "turn": 0.05,
+        "height": 0.01,
+        "contact": 0.05
+      }
+    },
+    "order": {
+      "method": "coverage",
+      "settings": {
+        "spacing": 2
+      }
+    },
+    "travel": {
+      "method": "paced",
+      "settings": {
+        "halflife": 0.3,
+        "rise": 4,
+        "brake": 5,
+        "warp": 0.35
+      }
+    },
+    "synthesis": {
+      "method": "decompressor",
+      "settings": {
+        "backend": "auto"
+      }
+    },
+    "balance": {
+      "method": "centre",
+      "settings": {
+        "margin": 0.01,
+        "steps": 2
+      }
+    },
+    "transition": {
+      "method": "inertial",
+      "settings": {
+        "fade": 0.4,
+        "halflife": 0.1,
+        "match": true,
+        "chain": true
+      }
+    },
+    "ground": {
+      "method": "locked",
+      "settings": {
+        "rest": 0.08,
+        "hand": 0.06,
+        "near": 0.08,
+        "still": 3,
+        "most": 0.15,
+        "halflife": 0.06,
+        "on": 0.5,
+        "off": 0.3,
+        "rate": 0.12,
+        "cycle": 0.1,
+        "reach": 1.03,
+        "solve": "legs",
+        "steps": 2
+      }
+    },
+    "flight": {
+      "method": "airborne",
+      "settings": {
+        "gravity": 9.81,
+        "landing": 0.06
+      }
+    },
+    "warp": {
+      "method": "warped",
+      "settings": {
+        "take": 0.3,
+        "pace": [
+          0.6,
+          1.6
+        ],
+        "stretch": 1,
+        "air": 1.3,
+        "commit": 0.5,
+        "over": -1,
+        "stride": 0,
+        "keep": false,
+        "risen": 0.55,
+        "face": "legs",
+        "rise": "hips",
+        "late": "join",
+        "obstacle": "cleared",
+        "runup": "switched",
+        "drift": "straight",
+        "lean": 30,
+        "clearance": 0.1
+      }
+    }
+  }
+}

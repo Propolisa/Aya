@@ -1,0 +1,18 @@
+{
+  "action": "stand",
+  "situation": "seated",
+  "height": [
+    0.3,
+    2.5
+  ],
+  "width": [
+    0.3,
+    2
+  ],
+  "distance": 1.5,
+  "input": "button",
+  "button": "use",
+  "hold": false,
+  "commit": "start",
+  "layers": []
+}

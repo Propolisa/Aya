@@ -1,0 +1,4091 @@
+{
+ "when": "2026-12-09T14:54:44.353Z",
+ "scenarios": [
+  "walk-turn-stop",
+  "jump",
+  "jump-onto-block",
+  "attack",
+  "run-at-ledge"
+ ],
+ "note": "mean per frame over the scenarios; bytes estimated from each JS object kind and size on a 64-bit runtime; a line may be off by a few where the JIT inlined a callee",
+ "bytesPerFrame": 118484,
+ "byModule": [
+  {
+   "module": "src/motion/runtime.js",
+   "objectsPerFrame": 478,
+   "bytesPerFrame": 57443
+  },
+  {
+   "module": "src/motion/contracts.js",
+   "objectsPerFrame": 635,
+   "bytesPerFrame": 26603
+  },
+  {
+   "module": "src/motion/layers/state-machine.js",
+   "objectsPerFrame": 105,
+   "bytesPerFrame": 8303
+  },
+  {
+   "module": "src/motion/layers/feet-clear.js",
+   "objectsPerFrame": 53,
+   "bytesPerFrame": 6294
+  },
+  {
+   "module": "exports/equivalence/level.js",
+   "objectsPerFrame": 54,
+   "bytesPerFrame": 4584
+  },
+  {
+   "module": "exports/equivalence/scenario.js",
+   "objectsPerFrame": 5,
+   "bytesPerFrame": 3743
+  },
+  {
+   "module": "src/motion/body.js",
+   "objectsPerFrame": 16,
+   "bytesPerFrame": 3494
+  },
+  {
+   "module": "src/motion/synth.js",
+   "objectsPerFrame": 19,
+   "bytesPerFrame": 2303
+  },
+  {
+   "module": "src/motion/handedness.js",
+   "objectsPerFrame": 19,
+   "bytesPerFrame": 1795
+  },
+  {
+   "module": "src/motion/compile.js",
+   "objectsPerFrame": 11,
+   "bytesPerFrame": 809
+  },
+  {
+   "module": "src/clips/program.js",
+   "objectsPerFrame": 10,
+   "bytesPerFrame": 648
+  },
+  {
+   "module": "src/motion/methods/ground.js",
+   "objectsPerFrame": 9,
+   "bytesPerFrame": 619
+  },
+  {
+   "module": "src/motion/nodes.js",
+   "objectsPerFrame": 7,
+   "bytesPerFrame": 471
+  },
+  {
+   "module": "src/motion/methods/flight.js",
+   "objectsPerFrame": 4,
+   "bytesPerFrame": 356
+  },
+  {
+   "module": "src/motion/bones.js",
+   "objectsPerFrame": 8,
+   "bytesPerFrame": 336
+  },
+  {
+   "module": "src/motion/game/character.js",
+   "objectsPerFrame": 3,
+   "bytesPerFrame": 242
+  },
+  {
+   "module": "src/motion/methods/synthesis.js",
+   "objectsPerFrame": 3,
+   "bytesPerFrame": 174
+  },
+  {
+   "module": "src/motion/selection/select.js",
+   "objectsPerFrame": 2,
+   "bytesPerFrame": 149
+  },
+  {
+   "module": "src/motion/methods/steer.js",
+   "objectsPerFrame": 1,
+   "bytesPerFrame": 47
+  },
+  {
+   "module": "src/motion/target.js",
+   "objectsPerFrame": 1,
+   "bytesPerFrame": 31
+  },
+  {
+   "module": "src/motion/selection/contacts.js",
+   "objectsPerFrame": 0,
+   "bytesPerFrame": 27
+  },
+  {
+   "module": "src/motion/model-actions.js",
+   "objectsPerFrame": 0,
+   "bytesPerFrame": 13
+  }
+ ],
+ "sites": [
+  {
+   "site": "src/motion/runtime.js:1319",
+   "kind": "array",
+   "perFrame": 53,
+   "bytesPerFrame": 7568,
+   "code": "// (the items it moves: one picked up rides in the hands, one carried follows them, one put down is set)"
+  },
+  {
+   "site": "src/motion/runtime.js:261",
+   "kind": "array",
+   "perFrame": 47.34,
+   "bytesPerFrame": 6747,
+   "code": "springTo(sunk.aim, wanted * uprightOf(at), OFFSET / 2, dt); springTo(sunk.offset, sunk.aim[0], OFFSET / 2, dt);"
+  },
+  {
+   "site": "src/motion/contracts.js:153",
+   "kind": "arguments",
+   "perFrame": 138.12,
+   "bytesPerFrame": 5524,
+   "code": "const h00 = sample(i, j, t), h10 = sample(i + 1, j, t), h01 = sample(i, j + 1, t), h11 = sample(i + 1, j + 1, t);"
+  },
+  {
+   "site": "src/motion/contracts.js:154",
+   "kind": "arguments",
+   "perFrame": 138.12,
+   "bytesPerFrame": 5524,
+   "code": "if (h00 === null || h10 === null || h01 === null || h11 === null || Math.max(h00, h10, h01, h11) - Math.min(h00, h10, h01, h11) > smooth) return ground(x, z);"
+  },
+  {
+   "site": "src/motion/contracts.js:155",
+   "kind": "arguments",
+   "perFrame": 138.12,
+   "bytesPerFrame": 5524,
+   "code": "return (h00 * (1 - a) + h10 * a) * (1 - b) + (h01 * (1 - a) + h11 * a) * b;"
+  },
+  {
+   "site": "src/motion/contracts.js:156",
+   "kind": "arguments",
+   "perFrame": 138.12,
+   "bytesPerFrame": 5524,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/runtime.js:652",
+   "kind": "array",
+   "perFrame": 31.63,
+   "bytesPerFrame": 4483,
+   "code": "if (!held.length) return held;"
+  },
+  {
+   "site": "src/motion/runtime.js:594",
+   "kind": "array",
+   "perFrame": 0.85,
+   "bytesPerFrame": 3556,
+   "code": "const gaitAt = (phase, base) => { synthesis.evaluate(model, here.coeffs, phase, probe); probe[ROOT.forward] *= s.rate; probe[ROOT.side] *= s.rate; return carrie"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:10",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 2997,
+   "code": "return { numbers: [...character.at, character.heading, ...character.pose], events: frame.events.map((e) => e.kind + (e.name ? ':' + e.name : '')).join(' '), sta"
+  },
+  {
+   "site": "src/motion/contracts.js:149",
+   "kind": "arguments",
+   "perFrame": 69.59,
+   "bytesPerFrame": 2783,
+   "code": "return Number.isNaN(heights[k]) ? null : heights[k];"
+  },
+  {
+   "site": "src/motion/runtime.js:640",
+   "kind": "array",
+   "perFrame": 16.65,
+   "bytesPerFrame": 2378,
+   "code": "const pose = body.fk(x, body.position), points = CONTACT_POINTS.map((_, p) => ({"
+  },
+  {
+   "site": "exports/equivalence/level.js:75",
+   "kind": "object",
+   "perFrame": 30.1,
+   "bytesPerFrame": 1926,
+   "code": "ground: (x, z) => top(x, z)?.height ?? null,"
+  },
+  {
+   "site": "exports/equivalence/level.js:69",
+   "kind": "array",
+   "perFrame": 14.41,
+   "bytesPerFrame": 1844,
+   "code": "for (const s of solids) { const l = local(s.box, [x, 0, z]); if (Math.abs(l[0]) <= s.box.half[0] && Math.abs(l[2]) <= s.box.half[2] && (!best || s.height > best"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:88",
+   "kind": "array",
+   "perFrame": 11.28,
+   "bytesPerFrame": 1601,
+   "code": "legs.forEach((leg, i) => twoBone(f.x, f.model.skeleton.meanQ, nested, [leg.hip, leg.knee, leg.ankle], softened(nested.at[leg.hip], ankles[i], leg.length, s.soft"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:90",
+   "kind": "array",
+   "perFrame": 11.08,
+   "bytesPerFrame": 1578,
+   "code": "legs.forEach((leg, i) => aim(f.x, f.model.skeleton.meanQ, bent, leg.ankle, toes[i], reachOf(bent.at[leg.ankle], toeTips[i], feet[i])));"
+  },
+  {
+   "site": "src/motion/body.js:23",
+   "kind": "typed array",
+   "perFrame": 0.85,
+   "bytesPerFrame": 1495,
+   "code": "return out;"
+  },
+  {
+   "site": "src/motion/runtime.js:1340",
+   "kind": "array",
+   "perFrame": 11.15,
+   "bytesPerFrame": 1409,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/runtime.js:590",
+   "kind": "typed array",
+   "perFrame": 1,
+   "bytesPerFrame": 1368,
+   "code": "const N = C - CONTACT_POINTS.length, carried = (channels, height) => Array.from(channels.subarray(0, N), (v, c) => (c === ROOT.height ? height : v));"
+  },
+  {
+   "site": "src/motion/synth.js:560",
+   "kind": "array",
+   "perFrame": 9.22,
+   "bytesPerFrame": 1316,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:739",
+   "kind": "array",
+   "perFrame": 11.71,
+   "bytesPerFrame": 1311,
+   "code": "const t = t0 + (t1 - t0) * (ON - was) / (c - was);"
+  },
+  {
+   "site": "src/motion/runtime.js:754",
+   "kind": "arguments",
+   "perFrame": 11.71,
+   "bytesPerFrame": 1030,
+   "code": "if (!(lock?.hold >= 1) || lock.spring) return;"
+  },
+  {
+   "site": "src/motion/runtime.js:1312",
+   "kind": "array",
+   "perFrame": 6.82,
+   "bytesPerFrame": 972,
+   "code": "if (flight.absorb) absorbLanding(dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:652",
+   "kind": "object",
+   "perFrame": 4.44,
+   "bytesPerFrame": 852,
+   "code": "if (!held.length) return held;"
+  },
+  {
+   "site": "src/motion/runtime.js:1331",
+   "kind": "array",
+   "perFrame": 6,
+   "bytesPerFrame": 768,
+   "code": "else [0, 1].forEach((f) => {"
+  },
+  {
+   "site": "src/motion/runtime.js:736",
+   "kind": "array",
+   "perFrame": 6.18,
+   "bytesPerFrame": 691,
+   "code": "for (let k = 1; k <= AHEAD; k++) {"
+  },
+  {
+   "site": "src/motion/runtime.js:729",
+   "kind": "array",
+   "perFrame": 6.11,
+   "bytesPerFrame": 684,
+   "code": "const contactAt = (points, ranges, t, cadence) => { synthesis.evaluate(model, here.coeffs, s.phase + cadence * t, future); return Math.max(...points.map((p) => "
+  },
+  {
+   "site": "src/motion/runtime.js:1325",
+   "kind": "arguments",
+   "perFrame": 16.87,
+   "bytesPerFrame": 674,
+   "code": "// (a foot stepping back under the body is in the air)"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:106",
+   "kind": "array",
+   "perFrame": 6,
+   "bytesPerFrame": 672,
+   "code": "for (let k = 0; k < 3; k++) for (const p of [0, 1]) { still[p][i][k] = points[p][k]; goals[p][i][k] = points[p][k] + by[k]; }"
+  },
+  {
+   "site": "src/motion/body.js:60",
+   "kind": "array",
+   "perFrame": 5.18,
+   "bytesPerFrame": 663,
+   "code": "const unit = (v) => { const l = Math.hypot(...v); return l > 1e-9 ? v.map((c) => c / l) : null; };"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:79",
+   "kind": "object",
+   "perFrame": 3.34,
+   "bytesPerFrame": 641,
+   "code": "if (f.inputs && name in f.inputs) return f.inputs[name];"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:79",
+   "kind": "array",
+   "perFrame": 5.01,
+   "bytesPerFrame": 641,
+   "code": "if (f.inputs && name in f.inputs) return f.inputs[name];"
+  },
+  {
+   "site": "src/motion/runtime.js:1161",
+   "kind": "array",
+   "perFrame": 0.15,
+   "bytesPerFrame": 619,
+   "code": "// (nothing pushes the body in the air: a move's flight crosses the ground at its own speed, which took off at the body's,"
+  },
+  {
+   "site": "src/motion/runtime.js:739",
+   "kind": "arguments",
+   "perFrame": 6.18,
+   "bytesPerFrame": 544,
+   "code": "const t = t0 + (t1 - t0) * (ON - was) / (c - was);"
+  },
+  {
+   "site": "src/motion/runtime.js:729",
+   "kind": "arguments",
+   "perFrame": 6.11,
+   "bytesPerFrame": 537,
+   "code": "const contactAt = (points, ranges, t, cadence) => { synthesis.evaluate(model, here.coeffs, s.phase + cadence * t, future); return Math.max(...points.map((p) => "
+  },
+  {
+   "site": "src/motion/synth.js:182",
+   "kind": "array",
+   "perFrame": 4.33,
+   "bytesPerFrame": 502,
+   "code": "slide(dx, dz) { for (const m of [[dx, dz], [dx, 0], [0, dz]]) if (this.passable(...m)) return m; return [0, 0]; }"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:19",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 480,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:221",
+   "kind": "array",
+   "perFrame": 3.72,
+   "bytesPerFrame": 476,
+   "code": "const poseFrame = { ...resetting, model, x, body, clips, drawn, seek: null, actions: actionsOf(() => s.actions ?? {}), faceTo: (h) => { s.faced = h; }, take: (n"
+  },
+  {
+   "site": "src/motion/runtime.js:221",
+   "kind": "closure",
+   "perFrame": 2.91,
+   "bytesPerFrame": 465,
+   "code": "const poseFrame = { ...resetting, model, x, body, clips, drawn, seek: null, actions: actionsOf(() => s.actions ?? {}), faceTo: (h) => { s.faced = h; }, take: (n"
+  },
+  {
+   "site": "src/motion/runtime.js:221",
+   "kind": "object",
+   "perFrame": 2.22,
+   "bytesPerFrame": 459,
+   "code": "const poseFrame = { ...resetting, model, x, body, clips, drawn, seek: null, actions: actionsOf(() => s.actions ?? {}), faceTo: (h) => { s.faced = h; }, take: (n"
+  },
+  {
+   "site": "src/motion/runtime.js:640",
+   "kind": "object",
+   "perFrame": 1.71,
+   "bytesPerFrame": 431,
+   "code": "const pose = body.fk(x, body.position), points = CONTACT_POINTS.map((_, p) => ({"
+  },
+  {
+   "site": "src/motion/runtime.js:1340",
+   "kind": "object",
+   "perFrame": 2.47,
+   "bytesPerFrame": 414,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:186",
+   "kind": "array",
+   "perFrame": 3.15,
+   "bytesPerFrame": 390,
+   "code": "for (const [clip, w] of list) {"
+  },
+  {
+   "site": "src/motion/handedness.js:69",
+   "kind": "object",
+   "perFrame": 1.72,
+   "bytesPerFrame": 384,
+   "code": "export const frameTo = (frame) => ({ ...frame, root: { ...frame.root, delta: toEngine(frame.root.delta), heading: headingToEngine(frame.root.heading) }, events:"
+  },
+  {
+   "site": "exports/equivalence/level.js:22",
+   "kind": "array",
+   "perFrame": 2.97,
+   "bytesPerFrame": 379,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/runtime.js:1351",
+   "kind": "object",
+   "perFrame": 5.77,
+   "bytesPerFrame": 369,
+   "code": "if (motion === 'origin') { s.position[0] = s.start.at[0] + dx; s.position[2] = s.start.at[2] + dz; }"
+  },
+  {
+   "site": "src/motion/compile.js:93",
+   "kind": "array",
+   "perFrame": 2.99,
+   "bytesPerFrame": 359,
+   "code": "weights: (levels) => [...ops.map((op, i) => [op.key, weightOf(i, levels)]), ...dropped.map((key) => [key, 0])],"
+  },
+  {
+   "site": "src/motion/runtime.js:1329",
+   "kind": "object",
+   "perFrame": 5.58,
+   "bytesPerFrame": 356,
+   "code": "s.limbs[limb] = { at: [...p], down }; contacts[limb] = stepping ? 0 : Math.max(contacts[limb] ?? 0, +down);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:179",
+   "kind": "arguments",
+   "perFrame": 8.15,
+   "bytesPerFrame": 326,
+   "code": "let height = 0, weighed = 0, moved = [0, 0], moving = 0, at = [0, 0], placing = 0, floats = null;"
+  },
+  {
+   "site": "src/motion/runtime.js:932",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 320,
+   "code": "poseFrame.inputs = { ...s.fed, ...intent.inputs };"
+  },
+  {
+   "site": "src/motion/runtime.js:1308",
+   "kind": "closure",
+   "perFrame": 2,
+   "bytesPerFrame": 320,
+   "code": "layHands(poseFrame);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:185",
+   "kind": "array",
+   "perFrame": 3.04,
+   "bytesPerFrame": 315,
+   "code": "if (state.fastest !== null && run === st.runs[0]) f.fastest?.(state.fastest);"
+  },
+  {
+   "site": "src/motion/contracts.js:165",
+   "kind": "array",
+   "perFrame": 2.66,
+   "bytesPerFrame": 311,
+   "code": "return { ...world, ...Object.fromEntries(['surface', 'ray', 'sweep', 'markup'].filter((n) => world[n]).map((n) => [n, memo(n)])) };"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:125",
+   "kind": "array",
+   "perFrame": 2.4,
+   "bytesPerFrame": 294,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1347",
+   "kind": "array",
+   "perFrame": 0.85,
+   "bytesPerFrame": 287,
+   "code": "// height, at the height it stands"
+  },
+  {
+   "site": "src/motion/runtime.js:1308",
+   "kind": "arguments",
+   "perFrame": 4.85,
+   "bytesPerFrame": 283,
+   "code": "layHands(poseFrame);"
+  },
+  {
+   "site": "src/motion/handedness.js:55",
+   "kind": "object",
+   "perFrame": 2.9,
+   "bytesPerFrame": 283,
+   "code": "export const mirrorIntent = (intent) => ({ ...intent,"
+  },
+  {
+   "site": "src/motion/runtime.js:1320",
+   "kind": "array",
+   "perFrame": 2.19,
+   "bytesPerFrame": 283,
+   "code": "const playedMove = playing && s.move && moveByAtom.get(s.move.atom);"
+  },
+  {
+   "site": "src/motion/contracts.js:174",
+   "kind": "closure",
+   "perFrame": 1.75,
+   "bytesPerFrame": 280,
+   "code": "export const included = (verdict, rating = 0) => (rating !== 0 ? rating > 0 : verdict !== 'fail');"
+  },
+  {
+   "site": "src/motion/runtime.js:1331",
+   "kind": "object",
+   "perFrame": 4.17,
+   "bytesPerFrame": 266,
+   "code": "else [0, 1].forEach((f) => {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:138",
+   "kind": "array",
+   "perFrame": 2.07,
+   "bytesPerFrame": 265,
+   "code": "const b = w ? posedAt(f, clip, t) : null; if (!b) return null;"
+  },
+  {
+   "site": "src/motion/runtime.js:863",
+   "kind": "closure",
+   "perFrame": 1.63,
+   "bytesPerFrame": 260,
+   "code": "const easing = (i) => (travelling.has(i) ? synthesis.pace : synthesis.eases === 'upper' && !upper(i) ? 0 : synthesis.ease);"
+  },
+  {
+   "site": "src/motion/runtime.js:1341",
+   "kind": "typed array",
+   "perFrame": 0.15,
+   "bytesPerFrame": 257,
+   "code": ""
+  },
+  {
+   "site": "src/motion/contracts.js:165",
+   "kind": "object",
+   "perFrame": 1.59,
+   "bytesPerFrame": 254,
+   "code": "return { ...world, ...Object.fromEntries(['surface', 'ray', 'sweep', 'markup'].filter((n) => world[n]).map((n) => [n, memo(n)])) };"
+  },
+  {
+   "site": "src/motion/runtime.js:1329",
+   "kind": "array",
+   "perFrame": 1.96,
+   "bytesPerFrame": 250,
+   "code": "s.limbs[limb] = { at: [...p], down }; contacts[limb] = stepping ? 0 : Math.max(contacts[limb] ?? 0, +down);"
+  },
+  {
+   "site": "src/motion/runtime.js:935",
+   "kind": "object",
+   "perFrame": 3.83,
+   "bytesPerFrame": 245,
+   "code": "Object.assign(poseFrame, { time: { dt, t: s.clock, scale: scaleTime }, timeScale: 1, view: intent.camera ?? null, props: [], prompts: {}, hud: {}, hidden: [], c"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:174",
+   "kind": "array",
+   "perFrame": 2.14,
+   "bytesPerFrame": 241,
+   "code": "let left = 1 - lead.w;"
+  },
+  {
+   "site": "src/motion/runtime.js:1328",
+   "kind": "arguments",
+   "perFrame": 6,
+   "bytesPerFrame": 240,
+   "code": "if (down !== !!was?.down) events.push({ kind: down ? 'footfall' : 'liftoff', at: [...p], part: limb });"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:165",
+   "kind": "closure",
+   "perFrame": 1.5,
+   "bytesPerFrame": 239,
+   "code": "const now = st.runs[0];"
+  },
+  {
+   "site": "src/motion/runtime.js:644",
+   "kind": "array",
+   "perFrame": 1.85,
+   "bytesPerFrame": 237,
+   "code": "s.motionAt = points.map((q) => [...q.at]);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:98",
+   "kind": "array",
+   "perFrame": 2.1,
+   "bytesPerFrame": 235,
+   "code": ""
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:138",
+   "kind": "typed array",
+   "perFrame": 2.07,
+   "bytesPerFrame": 232,
+   "code": "const b = w ? posedAt(f, clip, t) : null; if (!b) return null;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:197",
+   "kind": "array",
+   "perFrame": 2.07,
+   "bytesPerFrame": 232,
+   "code": "// (the bones blended over the pose below, as far as the states playing cover them, by the node's weight)"
+  },
+  {
+   "site": "src/motion/body.js:81",
+   "kind": "array",
+   "perFrame": 1.74,
+   "bytesPerFrame": 232,
+   "code": "turn(x, meanQ, a, swing ? qmul(about(swing, angle(sub(Cc, A), sub(target, A)), rot[a]), about(bend, hip, rot[a])) : about(bend, hip, rot[a]));"
+  },
+  {
+   "site": "src/motion/runtime.js:1302",
+   "kind": "array",
+   "perFrame": 2.25,
+   "bytesPerFrame": 228,
+   "code": "// unless it is placed on the body itself; the feet's contacts are their footfalls')"
+  },
+  {
+   "site": "src/motion/contracts.js:164",
+   "kind": "closure",
+   "perFrame": 1.43,
+   "bytesPerFrame": 227,
+   "code": "const memo = (name) => (...args) => { const key = `${name} ${args.flat().join(' ')}`; return kept.has(key) ? kept.get(key) : kept.set(key, world[name](...args))"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:184",
+   "kind": "array",
+   "perFrame": 2,
+   "bytesPerFrame": 224,
+   "code": "if (state.floats !== null && run === st.runs[0]) floats = state.floats;"
+  },
+  {
+   "site": "src/motion/runtime.js:267",
+   "kind": "array",
+   "perFrame": 2,
+   "bytesPerFrame": 224,
+   "code": "// Isolate and the Viewer eased in and out over VIEW_BLEND: the pose from rest while Latent Synthesis and every"
+  },
+  {
+   "site": "src/motion/runtime.js:653",
+   "kind": "array",
+   "perFrame": 1.75,
+   "bytesPerFrame": 223,
+   "code": "if (grounding.solve === 'legs') { reachLegs(held, pose, stepping); liftOff(held, points, dt); }"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:169",
+   "kind": "arguments",
+   "perFrame": 5.38,
+   "bytesPerFrame": 215,
+   "code": "if (next) for (const c of next.when) if (c.is === 'pressed') delete st.presses[c.if];"
+  },
+  {
+   "site": "exports/equivalence/level.js:68",
+   "kind": "object",
+   "perFrame": 3.25,
+   "bytesPerFrame": 207,
+   "code": "let best = onGround(x, z) ? { height: 0, solid: ground } : null;"
+  },
+  {
+   "site": "src/motion/runtime.js:597",
+   "kind": "array",
+   "perFrame": 1.8,
+   "bytesPerFrame": 201,
+   "code": "const k = s.inertia ??= { source, halflife: transition.halflife, input: [...input], velocity: new Array(N).fill(0), base: s.base, offset: Array.from({ length: N"
+  },
+  {
+   "site": "src/clips/program.js:29",
+   "kind": "typed array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 200,
+   "code": "const accumulator = (layout) => new Map([...layout.kinds].map(([kind, k]) => [kind, { V: new Float64Array(k.size), c: new Float64Array(k.parts.length), D: new F"
+  },
+  {
+   "site": "src/motion/runtime.js:282",
+   "kind": "array",
+   "perFrame": 1.52,
+   "bytesPerFrame": 197,
+   "code": "const w = layerWeights.get(key) ?? 0;"
+  },
+  {
+   "site": "src/motion/contracts.js:174",
+   "kind": "array",
+   "perFrame": 1.75,
+   "bytesPerFrame": 196,
+   "code": "export const included = (verdict, rating = 0) => (rating !== 0 ? rating > 0 : verdict !== 'fail');"
+  },
+  {
+   "site": "src/motion/nodes.js:105",
+   "kind": "array",
+   "perFrame": 2.4,
+   "bytesPerFrame": 195,
+   "code": "for (const id of new Set([...Object.keys(kept), ...Object.keys(values)])) {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:133",
+   "kind": "typed array",
+   "perFrame": 0.11,
+   "bytesPerFrame": 195,
+   "code": "// (a Clip posed at time t, or null)"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:103",
+   "kind": "array",
+   "perFrame": 1.52,
+   "bytesPerFrame": 194,
+   "code": "const depth = s.floor ? Math.max(...points.map(([x, y, z]) => under(f, [x + px, y, z + pz]))) : 0, lift = eased(depth - pressed[i][0], SINK);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:153",
+   "kind": "array",
+   "perFrame": 1.8,
+   "bytesPerFrame": 194,
+   "code": "const ended = (run) => !byName.get(run.name).loop && run.u >= 1;"
+  },
+  {
+   "site": "src/motion/runtime.js:1296",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 192,
+   "code": "const was = body.fk(x, body.position).at, wanted = planted.some(Boolean) ? body.centre(x) : null;"
+  },
+  {
+   "site": "src/motion/runtime.js:993",
+   "kind": "arguments",
+   "perFrame": 3,
+   "bytesPerFrame": 184,
+   "code": "if (grade) model.slope.channels.forEach((c, k) => (here.coeffs[1 + c] += model.slope.b[k] * grade));"
+  },
+  {
+   "site": "src/motion/runtime.js:213",
+   "kind": "array",
+   "perFrame": 1.58,
+   "bytesPerFrame": 183,
+   "code": "const [mx, mz] = body.groundAt ? body.slide(dx, dz) : [dx, dz];"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:100",
+   "kind": "array",
+   "perFrame": 1.63,
+   "bytesPerFrame": 182,
+   "code": "if (!holding(f, i)) { const push = pushOf(f, points); pushed[i].forEach((xv, k) => springTo(xv, push[k], PUSHING, f.dt)); }"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:84",
+   "kind": "closure",
+   "perFrame": 1.14,
+   "bytesPerFrame": 182,
+   "code": "if (is === 'pressed') return pressedAgo(name);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:85",
+   "kind": "closure",
+   "perFrame": 1.14,
+   "bytesPerFrame": 182,
+   "code": "if (is === 'released') return !!f.actions?.released(name);"
+  },
+  {
+   "site": "src/motion/runtime.js:1027",
+   "kind": "object",
+   "perFrame": 1.93,
+   "bytesPerFrame": 182,
+   "code": "// go, while the body can still stop before its face)"
+  },
+  {
+   "site": "src/motion/body.js:99",
+   "kind": "array",
+   "perFrame": 1.42,
+   "bytesPerFrame": 182,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1339",
+   "kind": "object",
+   "perFrame": 2.76,
+   "bytesPerFrame": 176,
+   "code": "return { pose: localPose(model.skeleton, shownPose()), root: { delta: s.position.map((v, k) => v - before[k]), heading: H }, events, contacts, hands: poseFrame."
+  },
+  {
+   "site": "src/motion/methods/ground.js:193",
+   "kind": "array",
+   "perFrame": 2.16,
+   "bytesPerFrame": 172,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/runtime.js:1308",
+   "kind": "object",
+   "perFrame": 1.81,
+   "bytesPerFrame": 172,
+   "code": "layHands(poseFrame);"
+  },
+  {
+   "site": "src/motion/runtime.js:1306",
+   "kind": "array",
+   "perFrame": 2.13,
+   "bytesPerFrame": 170,
+   "code": "stack.pose(x, s.layers, s.memory, poseFrame, { extra: (op) => Object.assign(aimOf(op.rule), seerOf(op.key)), after: (key) => { hold(key); peek(key); viewLayer(k"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:141",
+   "kind": "arguments",
+   "perFrame": 2.85,
+   "bytesPerFrame": 169,
+   "code": "for (let e = 0; e < 4; e++) sum[4 * i + e] += q[e] * s;"
+  },
+  {
+   "site": "src/motion/compile.js:74",
+   "kind": "arguments",
+   "perFrame": 3.27,
+   "bytesPerFrame": 169,
+   "code": "if (hooks?.extra) { for (const key in extras) frame[key] = undefined; extras = hooks.extra(op); Object.assign(frame, extras); }"
+  },
+  {
+   "site": "src/motion/compile.js:100",
+   "kind": "array",
+   "perFrame": 1.75,
+   "bytesPerFrame": 168,
+   "code": "function firedInto(scope, op, events, from) {"
+  },
+  {
+   "site": "src/motion/bones.js:59",
+   "kind": "arguments",
+   "perFrame": 4.16,
+   "bytesPerFrame": 166,
+   "code": "return roles.get(skeleton).get(name) ?? -1;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:195",
+   "kind": "arguments",
+   "perFrame": 4.15,
+   "bytesPerFrame": 165,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:134",
+   "kind": "arguments",
+   "perFrame": 4.13,
+   "bytesPerFrame": 165,
+   "code": "const posedAt = (f, clip, t) => { const p = f.clips?.get(clip), b = p && bind(p); if (!b) return null; p.evaluate(t, b.acc); p.poseOver(b.acc, 'body', b.base, b"
+  },
+  {
+   "site": "src/motion/handedness.js:7",
+   "kind": "array",
+   "perFrame": 1.29,
+   "bytesPerFrame": 164,
+   "code": "export const toEngine = ([x, y, z]) => [-x, y, z], fromEngine = toEngine;"
+  },
+  {
+   "site": "src/motion/runtime.js:638",
+   "kind": "array",
+   "perFrame": 1.28,
+   "bytesPerFrame": 163,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/handedness.js:77",
+   "kind": "object",
+   "perFrame": 1.84,
+   "bytesPerFrame": 163,
+   "code": "return frameTo(c.update(dt, { intent: mirrorIntent(intent), world: world && canonicalWorld(world) }));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:178",
+   "kind": "array",
+   "perFrame": 2,
+   "bytesPerFrame": 163,
+   "code": "sum.fill(0); weights.fill(0);"
+  },
+  {
+   "site": "src/motion/runtime.js:935",
+   "kind": "array",
+   "perFrame": 2,
+   "bytesPerFrame": 160,
+   "code": "Object.assign(poseFrame, { time: { dt, t: s.clock, scale: scaleTime }, timeScale: 1, view: intent.camera ?? null, props: [], prompts: {}, hud: {}, hidden: [], c"
+  },
+  {
+   "site": "src/motion/runtime.js:948",
+   "kind": "closure",
+   "perFrame": 1,
+   "bytesPerFrame": 160,
+   "code": "// the heading: a critically damped spring toward the facing"
+  },
+  {
+   "site": "src/motion/runtime.js:961",
+   "kind": "closure",
+   "perFrame": 1,
+   "bytesPerFrame": 160,
+   "code": "const airborne = !!s.flight.air && !s.move;"
+  },
+  {
+   "site": "src/motion/runtime.js:993",
+   "kind": "closure",
+   "perFrame": 1,
+   "bytesPerFrame": 160,
+   "code": "if (grade) model.slope.channels.forEach((c, k) => (here.coeffs[1 + c] += model.slope.b[k] * grade));"
+  },
+  {
+   "site": "src/motion/runtime.js:1242",
+   "kind": "closure",
+   "perFrame": 1,
+   "bytesPerFrame": 160,
+   "code": "// reach its tread, as a game's pelvis does, and nothing under a tread lands them)"
+  },
+  {
+   "site": "src/motion/runtime.js:1273",
+   "kind": "closure",
+   "perFrame": 1,
+   "bytesPerFrame": 160,
+   "code": "if (s.falling && !hanging && flew && !s.flight.air) s.falling = false;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:181",
+   "kind": "arguments",
+   "perFrame": 4,
+   "bytesPerFrame": 160,
+   "code": "const state = byName.get(run.name), { list, length, rate } = playing(f, state);"
+  },
+  {
+   "site": "exports/equivalence/level.js:261",
+   "kind": "object",
+   "perFrame": 2.48,
+   "bytesPerFrame": 158,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:334",
+   "kind": "closure",
+   "perFrame": 0.98,
+   "bytesPerFrame": 157,
+   "code": "const groundOf = (world) => (px, pz) => Math.max(world?.ground?.(px, pz) ?? 0, s.floor ?? -Infinity);"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:111",
+   "kind": "array",
+   "perFrame": 1.21,
+   "bytesPerFrame": 155,
+   "code": "motion.set(f.x); solve(f, motion, still); rest.set(f.x); solve(f, motion, goals);"
+  },
+  {
+   "site": "src/motion/body.js:67",
+   "kind": "array",
+   "perFrame": 1.2,
+   "bytesPerFrame": 154,
+   "code": "// joints a (hip) and b (knee) turned so c (ankle) reaches `target`, the limb bending in the plane it bends in now, leaning"
+  },
+  {
+   "site": "src/motion/runtime.js:1203",
+   "kind": "array",
+   "perFrame": 1.32,
+   "bytesPerFrame": 153,
+   "code": "s.travel = [mx / dt, mz / dt]; s.position[0] += mx; s.position[2] += mz;"
+  },
+  {
+   "site": "src/motion/runtime.js:1077",
+   "kind": "typed array",
+   "perFrame": 1,
+   "bytesPerFrame": 152,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:924",
+   "kind": "object",
+   "perFrame": 1.49,
+   "bytesPerFrame": 151,
+   "code": "function profiledUpdate(dt, input = {}) { lived += dt; prof.begin(); try { return update(dt, { ...input, world: worldOf(input.world) }); } finally { prof.end();"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:138",
+   "kind": "arguments",
+   "perFrame": 3.28,
+   "bytesPerFrame": 149,
+   "code": "const b = w ? posedAt(f, clip, t) : null; if (!b) return null;"
+  },
+  {
+   "site": "src/motion/body.js:78",
+   "kind": "array",
+   "perFrame": 1.16,
+   "bytesPerFrame": 148,
+   "code": "const hip = Math.acos(Math.max(-1, Math.min(1, (lcb * lcb - lab * lab - lat * lat) / (-2 * lab * lat)))) - angle(sub(Cc, A), sub(B, A));"
+  },
+  {
+   "site": "src/motion/body.js:79",
+   "kind": "array",
+   "perFrame": 1.16,
+   "bytesPerFrame": 148,
+   "code": "const knee = Math.acos(Math.max(-1, Math.min(1, (lat * lat - lab * lab - lcb * lcb) / (-2 * lab * lcb)))) - angle(sub(A, B), sub(Cc, B));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:185",
+   "kind": "object",
+   "perFrame": 2.28,
+   "bytesPerFrame": 145,
+   "code": "if (state.fastest !== null && run === st.runs[0]) f.fastest?.(state.fastest);"
+  },
+  {
+   "site": "src/motion/runtime.js:817",
+   "kind": "object",
+   "perFrame": 1.11,
+   "bytesPerFrame": 142,
+   "code": "if (!found) return {};"
+  },
+  {
+   "site": "src/motion/runtime.js:1027",
+   "kind": "array",
+   "perFrame": 1.17,
+   "bytesPerFrame": 141,
+   "code": "// go, while the body can still stop before its face)"
+  },
+  {
+   "site": "src/motion/runtime.js:945",
+   "kind": "closure",
+   "perFrame": 0.88,
+   "bytesPerFrame": 140,
+   "code": "intent = fitStick(intent, groundOf(world), world, dt); planned = intent;"
+  },
+  {
+   "site": "src/motion/runtime.js:941",
+   "kind": "object",
+   "perFrame": 2.19,
+   "bytesPerFrame": 140,
+   "code": "s.view ??= freshView(); seen = false; lookAt(view.see);"
+  },
+  {
+   "site": "src/motion/runtime.js:1309",
+   "kind": "array",
+   "perFrame": 1.75,
+   "bytesPerFrame": 140,
+   "code": "if (lifted) s.position[1] += lifted;"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:67",
+   "kind": "array",
+   "perFrame": 1.2,
+   "bytesPerFrame": 139,
+   "code": "const pushOf = (f, points) => {"
+  },
+  {
+   "site": "src/motion/handedness.js:69",
+   "kind": "array",
+   "perFrame": 1.44,
+   "bytesPerFrame": 136,
+   "code": "export const frameTo = (frame) => ({ ...frame, root: { ...frame.root, delta: toEngine(frame.root.delta), heading: headingToEngine(frame.root.heading) }, events:"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:110",
+   "kind": "array",
+   "perFrame": 1.2,
+   "bytesPerFrame": 134,
+   "code": "// (the solver's answer to the move less its answer to none, so its own bend of a leg that stays never shows)"
+  },
+  {
+   "site": "src/motion/runtime.js:497",
+   "kind": "closure",
+   "perFrame": 0.84,
+   "bytesPerFrame": 134,
+   "code": "const takeoff = (now) => (rule, found) => { const m = bestOf(rule, now); return m ? warp.takeoff(fit, m, now.speed, found) : 0; };"
+  },
+  {
+   "site": "src/clips/program.js:30",
+   "kind": "arguments",
+   "perFrame": 3.35,
+   "bytesPerFrame": 134,
+   "code": "const clear = (acc) => { for (const a of acc.values()) { a.V.fill(0); a.c.fill(0); a.D.fill(0); } };"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:108",
+   "kind": "array",
+   "perFrame": 1.19,
+   "bytesPerFrame": 133,
+   "code": "});"
+  },
+  {
+   "site": "src/motion/runtime.js:1015",
+   "kind": "array",
+   "perFrame": 1.67,
+   "bytesPerFrame": 133,
+   "code": "// gives way to a tap, or to any rule's once on top when the transition chains them, unless it"
+  },
+  {
+   "site": "src/clips/program.js:30",
+   "kind": "object",
+   "perFrame": 2.07,
+   "bytesPerFrame": 133,
+   "code": "const clear = (acc) => { for (const a of acc.values()) { a.V.fill(0); a.c.fill(0); a.D.fill(0); } };"
+  },
+  {
+   "site": "src/motion/contracts.js:165",
+   "kind": "closure",
+   "perFrame": 0.82,
+   "bytesPerFrame": 132,
+   "code": "return { ...world, ...Object.fromEntries(['surface', 'ray', 'sweep', 'markup'].filter((n) => world[n]).map((n) => [n, memo(n)])) };"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:68",
+   "kind": "array",
+   "perFrame": 1.18,
+   "bytesPerFrame": 132,
+   "code": "if (clear(f, points)) return [0, 0];"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:99",
+   "kind": "array",
+   "perFrame": 1.18,
+   "bytesPerFrame": 131,
+   "code": "const points = [pose.joint[leg.ankle], pose.joint[toes[i]]];"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:137",
+   "kind": "arguments",
+   "perFrame": 2.19,
+   "bytesPerFrame": 131,
+   "code": "const sample = (f, clip, t, w) => {"
+  },
+  {
+   "site": "src/motion/runtime.js:960",
+   "kind": "closure",
+   "perFrame": 0.82,
+   "bytesPerFrame": 130,
+   "code": "// (in the air the body cannot brake: it goes on over what its feet clear)"
+  },
+  {
+   "site": "src/motion/runtime.js:973",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 128,
+   "code": "// (facing along a curve, the gait's own sideslip in it is left as the data has it)"
+  },
+  {
+   "site": "src/motion/runtime.js:993",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 128,
+   "code": "if (grade) model.slope.channels.forEach((c, k) => (here.coeffs[1 + c] += model.slope.b[k] * grade));"
+  },
+  {
+   "site": "src/motion/runtime.js:1183",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 128,
+   "code": "// (the body's capsule keeps a walk off walls and edges; a move carries the body over what it traverses)"
+  },
+  {
+   "site": "src/motion/runtime.js:1187",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 128,
+   "code": "// stop along it no harder than SKID; a paced one hands back to the gait as inertialization does, what the gait's speed"
+  },
+  {
+   "site": "src/motion/runtime.js:1238",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 128,
+   "code": "// (a foot over ground more than STEP over the body's own stands on the body's: a wall's or a ledge's top is no tread)"
+  },
+  {
+   "site": "src/motion/runtime.js:97",
+   "kind": "closure",
+   "perFrame": 0.8,
+   "bytesPerFrame": 128,
+   "code": "const isolatedBy = (isolate) => (isolate.length ? (key) => isolate.some((k) => key === k || key.startsWith(`${k}/`)) : () => true);"
+  },
+  {
+   "site": "src/motion/runtime.js:1327",
+   "kind": "array",
+   "perFrame": 0.85,
+   "bytesPerFrame": 122,
+   "code": "const down = !stepping && (grounding.touching({ limb, height: p[1] - ground(p[0], p[2]), speed, down: was?.down, hold: point < 0 ? undefined : s.locks[point]?.h"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:179",
+   "kind": "array",
+   "perFrame": 0.85,
+   "bytesPerFrame": 122,
+   "code": "let height = 0, weighed = 0, moved = [0, 0], moving = 0, at = [0, 0], placing = 0, floats = null;"
+  },
+  {
+   "site": "src/motion/runtime.js:265",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 121,
+   "code": "// the channels' joints taken toward the rest pose by w"
+  },
+  {
+   "site": "src/motion/runtime.js:266",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 121,
+   "code": "const toRest = (channels, w) => atRest.forEach((v, b) => { if (v) for (let e = 0; e < 3; e++) { const c = JOINTS + 3 * b + e; channels[c] += (v[e] - channels[c]"
+  },
+  {
+   "site": "src/motion/synth.js:173",
+   "kind": "array",
+   "perFrame": 1.07,
+   "bytesPerFrame": 120,
+   "code": "const t = Math.min(d, reach), g = this.groundAt(x + ux * t, z + uz * t), rise = g - prev, run = t - Math.max(0, d - SAMPLE);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:159",
+   "kind": "array",
+   "perFrame": 1.12,
+   "bytesPerFrame": 118,
+   "code": "// (each press kept until a transition takes it or it is older than the buffer)"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:112",
+   "kind": "array",
+   "perFrame": 0.91,
+   "bytesPerFrame": 116,
+   "code": "for (const c of turned) f.x[c] = motion[c] + f.x[c] - rest[c];"
+  },
+  {
+   "site": "src/clips/program.js:108",
+   "kind": "arguments",
+   "perFrame": 2.88,
+   "bytesPerFrame": 115,
+   "code": "const warp = timeWarpOf(clip), evaluate = (t, acc = accumulator(layout)) => { clear(acc); run(0, ops.length, warp ? warp.content(t) : t, acc); return acc; };"
+  },
+  {
+   "site": "src/motion/runtime.js:741",
+   "kind": "array",
+   "perFrame": 1.03,
+   "bytesPerFrame": 115,
+   "code": "const pose = body.fk(future, body.position).at, hip = pose[named('Hips')], moved = (q) => [q[0] + s.travel[0] * t, q[2] + s.travel[1] * t], at = moved(pose[poin"
+  },
+  {
+   "site": "src/motion/contracts.js:171",
+   "kind": "array",
+   "perFrame": 0.79,
+   "bytesPerFrame": 114,
+   "code": "*   offers: () => Array<{ rule: string, label: string, button: string, target: { name: string, at: number[] }, distance: number }> }} Character */"
+  },
+  {
+   "site": "src/motion/contracts.js:172",
+   "kind": "array",
+   "perFrame": 0.79,
+   "bytesPerFrame": 114,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:957",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "// walked to a spot keeps its own clearance)"
+  },
+  {
+   "site": "src/motion/runtime.js:1195",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "// (and, as the steer method allows, in the run-out of a move landed on what it leapt or dropped to, rising onto"
+  },
+  {
+   "site": "src/motion/runtime.js:1201",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "const [mx, mz] = moving ? body.clear(sx, sz, hips()) : airborne ? body.clear(sx, sz, s.footAt + STEP + HIP_ROOM) : body.slide(sx, sz);"
+  },
+  {
+   "site": "src/motion/runtime.js:1202",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "if (!moving && lined === null) heldBack([walled * dt + (cx - mx) * Math.sin(H) + (cz - mz) * Math.cos(H), (cx - mx) * Math.cos(H) - (cz - mz) * Math.sin(H)], dt"
+  },
+  {
+   "site": "src/motion/runtime.js:1204",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "// (the held feet go with the hips as they line up, so the stance is the move's own)"
+  },
+  {
+   "site": "src/motion/runtime.js:1205",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "if (lineUp && s.move.spot.at) {"
+  },
+  {
+   "site": "src/motion/runtime.js:1212",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "// (while a move fitted to what it found plays at full weight, its floor is the ground under it; fading in or out, the"
+  },
+  {
+   "site": "src/motion/runtime.js:1293",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "// the pose layers, then the balance: the centre of mass back where the motion had it over the planted feet"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:210",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "if (moving) f.move?.(moved, f.weight * moving / weighed);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:211",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 112,
+   "code": "if (floats !== null) f.float?.(floats);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:95",
+   "kind": "closure",
+   "perFrame": 0.7,
+   "bytesPerFrame": 111,
+   "code": "const a = sorted[i - 1], b = sorted[i], u = (v - a.at) / (b.at - a.at);"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:52",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 111,
+   "code": "const was = lift[0], rose = Math.max(0, clear - lift[2]), held = (v) => lift.splice(0, 2, v, (v - was) / dt);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:141",
+   "kind": "array",
+   "perFrame": 0.11,
+   "bytesPerFrame": 111,
+   "code": "for (let e = 0; e < 4; e++) sum[4 * i + e] += q[e] * s;"
+  },
+  {
+   "site": "src/motion/methods/flight.js:70",
+   "kind": "array",
+   "perFrame": 0.99,
+   "bytesPerFrame": 110,
+   "code": "const held = [...k.offset]; springTo(held, 0, landing, dt);"
+  },
+  {
+   "site": "src/motion/methods/flight.js:72",
+   "kind": "array",
+   "perFrame": 0.99,
+   "bytesPerFrame": 110,
+   "code": "k.offset = [height - y + bend, speed - v + (bend - (k.bend ?? bend)) / dt]; k.bend = bend;"
+  },
+  {
+   "site": "src/motion/game/character.js:84",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 110,
+   "code": "return { position: [...this.at], heading: this.heading, speed: this.speed, move: now.move?.kind ?? null, rule: now.move?.rule ?? null, airborne: now.airborne, v"
+  },
+  {
+   "site": "src/motion/runtime.js:1348",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 109,
+   "code": "function placeAlone({ root: [side, forward], height, motion = 'origin' }) {"
+  },
+  {
+   "site": "src/motion/runtime.js:650",
+   "kind": "array",
+   "perFrame": 0.75,
+   "bytesPerFrame": 108,
+   "code": "// (a point the motion sets down where the World has nothing still holds the hips as the motion has them, though no lock holds it)"
+  },
+  {
+   "site": "src/motion/runtime.js:651",
+   "kind": "array",
+   "perFrame": 0.75,
+   "bytesPerFrame": 108,
+   "code": "s.refused = points.some((q, p) => q.gap && q.contact >= grounding.on && !(s.locks[p]?.hold >= 1) && q.gap(q.at) > grounding.near);"
+  },
+  {
+   "site": "src/motion/runtime.js:756",
+   "kind": "array",
+   "perFrame": 0.97,
+   "bytesPerFrame": 108,
+   "code": "if (h < far) most = Math.min(most, from[1] - q.hip[1] + Math.sqrt(far * far - h * h));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:126",
+   "kind": "arguments",
+   "perFrame": 2.7,
+   "bytesPerFrame": 108,
+   "code": "// (a program's body parts as the skeleton's bones, found once)"
+  },
+  {
+   "site": "src/motion/runtime.js:212",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 107,
+   "code": "body.position = [s.position[0], 0, s.position[2]];"
+  },
+  {
+   "site": "src/motion/methods/ground.js:167",
+   "kind": "array",
+   "perFrame": 1.32,
+   "bytesPerFrame": 105,
+   "code": "const lock = locks[p]; if (!lock) return [];"
+  },
+  {
+   "site": "src/motion/nodes.js:105",
+   "kind": "object",
+   "perFrame": 1.6,
+   "bytesPerFrame": 102,
+   "code": "for (const id of new Set([...Object.keys(kept), ...Object.keys(values)])) {"
+  },
+  {
+   "site": "src/motion/runtime.js:990",
+   "kind": "arguments",
+   "perFrame": 1.34,
+   "bytesPerFrame": 101,
+   "code": "Object.assign(coefficientFrame, { styles, latent: s.latent, dt });"
+  },
+  {
+   "site": "src/motion/runtime.js:620",
+   "kind": "array",
+   "perFrame": 0.91,
+   "bytesPerFrame": 101,
+   "code": "const legs = ankleBones.map((b, p) => { let l = 0; for (let j = b; j !== hipBones[p]; j = model.skeleton.parents[j]) l += Math.hypot(...model.skeleton.rest[j]);"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:117",
+   "kind": "array",
+   "perFrame": 0.79,
+   "bytesPerFrame": 101,
+   "code": ""
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:95",
+   "kind": "array",
+   "perFrame": 0.7,
+   "bytesPerFrame": 101,
+   "code": "const a = sorted[i - 1], b = sorted[i], u = (v - a.at) / (b.at - a.at);"
+  },
+  {
+   "site": "src/motion/runtime.js:1260",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "// whether a move plays and is in its own flight, and how low the hips may go before the lower foot meets the ground,"
+  },
+  {
+   "site": "src/motion/runtime.js:1263",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "// (under the gait, a flight method keeping the floor under planted feet counts each as far as it is planted)"
+  },
+  {
+   "site": "src/motion/runtime.js:1274",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "body.base += s.settle[0] + arc; s.position[1] = hips() + s.settle[0] + arc;"
+  },
+  {
+   "site": "src/motion/runtime.js:752",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "let most = Infinity;"
+  },
+  {
+   "site": "src/motion/runtime.js:1280",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "// (a lean back the warp asks for, from the pose as it stands: the spine pitched back about the hips as far as it asks,"
+  },
+  {
+   "site": "src/motion/runtime.js:1255",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 96,
+   "code": "const planted = [0, 1].map((f) => !s.falling && footContact(f, ranges) > ON);"
+  },
+  {
+   "site": "src/motion/runtime.js:1273",
+   "kind": "arguments",
+   "perFrame": 2,
+   "bytesPerFrame": 96,
+   "code": "if (s.falling && !hanging && flew && !s.flight.air) s.falling = false;"
+  },
+  {
+   "site": "src/motion/body.js:91",
+   "kind": "array",
+   "perFrame": 0.72,
+   "bytesPerFrame": 96,
+   "code": ""
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:158",
+   "kind": "arguments",
+   "perFrame": 2.39,
+   "bytesPerFrame": 95,
+   "code": "const st = f.state;"
+  },
+  {
+   "site": "src/motion/body.js:87",
+   "kind": "array",
+   "perFrame": 0.68,
+   "bytesPerFrame": 92,
+   "code": "if (axis) turn(x, meanQ, bone, about(axis, angle(from, to), rot[bone]));"
+  },
+  {
+   "site": "src/motion/handedness.js:55",
+   "kind": "arguments",
+   "perFrame": 2.3,
+   "bytesPerFrame": 92,
+   "code": "export const mirrorIntent = (intent) => ({ ...intent,"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:116",
+   "kind": "array",
+   "perFrame": 0.82,
+   "bytesPerFrame": 92,
+   "code": "});"
+  },
+  {
+   "site": "src/motion/runtime.js:613",
+   "kind": "array",
+   "perFrame": 0.82,
+   "bytesPerFrame": 91,
+   "code": "const footContact = (f, ranges) => Math.max(...FEET[f].map((p) => pointContact(p, ranges)));"
+  },
+  {
+   "site": "src/motion/runtime.js:208",
+   "kind": "array",
+   "perFrame": 0.82,
+   "bytesPerFrame": 91,
+   "code": "const capped = ([x, z], most) => { const l = Math.hypot(x, z); return most != null && l > most ? [x * most / l, z * most / l] : [x, z]; };"
+  },
+  {
+   "site": "src/motion/runtime.js:863",
+   "kind": "array",
+   "perFrame": 0.81,
+   "bytesPerFrame": 91,
+   "code": "const easing = (i) => (travelling.has(i) ? synthesis.pace : synthesis.eases === 'upper' && !upper(i) ? 0 : synthesis.ease);"
+  },
+  {
+   "site": "src/motion/runtime.js:1380",
+   "kind": "array",
+   "perFrame": 1.13,
+   "bytesPerFrame": 90,
+   "code": "// the Clips its clip layers play now: each layer's key, its Clip, the time it plays and its weight"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:123",
+   "kind": "array",
+   "perFrame": 0.81,
+   "bytesPerFrame": 90,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:4521",
+   "kind": "object",
+   "perFrame": 1.41,
+   "bytesPerFrame": 89,
+   "code": ""
+  },
+  {
+   "site": "src/motion/methods/flight.js:78",
+   "kind": "array",
+   "perFrame": 0.8,
+   "bytesPerFrame": 89,
+   "code": "k.offset = meets && (k.since < STEPPED || k.rising || !!k.air.plan) && speed > -LANDS ? rise(k.offset, frame.floor, meets, dt) : [frame.floor, 0]; k.rising = k."
+  },
+  {
+   "site": "src/motion/synth.js:187",
+   "kind": "array",
+   "perFrame": 0.77,
+   "bytesPerFrame": 88,
+   "code": "for (const m of [[dx, dz], [dx, 0], [0, dz]]) if (open(m)) return m;"
+  },
+  {
+   "site": "src/motion/runtime.js:983",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 88,
+   "code": "// the coefficients there, the coefficient layers over them, the ground's grade, then the channels at the phase"
+  },
+  {
+   "site": "src/motion/runtime.js:1069",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 88,
+   "code": "if (s.view.rest) toRest(x, smooth(s.view.rest));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:147",
+   "kind": "arguments",
+   "perFrame": 1.84,
+   "bytesPerFrame": 88,
+   "code": "// (a state's Clips now and their weights, and its length: one Clip's, or a blend's weighted)"
+  },
+  {
+   "site": "src/motion/handedness.js:11",
+   "kind": "array",
+   "perFrame": 0.69,
+   "bytesPerFrame": 88,
+   "code": "export const headingToEngine = (h) => -h, headingFromEngine = headingToEngine;"
+  },
+  {
+   "site": "src/motion/handedness.js:12",
+   "kind": "array",
+   "perFrame": 0.78,
+   "bytesPerFrame": 87,
+   "code": "const groundToEngine = ([x, z]) => [-x, z], groundFromEngine = groundToEngine;"
+  },
+  {
+   "site": "src/motion/runtime.js:276",
+   "kind": "arguments",
+   "perFrame": 2.18,
+   "bytesPerFrame": 87,
+   "code": "// a viewed Clip layer's tracks as it plays them there, whole: its change over the pose before it, at its weight, taken"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:180",
+   "kind": "arguments",
+   "perFrame": 2.15,
+   "bytesPerFrame": 86,
+   "code": "for (const run of st.runs) {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:184",
+   "kind": "arguments",
+   "perFrame": 2.15,
+   "bytesPerFrame": 86,
+   "code": "if (state.floats !== null && run === st.runs[0]) floats = state.floats;"
+  },
+  {
+   "site": "src/motion/runtime.js:233",
+   "kind": "arguments",
+   "perFrame": 2.1,
+   "bytesPerFrame": 84,
+   "code": "if (watching.has(key)) watched.set(key, Float64Array.from(channels));"
+  },
+  {
+   "site": "src/motion/body.js:82",
+   "kind": "array",
+   "perFrame": 0.58,
+   "bytesPerFrame": 83,
+   "code": "turn(x, meanQ, b, about(bend, knee, rot[b]));"
+  },
+  {
+   "site": "src/motion/bones.js:57",
+   "kind": "arguments",
+   "perFrame": 2.08,
+   "bytesPerFrame": 83,
+   "code": "const b = skeleton.names.indexOf(name); if (b >= 0 || !skeleton.parents) return b;"
+  },
+  {
+   "site": "src/motion/bones.js:58",
+   "kind": "arguments",
+   "perFrame": 2.08,
+   "bytesPerFrame": 83,
+   "code": "if (!roles.has(skeleton)) roles.set(skeleton, Object.entries(mapOf(chainsOf(skeleton))).reduce((m, [bone, canonical]) => (m.has(canonical) ? m : m.set(canonical"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:189",
+   "kind": "arguments",
+   "perFrame": 2.05,
+   "bytesPerFrame": 81,
+   "code": "// (root motion: the body moved by the root's travel since the step before, none across a loop; in place, where"
+  },
+  {
+   "site": "src/motion/runtime.js:947",
+   "kind": "closure",
+   "perFrame": 0.51,
+   "bytesPerFrame": 81,
+   "code": "const facing = intent.facing ?? (askedSpeed > 0.1 ? Math.atan2(vx, vz) : s.heading), turn = wrap(facing - s.heading);"
+  },
+  {
+   "site": "src/motion/runtime.js:946",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "const events = [], ground = fit.ground = groundOf(world), [vx, vz] = capped(intent.velocity ?? [0, 0], s.fastest), askedSpeed = Math.hypot(vx, vz); s.fastest = "
+  },
+  {
+   "site": "src/motion/runtime.js:980",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "if (jumps) jumpTo(target);"
+  },
+  {
+   "site": "src/motion/runtime.js:1072",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "steps.push({ ...about, channels: c });"
+  },
+  {
+   "site": "src/motion/runtime.js:1273",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "if (s.falling && !hanging && flew && !s.flight.air) s.falling = false;"
+  },
+  {
+   "site": "src/motion/runtime.js:1296",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "const was = body.fk(x, body.position).at, wanted = planted.some(Boolean) ? body.centre(x) : null;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:178",
+   "kind": "arguments",
+   "perFrame": 2,
+   "bytesPerFrame": 80,
+   "code": "sum.fill(0); weights.fill(0);"
+  },
+  {
+   "site": "src/motion/runtime.js:310",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "for (const shapes of Object.values(sightings)) for (const shape of shapes) {"
+  },
+  {
+   "site": "src/motion/runtime.js:1340",
+   "kind": "arguments",
+   "perFrame": 2,
+   "bytesPerFrame": 80,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/synth.js:181",
+   "kind": "array",
+   "perFrame": 0.71,
+   "bytesPerFrame": 80,
+   "code": "passable(dx, dz) { const l = Math.hypot(dx, dz); return l < 1e-9 || this.base === null || this.landing !== null || this.ahead(dx, dz, l + RADIUS, true); }"
+  },
+  {
+   "site": "src/motion/runtime.js:1012",
+   "kind": "array",
+   "perFrame": 1,
+   "bytesPerFrame": 80,
+   "code": "// (and a node's, asked the frame before, as water carries a swimmer)"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:134",
+   "kind": "object",
+   "perFrame": 1.25,
+   "bytesPerFrame": 80,
+   "code": "const posedAt = (f, clip, t) => { const p = f.clips?.get(clip), b = p && bind(p); if (!b) return null; p.evaluate(t, b.acc); p.poseOver(b.acc, 'body', b.base, b"
+  },
+  {
+   "site": "src/motion/runtime.js:670",
+   "kind": "arguments",
+   "perFrame": 0.75,
+   "bytesPerFrame": 78,
+   "code": "const ankle = heel ? free.map((v, k) => v + (heel.lock[k] - v) * heel.hold) : toe && free;"
+  },
+  {
+   "site": "src/motion/synth.js:202",
+   "kind": "object",
+   "perFrame": 1.21,
+   "bytesPerFrame": 77,
+   "code": "return { at, rot };"
+  },
+  {
+   "site": "src/motion/methods/ground.js:49",
+   "kind": "array",
+   "perFrame": 0.95,
+   "bytesPerFrame": 76,
+   "code": "settle: ({ ankles, planted }) => {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:970",
+   "kind": "object",
+   "perFrame": 1.19,
+   "bytesPerFrame": 76,
+   "code": ""
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:107",
+   "kind": "arguments",
+   "perFrame": 1.86,
+   "bytesPerFrame": 74,
+   "code": "moved ||= by.some(Boolean);"
+  },
+  {
+   "site": "src/motion/body.js:80",
+   "kind": "array",
+   "perFrame": 0.58,
+   "bytesPerFrame": 74,
+   "code": "const swing = unit(cross(sub(Cc, A), sub(target, A)));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:149",
+   "kind": "arguments",
+   "perFrame": 1.84,
+   "bytesPerFrame": 73,
+   "code": "const { points = [], by, pace } = state.blend ?? {}, v = points.length ? +read(f, by) : 0, last = Math.max(0, ...points.map((p) => p.at));"
+  },
+  {
+   "site": "src/motion/runtime.js:1380",
+   "kind": "arguments",
+   "perFrame": 1.83,
+   "bytesPerFrame": 73,
+   "code": "// the Clips its clip layers play now: each layer's key, its Clip, the time it plays and its weight"
+  },
+  {
+   "site": "src/motion/runtime.js:580",
+   "kind": "arguments",
+   "perFrame": 1.79,
+   "bytesPerFrame": 71,
+   "code": "let best = s.phase, least = Infinity;"
+  },
+  {
+   "site": "src/motion/runtime.js:1387",
+   "kind": "array",
+   "perFrame": 0.87,
+   "bytesPerFrame": 70,
+   "code": "s.layers = stack.keys.map((key) => s.layers[was.get(key)] ?? 0); s.memory = stack.keys.map((key) => s.memory[was.get(key)] ?? {});"
+  },
+  {
+   "site": "src/motion/runtime.js:691",
+   "kind": "array",
+   "perFrame": 0.87,
+   "bytesPerFrame": 69,
+   "code": "const carried = s.feetCarried?.by.map((d) => Math.abs(d) > 1e-4) ?? [];"
+  },
+  {
+   "site": "src/motion/methods/ground.js:57",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 69,
+   "code": "};"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:17",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 69,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/handedness.js:76",
+   "kind": "array",
+   "perFrame": 0.86,
+   "bytesPerFrame": 69,
+   "code": "update(dt, { intent = {}, world } = {}) {"
+  },
+  {
+   "site": "src/motion/runtime.js:1341",
+   "kind": "object",
+   "perFrame": 1.07,
+   "bytesPerFrame": 68,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1003",
+   "kind": "object",
+   "perFrame": 1.02,
+   "bytesPerFrame": 68,
+   "code": "dt, move: s.move?.action ?? null, holding: Object.fromEntries(s.holding.map((r) => [r.id, r.found])), falling: fallingOf(ground), fallOf, landingOf };"
+  },
+  {
+   "site": "src/motion/runtime.js:1281",
+   "kind": "arguments",
+   "perFrame": 1.51,
+   "bytesPerFrame": 67,
+   "code": "// eased back on a spring once it asks less)"
+  },
+  {
+   "site": "src/motion/runtime.js:576",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 67,
+   "code": "// the gait's phase whose joints and contacts are nearest a pose (the one played now)"
+  },
+  {
+   "site": "src/motion/runtime.js:1019",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 67,
+   "code": "// (a move not yet taken off gives way to the stick turned far from where it goes, as the steer method allows; a leap"
+  },
+  {
+   "site": "src/motion/runtime.js:1020",
+   "kind": "array",
+   "perFrame": 0.84,
+   "bytesPerFrame": 67,
+   "code": "// only while the body can still stop before its lip, so it never runs on into the gap)"
+  },
+  {
+   "site": "src/motion/runtime.js:927",
+   "kind": "object",
+   "perFrame": 0.41,
+   "bytesPerFrame": 66,
+   "code": "const world = worldAsked && frameWorld(worldAsked);"
+  },
+  {
+   "site": "src/motion/methods/synthesis.js:175",
+   "kind": "arguments",
+   "perFrame": 1.65,
+   "bytesPerFrame": 66,
+   "code": "out.coeffs.fill(0); out.ranges.fill(0); out.atoms = [];"
+  },
+  {
+   "site": "src/motion/methods/synthesis.js:175",
+   "kind": "array",
+   "perFrame": 0.82,
+   "bytesPerFrame": 66,
+   "code": "out.coeffs.fill(0); out.ranges.fill(0); out.atoms = [];"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:52",
+   "kind": "arguments",
+   "perFrame": 0.75,
+   "bytesPerFrame": 66,
+   "code": "const was = lift[0], rose = Math.max(0, clear - lift[2]), held = (v) => lift.splice(0, 2, v, (v - was) / dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:263",
+   "kind": "arguments",
+   "perFrame": 1.16,
+   "bytesPerFrame": 64,
+   "code": "Object.assign(poseFrame, { state: sunk.state, weight: 1 }); sunk.run(poseFrame);"
+  },
+  {
+   "site": "src/motion/runtime.js:289",
+   "kind": "array",
+   "perFrame": 0.81,
+   "bytesPerFrame": 64,
+   "code": "const NO_SEER = { seeing: false, see: undefined };"
+  },
+  {
+   "site": "src/motion/contracts.js:163",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "const kept = new Map();"
+  },
+  {
+   "site": "src/motion/runtime.js:964",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "// (a move committed to whose start lies ahead: run up to it at the pace it asks)"
+  },
+  {
+   "site": "src/motion/runtime.js:980",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "if (jumps) jumpTo(target);"
+  },
+  {
+   "site": "src/motion/runtime.js:1380",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "// the Clips its clip layers play now: each layer's key, its Clip, the time it plays and its weight"
+  },
+  {
+   "site": "src/motion/runtime.js:1305",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "viewFrom(weights);"
+  },
+  {
+   "site": "src/motion/runtime.js:1257",
+   "kind": "object",
+   "perFrame": 1,
+   "bytesPerFrame": 64,
+   "code": "const ceiling = walkedUp && !moving && (line ?? walkLine) !== null ? reachable(ankleAt, { treads: line !== null, tread, stairs: true }) : Infinity;"
+  },
+  {
+   "site": "src/motion/nodes.js:105",
+   "kind": "arguments",
+   "perFrame": 1.6,
+   "bytesPerFrame": 64,
+   "code": "for (const id of new Set([...Object.keys(kept), ...Object.keys(values)])) {"
+  },
+  {
+   "site": "src/motion/runtime.js:916",
+   "kind": "arguments",
+   "perFrame": 1.58,
+   "bytesPerFrame": 63,
+   "code": "const worldOf = (w) => { if (!w) return w; if (!worlds.has(w)) { const asked = profiling ? prof.each('world queries', 'world', w) : w; worlds.set(w, { ...asked,"
+  },
+  {
+   "site": "src/motion/runtime.js:1302",
+   "kind": "arguments",
+   "perFrame": 1.17,
+   "bytesPerFrame": 63,
+   "code": "// unless it is placed on the body itself; the feet's contacts are their footfalls')"
+  },
+  {
+   "site": "src/motion/runtime.js:394",
+   "kind": "array",
+   "perFrame": 0.49,
+   "bytesPerFrame": 62,
+   "code": "if (!aimedAt || aimedAt.some((v, i) => v !== z[i])) { aimed = synthesis.speeds(model, z); aimedAt = Array.from(z); }"
+  },
+  {
+   "site": "src/motion/runtime.js:1315",
+   "kind": "arguments",
+   "perFrame": 1.56,
+   "bytesPerFrame": 62,
+   "code": ""
+  },
+  {
+   "site": "src/motion/handedness.js:24",
+   "kind": "arguments",
+   "perFrame": 1.56,
+   "bytesPerFrame": 62,
+   "code": "if (worlds.has(w)) return worlds.get(w);"
+  },
+  {
+   "site": "src/motion/runtime.js:631",
+   "kind": "object",
+   "perFrame": 0.96,
+   "bytesPerFrame": 61,
+   "code": "const pointOf = (p, at, stance) => ({ at: at[pointBones[p]], stands: standsOn(p, stance), heel: pushesOff(stance), hip: at[hipBones[p]], leg: legs[p], foot: at["
+  },
+  {
+   "site": "src/motion/handedness.js:75",
+   "kind": "object",
+   "perFrame": 0.27,
+   "bytesPerFrame": 61,
+   "code": "...c,"
+  },
+  {
+   "site": "src/motion/methods/ground.js:190",
+   "kind": "array",
+   "perFrame": 0.76,
+   "bytesPerFrame": 60,
+   "code": "// a lock let go: its offset from the motion's point and that offset's speed set to spring away, so it starts from rest"
+  },
+  {
+   "site": "src/motion/runtime.js:655",
+   "kind": "array",
+   "perFrame": 0.76,
+   "bytesPerFrame": 60,
+   "code": "body.prior = model.covariance.at(s.latent);"
+  },
+  {
+   "site": "src/motion/synth.js:182",
+   "kind": "arguments",
+   "perFrame": 1.08,
+   "bytesPerFrame": 60,
+   "code": "slide(dx, dz) { for (const m of [[dx, dz], [dx, 0], [0, dz]]) if (this.passable(...m)) return m; return [0, 0]; }"
+  },
+  {
+   "site": "src/motion/runtime.js:263",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "Object.assign(poseFrame, { state: sunk.state, weight: 1 }); sunk.run(poseFrame);"
+  },
+  {
+   "site": "src/motion/runtime.js:992",
+   "kind": "object",
+   "perFrame": 0.92,
+   "bytesPerFrame": 59,
+   "code": "const grade = model.slope ? slopeOf(gradeAt(ground, h), dt) : 0;"
+  },
+  {
+   "site": "src/motion/runtime.js:993",
+   "kind": "object",
+   "perFrame": 0.92,
+   "bytesPerFrame": 59,
+   "code": "if (grade) model.slope.channels.forEach((c, k) => (here.coeffs[1 + c] += model.slope.b[k] * grade));"
+  },
+  {
+   "site": "src/motion/runtime.js:1076",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "s.base ??= ground(s.position[0], s.position[2]);"
+  },
+  {
+   "site": "src/motion/runtime.js:1170",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "// the root: the hips carried by the channels' speeds, at their height over the ground, as a move carries them while one"
+  },
+  {
+   "site": "src/motion/runtime.js:1187",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "// stop along it no harder than SKID; a paced one hands back to the gait as inertialization does, what the gait's speed"
+  },
+  {
+   "site": "src/motion/runtime.js:1201",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "const [mx, mz] = moving ? body.clear(sx, sz, hips()) : airborne ? body.clear(sx, sz, s.footAt + STEP + HIP_ROOM) : body.slide(sx, sz);"
+  },
+  {
+   "site": "src/motion/runtime.js:1260",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "// whether a move plays and is in its own flight, and how low the hips may go before the lower foot meets the ground,"
+  },
+  {
+   "site": "src/motion/runtime.js:1273",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "if (s.falling && !hanging && flew && !s.flight.air) s.falling = false;"
+  },
+  {
+   "site": "src/motion/runtime.js:1295",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "if (stack.posing(s.layers)) {"
+  },
+  {
+   "site": "src/motion/runtime.js:1302",
+   "kind": "object",
+   "perFrame": 0.93,
+   "bytesPerFrame": 59,
+   "code": "// unless it is placed on the body itself; the feet's contacts are their footfalls')"
+  },
+  {
+   "site": "src/motion/runtime.js:863",
+   "kind": "object",
+   "perFrame": 0.92,
+   "bytesPerFrame": 58,
+   "code": "const easing = (i) => (travelling.has(i) ? synthesis.pace : synthesis.eases === 'upper' && !upper(i) ? 0 : synthesis.ease);"
+  },
+  {
+   "site": "src/motion/runtime.js:935",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 56,
+   "code": "Object.assign(poseFrame, { time: { dt, t: s.clock, scale: scaleTime }, timeScale: 1, view: intent.camera ?? null, props: [], prompts: {}, hud: {}, hidden: [], c"
+  },
+  {
+   "site": "src/motion/runtime.js:992",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 56,
+   "code": "const grade = model.slope ? slopeOf(gradeAt(ground, h), dt) : 0;"
+  },
+  {
+   "site": "src/motion/runtime.js:1026",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 56,
+   "code": "// (and, as the steer method allows, to the stick let go, a move the stick asked for, or the style its rule plays in let"
+  },
+  {
+   "site": "src/motion/runtime.js:1187",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 56,
+   "code": "// stop along it no harder than SKID; a paced one hands back to the gait as inertialization does, what the gait's speed"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:16",
+   "kind": "arguments",
+   "perFrame": 0.76,
+   "bytesPerFrame": 55,
+   "code": "return intentsOf(scenario).map((intent) => digestOf(character, character.update(scenario.dt ?? 1 / 30, intent, world)));"
+  },
+  {
+   "site": "src/motion/runtime.js:1248",
+   "kind": "object",
+   "perFrame": 0.85,
+   "bytesPerFrame": 54,
+   "code": "// (a body that hangs, held by its hands, stands on no foot; let go, it falls free until a foot comes down to the ground)"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:152",
+   "kind": "array",
+   "perFrame": 0.67,
+   "bytesPerFrame": 53,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/handedness.js:56",
+   "kind": "array",
+   "perFrame": 0.44,
+   "bytesPerFrame": 53,
+   "code": "...(intent.velocity && { velocity: groundFromEngine(intent.velocity) }),"
+  },
+  {
+   "site": "src/motion/runtime.js:836",
+   "kind": "object",
+   "perFrame": 0.81,
+   "bytesPerFrame": 52,
+   "code": "const style = intent.style ?? {}, [px, , pz] = s.position, under = ground(px, pz), riseAlong = (h) => (d) => ground(px + Math.sin(h) * d, pz + Math.cos(h) * d) "
+  },
+  {
+   "site": "src/motion/runtime.js:291",
+   "kind": "object",
+   "perFrame": 0.81,
+   "bytesPerFrame": 52,
+   "code": "sightings = {};"
+  },
+  {
+   "site": "src/motion/runtime.js:2386",
+   "kind": "object",
+   "perFrame": 0.8,
+   "bytesPerFrame": 51,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1444",
+   "kind": "object",
+   "perFrame": 0.79,
+   "bytesPerFrame": 50,
+   "code": "move: s.move && { kind: moveByAtom.get(s.move.atom).kind, clip: moveByAtom.get(s.move.atom).source?.clip ?? null, t: s.move.t, rule: s.move.rule, playing: s.mov"
+  },
+  {
+   "site": "src/motion/game/character.js:84",
+   "kind": "object",
+   "perFrame": 0.79,
+   "bytesPerFrame": 50,
+   "code": "return { position: [...this.at], heading: this.heading, speed: this.speed, move: now.move?.kind ?? null, rule: now.move?.rule ?? null, airborne: now.airborne, v"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:10",
+   "kind": "object",
+   "perFrame": 0.79,
+   "bytesPerFrame": 50,
+   "code": "return { numbers: [...character.at, character.heading, ...character.pose], events: frame.events.map((e) => e.kind + (e.name ? ':' + e.name : '')).join(' '), sta"
+  },
+  {
+   "site": "src/motion/runtime.js:4583",
+   "kind": "object",
+   "perFrame": 0.79,
+   "bytesPerFrame": 50,
+   "code": ""
+  },
+  {
+   "site": "src/motion/nodes.js:110",
+   "kind": "object",
+   "perFrame": 0.78,
+   "bytesPerFrame": 49,
+   "code": "return kept;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:130",
+   "kind": "arguments",
+   "perFrame": 1.21,
+   "bytesPerFrame": 49,
+   "code": "return { k, acc: p.accumulator(), base: new Float64Array(k.size), out: new Float64Array(k.size), root: r >= 0 ? k.at[r] : null,"
+  },
+  {
+   "site": "src/motion/runtime.js:111",
+   "kind": "object",
+   "perFrame": 0.77,
+   "bytesPerFrame": 49,
+   "code": "past.push({ age: 0, speed });"
+  },
+  {
+   "site": "src/motion/runtime.js:379",
+   "kind": "object",
+   "perFrame": 0.77,
+   "bytesPerFrame": 49,
+   "code": "return n ? { rise: at(n) - at(0), grade: (at(n) - at(0)) / far, far } : { rise: 0, grade: 0, far: 0 };"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:96",
+   "kind": "array",
+   "perFrame": 0.39,
+   "bytesPerFrame": 48,
+   "code": "const pose = f.pose.update(f.x, f.body), pressed = (f.state.pressed ??= legs.map(() => [0, 0])), pushed = (f.state.pushed ??= legs.map(() => [[0, 0], [0, 0]])),"
+  },
+  {
+   "site": "src/motion/runtime.js:569",
+   "kind": "arguments",
+   "perFrame": 1.22,
+   "bytesPerFrame": 48,
+   "code": "for (const rule of ruled.filter((r) => !GAIT_RULES.includes(r) && (!air || r.from === 'air'))) { const m = play(rule); if (m) return m; }"
+  },
+  {
+   "site": "src/motion/methods/flight.js:67",
+   "kind": "object",
+   "perFrame": 0.75,
+   "bytesPerFrame": 47,
+   "code": "k.air ??= { y: k.y + k.offset[0], v: k.v + k.offset[1], t: 0, stood: k.stood }; k.stood = 0;"
+  },
+  {
+   "site": "src/motion/runtime.js:590",
+   "kind": "arguments",
+   "perFrame": 0.85,
+   "bytesPerFrame": 47,
+   "code": "const N = C - CONTACT_POINTS.length, carried = (channels, height) => Array.from(channels.subarray(0, N), (v, c) => (c === ROOT.height ? height : v));"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:96",
+   "kind": "arguments",
+   "perFrame": 0.84,
+   "bytesPerFrame": 47,
+   "code": "const pose = f.pose.update(f.x, f.body), pressed = (f.state.pressed ??= legs.map(() => [0, 0])), pushed = (f.state.pushed ??= legs.map(() => [[0, 0], [0, 0]])),"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:80",
+   "kind": "arguments",
+   "perFrame": 1.18,
+   "bytesPerFrame": 47,
+   "code": "const holding = (f, i) => !f.moving && !f.rules?.some(Boolean) && (f.held ?? []).some((h) => (h.bone === legs[i].ankle || h.bone === toes[i]) && (h.stands ?? h."
+  },
+  {
+   "site": "src/motion/methods/steer.js:25",
+   "kind": "object",
+   "perFrame": 0.74,
+   "bytesPerFrame": 47,
+   "code": "const asked = (h) => ({ velocity: h.velocity, facing: h.facing, look: h.heading, away: false, narrow: false, guarded: false });"
+  },
+  {
+   "site": "src/motion/runtime.js:1306",
+   "kind": "arguments",
+   "perFrame": 1.17,
+   "bytesPerFrame": 46,
+   "code": "stack.pose(x, s.layers, s.memory, poseFrame, { extra: (op) => Object.assign(aimOf(op.rule), seerOf(op.key)), after: (key) => { hold(key); peek(key); viewLayer(k"
+  },
+  {
+   "site": "src/clips/program.js:124",
+   "kind": "arguments",
+   "perFrame": 1.15,
+   "bytesPerFrame": 46,
+   "code": "poseOver: (acc, kind, base, into = new Float64Array(base.length)) => over(acc.get(kind), layout.kinds.get(kind), base, into),"
+  },
+  {
+   "site": "src/motion/methods/ground.js:54",
+   "kind": "arguments",
+   "perFrame": 1.15,
+   "bytesPerFrame": 45,
+   "code": "touching: ({ limb, height, speed, down }) => height - (limb.endsWith('Wrist') ? hand : rest) < (down ? 2 * near : near) && speed < still,"
+  },
+  {
+   "site": "src/motion/runtime.js:297",
+   "kind": "arguments",
+   "perFrame": 1.11,
+   "bytesPerFrame": 44,
+   "code": "const seerOf = (key) => seers.get(key) ?? NO_SEER;"
+  },
+  {
+   "site": "src/motion/runtime.js:1245",
+   "kind": "object",
+   "perFrame": 0.68,
+   "bytesPerFrame": 43,
+   "code": "const under = treaded && !moving && (line !== null || (walkedUp ? Math.max(g, gt) : g) > s.base + LINE.riser) && (height < grounding.rest || toe < grounding.toe"
+  },
+  {
+   "site": "src/motion/runtime.js:1298",
+   "kind": "object",
+   "perFrame": 0.68,
+   "bytesPerFrame": 43,
+   "code": "const load = s.carrying && { at: s.things[s.carrying].at, mass: items[s.things[s.carrying].item]?.mass ?? 0 }, centre = { at: wanted };"
+  },
+  {
+   "site": "src/motion/runtime.js:258",
+   "kind": "object",
+   "perFrame": 0.68,
+   "bytesPerFrame": 43,
+   "code": "const at = body.fk(x, body.position).at, clear = pointBones.map((b, p) => at[b][1] - ground(at[b][0], at[b][2]) - sunk.flat[p]);"
+  },
+  {
+   "site": "src/motion/runtime.js:1319",
+   "kind": "object",
+   "perFrame": 0.68,
+   "bytesPerFrame": 43,
+   "code": "// (the items it moves: one picked up rides in the hands, one carried follows them, one put down is set)"
+  },
+  {
+   "site": "src/motion/game/character.js:180",
+   "kind": "object",
+   "perFrame": 0.68,
+   "bytesPerFrame": 43,
+   "code": ""
+  },
+  {
+   "site": "src/motion/body.js:86",
+   "kind": "array",
+   "perFrame": 0.34,
+   "bytesPerFrame": 43,
+   "code": "const from = sub(at[child], at[bone]), to = sub(target, at[bone]), axis = unit(cross(from, to));"
+  },
+  {
+   "site": "src/motion/body.js:88",
+   "kind": "array",
+   "perFrame": 0.34,
+   "bytesPerFrame": 43,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:152",
+   "kind": "object",
+   "perFrame": 0.67,
+   "bytesPerFrame": 43,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/methods/synthesis.js:180",
+   "kind": "array",
+   "perFrame": 0.33,
+   "bytesPerFrame": 42,
+   "code": "speeds: (model, z) => [z[0], z[1], z[2]],"
+  },
+  {
+   "site": "src/motion/body.js:84",
+   "kind": "array",
+   "perFrame": 0.32,
+   "bytesPerFrame": 41,
+   "code": "// a bone turned so its child joint points toward `target`"
+  },
+  {
+   "site": "src/motion/runtime.js:980",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 40,
+   "code": "if (jumps) jumpTo(target);"
+  },
+  {
+   "site": "src/motion/runtime.js:1027",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 40,
+   "code": "// go, while the body can still stop before its face)"
+  },
+  {
+   "site": "src/motion/runtime.js:1077",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 40,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1295",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 40,
+   "code": "if (stack.posing(s.layers)) {"
+  },
+  {
+   "site": "src/motion/runtime.js:1299",
+   "kind": "arguments",
+   "perFrame": 1,
+   "bytesPerFrame": 40,
+   "code": "lifted = 0; placed = false;"
+  },
+  {
+   "site": "exports/equivalence/level.js:69",
+   "kind": "object",
+   "perFrame": 0.63,
+   "bytesPerFrame": 40,
+   "code": "for (const s of solids) { const l = local(s.box, [x, 0, z]); if (Math.abs(l[0]) <= s.box.half[0] && Math.abs(l[2]) <= s.box.half[2] && (!best || s.height > best"
+  },
+  {
+   "site": "src/motion/compile.js:43",
+   "kind": "arguments",
+   "perFrame": 0.99,
+   "bytesPerFrame": 39,
+   "code": "const on = +(op.enabled && (op.rule === undefined || ruleOn(op.rule)) && kept(op.key));"
+  },
+  {
+   "site": "src/motion/synth.js:159",
+   "kind": "object",
+   "perFrame": 0.58,
+   "bytesPerFrame": 37,
+   "code": "export class Body {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:139",
+   "kind": "arguments",
+   "perFrame": 0.92,
+   "bytesPerFrame": 36,
+   "code": "for (const { b: i, at } of b.bones) {"
+  },
+  {
+   "site": "src/motion/nodes.js:108",
+   "kind": "array",
+   "perFrame": 0.43,
+   "bytesPerFrame": 36,
+   "code": "kept[id] = [v, held && was ? kept[id][1] + dt : 0, was];"
+  },
+  {
+   "site": "src/motion/runtime.js:269",
+   "kind": "array",
+   "perFrame": 0.32,
+   "bytesPerFrame": 35,
+   "code": "function easeView({ isolate, viewer }, kept, dt) {"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:158",
+   "kind": "closure",
+   "perFrame": 0.22,
+   "bytesPerFrame": 35,
+   "code": "const st = f.state;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:171",
+   "kind": "arguments",
+   "perFrame": 0.88,
+   "bytesPerFrame": 35,
+   "code": "// (the state entered fades in, the others out by as much, each gone once it weighs nothing)"
+  },
+  {
+   "site": "src/motion/runtime.js:692",
+   "kind": "arguments",
+   "perFrame": 0.87,
+   "bytesPerFrame": 35,
+   "code": "if (!carried.some(Boolean)) { s.feetCarried = null; return; }"
+  },
+  {
+   "site": "src/motion/methods/ground.js:49",
+   "kind": "arguments",
+   "perFrame": 0.86,
+   "bytesPerFrame": 34,
+   "code": "settle: ({ ankles, planted }) => {"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:10",
+   "kind": "arguments",
+   "perFrame": 0.86,
+   "bytesPerFrame": 34,
+   "code": "return { numbers: [...character.at, character.heading, ...character.pose], events: frame.events.map((e) => e.kind + (e.name ? ':' + e.name : '')).join(' '), sta"
+  },
+  {
+   "site": "src/motion/handedness.js:69",
+   "kind": "arguments",
+   "perFrame": 0.86,
+   "bytesPerFrame": 34,
+   "code": "export const frameTo = (frame) => ({ ...frame, root: { ...frame.root, delta: toEngine(frame.root.delta), heading: headingToEngine(frame.root.heading) }, events:"
+  },
+  {
+   "site": "src/motion/methods/ground.js:142",
+   "kind": "arguments",
+   "perFrame": 0.85,
+   "bytesPerFrame": 34,
+   "code": "touching: (reading) => (reading.hold === undefined ? plain.touching(reading) : reading.hold >= 1 || (touches === 'ground' && lies(reading))),"
+  },
+  {
+   "site": "src/motion/compile.js:79",
+   "kind": "arguments",
+   "perFrame": 0.86,
+   "bytesPerFrame": 34,
+   "code": "if (op.solves && frame.solving) frame.solving(frame, () => op.run(frame), op.kind); else op.run(frame);"
+  },
+  {
+   "site": "src/motion/runtime.js:310",
+   "kind": "arguments",
+   "perFrame": 0.85,
+   "bytesPerFrame": 34,
+   "code": "for (const shapes of Object.values(sightings)) for (const shape of shapes) {"
+  },
+  {
+   "site": "src/motion/runtime.js:111",
+   "kind": "arguments",
+   "perFrame": 0.84,
+   "bytesPerFrame": 34,
+   "code": "past.push({ age: 0, speed });"
+  },
+  {
+   "site": "src/motion/runtime.js:256",
+   "kind": "arguments",
+   "perFrame": 0.84,
+   "bytesPerFrame": 33,
+   "code": "const kind = layerKinds.get('feet-clear');"
+  },
+  {
+   "site": "src/motion/runtime.js:237",
+   "kind": "arguments",
+   "perFrame": 0.83,
+   "bytesPerFrame": 33,
+   "code": "if (!watching.has(key) && key !== s.view.viewer) return;"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:100",
+   "kind": "arguments",
+   "perFrame": 0.82,
+   "bytesPerFrame": 33,
+   "code": "if (!holding(f, i)) { const push = pushOf(f, points); pushed[i].forEach((xv, k) => springTo(xv, push[k], PUSHING, f.dt)); }"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:143",
+   "kind": "arguments",
+   "perFrame": 0.82,
+   "bytesPerFrame": 33,
+   "code": "}"
+  },
+  {
+   "site": "src/motion/runtime.js:863",
+   "kind": "arguments",
+   "perFrame": 0.81,
+   "bytesPerFrame": 32,
+   "code": "const easing = (i) => (travelling.has(i) ? synthesis.pace : synthesis.eases === 'upper' && !upper(i) ? 0 : synthesis.ease);"
+  },
+  {
+   "site": "src/motion/runtime.js:292",
+   "kind": "arguments",
+   "perFrame": 0.81,
+   "bytesPerFrame": 32,
+   "code": "if (see.join('|') === lookedAt) return;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:145",
+   "kind": "arguments",
+   "perFrame": 0.81,
+   "bytesPerFrame": 32,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/runtime.js:940",
+   "kind": "closure",
+   "perFrame": 0.2,
+   "bytesPerFrame": 32,
+   "code": "const kept = muted.size ? (key) => isolated(key) && !muted.has(kindOf.get(key)) : isolated;"
+  },
+  {
+   "site": "src/motion/contracts.js:165",
+   "kind": "arguments",
+   "perFrame": 0.79,
+   "bytesPerFrame": 32,
+   "code": "return { ...world, ...Object.fromEntries(['surface', 'ray', 'sweep', 'markup'].filter((n) => world[n]).map((n) => [n, memo(n)])) };"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:154",
+   "kind": "arguments",
+   "perFrame": 0.79,
+   "bytesPerFrame": 31,
+   "code": "return (f) => {"
+  },
+  {
+   "site": "src/motion/target.js:18",
+   "kind": "arguments",
+   "perFrame": 0.78,
+   "bytesPerFrame": 31,
+   "code": "if (identity) { out.set(ask); return out; }"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:143",
+   "kind": "object",
+   "perFrame": 0.47,
+   "bytesPerFrame": 30,
+   "code": "}"
+  },
+  {
+   "site": "exports/equivalence/level.js:15",
+   "kind": "array",
+   "perFrame": 0.24,
+   "bytesPerFrame": 30,
+   "code": "const local = (b, p) => { const d = [p[0] - b.centre[0], p[1] - b.centre[1], p[2] - b.centre[2]]; return b.axes.map((a) => dot(a, d)); };"
+  },
+  {
+   "site": "src/motion/runtime.js:457",
+   "kind": "arguments",
+   "perFrame": 0.63,
+   "bytesPerFrame": 30,
+   "code": "return kept.get(rule) ?? kept.set(rule, select.rank(candidatesOf(rule, now).filter((m) => playable(rule, m, now)), contextOf(rule, now))).get(rule);"
+  },
+  {
+   "site": "src/motion/handedness.js:74",
+   "kind": "array",
+   "perFrame": 0.28,
+   "bytesPerFrame": 29,
+   "code": "return {"
+  },
+  {
+   "site": "src/motion/runtime.js:963",
+   "kind": "closure",
+   "perFrame": 0.18,
+   "bytesPerFrame": 29,
+   "code": "if (wall <= speed ** 2 / (2 * brake) + speed * LEDGE.lag) asked[0] = Math.min(asked[0], 0);"
+  },
+  {
+   "site": "src/motion/handedness.js:55",
+   "kind": "array",
+   "perFrame": 0.23,
+   "bytesPerFrame": 29,
+   "code": "export const mirrorIntent = (intent) => ({ ...intent,"
+  },
+  {
+   "site": "src/motion/handedness.js:77",
+   "kind": "arguments",
+   "perFrame": 0.7,
+   "bytesPerFrame": 28,
+   "code": "return frameTo(c.update(dt, { intent: mirrorIntent(intent), world: world && canonicalWorld(world) }));"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:95",
+   "kind": "arguments",
+   "perFrame": 0.7,
+   "bytesPerFrame": 28,
+   "code": "const a = sorted[i - 1], b = sorted[i], u = (v - a.at) / (b.at - a.at);"
+  },
+  {
+   "site": "src/motion/runtime.js:1170",
+   "kind": "arguments",
+   "perFrame": 0.69,
+   "bytesPerFrame": 27,
+   "code": "// the root: the hips carried by the channels' speeds, at their height over the ground, as a move carries them while one"
+  },
+  {
+   "site": "src/motion/runtime.js:4490",
+   "kind": "object",
+   "perFrame": 0.42,
+   "bytesPerFrame": 27,
+   "code": ""
+  },
+  {
+   "site": "src/motion/selection/contacts.js:194",
+   "kind": "object",
+   "perFrame": 0.42,
+   "bytesPerFrame": 27,
+   "code": ""
+  },
+  {
+   "site": "src/motion/compile.js:90",
+   "kind": "arguments",
+   "perFrame": 0.67,
+   "bytesPerFrame": 26,
+   "code": "blend(levels, dt, ruleOn, kept = ALL) { for (let i = 0; i < ops.length; i++) levels[i] = level(ops[i], levels[i], dt, ruleOn, kept); },"
+  },
+  {
+   "site": "src/motion/runtime.js:1008",
+   "kind": "array",
+   "perFrame": 0.33,
+   "bytesPerFrame": 26,
+   "code": "for (const h of s.holding) s.left[h.id] = { found: h.found, at: [...s.position] };"
+  },
+  {
+   "site": "src/motion/runtime.js:1052",
+   "kind": "closure",
+   "perFrame": 0.16,
+   "bytesPerFrame": 26,
+   "code": "else if (warp.runup === 'switched' && s.move?.approach != null) {"
+  },
+  {
+   "site": "src/motion/nodes.js:108",
+   "kind": "object",
+   "perFrame": 0.4,
+   "bytesPerFrame": 25,
+   "code": "kept[id] = [v, held && was ? kept[id][1] + dt : 0, was];"
+  },
+  {
+   "site": "src/motion/runtime.js:554",
+   "kind": "closure",
+   "perFrame": 0.16,
+   "bytesPerFrame": 25,
+   "code": "};"
+  },
+  {
+   "site": "src/motion/selection/select.js:64",
+   "kind": "array",
+   "perFrame": 0.31,
+   "bytesPerFrame": 25,
+   "code": ""
+  },
+  {
+   "site": "src/motion/selection/select.js:87",
+   "kind": "closure",
+   "perFrame": 0.16,
+   "bytesPerFrame": 25,
+   "code": ""
+  },
+  {
+   "site": "src/motion/selection/select.js:84",
+   "kind": "closure",
+   "perFrame": 0.16,
+   "bytesPerFrame": 25,
+   "code": ""
+  },
+  {
+   "site": "src/motion/selection/select.js:59",
+   "kind": "array",
+   "perFrame": 0.31,
+   "bytesPerFrame": 25,
+   "code": "return [...(winner ? [winner] : []), ...kept.filter((c) => c !== winner), ...all.filter((c) => c.rejected)];"
+  },
+  {
+   "site": "src/motion/selection/select.js:66",
+   "kind": "array",
+   "perFrame": 0.31,
+   "bytesPerFrame": 25,
+   "code": ""
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:154",
+   "kind": "object",
+   "perFrame": 0.39,
+   "bytesPerFrame": 24,
+   "code": "return (f) => {"
+  },
+  {
+   "site": "src/motion/runtime.js:945",
+   "kind": "object",
+   "perFrame": 0.37,
+   "bytesPerFrame": 23,
+   "code": "intent = fitStick(intent, groundOf(world), world, dt); planned = intent;"
+  },
+  {
+   "site": "src/motion/handedness.js:75",
+   "kind": "arguments",
+   "perFrame": 0.58,
+   "bytesPerFrame": 23,
+   "code": "...c,"
+  },
+  {
+   "site": "src/motion/synth.js:553",
+   "kind": "object",
+   "perFrame": 0.36,
+   "bytesPerFrame": 23,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:280",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 23,
+   "code": "function viewLayer(key) {"
+  },
+  {
+   "site": "src/motion/runtime.js:281",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 23,
+   "code": "if (!s.view.viewer) return;"
+  },
+  {
+   "site": "src/motion/runtime.js:213",
+   "kind": "arguments",
+   "perFrame": 0.4,
+   "bytesPerFrame": 22,
+   "code": "const [mx, mz] = body.groundAt ? body.slide(dx, dz) : [dx, dz];"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:42",
+   "kind": "typed array",
+   "perFrame": 0.19,
+   "bytesPerFrame": 21,
+   "code": "edge: z.number().min(0).max(0.3).default(0).meta({ description: \"While a move rises onto a top or drops off one, how far under that top a foot is lifted onto it"
+  },
+  {
+   "site": "src/motion/runtime.js:456",
+   "kind": "arguments",
+   "perFrame": 0.47,
+   "bytesPerFrame": 21,
+   "code": "const kept = rankings.get(now) ?? rankings.set(now, new Map()).get(now);"
+  },
+  {
+   "site": "src/motion/runtime.js:222",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 21,
+   "code": "hips: (height, shift = null) => { placed = true; x[ROOT.height] = height; s.position[1] = body.base + height; if (shift) shiftBy(shift); },"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:66",
+   "kind": "array",
+   "perFrame": 0.13,
+   "bytesPerFrame": 21,
+   "code": "// the shortest move along the ground that clears a leg's points, or none"
+  },
+  {
+   "site": "src/motion/runtime.js:1299",
+   "kind": "array",
+   "perFrame": 0.26,
+   "bytesPerFrame": 21,
+   "code": "lifted = 0; placed = false;"
+  },
+  {
+   "site": "src/motion/runtime.js:945",
+   "kind": "array",
+   "perFrame": 0.19,
+   "bytesPerFrame": 20,
+   "code": "intent = fitStick(intent, groundOf(world), world, dt); planned = intent;"
+  },
+  {
+   "site": "src/motion/runtime.js:948",
+   "kind": "array",
+   "perFrame": 0.18,
+   "bytesPerFrame": 20,
+   "code": "// the heading: a critically damped spring toward the facing"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:55",
+   "kind": "arguments",
+   "perFrame": 0.23,
+   "bytesPerFrame": 20,
+   "code": "if (lift[0] > was - rose) held(Math.max(need, was - rose));"
+  },
+  {
+   "site": "src/clips/program.js:29",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 20,
+   "code": "const accumulator = (layout) => new Map([...layout.kinds].map(([kind, k]) => [kind, { V: new Float64Array(k.size), c: new Float64Array(k.parts.length), D: new F"
+  },
+  {
+   "site": "src/motion/runtime.js:616",
+   "kind": "arguments",
+   "perFrame": 0.49,
+   "bytesPerFrame": 19,
+   "code": "const named = (n) => boneNamed(model.skeleton, n), side = (n) => (n.startsWith('Right') ? 'Right' : 'Left'), pointBones = CONTACT_POINTS.map(named);"
+  },
+  {
+   "site": "src/motion/runtime.js:1281",
+   "kind": "object",
+   "perFrame": 0.3,
+   "bytesPerFrame": 19,
+   "code": "// eased back on a spring once it asks less)"
+  },
+  {
+   "site": "src/motion/runtime.js:2933",
+   "kind": "object",
+   "perFrame": 0.3,
+   "bytesPerFrame": 18,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1341",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 18,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1305",
+   "kind": "array",
+   "perFrame": 0.13,
+   "bytesPerFrame": 18,
+   "code": "viewFrom(weights);"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:153",
+   "kind": "closure",
+   "perFrame": 0.11,
+   "bytesPerFrame": 18,
+   "code": "const ended = (run) => !byName.get(run.name).loop && run.u >= 1;"
+  },
+  {
+   "site": "src/motion/runtime.js:1203",
+   "kind": "arguments",
+   "perFrame": 0.33,
+   "bytesPerFrame": 18,
+   "code": "s.travel = [mx / dt, mz / dt]; s.position[0] += mx; s.position[2] += mz;"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:9",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 18,
+   "code": "const s = character.state;"
+  },
+  {
+   "site": "src/motion/runtime.js:924",
+   "kind": "arguments",
+   "perFrame": 0.43,
+   "bytesPerFrame": 17,
+   "code": "function profiledUpdate(dt, input = {}) { lived += dt; prof.begin(); try { return update(dt, { ...input, world: worldOf(input.world) }); } finally { prof.end();"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:25",
+   "kind": "arguments",
+   "perFrame": 0.24,
+   "bytesPerFrame": 17,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:2093",
+   "kind": "object",
+   "perFrame": 0.27,
+   "bytesPerFrame": 16,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:665",
+   "kind": "array",
+   "perFrame": 0.11,
+   "bytesPerFrame": 16,
+   "code": "function reachLegs(held, pose, byFoot = false) {"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:87",
+   "kind": "arguments",
+   "perFrame": 0.29,
+   "bytesPerFrame": 16,
+   "code": "const nested = f.body.fk(f.x, f.body.position), pole = [Math.sin(f.body.heading), 0, Math.cos(f.body.heading)];"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:89",
+   "kind": "arguments",
+   "perFrame": 0.29,
+   "bytesPerFrame": 16,
+   "code": "const bent = f.body.fk(f.x, f.body.position);"
+  },
+  {
+   "site": "src/motion/runtime.js:934",
+   "kind": "array",
+   "perFrame": 0.2,
+   "bytesPerFrame": 16,
+   "code": "s.clock = (s.clock ?? 0) + dt; actionsStep(s.actions ??= {}, intent.actions, dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:934",
+   "kind": "arguments",
+   "perFrame": 0.4,
+   "bytesPerFrame": 16,
+   "code": "s.clock = (s.clock ?? 0) + dt; actionsStep(s.actions ??= {}, intent.actions, dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:1270",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 16,
+   "code": "const falls = footfalls(ranges, cadence, tread), next = falls?.filter(Boolean).reduce((a, b) => (b.t < a.t ? b : a), { t: Infinity });"
+  },
+  {
+   "site": "src/motion/runtime.js:1275",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 15,
+   "code": "carryFeet(carriedWay && fitted.feet.map((d) => d * w), carriedWay, dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:1269",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 15,
+   "code": "// (the gait's next footfall, which a flight method may land its arc on)"
+  },
+  {
+   "site": "src/motion/runtime.js:1289",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 15,
+   "code": "// over the transition's halflife where it eases them back)"
+  },
+  {
+   "site": "src/motion/runtime.js:733",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 15,
+   "code": "return FEET.map((points) => {"
+  },
+  {
+   "site": "src/motion/runtime.js:1295",
+   "kind": "array",
+   "perFrame": 0.14,
+   "bytesPerFrame": 15,
+   "code": "if (stack.posing(s.layers)) {"
+  },
+  {
+   "site": "src/motion/runtime.js:941",
+   "kind": "array",
+   "perFrame": 0.19,
+   "bytesPerFrame": 15,
+   "code": "s.view ??= freshView(); seen = false; lookAt(view.see);"
+  },
+  {
+   "site": "src/motion/methods/ground.js:47",
+   "kind": "array",
+   "perFrame": 0.19,
+   "bytesPerFrame": 15,
+   "code": "limbs: LIMBS, rest, toe, most, stand, landed, slope, stairs, soles, gap,"
+  },
+  {
+   "site": "src/motion/game/character.js:42",
+   "kind": "object",
+   "perFrame": 0.24,
+   "bytesPerFrame": 15,
+   "code": "// what a package makes of it: the character set up from its data on its model"
+  },
+  {
+   "site": "src/motion/game/character.js:64",
+   "kind": "object",
+   "perFrame": 0.24,
+   "bytesPerFrame": 15,
+   "code": "const frame = this.runtime.update(dt, { intent, world });"
+  },
+  {
+   "site": "src/motion/compile.js:102",
+   "kind": "array",
+   "perFrame": 0.13,
+   "bytesPerFrame": 14,
+   "code": "for (let i = from; i < events.length; i++) {"
+  },
+  {
+   "site": "src/motion/runtime.js:987",
+   "kind": "arguments",
+   "perFrame": 0.35,
+   "bytesPerFrame": 14,
+   "code": "peekCoefficients('synthesis'); noteCoefficients('synthesis');"
+  },
+  {
+   "site": "src/motion/runtime.js:987",
+   "kind": "array",
+   "perFrame": 0.18,
+   "bytesPerFrame": 14,
+   "code": "peekCoefficients('synthesis'); noteCoefficients('synthesis');"
+  },
+  {
+   "site": "src/motion/runtime.js:934",
+   "kind": "object",
+   "perFrame": 0.21,
+   "bytesPerFrame": 13,
+   "code": "s.clock = (s.clock ?? 0) + dt; actionsStep(s.actions ??= {}, intent.actions, dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:1013",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 13,
+   "code": "s.floor = s.holding.reduce((f, r) => (r.floor === null ? f : Math.max(f ?? -Infinity, r.floor)), s.floorAsked ?? null); s.floorAsked = null;"
+  },
+  {
+   "site": "src/motion/runtime.js:569",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 13,
+   "code": "for (const rule of ruled.filter((r) => !GAIT_RULES.includes(r) && (!air || r.from === 'air'))) { const m = play(rule); if (m) return m; }"
+  },
+  {
+   "site": "src/motion/runtime.js:398",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 13,
+   "code": "const movesOf = (id, pins) => pinnedMoves(model.actions.find((a) => a.id === id)?.moves ?? [], pins);"
+  },
+  {
+   "site": "src/motion/model-actions.js:32",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 13,
+   "code": "// what a rule ({ action, moves }) asks that the model's actions lack, as a warning; '' when it has it all"
+  },
+  {
+   "site": "src/motion/runtime.js:464",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 12,
+   "code": "const ranked = rankOf(rule, now), kept = ranked.filter((c) => !c.rejected), beaten = ranked.filter((c) => c.rejected && c.total < kept[0].total);"
+  },
+  {
+   "site": "src/motion/selection/select.js:65",
+   "kind": "array",
+   "perFrame": 0.16,
+   "bytesPerFrame": 12,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:394",
+   "kind": "arguments",
+   "perFrame": 0.31,
+   "bytesPerFrame": 12,
+   "code": "if (!aimedAt || aimedAt.some((v, i) => v !== z[i])) { aimed = synthesis.speeds(model, z); aimedAt = Array.from(z); }"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:111",
+   "kind": "arguments",
+   "perFrame": 0.29,
+   "bytesPerFrame": 11,
+   "code": "motion.set(f.x); solve(f, motion, still); rest.set(f.x); solve(f, motion, goals);"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:86",
+   "kind": "arguments",
+   "perFrame": 0.29,
+   "bytesPerFrame": 11,
+   "code": "f.x.set(from);"
+  },
+  {
+   "site": "src/motion/runtime.js:1277",
+   "kind": "array",
+   "perFrame": 0.13,
+   "bytesPerFrame": 10,
+   "code": "// (standing: not asked to go, and slow or playing a move at its spot)"
+  },
+  {
+   "site": "src/motion/handedness.js:832",
+   "kind": "object",
+   "perFrame": 0.17,
+   "bytesPerFrame": 10,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1066",
+   "kind": "object",
+   "perFrame": 0.16,
+   "bytesPerFrame": 10,
+   "code": "s.phase = (s.phase + (cadence + steering(fitted, cadence)) * dt) % TAU; loopIdle(cadence * dt / TAU);"
+  },
+  {
+   "site": "src/motion/runtime.js:456",
+   "kind": "object",
+   "perFrame": 0.16,
+   "bytesPerFrame": 9,
+   "code": "const kept = rankings.get(now) ?? rankings.set(now, new Map()).get(now);"
+  },
+  {
+   "site": "src/motion/runtime.js:3995",
+   "kind": "object",
+   "perFrame": 0.15,
+   "bytesPerFrame": 9,
+   "code": ""
+  },
+  {
+   "site": "src/motion/game/character.js:43",
+   "kind": "object",
+   "perFrame": 0.14,
+   "bytesPerFrame": 9,
+   "code": "use(pkg, state) {"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:9",
+   "kind": "object",
+   "perFrame": 0.14,
+   "bytesPerFrame": 9,
+   "code": "const s = character.state;"
+  },
+  {
+   "site": "src/motion/methods/ground.js:155",
+   "kind": "array",
+   "perFrame": 0.11,
+   "bytesPerFrame": 9,
+   "code": "return points.flatMap((q, p) => {"
+  },
+  {
+   "site": "src/motion/runtime.js:1281",
+   "kind": "array",
+   "perFrame": 0.11,
+   "bytesPerFrame": 9,
+   "code": "// eased back on a spring once it asks less)"
+  },
+  {
+   "site": "src/motion/runtime.js:383",
+   "kind": "object",
+   "perFrame": 0.14,
+   "bytesPerFrame": 9,
+   "code": "// how far the ground rises `t` s ahead along the travel where it is a slope, at most as steep as the fit saw; 0 with a"
+  },
+  {
+   "site": "src/motion/runtime.js:973",
+   "kind": "arguments",
+   "perFrame": 0.23,
+   "bytesPerFrame": 9,
+   "code": "// (facing along a curve, the gait's own sideslip in it is left as the data has it)"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:995",
+   "kind": "object",
+   "perFrame": 0.15,
+   "bytesPerFrame": 9,
+   "code": ""
+  },
+  {
+   "site": "exports/equivalence/scenario.js:19",
+   "kind": "object",
+   "perFrame": 0.14,
+   "bytesPerFrame": 9,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:344",
+   "kind": "object",
+   "perFrame": 0.13,
+   "bytesPerFrame": 8,
+   "code": "if (riser < -STEP && !lip) lip = { at: d, level: tread - riser };"
+  },
+  {
+   "site": "src/motion/runtime.js:1161",
+   "kind": "arguments",
+   "perFrame": 0.15,
+   "bytesPerFrame": 8,
+   "code": "// (nothing pushes the body in the air: a move's flight crosses the ground at its own speed, which took off at the body's,"
+  },
+  {
+   "site": "src/motion/runtime.js:927",
+   "kind": "arguments",
+   "perFrame": 0.21,
+   "bytesPerFrame": 8,
+   "code": "const world = worldAsked && frameWorld(worldAsked);"
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:113",
+   "kind": "arguments",
+   "perFrame": 0.14,
+   "bytesPerFrame": 8,
+   "code": "f.pose.update(f.x, f.body); carryHeld(f);"
+  },
+  {
+   "site": "src/motion/runtime.js:1299",
+   "kind": "object",
+   "perFrame": 0.13,
+   "bytesPerFrame": 8,
+   "code": "lifted = 0; placed = false;"
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:156",
+   "kind": "arguments",
+   "perFrame": 0.19,
+   "bytesPerFrame": 7,
+   "code": "if (out) for (const key of published) out[key] = 0;"
+  },
+  {
+   "site": "src/motion/runtime.js:941",
+   "kind": "arguments",
+   "perFrame": 0.19,
+   "bytesPerFrame": 7,
+   "code": "s.view ??= freshView(); seen = false; lookAt(view.see);"
+  },
+  {
+   "site": "src/motion/runtime.js:945",
+   "kind": "arguments",
+   "perFrame": 0.19,
+   "bytesPerFrame": 7,
+   "code": "intent = fitStick(intent, groundOf(world), world, dt); planned = intent;"
+  },
+  {
+   "site": "src/motion/runtime.js:989",
+   "kind": "arguments",
+   "perFrame": 0.17,
+   "bytesPerFrame": 6,
+   "code": "easeView(view, kept, dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:1312",
+   "kind": "arguments",
+   "perFrame": 0.16,
+   "bytesPerFrame": 6,
+   "code": "if (flight.absorb) absorbLanding(dt);"
+  },
+  {
+   "site": "src/motion/runtime.js:1066",
+   "kind": "arguments",
+   "perFrame": 0.16,
+   "bytesPerFrame": 6,
+   "code": "s.phase = (s.phase + (cadence + steering(fitted, cadence)) * dt) % TAU; loopIdle(cadence * dt / TAU);"
+  },
+  {
+   "site": "src/motion/selection/select.js:87",
+   "kind": "arguments",
+   "perFrame": 0.16,
+   "bytesPerFrame": 6,
+   "code": ""
+  },
+  {
+   "site": "src/motion/selection/select.js:84",
+   "kind": "arguments",
+   "perFrame": 0.16,
+   "bytesPerFrame": 6,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:261",
+   "kind": "arguments",
+   "perFrame": 0.15,
+   "bytesPerFrame": 6,
+   "code": "springTo(sunk.aim, wanted * uprightOf(at), OFFSET / 2, dt); springTo(sunk.offset, sunk.aim[0], OFFSET / 2, dt);"
+  },
+  {
+   "site": "exports/equivalence/scenario.js:19",
+   "kind": "arguments",
+   "perFrame": 0.14,
+   "bytesPerFrame": 5,
+   "code": ""
+  },
+  {
+   "site": "src/motion/runtime.js:1260",
+   "kind": "arguments",
+   "perFrame": 0.14,
+   "bytesPerFrame": 5,
+   "code": "// whether a move plays and is in its own flight, and how low the hips may go before the lower foot meets the ground,"
+  },
+  {
+   "site": "src/motion/runtime.js:1256",
+   "kind": "arguments",
+   "perFrame": 0.14,
+   "bytesPerFrame": 5,
+   "code": "// (walked, on a flight the hips rise only as far as every held foot point still reaches)"
+  },
+  {
+   "site": "src/motion/runtime.js:1277",
+   "kind": "arguments",
+   "perFrame": 0.13,
+   "bytesPerFrame": 5,
+   "code": "// (standing: not asked to go, and slow or playing a move at its spot)"
+  },
+  {
+   "site": "src/motion/runtime.js:399",
+   "kind": "arguments",
+   "perFrame": 0.12,
+   "bytesPerFrame": 5,
+   "code": "const entries = new Map(), enters = (id) => entries.get(id) ?? entries.set(id, ((m) => (m.length ? [Math.min(...m), Math.max(...m)] : [0, 0]))(movesOf(id).map(("
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:153",
+   "kind": "arguments",
+   "perFrame": 0.11,
+   "bytesPerFrame": 4,
+   "code": "const ended = (run) => !byName.get(run.name).loop && run.u >= 1;"
+  },
+  {
+   "site": "src/motion/runtime.js:974",
+   "kind": "arguments",
+   "perFrame": 0.1,
+   "bytesPerFrame": 4,
+   "code": "const slips = faces && Math.abs(rate) > BIAS.turning;"
+  },
+  {
+   "site": "src/motion/bones.js:63",
+   "kind": "arguments",
+   "perFrame": 0.11,
+   "bytesPerFrame": 4,
+   "code": "const indices = (skeleton, names) => names.map((n) => skeleton.names.indexOf(n)).filter((b) => b >= 0);"
+  }
+ ],
+ "setUp": [
+  {
+   "site": "src/motion/contracts.js:144",
+   "kind": "typed array",
+   "bytes": 2826672
+  },
+  {
+   "site": "src/motion/contracts.js:145",
+   "kind": "typed array",
+   "bytes": 2826672
+  },
+  {
+   "site": "src/motion/contracts.js:146",
+   "kind": "typed array",
+   "bytes": 2826672
+  },
+  {
+   "site": "src/motion/contracts.js:147",
+   "kind": "typed array",
+   "bytes": 2826672
+  },
+  {
+   "site": "src/motion/runtime.js:607",
+   "kind": "array",
+   "bytes": 7080
+  },
+  {
+   "site": "src/motion/runtime.js:601",
+   "kind": "array",
+   "bytes": 5568
+  },
+  {
+   "site": "exports/equivalence/scenario.js:16",
+   "kind": "array",
+   "bytes": 672
+  },
+  {
+   "site": "exports/equivalence/scenario.js:5",
+   "kind": "array",
+   "bytes": 2256
+  },
+  {
+   "site": "exports/equivalence/scenario.js:12",
+   "kind": "array",
+   "bytes": 2784
+  },
+  {
+   "site": "exports/equivalence/scenario.js:23",
+   "kind": "array",
+   "bytes": 1968
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:60",
+   "kind": "typed array",
+   "bytes": 1824
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:61",
+   "kind": "typed array",
+   "bytes": 1824
+  },
+  {
+   "site": "exports/runtime/shims/zod.js:24",
+   "kind": "array",
+   "bytes": 1464
+  },
+  {
+   "site": "src/motion/bones.js:70",
+   "kind": "array",
+   "bytes": 1344
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:59",
+   "kind": "typed array",
+   "bytes": 1128
+  },
+  {
+   "site": "src/motion/bones.js:85",
+   "kind": "closure",
+   "bytes": 816
+  },
+  {
+   "site": "src/motion/runtime.js:452",
+   "kind": "object",
+   "bytes": 576
+  },
+  {
+   "site": "src/motion/runtime.js:3660",
+   "kind": "object",
+   "bytes": 1104
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:130",
+   "kind": "closure",
+   "bytes": 1008
+  },
+  {
+   "site": "src/clips/program.js:36",
+   "kind": "array",
+   "bytes": 600
+  },
+  {
+   "site": "src/motion/handedness.js:642",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/handedness.js:705",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/runtime.js:3486",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/runtime.js:3449",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/runtime.js:3247",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/methods/steer.js:467",
+   "kind": "object",
+   "bytes": 552
+  },
+  {
+   "site": "src/motion/runtime.js:3549",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:3574",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:2694",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:1562",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:3848",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:3914",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:3937",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:3965",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:2513",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4050",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4073",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4105",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4158",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/handedness.js:253",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4252",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:4373",
+   "kind": "object",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/bones.js:75",
+   "kind": "array",
+   "bytes": 288
+  },
+  {
+   "site": "exports/equivalence/scenario.js:5",
+   "kind": "arguments",
+   "bytes": 336
+  },
+  {
+   "site": "src/motion/bones.js:76",
+   "kind": "array",
+   "bytes": 240
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:59",
+   "kind": "array",
+   "bytes": 240
+  },
+  {
+   "site": "src/motion/runtime.js:257",
+   "kind": "array",
+   "bytes": 240
+  },
+  {
+   "site": "src/motion/runtime.js:916",
+   "kind": "object",
+   "bytes": 192
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:166",
+   "kind": "array",
+   "bytes": 192
+  },
+  {
+   "site": "src/clips/program.js:29",
+   "kind": "object",
+   "bytes": 360
+  },
+  {
+   "site": "exports/runtime/shims/zod.js:23",
+   "kind": "object",
+   "bytes": 192
+  },
+  {
+   "site": "src/motion/runtime.js:2312",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "src/motion/contracts.js:1003",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "src/motion/runtime.js:4541",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "src/motion/runtime.js:4688",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "src/motion/game/character.js:194",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "exports/equivalence/scenario.js:44",
+   "kind": "object",
+   "bytes": 480
+  },
+  {
+   "site": "src/motion/runtime.js:916",
+   "kind": "closure",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/contracts.js:151",
+   "kind": "closure",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:92",
+   "kind": "closure",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/runtime.js:399",
+   "kind": "closure",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/runtime.js:107",
+   "kind": "array",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/layers/legs.js:32",
+   "kind": "array",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/runtime.js:258",
+   "kind": "array",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/runtime.js:259",
+   "kind": "array",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:163",
+   "kind": "object",
+   "bytes": 192
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:1023",
+   "kind": "object",
+   "bytes": 120
+  },
+  {
+   "site": "src/motion/layers/clip.js:1050",
+   "kind": "object",
+   "bytes": 120
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:938",
+   "kind": "object",
+   "bytes": 120
+  },
+  {
+   "site": "src/motion/layers/legs.js:272",
+   "kind": "object",
+   "bytes": 120
+  },
+  {
+   "site": "src/motion/runtime.js:257",
+   "kind": "object",
+   "bytes": 120
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:131",
+   "kind": "arguments",
+   "bytes": 216
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:132",
+   "kind": "arguments",
+   "bytes": 216
+  },
+  {
+   "site": "src/motion/runtime.js:891",
+   "kind": "array",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/layers/legs.js:31",
+   "kind": "array",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/bones.js:75",
+   "kind": "arguments",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/layers/legs.js:33",
+   "kind": "array",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/bones.js:76",
+   "kind": "arguments",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:55",
+   "kind": "array",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:94",
+   "kind": "array",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/runtime.js:399",
+   "kind": "array",
+   "bytes": 24
+  },
+  {
+   "site": "exports/runtime/shims/zod.js:7",
+   "kind": "array",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/bones.js:79",
+   "kind": "arguments",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/bones.js:80",
+   "kind": "arguments",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:46",
+   "kind": "arguments",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/runtime.js:406",
+   "kind": "array",
+   "bytes": 0
+  },
+  {
+   "site": "?",
+   "kind": "arguments",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/runtime.js:2897",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:2266",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:2288",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:2235",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/methods/flight.js:573",
+   "kind": "object",
+   "bytes": 312
+  },
+  {
+   "site": "src/clips/program.js:471",
+   "kind": "object",
+   "bytes": 168
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:133",
+   "kind": "object",
+   "bytes": 168
+  },
+  {
+   "site": "exports/equivalence/scenario.js:16",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/contracts.js:147",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:607",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:257",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "exports/runtime/shims/zod.js:24",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "exports/runtime/shims/zod.js:7",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:173",
+   "kind": "arguments",
+   "bytes": 264
+  },
+  {
+   "site": "src/motion/layers/state-machine.js:158",
+   "kind": "object",
+   "bytes": 192
+  },
+  {
+   "site": "src/motion/runtime.js:1000",
+   "kind": "object",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/runtime.js:226",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:226",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:349",
+   "kind": "closure",
+   "bytes": 1344
+  },
+  {
+   "site": "src/motion/runtime.js:351",
+   "kind": "closure",
+   "bytes": 1344
+  },
+  {
+   "site": "src/motion/runtime.js:351",
+   "kind": "object",
+   "bytes": 528
+  },
+  {
+   "site": "src/motion/runtime.js:189",
+   "kind": "array",
+   "bytes": 504
+  },
+  {
+   "site": "src/motion/runtime.js:1410",
+   "kind": "object",
+   "bytes": 144
+  },
+  {
+   "site": "src/motion/methods/flight.js:24",
+   "kind": "array",
+   "bytes": 96
+  },
+  {
+   "site": "src/motion/runtime.js:961",
+   "kind": "object",
+   "bytes": 216
+  },
+  {
+   "site": "src/motion/runtime.js:189",
+   "kind": "object",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/runtime.js:191",
+   "kind": "object",
+   "bytes": 72
+  },
+  {
+   "site": "src/motion/runtime.js:198",
+   "kind": "array",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/runtime.js:1410",
+   "kind": "array",
+   "bytes": 48
+  },
+  {
+   "site": "src/motion/game/character.js:80",
+   "kind": "array",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/runtime.js:189",
+   "kind": "arguments",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/target.js:29",
+   "kind": "typed array",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/methods/flight.js:15",
+   "kind": "array",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/compile.js:96",
+   "kind": "array",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:76",
+   "kind": "array",
+   "bytes": 24
+  },
+  {
+   "site": "src/motion/handedness.js:79",
+   "kind": "arguments",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/methods/flight.js:328",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:1512",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:2119",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/runtime.js:1940",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "src/motion/layers/feet-clear.js:74",
+   "kind": "object",
+   "bytes": 0
+  },
+  {
+   "site": "exports/equivalence/scenario.js:15",
+   "kind": "arguments",
+   "bytes": 0
+  }
+ ]
+}

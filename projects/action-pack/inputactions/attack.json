@@ -1,0 +1,10 @@
+{
+  "id": "attack",
+  "link": {
+    "library": "project:example:hello",
+    "id": "attack"
+  },
+  "override": {
+    "describe": "A light attack: a jab, then a cross if pressed again; while aiming, a shot; while casting, the spell; blocking, a shield bash"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "id": "keyboard",
+  "link": {
+    "library": "project:example:hello",
+    "id": "keyboard"
+  },
+  "override": {
+    "bindings": {
+      "added": [
+        {
+          "after": "view",
+          "item": {
+            "name": "die",
+            "action": "die",
+            "controls": [
+              "keyboard/KeyK"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "hurt",
+            "action": "hurt",
+            "controls": [
+              "keyboard/KeyL"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "drive",
+            "action": "drive",
+            "controls": [
+              "keyboard/KeyY"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "torch",
+            "action": "torch",
+            "controls": [
+              "keyboard/KeyT"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "sit",
+            "action": "sit",
+            "controls": [
+              "keyboard/KeyN"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "talk",
+            "action": "talk",
+            "controls": [
+              "keyboard/KeyH"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "dance",
+            "action": "dance",
+            "controls": [
+              "keyboard/KeyB"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "cast",
+            "action": "cast",
+            "controls": [
+              "keyboard/KeyG"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "reload",
+            "action": "reload",
+            "controls": [
+              "keyboard/KeyR"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "aim",
+            "action": "aim",
+            "controls": [
+              "mouse/right"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "heavy",
+            "action": "heavy",
+            "controls": [
+              "mouse/middle",
+              "keyboard/KeyX"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "item",
+            "action": "item",
+            "controls": [
+              "keyboard/KeyZ"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "tool",
+            "action": "tool",
+            "controls": [
+              "keyboard/KeyJ"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "emote",
+            "action": "emote",
+            "controls": [
+              "keyboard/KeyO"
+            ]
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "idle",
+            "action": "idle",
+            "controls": [
+              "keyboard/KeyI"
+            ],
+            "trigger": {
+              "kind": "pressed",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "carry",
+            "action": "carry",
+            "controls": [
+              "keyboard/KeyU"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        },
+        {
+          "after": "view",
+          "item": {
+            "name": "zombie",
+            "action": "zombie",
+            "controls": [
+              "keyboard/KeyP"
+            ],
+            "trigger": {
+              "kind": "toggle",
+              "settings": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

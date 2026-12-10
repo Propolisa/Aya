@@ -1,0 +1,7 @@
+{
+  "name": "Aya",
+  "rootNamespace": "Aya",
+  "references": ["glTFast", "Unity.InputSystem"],
+  "allowUnsafeCode": true,
+  "autoReferenced": true
+}

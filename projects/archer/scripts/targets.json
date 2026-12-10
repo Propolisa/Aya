@@ -1,0 +1,53 @@
+{
+  "id": "targets",
+  "name": "targets",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Target Dummies",
+    "inputs": [
+      {
+        "name": "count",
+        "type": "number",
+        "min": 1,
+        "max": 8,
+        "default": 3,
+        "description": "How many dummies"
+      },
+      {
+        "name": "distance",
+        "type": "number",
+        "min": 2,
+        "default": 10,
+        "description": "m ahead of where she first stands to the nearest; each next one 4 m further"
+      },
+      {
+        "name": "apart",
+        "type": "number",
+        "min": 0,
+        "default": 3,
+        "description": "m between them across"
+      },
+      {
+        "name": "struck",
+        "type": "unknown",
+        "description": "What an arrow struck this step, with its momentum; the dummy hit rocks"
+      },
+      {
+        "name": "smashed",
+        "type": "unknown",
+        "description": "What a thrown stone struck this step, with its momentum"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "props",
+        "type": "props",
+        "description": "The dummies, each part tagged target with its label, points, dummy and the place above its head"
+      }
+    ],
+    "state": {
+      "dummies": null
+    }
+  }
+}

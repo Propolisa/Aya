@@ -1,0 +1,10 @@
+{
+  "id": "idle",
+  "label": "Idle",
+  "short": "Idle",
+  "type": "button",
+  "group": "Actions",
+  "icon": "person-standing",
+  "describe": "Standing: fold the arms, again lean on a rail, again let go",
+  "offered": true
+}

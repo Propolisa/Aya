@@ -1,0 +1,8 @@
+{
+  "id": "hello",
+  "link": {
+    "library": "project:example:hello",
+    "id": "hello"
+  },
+  "override": {}
+}

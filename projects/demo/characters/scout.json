@@ -1,0 +1,31 @@
+{
+  "model": "xbot",
+  "pipeline": "first-cut",
+  "detail": "high",
+  "layers": [
+    {
+      "kind": "look-at-ledge",
+      "name": "Look At Ledge",
+      "enabled": true,
+      "weight": 1,
+      "blend": {
+        "time": 0.3,
+        "curve": "smooth"
+      },
+      "mask": {
+        "groups": [],
+        "bones": []
+      },
+      "settings": {
+        "reach": 4,
+        "most": 1,
+        "speed": 4
+      }
+    }
+  ],
+  "rules": [
+    "ledge"
+  ],
+  "id": "scout",
+  "name": "scout"
+}

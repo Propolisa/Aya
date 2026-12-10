@@ -1,0 +1,21 @@
+{
+  "id": "high-step",
+  "link": {
+    "library": "presets",
+    "id": "high-step",
+    "base": {
+      "action": "step",
+      "situation": "step",
+      "height": [
+        0.45,
+        0.7
+      ],
+      "width": [
+        0.6,
+        100
+      ],
+      "style": "freerun"
+    }
+  },
+  "override": {}
+}

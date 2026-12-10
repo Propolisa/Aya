@@ -1,0 +1,19 @@
+{
+  "from": "clips",
+  "clips": [
+    "100style/Depressed_FW.bvh",
+    "100style/Old_FW.bvh"
+  ],
+  "neutral": [
+    "100style/Neutral_FW.bvh"
+  ],
+  "action": "",
+  "base": "",
+  "amount": 1,
+  "mask": {
+    "groups": [],
+    "bones": []
+  },
+  "id": "tired",
+  "name": "tired"
+}

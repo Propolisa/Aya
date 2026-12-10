@@ -1,0 +1,4569 @@
+{
+  "id": "mannequin",
+  "link": {
+    "library": "project:example:hello",
+    "id": "mannequin"
+  },
+  "override": {
+    "layers": {
+      "added": [
+        {
+          "after": null,
+          "item": {
+            "kind": "obstacle-ahead",
+            "name": "Obstacle Ahead",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "far": {
+                  "value": 2.5
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Body",
+          "item": {
+            "kind": "state-machine",
+            "name": "Torch",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [
+                "left_arm"
+              ],
+              "bones": []
+            },
+            "settings": {
+              "states": [
+                {
+                  "name": "Off"
+                },
+                {
+                  "name": "Held",
+                  "clip": "quaternius/Idle_Torch_Loop"
+                }
+              ],
+              "transitions": [
+                {
+                  "id": "Off-Held",
+                  "from": "Off",
+                  "to": "Held",
+                  "when": [
+                    {
+                      "if": "torch",
+                      "is": "true"
+                    }
+                  ],
+                  "blend": 0.4
+                },
+                {
+                  "id": "Held-Off",
+                  "from": "Held",
+                  "to": "Off",
+                  "when": [
+                    {
+                      "if": "torch",
+                      "is": "false"
+                    }
+                  ],
+                  "blend": 0.4
+                }
+              ]
+            }
+          }
+        },
+        {
+          "after": "Upper Body",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Blade",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.56,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.85,
+                    0.045,
+                    0.012
+                  ]
+                },
+                "colour": {
+                  "value": "#b8bcc4"
+                },
+                "on": {
+                  "input": "Body.Sword"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Blade",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Cross Guard",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.12,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.025,
+                    0.16,
+                    0.03
+                  ]
+                },
+                "colour": {
+                  "value": "#6a5a3a"
+                },
+                "on": {
+                  "input": "Body.Sword"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Cross Guard",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Hilt",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "cylinder"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "rotation": {
+                  "value": [
+                    0.7071,
+                    0,
+                    0,
+                    -0.7071
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.032,
+                    0.2,
+                    0.032
+                  ]
+                },
+                "colour": {
+                  "value": "#4a3424"
+                },
+                "on": {
+                  "input": "Body.Sword"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Hilt",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Shield",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "cylinder"
+                },
+                "bone": {
+                  "value": "LeftWrist"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.5,
+                    0.03,
+                    0.5
+                  ]
+                },
+                "colour": {
+                  "value": "#7a4a2a"
+                },
+                "on": {
+                  "input": "Body.Shield"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Shield",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Pistol Grip",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.1,
+                    0.03,
+                    0.035
+                  ]
+                },
+                "colour": {
+                  "value": "#303236"
+                },
+                "on": {
+                  "input": "Upper Body.Pistol"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Pistol Grip",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Pistol Barrel",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.06,
+                    0.06,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.035,
+                    0.2,
+                    0.04
+                  ]
+                },
+                "colour": {
+                  "value": "#303236"
+                },
+                "on": {
+                  "input": "Upper Body.Pistol"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Pistol Barrel",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Torch Stick",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "cylinder"
+                },
+                "bone": {
+                  "value": "LeftGrip"
+                },
+                "at": {
+                  "value": [
+                    0.14,
+                    0,
+                    0
+                  ]
+                },
+                "rotation": {
+                  "value": [
+                    0.7071,
+                    0,
+                    0,
+                    -0.7071
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.04,
+                    0.6,
+                    0.04
+                  ]
+                },
+                "colour": {
+                  "value": "#5a3a22"
+                },
+                "on": {
+                  "input": "Torch.Held"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Torch Stick",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Flame",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "sphere"
+                },
+                "bone": {
+                  "value": "LeftGrip"
+                },
+                "at": {
+                  "value": [
+                    0.46,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.14,
+                    0.1,
+                    0.1
+                  ]
+                },
+                "colour": {
+                  "value": "#ff9a2e"
+                },
+                "on": {
+                  "input": "Torch.Held"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Flame",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Lantern",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "LeftGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.13,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.16,
+                    0.12,
+                    0.12
+                  ]
+                },
+                "colour": {
+                  "value": "#ffd15c"
+                },
+                "on": {
+                  "input": "Body.Lantern"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Lantern",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Phone",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0.02,
+                    -0.01
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.075,
+                    0.15,
+                    0.015
+                  ]
+                },
+                "colour": {
+                  "value": "#8a93a6"
+                },
+                "on": {
+                  "input": "Body.Phone"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Phone",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Axe",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "cylinder"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.25,
+                    0,
+                    0
+                  ]
+                },
+                "rotation": {
+                  "value": [
+                    0.7071,
+                    0,
+                    0,
+                    -0.7071
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.04,
+                    0.7,
+                    0.04
+                  ]
+                },
+                "colour": {
+                  "value": "#6a4a2a"
+                },
+                "on": {
+                  "input": "Body.Chop"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Axe",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Axe Head",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    -0.56,
+                    0.07,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.12,
+                    0.14,
+                    0.03
+                  ]
+                },
+                "colour": {
+                  "value": "#9aa0a8"
+                },
+                "on": {
+                  "input": "Body.Chop"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Axe Head",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Watering Can",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    0.15,
+                    0,
+                    0
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.2,
+                    0.12,
+                    0.18
+                  ]
+                },
+                "colour": {
+                  "value": "#4a8a4a"
+                },
+                "on": {
+                  "input": "Body.Water"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Watering Can",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Bottle",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "cylinder"
+                },
+                "bone": {
+                  "value": "LeftGrip"
+                },
+                "at": {
+                  "value": [
+                    0.03,
+                    0,
+                    0
+                  ]
+                },
+                "rotation": {
+                  "value": [
+                    0.7071,
+                    0,
+                    0,
+                    -0.7071
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.065,
+                    0.2,
+                    0.065
+                  ]
+                },
+                "colour": {
+                  "value": "#4a7ab0"
+                },
+                "on": {
+                  "input": "Body.Consume"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Bottle",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Stone",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "sphere"
+                },
+                "bone": {
+                  "value": "RightGrip"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0,
+                    0.02
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.11,
+                    0.11,
+                    0.11
+                  ]
+                },
+                "colour": {
+                  "value": "#8a8a8a"
+                },
+                "on": {
+                  "input": "Body.Throw"
+                }
+              }
+            }
+          }
+        },
+        {
+          "after": "Stone",
+          "item": {
+            "kind": "attach-prop",
+            "name": "Crate",
+            "enabled": true,
+            "weight": 1,
+            "blend": {
+              "time": 0.3,
+              "curve": "smooth"
+            },
+            "mask": {
+              "groups": [],
+              "bones": []
+            },
+            "settings": {
+              "inputs": {
+                "asset": {
+                  "value": "box"
+                },
+                "bone": {
+                  "value": "Chest4"
+                },
+                "at": {
+                  "value": [
+                    0,
+                    0,
+                    0.3
+                  ]
+                },
+                "scale": {
+                  "value": [
+                    0.4,
+                    0.3,
+                    0.3
+                  ]
+                },
+                "colour": {
+                  "value": "#a07a4a"
+                },
+                "on": {
+                  "input": "Body.Carry"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "layers[\"Body\"].settings.states": {
+      "added": [
+        {
+          "after": "Roll",
+          "item": {
+            "name": "Torch",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius/Idle_Torch_Loop"
+                },
+                {
+                  "clip": "quaternius/Walk_Formal_Loop"
+                },
+                {
+                  "clip": "quaternius/Jog_Fwd_Loop"
+                },
+                {
+                  "clip": "quaternius/Sprint_Loop"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "after": "Torch",
+          "item": {
+            "name": "Lantern",
+            "clip": "quaternius2/Idle_Lantern_Loop"
+          }
+        },
+        {
+          "after": "Lantern",
+          "item": {
+            "name": "Carry",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius2/Walk_Carry_Loop"
+                }
+              ]
+            },
+            "fastest": 2
+          }
+        },
+        {
+          "after": "Carry",
+          "item": {
+            "name": "Zombie",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius2/Zombie_Idle_Loop"
+                },
+                {
+                  "clip": "quaternius2/Zombie_Walk_Fwd_Loop"
+                }
+              ]
+            },
+            "fastest": 1.4
+          }
+        },
+        {
+          "after": "Zombie",
+          "item": {
+            "name": "Zombie Scratch",
+            "clip": "quaternius2/Zombie_Scratch",
+            "loop": false
+          }
+        },
+        {
+          "after": "Zombie Scratch",
+          "item": {
+            "name": "Talk",
+            "clip": "quaternius/Idle_Talking_Loop"
+          }
+        },
+        {
+          "after": "Talk",
+          "item": {
+            "name": "Phone",
+            "clip": "quaternius2/Idle_TalkingPhone_Loop"
+          }
+        },
+        {
+          "after": "Phone",
+          "item": {
+            "name": "Yes",
+            "clip": "quaternius2/Yes",
+            "loop": false
+          }
+        },
+        {
+          "after": "Yes",
+          "item": {
+            "name": "No",
+            "clip": "quaternius2/Idle_No_Loop"
+          }
+        },
+        {
+          "after": "No",
+          "item": {
+            "name": "Fold Arms",
+            "clip": "quaternius2/Idle_FoldArms_Loop"
+          }
+        },
+        {
+          "after": "Fold Arms",
+          "item": {
+            "name": "Lean",
+            "clip": "quaternius2/Idle_Rail_Loop"
+          }
+        },
+        {
+          "after": "Lean",
+          "item": {
+            "name": "Lean Call",
+            "clip": "quaternius2/Idle_Rail_Call",
+            "loop": false
+          }
+        },
+        {
+          "after": "Lean Call",
+          "item": {
+            "name": "Dance",
+            "clip": "quaternius/Dance_Loop"
+          }
+        },
+        {
+          "after": "Dance",
+          "item": {
+            "name": "Dodge",
+            "clip": "quaternius/Roll",
+            "loop": false
+          }
+        },
+        {
+          "after": "Dodge",
+          "item": {
+            "name": "Slide In",
+            "clip": "quaternius2/Slide_Start",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slide In",
+          "item": {
+            "name": "Slide",
+            "clip": "quaternius2/Slide_Loop",
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slide",
+          "item": {
+            "name": "Slide Out",
+            "clip": "quaternius2/Slide_Exit",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slide Out",
+          "item": {
+            "name": "Ninja Jump",
+            "clip": "quaternius2/NinjaJump_Start",
+            "loop": false,
+            "launch": 5
+          }
+        },
+        {
+          "after": "Ninja Jump",
+          "item": {
+            "name": "Ninja Fall",
+            "clip": "quaternius2/NinjaJump_Idle_Loop"
+          }
+        },
+        {
+          "after": "Ninja Fall",
+          "item": {
+            "name": "Ninja Land",
+            "clip": "quaternius2/NinjaJump_Land",
+            "loop": false
+          }
+        },
+        {
+          "after": "Ninja Land",
+          "item": {
+            "name": "Climb Up",
+            "clip": "quaternius2/ClimbUp_1m",
+            "loop": false,
+            "root": "motion",
+            "warp": "Obstacle Ahead"
+          }
+        },
+        {
+          "after": "Climb Up",
+          "item": {
+            "name": "Hook",
+            "clip": "quaternius2/Melee_Hook",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Hook",
+          "item": {
+            "name": "Hook Recover",
+            "clip": "quaternius2/Melee_Hook_Rec",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Hook Recover",
+          "item": {
+            "name": "Slash A",
+            "clip": "quaternius2/Sword_Regular_A",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slash A",
+          "item": {
+            "name": "Slash A Recover",
+            "clip": "quaternius2/Sword_Regular_A_Rec",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slash A Recover",
+          "item": {
+            "name": "Slash B",
+            "clip": "quaternius2/Sword_Regular_B",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slash B",
+          "item": {
+            "name": "Slash B Recover",
+            "clip": "quaternius2/Sword_Regular_B_Rec",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slash B Recover",
+          "item": {
+            "name": "Slash C",
+            "clip": "quaternius2/Sword_Regular_C",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Slash C",
+          "item": {
+            "name": "Heavy Combo",
+            "clip": "quaternius2/Sword_Heavy_Combo",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Heavy Combo",
+          "item": {
+            "name": "Sword Dash",
+            "clip": "quaternius2/Sword_Dash",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Sword Dash",
+          "item": {
+            "name": "Lunge",
+            "clip": "quaternius/Sword_Attack_RM",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Lunge",
+          "item": {
+            "name": "Finisher",
+            "clip": "quaternius/Sword_Attack",
+            "loop": false
+          }
+        },
+        {
+          "after": "Finisher",
+          "item": {
+            "name": "Sword Ready",
+            "clip": "quaternius/Sword_Idle",
+            "loop": false
+          }
+        },
+        {
+          "after": "Sword Ready",
+          "item": {
+            "name": "Raise Shield",
+            "clip": "quaternius2/Sword_Block",
+            "loop": false
+          }
+        },
+        {
+          "after": "Raise Shield",
+          "item": {
+            "name": "Block",
+            "clip": "quaternius2/Idle_Shield_Loop"
+          }
+        },
+        {
+          "after": "Block",
+          "item": {
+            "name": "Shield Bash",
+            "clip": "quaternius2/Shield_OneShot",
+            "loop": false
+          }
+        },
+        {
+          "after": "Shield Bash",
+          "item": {
+            "name": "Shield Break",
+            "clip": "quaternius2/Idle_Shield_Break",
+            "loop": false
+          }
+        },
+        {
+          "after": "Shield Break",
+          "item": {
+            "name": "Shield Dash",
+            "clip": "quaternius2/Shield_Dash",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Shield Dash",
+          "item": {
+            "name": "Throw",
+            "clip": "quaternius2/OverhandThrow",
+            "loop": false
+          }
+        },
+        {
+          "after": "Throw",
+          "item": {
+            "name": "Consume",
+            "clip": "quaternius2/Consume",
+            "loop": false
+          }
+        },
+        {
+          "after": "Consume",
+          "item": {
+            "name": "Open Chest",
+            "clip": "quaternius2/Chest_Open",
+            "loop": false
+          }
+        },
+        {
+          "after": "Open Chest",
+          "item": {
+            "name": "Push",
+            "clip": "quaternius/Push_Loop"
+          }
+        },
+        {
+          "after": "Push",
+          "item": {
+            "name": "Fix",
+            "clip": "quaternius/Fixing_Kneeling",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Fix",
+          "item": {
+            "name": "Water",
+            "clip": "quaternius2/Farm_Watering",
+            "loop": false
+          }
+        },
+        {
+          "after": "Water",
+          "item": {
+            "name": "Chop",
+            "clip": "quaternius2/TreeChopping_Loop"
+          }
+        },
+        {
+          "after": "Chop",
+          "item": {
+            "name": "Plant",
+            "clip": "quaternius2/Farm_PlantSeed",
+            "loop": false
+          }
+        },
+        {
+          "after": "Plant",
+          "item": {
+            "name": "Harvest",
+            "clip": "quaternius2/Farm_Harvest",
+            "loop": false
+          }
+        },
+        {
+          "after": "Harvest",
+          "item": {
+            "name": "Swim",
+            "blend": {
+              "by": "speed",
+              "pace": true,
+              "points": [
+                {
+                  "clip": "quaternius/Swim_Idle_Loop",
+                  "at": 0
+                },
+                {
+                  "clip": "quaternius/Swim_Fwd_Loop",
+                  "at": 1.33
+                }
+              ]
+            },
+            "floats": 1
+          }
+        },
+        {
+          "after": "Swim",
+          "item": {
+            "name": "Sit Down",
+            "clip": "quaternius/Sitting_Enter",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Sit Down",
+          "item": {
+            "name": "Seated",
+            "clip": "quaternius/Sitting_Idle_Loop",
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Seated",
+          "item": {
+            "name": "Seated Talk",
+            "clip": "quaternius/Sitting_Talking_Loop",
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Seated Talk",
+          "item": {
+            "name": "Stand Up",
+            "clip": "quaternius/Sitting_Exit",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Stand Up",
+          "item": {
+            "name": "Drive",
+            "clip": "quaternius/Driving_Loop",
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Drive",
+          "item": {
+            "name": "Knockback",
+            "clip": "quaternius2/Hit_Knockback",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Knockback",
+          "item": {
+            "name": "Dead",
+            "clip": "quaternius/Death01",
+            "loop": false,
+            "root": "motion"
+          }
+        },
+        {
+          "after": "Dead",
+          "item": {
+            "name": "Get Up",
+            "clip": "quaternius2/LayToIdle",
+            "loop": false
+          }
+        }
+      ]
+    },
+    "layers[\"Body\"].settings.transitions": {
+      "added": [
+        {
+          "after": null,
+          "item": {
+            "id": "On Foot-Climb Up-2",
+            "from": "On Foot",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.2
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "On Foot-Climb Up-2",
+          "item": {
+            "id": "Ninja Land-Climb Up",
+            "from": "Ninja Land",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "within reach",
+                "value": 0
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Ninja Land-Climb Up",
+          "item": {
+            "id": "Land-Climb Up",
+            "from": "Land",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "within reach",
+                "value": 0
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Land-Climb Up",
+          "item": {
+            "id": "Ninja Fall-Climb Up",
+            "from": "Ninja Fall",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "within reach",
+                "value": 0
+              },
+              {
+                "if": "clearance",
+                "is": "below",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Ninja Fall-Climb Up",
+          "item": {
+            "id": "Fall-Climb Up",
+            "from": "Fall",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "within reach",
+                "value": 0
+              },
+              {
+                "if": "clearance",
+                "is": "below",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Fall-Climb Up",
+          "item": {
+            "id": "On Foot-Ninja Jump",
+            "from": "On Foot",
+            "to": "Ninja Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.4
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.2
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "below",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.2
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Ninja Jump",
+          "item": {
+            "id": "On Foot-Jump",
+            "from": "On Foot",
+            "to": "Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.3
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.0
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Jump",
+          "item": {
+            "id": "On Foot-Jump-2",
+            "from": "On Foot",
+            "to": "Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "Obstacle Ahead.gap",
+                "is": "above",
+                "value": 0.4
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 0.6
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Jump-2",
+          "item": {
+            "id": "On Foot-Climb Up-3",
+            "from": "On Foot",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "pressed"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.2
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "On Foot-Climb Up-3",
+          "item": {
+            "id": "On Foot-Ninja Jump-2",
+            "from": "On Foot",
+            "to": "Ninja Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "pressed"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.4
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.2
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "below",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.2
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Ninja Jump-2",
+          "item": {
+            "id": "On Foot-Jump-3",
+            "from": "On Foot",
+            "to": "Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "pressed"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.3
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.0
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Jump-3",
+          "item": {
+            "id": "On Foot-Jump-4",
+            "from": "On Foot",
+            "to": "Jump",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "pressed"
+              },
+              {
+                "if": "Obstacle Ahead.gap",
+                "is": "above",
+                "value": 0.4
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 0.6
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Jump-4",
+          "item": {
+            "id": "Fall-Roll",
+            "from": "Fall",
+            "to": "Roll",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "true"
+              },
+              {
+                "if": "freerun",
+                "is": "true"
+              },
+              {
+                "if": "airborne",
+                "is": "above",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Fall-Roll",
+          "item": {
+            "id": "Land-Move-3",
+            "from": "Land",
+            "to": "Move",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Land-Move-3",
+          "item": {
+            "id": "Ninja Land-Move-2",
+            "from": "Ninja Land",
+            "to": "Move",
+            "when": [
+              {
+                "if": "freerun",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Ninja Land-Move-2",
+          "item": {
+            "id": "Any-Dead",
+            "from": "Any",
+            "to": "Dead",
+            "when": [
+              {
+                "if": "die",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Any-Dead",
+          "item": {
+            "id": "Dead-Get Up",
+            "from": "Dead",
+            "to": "Get Up",
+            "when": [
+              {
+                "if": "die",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Dead-Get Up",
+          "item": {
+            "id": "Get Up-Move",
+            "from": "Get Up",
+            "to": "Move",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Get Up-Move",
+          "item": {
+            "id": "On Foot-Knockback",
+            "from": "On Foot",
+            "to": "Knockback",
+            "when": [
+              {
+                "if": "hurt",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 3
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Knockback",
+          "item": {
+            "id": "Knockback-Get Up",
+            "from": "Knockback",
+            "to": "Get Up",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Knockback-Get Up",
+          "item": {
+            "id": "On Foot-Swim",
+            "from": "On Foot",
+            "to": "Swim",
+            "when": [
+              {
+                "if": "water",
+                "is": "above",
+                "value": 1.3
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "On Foot-Swim",
+          "item": {
+            "id": "Jump-Swim",
+            "from": "Jump",
+            "to": "Swim",
+            "when": [
+              {
+                "if": "water",
+                "is": "above",
+                "value": 1.3
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Jump-Swim",
+          "item": {
+            "id": "Fall-Swim",
+            "from": "Fall",
+            "to": "Swim",
+            "when": [
+              {
+                "if": "water",
+                "is": "above",
+                "value": 1.3
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Fall-Swim",
+          "item": {
+            "id": "Swim-Move",
+            "from": "Swim",
+            "to": "Move",
+            "when": [
+              {
+                "if": "water",
+                "is": "below",
+                "value": 1.1
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Swim-Move",
+          "item": {
+            "id": "Move-Slide In",
+            "from": "Move",
+            "to": "Slide In",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 5
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Move-Slide In",
+          "item": {
+            "id": "Slide In-Slide",
+            "from": "Slide In",
+            "to": "Slide",
+            "when": [],
+            "blend": 0.05,
+            "end": true
+          }
+        },
+        {
+          "after": "Slide In-Slide",
+          "item": {
+            "id": "Slide-Slide Out",
+            "from": "Slide",
+            "to": "Slide Out",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "false"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Slide-Slide Out",
+          "item": {
+            "id": "Slide-Slide Out-2",
+            "from": "Slide",
+            "to": "Slide Out",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "held for",
+                "value": 1.5
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Slide-Slide Out-2",
+          "item": {
+            "id": "Slide Out-Move",
+            "from": "Slide Out",
+            "to": "Move",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Slide Out-Move",
+          "item": {
+            "id": "Crouch-Ninja Jump",
+            "from": "Crouch",
+            "to": "Ninja Jump",
+            "when": [
+              {
+                "if": "jump",
+                "is": "pressed"
+              },
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Crouch-Ninja Jump",
+          "item": {
+            "id": "Ninja Jump-Ninja Fall",
+            "from": "Ninja Jump",
+            "to": "Ninja Fall",
+            "when": [
+              {
+                "if": "rising",
+                "is": "below",
+                "value": 0
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Ninja Jump-Ninja Fall",
+          "item": {
+            "id": "Ninja Jump-Ninja Land",
+            "from": "Ninja Jump",
+            "to": "Ninja Land",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Ninja Jump-Ninja Land",
+          "item": {
+            "id": "Ninja Fall-Ninja Land",
+            "from": "Ninja Fall",
+            "to": "Ninja Land",
+            "when": [
+              {
+                "if": "grounded",
+                "is": "true"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Ninja Fall-Ninja Land",
+          "item": {
+            "id": "Ninja Land-Move",
+            "from": "Ninja Land",
+            "to": "Move",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Ninja Land-Move",
+          "item": {
+            "id": "On Foot-Climb Up",
+            "from": "On Foot",
+            "to": "Climb Up",
+            "when": [
+              {
+                "if": "jump",
+                "is": "pressed"
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "above",
+                "value": 0.7
+              },
+              {
+                "if": "Obstacle Ahead.height",
+                "is": "below",
+                "value": 1.3
+              },
+              {
+                "if": "Obstacle Ahead.depth",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "Obstacle Ahead.distance",
+                "is": "below",
+                "value": 1.2
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "On Foot-Climb Up",
+          "item": {
+            "id": "Climb Up-Move",
+            "from": "Climb Up",
+            "to": "Move",
+            "when": [],
+            "blend": 0.25,
+            "end": true
+          }
+        },
+        {
+          "after": "Any-Fall",
+          "item": {
+            "id": "Jump-Fall",
+            "from": "Jump",
+            "to": "Fall",
+            "when": [
+              {
+                "if": "rising",
+                "is": "below",
+                "value": 0
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Move-Roll",
+          "item": {
+            "id": "On Foot-Dodge",
+            "from": "On Foot",
+            "to": "Dodge",
+            "when": [
+              {
+                "if": "down",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Roll-Move",
+          "item": {
+            "id": "Dodge-Move",
+            "from": "Dodge",
+            "to": "Move",
+            "when": [],
+            "blend": 0.25,
+            "end": true
+          }
+        },
+        {
+          "after": "Dodge-Move",
+          "item": {
+            "id": "On Foot-Raise Shield",
+            "from": "On Foot",
+            "to": "Raise Shield",
+            "when": [
+              {
+                "if": "facing",
+                "is": "true"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "On Foot-Raise Shield",
+          "item": {
+            "id": "Raise Shield-Block",
+            "from": "Raise Shield",
+            "to": "Block",
+            "when": [],
+            "blend": 0.1,
+            "end": true
+          }
+        },
+        {
+          "after": "Raise Shield-Block",
+          "item": {
+            "id": "Raise Shield-Move",
+            "from": "Raise Shield",
+            "to": "Move",
+            "when": [
+              {
+                "if": "facing",
+                "is": "false"
+              }
+            ],
+            "blend": 0.25
+          }
+        },
+        {
+          "after": "Raise Shield-Move",
+          "item": {
+            "id": "Block-Shield Break",
+            "from": "Block",
+            "to": "Shield Break",
+            "when": [
+              {
+                "if": "hurt",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Block-Shield Break",
+          "item": {
+            "id": "Shield Break-Block",
+            "from": "Shield Break",
+            "to": "Block",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Shield Break-Block",
+          "item": {
+            "id": "Block-Shield Bash",
+            "from": "Block",
+            "to": "Shield Bash",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Block-Shield Bash",
+          "item": {
+            "id": "Shield Bash-Block",
+            "from": "Shield Bash",
+            "to": "Block",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Shield Bash-Block",
+          "item": {
+            "id": "Block-Shield Dash",
+            "from": "Block",
+            "to": "Shield Dash",
+            "when": [
+              {
+                "if": "down",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Block-Shield Dash",
+          "item": {
+            "id": "Shield Dash-Block",
+            "from": "Shield Dash",
+            "to": "Block",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Shield Dash-Block",
+          "item": {
+            "id": "Block-Move",
+            "from": "Block",
+            "to": "Move",
+            "when": [
+              {
+                "if": "facing",
+                "is": "false"
+              }
+            ],
+            "blend": 0.25
+          }
+        },
+        {
+          "after": "Block-Move",
+          "item": {
+            "id": "Crouch-Hook",
+            "from": "Crouch",
+            "to": "Hook",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Crouch-Hook",
+          "item": {
+            "id": "Hook-Hook Recover",
+            "from": "Hook",
+            "to": "Hook Recover",
+            "when": [],
+            "blend": 0.05,
+            "end": true
+          }
+        },
+        {
+          "after": "Hook-Hook Recover",
+          "item": {
+            "id": "Hook Recover-Move",
+            "from": "Hook Recover",
+            "to": "Move",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Hook Recover-Move",
+          "item": {
+            "id": "Sword Ready-Finisher",
+            "from": "Sword Ready",
+            "to": "Finisher",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Sword Ready-Finisher",
+          "item": {
+            "id": "Finisher-Sword Ready",
+            "from": "Finisher",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Finisher-Sword Ready",
+          "item": {
+            "id": "On Foot-Sword Dash",
+            "from": "On Foot",
+            "to": "Sword Dash",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 6
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Sword Dash",
+          "item": {
+            "id": "Sword Dash-Sword Ready",
+            "from": "Sword Dash",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Sword Dash-Sword Ready",
+          "item": {
+            "id": "On Foot-Lunge",
+            "from": "On Foot",
+            "to": "Lunge",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.8
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "On Foot-Lunge",
+          "item": {
+            "id": "Lunge-Sword Ready",
+            "from": "Lunge",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Lunge-Sword Ready",
+          "item": {
+            "id": "On Foot-Slash A",
+            "from": "On Foot",
+            "to": "Slash A",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.08
+          }
+        },
+        {
+          "after": "On Foot-Slash A",
+          "item": {
+            "id": "Slash A-Heavy Combo",
+            "from": "Slash A",
+            "to": "Heavy Combo",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "held for",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Slash A-Heavy Combo",
+          "item": {
+            "id": "Heavy Combo-Sword Ready",
+            "from": "Heavy Combo",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Heavy Combo-Sword Ready",
+          "item": {
+            "id": "Slash A-Slash B",
+            "from": "Slash A",
+            "to": "Slash B",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.08
+          }
+        },
+        {
+          "after": "Slash A-Slash B",
+          "item": {
+            "id": "Slash A-Slash A Recover",
+            "from": "Slash A",
+            "to": "Slash A Recover",
+            "when": [],
+            "blend": 0.05,
+            "end": true
+          }
+        },
+        {
+          "after": "Slash A-Slash A Recover",
+          "item": {
+            "id": "Slash A Recover-Sword Ready",
+            "from": "Slash A Recover",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.15,
+            "end": true
+          }
+        },
+        {
+          "after": "Slash A Recover-Sword Ready",
+          "item": {
+            "id": "Slash B-Slash C",
+            "from": "Slash B",
+            "to": "Slash C",
+            "when": [
+              {
+                "if": "heavy",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.08
+          }
+        },
+        {
+          "after": "Slash B-Slash C",
+          "item": {
+            "id": "Slash B-Slash B Recover",
+            "from": "Slash B",
+            "to": "Slash B Recover",
+            "when": [],
+            "blend": 0.05,
+            "end": true
+          }
+        },
+        {
+          "after": "Slash B-Slash B Recover",
+          "item": {
+            "id": "Slash B Recover-Sword Ready",
+            "from": "Slash B Recover",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.15,
+            "end": true
+          }
+        },
+        {
+          "after": "Slash B Recover-Sword Ready",
+          "item": {
+            "id": "Slash C-Sword Ready",
+            "from": "Slash C",
+            "to": "Sword Ready",
+            "when": [],
+            "blend": 0.15,
+            "end": true
+          }
+        },
+        {
+          "after": "Slash C-Sword Ready",
+          "item": {
+            "id": "Sword Ready-Move",
+            "from": "Sword Ready",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Sword Ready-Move",
+          "item": {
+            "id": "Sword Ready-Move-2",
+            "from": "Sword Ready",
+            "to": "Move",
+            "when": [],
+            "blend": 0.4,
+            "end": true
+          }
+        },
+        {
+          "after": "Sword Ready-Move-2",
+          "item": {
+            "id": "On Foot-Sit Down",
+            "from": "On Foot",
+            "to": "Sit Down",
+            "when": [
+              {
+                "if": "sit",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "On Foot-Sit Down",
+          "item": {
+            "id": "Sit Down-Seated",
+            "from": "Sit Down",
+            "to": "Seated",
+            "when": [],
+            "blend": 0.1,
+            "end": true
+          }
+        },
+        {
+          "after": "Sit Down-Seated",
+          "item": {
+            "id": "Seated-Stand Up",
+            "from": "Seated",
+            "to": "Stand Up",
+            "when": [
+              {
+                "if": "sit",
+                "is": "false"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Seated-Stand Up",
+          "item": {
+            "id": "Seated Talk-Stand Up",
+            "from": "Seated Talk",
+            "to": "Stand Up",
+            "when": [
+              {
+                "if": "sit",
+                "is": "false"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Seated Talk-Stand Up",
+          "item": {
+            "id": "Seated-Seated Talk",
+            "from": "Seated",
+            "to": "Seated Talk",
+            "when": [
+              {
+                "if": "talk",
+                "is": "true"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Seated-Seated Talk",
+          "item": {
+            "id": "Seated Talk-Seated",
+            "from": "Seated Talk",
+            "to": "Seated",
+            "when": [
+              {
+                "if": "talk",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Seated Talk-Seated",
+          "item": {
+            "id": "Stand Up-Move",
+            "from": "Stand Up",
+            "to": "Move",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Stand Up-Move",
+          "item": {
+            "id": "On Foot-Drive",
+            "from": "On Foot",
+            "to": "Drive",
+            "when": [
+              {
+                "if": "drive",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "On Foot-Drive",
+          "item": {
+            "id": "Drive-Move",
+            "from": "Drive",
+            "to": "Move",
+            "when": [
+              {
+                "if": "drive",
+                "is": "false"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Drive-Move",
+          "item": {
+            "id": "Crouch-Fix",
+            "from": "Crouch",
+            "to": "Fix",
+            "when": [
+              {
+                "if": "use",
+                "is": "held for",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Crouch-Fix",
+          "item": {
+            "id": "Fix-Crouch",
+            "from": "Fix",
+            "to": "Crouch",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Fix-Crouch",
+          "item": {
+            "id": "Fix-Crouch-2",
+            "from": "Fix",
+            "to": "Crouch",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Fix-Crouch-2",
+          "item": {
+            "id": "Move-Open Chest",
+            "from": "Move",
+            "to": "Open Chest",
+            "when": [
+              {
+                "if": "use",
+                "is": "held for",
+                "value": 0.5
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Move-Open Chest",
+          "item": {
+            "id": "Open Chest-Move",
+            "from": "Open Chest",
+            "to": "Move",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Open Chest-Move",
+          "item": {
+            "id": "Move-Push",
+            "from": "Move",
+            "to": "Push",
+            "when": [
+              {
+                "if": "use",
+                "is": "held for",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Move-Push",
+          "item": {
+            "id": "Push-Move",
+            "from": "Push",
+            "to": "Move",
+            "when": [
+              {
+                "if": "use",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Push-Move",
+          "item": {
+            "id": "Move-Throw",
+            "from": "Move",
+            "to": "Throw",
+            "when": [
+              {
+                "if": "item",
+                "is": "held for",
+                "value": 0.4
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Move-Throw",
+          "item": {
+            "id": "Throw-Move",
+            "from": "Throw",
+            "to": "Move",
+            "when": [],
+            "blend": 0.25,
+            "end": true
+          }
+        },
+        {
+          "after": "Throw-Move",
+          "item": {
+            "id": "Move-Consume",
+            "from": "Move",
+            "to": "Consume",
+            "when": [
+              {
+                "if": "item",
+                "is": "released"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Move-Consume",
+          "item": {
+            "id": "Consume-Move",
+            "from": "Consume",
+            "to": "Move",
+            "when": [],
+            "blend": 0.25,
+            "end": true
+          }
+        },
+        {
+          "after": "Consume-Move",
+          "item": {
+            "id": "Move-Chop",
+            "from": "Move",
+            "to": "Chop",
+            "when": [
+              {
+                "if": "tool",
+                "is": "held for",
+                "value": 0.4
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Move-Chop",
+          "item": {
+            "id": "Chop-Move",
+            "from": "Chop",
+            "to": "Move",
+            "when": [
+              {
+                "if": "tool",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Chop-Move",
+          "item": {
+            "id": "Move-Water",
+            "from": "Move",
+            "to": "Water",
+            "when": [
+              {
+                "if": "tool",
+                "is": "released"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Move-Water",
+          "item": {
+            "id": "Water-Move",
+            "from": "Water",
+            "to": "Move",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Water-Move",
+          "item": {
+            "id": "Crouch-Harvest",
+            "from": "Crouch",
+            "to": "Harvest",
+            "when": [
+              {
+                "if": "tool",
+                "is": "held for",
+                "value": 0.4
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Crouch-Harvest",
+          "item": {
+            "id": "Harvest-Crouch",
+            "from": "Harvest",
+            "to": "Crouch",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Harvest-Crouch",
+          "item": {
+            "id": "Crouch-Plant",
+            "from": "Crouch",
+            "to": "Plant",
+            "when": [
+              {
+                "if": "tool",
+                "is": "released"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Crouch-Plant",
+          "item": {
+            "id": "Plant-Crouch",
+            "from": "Plant",
+            "to": "Crouch",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Plant-Crouch",
+          "item": {
+            "id": "Move-No",
+            "from": "Move",
+            "to": "No",
+            "when": [
+              {
+                "if": "emote",
+                "is": "held for",
+                "value": 0.4
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Move-No",
+          "item": {
+            "id": "No-Move",
+            "from": "No",
+            "to": "Move",
+            "when": [
+              {
+                "if": "emote",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "No-Move",
+          "item": {
+            "id": "Move-Yes",
+            "from": "Move",
+            "to": "Yes",
+            "when": [
+              {
+                "if": "emote",
+                "is": "released"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Move-Yes",
+          "item": {
+            "id": "Yes-Move",
+            "from": "Yes",
+            "to": "Move",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Yes-Move",
+          "item": {
+            "id": "Torch-Lantern",
+            "from": "Torch",
+            "to": "Lantern",
+            "when": [
+              {
+                "if": "emote",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Torch-Lantern",
+          "item": {
+            "id": "Lantern-Torch",
+            "from": "Lantern",
+            "to": "Torch",
+            "when": [
+              {
+                "if": "emote",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Lantern-Torch",
+          "item": {
+            "id": "Lantern-Torch-2",
+            "from": "Lantern",
+            "to": "Torch",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Lantern-Torch-2",
+          "item": {
+            "id": "Lantern-Move",
+            "from": "Lantern",
+            "to": "Move",
+            "when": [
+              {
+                "if": "torch",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Lantern-Move",
+          "item": {
+            "id": "Move-Fold Arms",
+            "from": "Move",
+            "to": "Fold Arms",
+            "when": [
+              {
+                "if": "idle",
+                "is": "pressed"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Move-Fold Arms",
+          "item": {
+            "id": "Fold Arms-Lean",
+            "from": "Fold Arms",
+            "to": "Lean",
+            "when": [
+              {
+                "if": "idle",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Fold Arms-Lean",
+          "item": {
+            "id": "Lean-Lean Call",
+            "from": "Lean",
+            "to": "Lean Call",
+            "when": [
+              {
+                "if": "emote",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Lean-Lean Call",
+          "item": {
+            "id": "Lean Call-Lean",
+            "from": "Lean Call",
+            "to": "Lean",
+            "when": [],
+            "blend": 0.3,
+            "end": true
+          }
+        },
+        {
+          "after": "Lean Call-Lean",
+          "item": {
+            "id": "Lean-Move",
+            "from": "Lean",
+            "to": "Move",
+            "when": [
+              {
+                "if": "idle",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Lean-Move",
+          "item": {
+            "id": "Fold Arms-Move",
+            "from": "Fold Arms",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Fold Arms-Move",
+          "item": {
+            "id": "Lean-Move-2",
+            "from": "Lean",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Lean-Move-2",
+          "item": {
+            "id": "Move-Carry",
+            "from": "Move",
+            "to": "Carry",
+            "when": [
+              {
+                "if": "carry",
+                "is": "true"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Move-Carry",
+          "item": {
+            "id": "Carry-Move",
+            "from": "Carry",
+            "to": "Move",
+            "when": [
+              {
+                "if": "carry",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Carry-Move",
+          "item": {
+            "id": "Carry-Move-2",
+            "from": "Carry",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.2
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Carry-Move-2",
+          "item": {
+            "id": "On Foot-Zombie",
+            "from": "On Foot",
+            "to": "Zombie",
+            "when": [
+              {
+                "if": "zombie",
+                "is": "true"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "On Foot-Zombie",
+          "item": {
+            "id": "Zombie-Move",
+            "from": "Zombie",
+            "to": "Move",
+            "when": [
+              {
+                "if": "zombie",
+                "is": "false"
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Zombie-Move",
+          "item": {
+            "id": "Zombie-Zombie Scratch",
+            "from": "Zombie",
+            "to": "Zombie Scratch",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Zombie-Zombie Scratch",
+          "item": {
+            "id": "Zombie Scratch-Zombie",
+            "from": "Zombie Scratch",
+            "to": "Zombie",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Zombie Scratch-Zombie",
+          "item": {
+            "id": "On Foot-Dance",
+            "from": "On Foot",
+            "to": "Dance",
+            "when": [
+              {
+                "if": "dance",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "On Foot-Dance",
+          "item": {
+            "id": "Dance-Move",
+            "from": "Dance",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Dance-Move",
+          "item": {
+            "id": "Dance-Move-2",
+            "from": "Dance",
+            "to": "Move",
+            "when": [
+              {
+                "if": "dance",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Dance-Move-2",
+          "item": {
+            "id": "On Foot-Talk",
+            "from": "On Foot",
+            "to": "Talk",
+            "when": [
+              {
+                "if": "talk",
+                "is": "true"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "On Foot-Talk",
+          "item": {
+            "id": "Talk-Phone",
+            "from": "Talk",
+            "to": "Phone",
+            "when": [
+              {
+                "if": "talk",
+                "is": "held for",
+                "value": 1.2
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Talk-Phone",
+          "item": {
+            "id": "Talk-Move",
+            "from": "Talk",
+            "to": "Move",
+            "when": [
+              {
+                "if": "talk",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Talk-Move",
+          "item": {
+            "id": "Talk-Move-2",
+            "from": "Talk",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Talk-Move-2",
+          "item": {
+            "id": "Phone-Move",
+            "from": "Phone",
+            "to": "Move",
+            "when": [
+              {
+                "if": "talk",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Phone-Move",
+          "item": {
+            "id": "Phone-Move-2",
+            "from": "Phone",
+            "to": "Move",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.3
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Move-Crouch",
+          "item": {
+            "id": "Torch-Crouch",
+            "from": "Torch",
+            "to": "Crouch",
+            "when": [
+              {
+                "if": "sneak",
+                "is": "true"
+              }
+            ],
+            "blend": 0.25
+          }
+        },
+        {
+          "after": "Crouch-Move",
+          "item": {
+            "id": "Move-Torch",
+            "from": "Move",
+            "to": "Torch",
+            "when": [
+              {
+                "if": "torch",
+                "is": "true"
+              }
+            ],
+            "blend": 0.3
+          }
+        },
+        {
+          "after": "Move-Torch",
+          "item": {
+            "id": "Torch-Move",
+            "from": "Torch",
+            "to": "Move",
+            "when": [
+              {
+                "if": "torch",
+                "is": "false"
+              }
+            ],
+            "blend": 0.3
+          }
+        }
+      ],
+      "order": [
+        "Any-Jump",
+        "Any-Fall",
+        "Jump-Land",
+        "Fall-Land",
+        "Land-Move",
+        "Land-Move-2",
+        "Move-Roll",
+        "Roll-Move",
+        "Move-Crouch",
+        "Crouch-Move"
+      ]
+    },
+    "layers[\"Body\"].settings.transitions[\"Any-Jump\"].from": "On Foot",
+    "layers[\"Body\"].settings.transitions[\"Any-Fall\"].from": "On Foot",
+    "layers[\"Body\"].settings.transitions[\"Move-Roll\"].from": "On Foot",
+    "layers[\"Body\"].settings.transitions[\"Move-Roll\"].when": [
+      {
+        "if": "down",
+        "is": "pressed"
+      },
+      {
+        "if": "speed",
+        "is": "above",
+        "value": 0.8
+      }
+    ],
+    "layers[\"Body\"].settings.aliases": [
+      {
+        "name": "On Foot",
+        "states": [
+          "Move",
+          "Torch",
+          "Crouch",
+          "Talk",
+          "Dance",
+          "Push",
+          "Sword Ready",
+          "Carry",
+          "Fold Arms",
+          "Lean"
+        ]
+      },
+      {
+        "name": "Sword",
+        "states": [
+          "Slash A",
+          "Slash A Recover",
+          "Slash B",
+          "Slash B Recover",
+          "Slash C",
+          "Heavy Combo",
+          "Sword Dash",
+          "Lunge",
+          "Finisher",
+          "Sword Ready",
+          "Raise Shield",
+          "Block",
+          "Shield Bash",
+          "Shield Break",
+          "Shield Dash"
+        ]
+      },
+      {
+        "name": "Shield",
+        "states": [
+          "Raise Shield",
+          "Block",
+          "Shield Bash",
+          "Shield Break",
+          "Shield Dash"
+        ]
+      }
+    ],
+    "layers[\"Upper Body\"].settings.states": {
+      "added": [
+        {
+          "after": "Interact",
+          "item": {
+            "name": "Guard",
+            "clip": "quaternius/Punch_Enter",
+            "loop": false
+          }
+        },
+        {
+          "after": "Guard",
+          "item": {
+            "name": "Aim",
+            "blend": {
+              "by": "pitch",
+              "points": [
+                {
+                  "clip": "quaternius/Pistol_Aim_Down",
+                  "at": -0.6
+                },
+                {
+                  "clip": "quaternius/Pistol_Aim_Neutral",
+                  "at": 0
+                },
+                {
+                  "clip": "quaternius/Pistol_Aim_Up",
+                  "at": 0.6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "after": "Aim",
+          "item": {
+            "name": "Shoot",
+            "clip": "quaternius/Pistol_Shoot",
+            "loop": false
+          }
+        },
+        {
+          "after": "Shoot",
+          "item": {
+            "name": "Reload",
+            "clip": "quaternius/Pistol_Reload",
+            "loop": false
+          }
+        },
+        {
+          "after": "Reload",
+          "item": {
+            "name": "Pistol Ready",
+            "clip": "quaternius/Pistol_Idle_Loop"
+          }
+        },
+        {
+          "after": "Pistol Ready",
+          "item": {
+            "name": "Cast Ready",
+            "clip": "quaternius/Spell_Simple_Enter",
+            "loop": false
+          }
+        },
+        {
+          "after": "Cast Ready",
+          "item": {
+            "name": "Casting",
+            "clip": "quaternius/Spell_Simple_Idle_Loop"
+          }
+        },
+        {
+          "after": "Casting",
+          "item": {
+            "name": "Cast",
+            "clip": "quaternius/Spell_Simple_Shoot",
+            "loop": false
+          }
+        },
+        {
+          "after": "Cast",
+          "item": {
+            "name": "Cast End",
+            "clip": "quaternius/Spell_Simple_Exit",
+            "loop": false
+          }
+        },
+        {
+          "after": "Cast End",
+          "item": {
+            "name": "Pick Up",
+            "clip": "quaternius/PickUp_Table",
+            "loop": false
+          }
+        },
+        {
+          "after": "Pick Up",
+          "item": {
+            "name": "Hit",
+            "clip": "quaternius/Hit_Chest",
+            "loop": false
+          }
+        },
+        {
+          "after": "Hit",
+          "item": {
+            "name": "Hit Again",
+            "clip": "quaternius/Hit_Head",
+            "loop": false
+          }
+        }
+      ]
+    },
+    "layers[\"Upper Body\"].settings.transitions": {
+      "added": [
+        {
+          "after": null,
+          "item": {
+            "id": "Any-Free",
+            "from": "Any",
+            "to": "Free",
+            "when": [
+              {
+                "if": "die",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Any-Free",
+          "item": {
+            "id": "Any-Free-2",
+            "from": "Any",
+            "to": "Free",
+            "when": [
+              {
+                "if": "sit",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Any-Free-2",
+          "item": {
+            "id": "Any-Free-3",
+            "from": "Any",
+            "to": "Free",
+            "when": [
+              {
+                "if": "drive",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Any-Free-3",
+          "item": {
+            "id": "Any-Free-4",
+            "from": "Any",
+            "to": "Free",
+            "when": [
+              {
+                "if": "zombie",
+                "is": "true"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Any-Free-4",
+          "item": {
+            "id": "Any-Hit",
+            "from": "Any",
+            "to": "Hit",
+            "when": [
+              {
+                "if": "hurt",
+                "is": "pressed"
+              },
+              {
+                "if": "facing",
+                "is": "false"
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 3
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Any-Hit",
+          "item": {
+            "id": "Hit-Hit Again",
+            "from": "Hit",
+            "to": "Hit Again",
+            "when": [
+              {
+                "if": "hurt",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Hit-Hit Again",
+          "item": {
+            "id": "Hit-Free",
+            "from": "Hit",
+            "to": "Free",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Hit-Free",
+          "item": {
+            "id": "Hit Again-Free",
+            "from": "Hit Again",
+            "to": "Free",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Hit Again-Free",
+          "item": {
+            "id": "Free-Aim",
+            "from": "Free",
+            "to": "Aim",
+            "when": [
+              {
+                "if": "aim",
+                "is": "true"
+              },
+              {
+                "if": "sit",
+                "is": "false"
+              },
+              {
+                "if": "drive",
+                "is": "false"
+              },
+              {
+                "if": "die",
+                "is": "false"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Free-Aim",
+          "item": {
+            "id": "Pistol Ready-Aim",
+            "from": "Pistol Ready",
+            "to": "Aim",
+            "when": [
+              {
+                "if": "aim",
+                "is": "true"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Pistol Ready-Aim",
+          "item": {
+            "id": "Aim-Shoot",
+            "from": "Aim",
+            "to": "Shoot",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Aim-Shoot",
+          "item": {
+            "id": "Shoot-Aim",
+            "from": "Shoot",
+            "to": "Aim",
+            "when": [],
+            "blend": 0.1,
+            "end": true
+          }
+        },
+        {
+          "after": "Shoot-Aim",
+          "item": {
+            "id": "Shoot-Aim-2",
+            "from": "Shoot",
+            "to": "Aim",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Shoot-Aim-2",
+          "item": {
+            "id": "Aim-Reload",
+            "from": "Aim",
+            "to": "Reload",
+            "when": [
+              {
+                "if": "reload",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Aim-Reload",
+          "item": {
+            "id": "Free-Reload",
+            "from": "Free",
+            "to": "Reload",
+            "when": [
+              {
+                "if": "reload",
+                "is": "pressed"
+              },
+              {
+                "if": "sit",
+                "is": "false"
+              },
+              {
+                "if": "drive",
+                "is": "false"
+              },
+              {
+                "if": "die",
+                "is": "false"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Free-Reload",
+          "item": {
+            "id": "Pistol Ready-Reload",
+            "from": "Pistol Ready",
+            "to": "Reload",
+            "when": [
+              {
+                "if": "reload",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Pistol Ready-Reload",
+          "item": {
+            "id": "Reload-Aim",
+            "from": "Reload",
+            "to": "Aim",
+            "when": [
+              {
+                "if": "aim",
+                "is": "true"
+              }
+            ],
+            "blend": 0.15,
+            "end": true
+          }
+        },
+        {
+          "after": "Reload-Aim",
+          "item": {
+            "id": "Reload-Pistol Ready",
+            "from": "Reload",
+            "to": "Pistol Ready",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Reload-Pistol Ready",
+          "item": {
+            "id": "Aim-Pistol Ready",
+            "from": "Aim",
+            "to": "Pistol Ready",
+            "when": [
+              {
+                "if": "aim",
+                "is": "false"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Aim-Pistol Ready",
+          "item": {
+            "id": "Pistol Ready-Free",
+            "from": "Pistol Ready",
+            "to": "Free",
+            "when": [
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.4
+          }
+        },
+        {
+          "after": "Pistol Ready-Free",
+          "item": {
+            "id": "Pistol Ready-Free-2",
+            "from": "Pistol Ready",
+            "to": "Free",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Pistol Ready-Free-2",
+          "item": {
+            "id": "Free-Cast Ready",
+            "from": "Free",
+            "to": "Cast Ready",
+            "when": [
+              {
+                "if": "cast",
+                "is": "true"
+              },
+              {
+                "if": "sit",
+                "is": "false"
+              },
+              {
+                "if": "drive",
+                "is": "false"
+              },
+              {
+                "if": "die",
+                "is": "false"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Free-Cast Ready",
+          "item": {
+            "id": "Cast Ready-Casting",
+            "from": "Cast Ready",
+            "to": "Casting",
+            "when": [],
+            "blend": 0.1,
+            "end": true
+          }
+        },
+        {
+          "after": "Cast Ready-Casting",
+          "item": {
+            "id": "Casting-Cast",
+            "from": "Casting",
+            "to": "Cast",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Casting-Cast",
+          "item": {
+            "id": "Cast-Casting",
+            "from": "Cast",
+            "to": "Casting",
+            "when": [],
+            "blend": 0.1,
+            "end": true
+          }
+        },
+        {
+          "after": "Cast-Casting",
+          "item": {
+            "id": "Casting-Cast End",
+            "from": "Casting",
+            "to": "Cast End",
+            "when": [
+              {
+                "if": "cast",
+                "is": "false"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Casting-Cast End",
+          "item": {
+            "id": "Cast Ready-Cast End",
+            "from": "Cast Ready",
+            "to": "Cast End",
+            "when": [
+              {
+                "if": "cast",
+                "is": "false"
+              }
+            ],
+            "blend": 0.1
+          }
+        },
+        {
+          "after": "Cast Ready-Cast End",
+          "item": {
+            "id": "Cast End-Free",
+            "from": "Cast End",
+            "to": "Free",
+            "when": [],
+            "blend": 0.2,
+            "end": true
+          }
+        },
+        {
+          "after": "Cross-Free",
+          "item": {
+            "id": "Free-Guard",
+            "from": "Free",
+            "to": "Guard",
+            "when": [
+              {
+                "if": "facing",
+                "is": "true"
+              },
+              {
+                "if": "speed",
+                "is": "above",
+                "value": 0.5
+              },
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 3
+              },
+              {
+                "if": "sit",
+                "is": "false"
+              },
+              {
+                "if": "drive",
+                "is": "false"
+              },
+              {
+                "if": "die",
+                "is": "false"
+              }
+            ],
+            "blend": 0.2
+          }
+        },
+        {
+          "after": "Free-Guard",
+          "item": {
+            "id": "Guard-Jab",
+            "from": "Guard",
+            "to": "Jab",
+            "when": [
+              {
+                "if": "attack",
+                "is": "pressed"
+              }
+            ],
+            "blend": 0.05
+          }
+        },
+        {
+          "after": "Guard-Jab",
+          "item": {
+            "id": "Guard-Free",
+            "from": "Guard",
+            "to": "Free",
+            "when": [
+              {
+                "if": "facing",
+                "is": "false"
+              }
+            ],
+            "blend": 0.25
+          }
+        },
+        {
+          "after": "Guard-Free",
+          "item": {
+            "id": "Guard-Free-2",
+            "from": "Guard",
+            "to": "Free",
+            "when": [
+              {
+                "if": "speed",
+                "is": "below",
+                "value": 0.5
+              }
+            ],
+            "blend": 0.25
+          }
+        },
+        {
+          "after": "Guard-Free-2",
+          "item": {
+            "id": "Free-Pick Up",
+            "from": "Free",
+            "to": "Pick Up",
+            "when": [
+              {
+                "if": "use",
+                "is": "pressed"
+              },
+              {
+                "if": "sneak",
+                "is": "true"
+              },
+              {
+                "if": "sit",
+                "is": "false"
+              },
+              {
+                "if": "drive",
+                "is": "false"
+              },
+              {
+                "if": "die",
+                "is": "false"
+              },
+              {
+                "if": "zombie",
+                "is": "false"
+              }
+            ],
+            "blend": 0.15
+          }
+        },
+        {
+          "after": "Free-Pick Up",
+          "item": {
+            "id": "Pick Up-Free",
+            "from": "Pick Up",
+            "to": "Free",
+            "when": [],
+            "blend": 0.25,
+            "end": true
+          }
+        },
+        {
+          "after": "Interact-Free",
+          "item": {
+            "id": "Interact-Free-2",
+            "from": "Interact",
+            "to": "Free",
+            "when": [
+              {
+                "if": "use",
+                "is": "held for",
+                "value": 0.4
+              }
+            ],
+            "blend": 0.2
+          }
+        }
+      ]
+    },
+    "layers[\"Upper Body\"].settings.transitions[\"Free-Jab\"].when": [
+      {
+        "if": "attack",
+        "is": "pressed"
+      },
+      {
+        "if": "sit",
+        "is": "false"
+      },
+      {
+        "if": "drive",
+        "is": "false"
+      },
+      {
+        "if": "die",
+        "is": "false"
+      },
+      {
+        "if": "zombie",
+        "is": "false"
+      },
+      {
+        "if": "facing",
+        "is": "false"
+      },
+      {
+        "if": "sneak",
+        "is": "false"
+      }
+    ],
+    "layers[\"Upper Body\"].settings.transitions[\"Free-Interact\"].when": [
+      {
+        "if": "use",
+        "is": "pressed"
+      },
+      {
+        "if": "sit",
+        "is": "false"
+      },
+      {
+        "if": "drive",
+        "is": "false"
+      },
+      {
+        "if": "die",
+        "is": "false"
+      },
+      {
+        "if": "zombie",
+        "is": "false"
+      }
+    ],
+    "layers[\"Upper Body\"].settings.aliases": [
+      {
+        "name": "Pistol",
+        "states": [
+          "Aim",
+          "Shoot",
+          "Reload",
+          "Pistol Ready"
+        ]
+      }
+    ],
+    "ui.frames": [
+      {
+        "label": "Locomotion",
+        "nodes": [
+          "machine:Body/state:Move",
+          "machine:Body/state:Crouch",
+          "machine:Body/state:Roll",
+          "machine:Body/state:Dodge",
+          "machine:Body/state:Slide In",
+          "machine:Body/state:Slide",
+          "machine:Body/state:Slide Out",
+          "machine:Body/state:Climb Up",
+          "machine:Body/state:Swim"
+        ]
+      },
+      {
+        "label": "Air",
+        "nodes": [
+          "machine:Body/state:Jump",
+          "machine:Body/state:Fall",
+          "machine:Body/state:Land",
+          "machine:Body/state:Ninja Jump",
+          "machine:Body/state:Ninja Fall",
+          "machine:Body/state:Ninja Land"
+        ]
+      },
+      {
+        "label": "Combat/Sword",
+        "nodes": [
+          "machine:Body/state:Sword Ready",
+          "machine:Body/state:Slash A",
+          "machine:Body/state:Slash A Recover",
+          "machine:Body/state:Slash B",
+          "machine:Body/state:Slash B Recover",
+          "machine:Body/state:Slash C",
+          "machine:Body/state:Heavy Combo",
+          "machine:Body/state:Sword Dash",
+          "machine:Body/state:Lunge",
+          "machine:Body/state:Finisher"
+        ]
+      },
+      {
+        "label": "Combat/Shield",
+        "nodes": [
+          "machine:Body/state:Raise Shield",
+          "machine:Body/state:Block",
+          "machine:Body/state:Shield Bash",
+          "machine:Body/state:Shield Break",
+          "machine:Body/state:Shield Dash"
+        ]
+      },
+      {
+        "label": "Combat/Hook",
+        "nodes": [
+          "machine:Body/state:Hook",
+          "machine:Body/state:Hook Recover"
+        ]
+      },
+      {
+        "label": "Actions/Items",
+        "nodes": [
+          "machine:Body/state:Throw",
+          "machine:Body/state:Consume",
+          "machine:Body/state:Open Chest",
+          "machine:Body/state:Push"
+        ]
+      },
+      {
+        "label": "Actions/Tools",
+        "nodes": [
+          "machine:Body/state:Fix",
+          "machine:Body/state:Water",
+          "machine:Body/state:Chop",
+          "machine:Body/state:Plant",
+          "machine:Body/state:Harvest"
+        ]
+      },
+      {
+        "label": "Gestures",
+        "nodes": [
+          "machine:Body/state:Talk",
+          "machine:Body/state:Phone",
+          "machine:Body/state:Yes",
+          "machine:Body/state:No",
+          "machine:Body/state:Dance"
+        ]
+      },
+      {
+        "label": "Idles",
+        "nodes": [
+          "machine:Body/state:Fold Arms",
+          "machine:Body/state:Lean",
+          "machine:Body/state:Lean Call",
+          "machine:Body/state:Sit Down",
+          "machine:Body/state:Seated",
+          "machine:Body/state:Seated Talk",
+          "machine:Body/state:Stand Up"
+        ]
+      },
+      {
+        "label": "Modes",
+        "nodes": [
+          "machine:Body/state:Carry",
+          "machine:Body/state:Zombie",
+          "machine:Body/state:Zombie Scratch",
+          "machine:Body/state:Torch",
+          "machine:Body/state:Lantern",
+          "machine:Body/state:Drive"
+        ]
+      },
+      {
+        "label": "Death and Hit",
+        "nodes": [
+          "machine:Body/state:Knockback",
+          "machine:Body/state:Dead",
+          "machine:Body/state:Get Up"
+        ]
+      }
+    ]
+  }
+}

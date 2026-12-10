@@ -1,0 +1,10 @@
+{
+  "id": "hurt",
+  "label": "Take a Hit",
+  "short": "Take a Hit",
+  "type": "button",
+  "group": "Actions",
+  "icon": "heart-crack",
+  "describe": "Show a hit, to the chest and then the head",
+  "offered": true
+}

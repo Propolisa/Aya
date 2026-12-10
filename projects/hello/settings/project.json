@@ -1,0 +1,7 @@
+{
+  "id": "project",
+  "name": "project",
+  "title": "Hello",
+  "description": "The simplest player controller: Quaternius' animation pack on its own skeleton, played by two State Machine nodes. No learned motion: move, crouch, jump, roll and punch as Clips. Animations by Quaternius, CC0: support him at https://www.patreon.com/quaternius.",
+  "template": true
+}

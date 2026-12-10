@@ -1,0 +1,61 @@
+{
+  "id": "crate",
+  "link": {
+    "library": "presets",
+    "id": "crate",
+    "base": {
+      "size": [
+        0.7,
+        0.4,
+        0.45
+      ],
+      "mass": 8,
+      "sockets": [
+        {
+          "name": "right",
+          "part": "RightWrist",
+          "at": [
+            0.42,
+            0,
+            0
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "grip": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "left",
+          "part": "LeftWrist",
+          "at": [
+            -0.42,
+            0,
+            0
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "grip": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "hold": {
+        "ahead": 0.2,
+        "below": 0.3,
+        "ease": 0.1
+      }
+    }
+  },
+  "override": {}
+}

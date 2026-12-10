@@ -1,0 +1,15 @@
+{
+  "id": "stand",
+  "link": {
+    "library": "presets",
+    "id": "stand",
+    "base": {
+      "action": "stand",
+      "situation": "seated",
+      "input": "button",
+      "button": "use",
+      "label": "Stand Up"
+    }
+  },
+  "override": {}
+}

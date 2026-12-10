@@ -1,0 +1,34 @@
+{
+  "id": "sneak",
+  "link": {
+    "library": "presets",
+    "id": "sneak",
+    "base": {
+      "action": "none",
+      "situation": "none",
+      "input": "held",
+      "button": "sneak",
+      "layers": [
+        {
+          "kind": "style",
+          "name": "Sneak",
+          "enabled": true,
+          "weight": 0.65,
+          "blend": {
+            "time": 0.3,
+            "curve": "smooth"
+          },
+          "mask": {
+            "groups": [],
+            "bones": []
+          },
+          "settings": {
+            "style": "sneak",
+            "play": "pose"
+          }
+        }
+      ]
+    }
+  },
+  "override": {}
+}

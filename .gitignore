@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.vite/
+vite.log
+__pycache__/
+# your work, datasets, caches and builds
+data/
+# recovery snapshots and projects restored from them
+.recovery/
+projects/*-recovered-*/
+# local certificates, tools and Python environments
+.certs/
+.tools/
+.venv-semantic/
+tools/learn/.venv/
+# scratch scripts and their output, local experiments, and camera takes (personal video stays out of the repo)
+*.scratch.*
+scripts/gym-out/
+x/
+x.png
+*.tmp
+projects/*/media/
