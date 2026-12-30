@@ -15,7 +15,7 @@ import { wornFor } from './jobs.js';
 import { wornAsset } from './worn.js';
 import { wearableFileOf } from './index.js';
 import { WearSettings } from './wearable.js';
-import { fittedOf } from './kept.js';
+import { fittedOf, shapeOf } from './kept.js';
 import { inputOf, shownPixels } from './input.js';
 import { rigidState, stepRigid, settleRigid, rigidPart } from './rigid.js';
 
@@ -28,7 +28,7 @@ const fileOf = async (key) => (await fetch(wearableFileOf(key))).arrayBuffer();
 // the entry's Wearable on this model: { out } once made, { error }, or pending (its job started), with the Wearable
 const wornOf = (ctx, entry = null) => {
   const wearable = wearableOf((entry ? WearSettings.parse(entry.settings ?? {}) : ctx.settings).wearable); if (!wearable?.mesh && !wearable?.source?.mesh) return { wearable, error: 'Its Wearable has no mesh' };
-  const meshes = plainMeshes(ctx), fitted = fittedOf(wearable), build = buildOn(ctx.bound), key = JSON.stringify(fitted);
+  const meshes = plainMeshes(ctx), fitted = fittedOf(wearable, shapeOf(ctx.edits)), build = buildOn(ctx.bound), key = JSON.stringify(fitted);
   const worn = { wearable, ...wornFor(meshes[0].mesh, fitted, `${ctx.model}${build && ` built ${build}`}`, { input: async () => inputOf(meshes, fitted, fileOf, shownPixels) }, () => { ctx.bound.geometry && (ctx.bound.geometry.stale = true); }, build) };
   // (the model filled out or slimmed, it wears it as it last was till it is fitted anew)
   const all = lasts.get(ctx.bound) ?? lasts.set(ctx.bound, new Map()).get(ctx.bound); if (worn.out) all.set(key, worn.out); return worn.pending && all.has(key) ? { wearable, out: all.get(key), refits: true } : worn;

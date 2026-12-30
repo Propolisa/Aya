@@ -62,7 +62,7 @@ for (const start of [...after.keys()]) {
 }
 // (a tank undershirt over the whole trunk, on the base mesh as it stands, m: outside the armholes and the neckline, which
 // is higher at the back; each a circle, seen from the front)
-const SHIRT = { colour: '#a9a8a4', armhole: [0.205, 0.475, 0.085], neckline: [0.565, 0.105, 0.095] };
+const SHIRT = { colour: '#a9a8a4', armhole: [0.215, 0.49, 0.105], neckline: [0.565, 0.086, 0.08] };
 const quads = faces.every((f) => f.length === 4), corner = new Map(), positions = [], uvs = [], arms = [], indices = [];
 const vertexOf = ([pv, tv]) => { const key = `${pv}/${tv}`; if (!corner.has(key)) { corner.set(key, positions.length / 3); positions.push(...v[pv]); uvs.push(...vt[tv]); arms.push(...sharesOf(bound[pv])); } return corner.get(key); };
 for (const f of faces) { const c = f.map(vertexOf); for (let k = 1; k + 1 < c.length; k++) indices.push(c[0], c[k], c[k + 1]); }

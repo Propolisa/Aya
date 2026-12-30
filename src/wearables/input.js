@@ -29,7 +29,7 @@ export async function shownPixels(texture) {
 // meshes: [{ name, mesh (Babylon's), positions, indices, normals, joints, weights, uvs }]; file(key): a Wearable mesh's
 // file, by its key; pixels(texture) its RGBA { data, w, h }. `form`: the Wearable it is cut over, as this input has it
 export async function inputOf(meshes, wearable, file, pixels) {
-  const bytesOf = async ({ mesh }) => (mesh ? new Uint8Array(await file(mesh)) : null), over = wearable.fit?.over && fittedOf(builtIn('wearables', wearable.fit.over));
+  const bytesOf = async ({ mesh }) => (mesh ? new Uint8Array(await file(mesh)) : null), over = wearable.fit?.over && fittedOf(builtIn('wearables', wearable.fit.over), wearable.shape);
   const images = {};
   if (wearable.look !== 'own' && !wearable.source?.mesh) for (const m of meshes) {
     const material = m.mesh.material, albedo = material?.albedoTexture ?? material?.diffuseTexture;

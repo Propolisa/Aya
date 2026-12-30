@@ -183,7 +183,7 @@ function ringRound(ring, middle, across, ahead) {
 // sections there, those farther from the ring's middle than it lies (another limb) left out. Gives where it lies from a point,
 // `off` it outward (the point itself where the body has no section), and its girth
 const REACH = 1.3;
-function tautRound({ positions, indices }, ring, axis, heights) {
+export function tautRound({ positions, indices }, ring, axis, heights) {
   const middle = middleOf(ring), x = unit(cross(axis, Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), y = cross(axis, x), flat = (p) => { const d = sub(p, middle); return [dot(d, x), dot(d, y)]; };
   const out = REACH * Math.max(...ring.map((p) => Math.hypot(...flat(p)))), cut = [];
   for (let t = 0; t < indices.length; t += 3) {

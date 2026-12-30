@@ -3,8 +3,9 @@
 // its openings, and its look baked from them. Plain arrays in and out.
 import { chainsOf, partNamed } from '../motion/bones.js';
 import { subdivided, evened, reposed, lengthsFitted, coveredBy, coveredSurface, wrapped, skinned, normalsOf, openingsOf, shouldersOf, pinsOf, figured, POSED_BY } from './fit.js';
-import { unbanded, banded, trued, undersized, clearOf, riding, laidOut, ribbed, raglan, cutOver, spread } from './trims.js';
+import { unbanded, banded, trued, undersized, clearOf, riding, laidOut, ribbed, raglan, cutOver, spread, tautRound } from './trims.js';
 import { bakeLook } from './bake.js';
+import { compile, distanceOf } from '@propolisa/sdf';
 import { joined } from './joined.js';
 import { bodyColliders } from '../geometry/cloth/asset.js';
 import { surfaceOf } from './surface.js';
@@ -35,20 +36,45 @@ export function wornFrom({ body, bytes, wearable, images, form }) {
 // each joint's bind position (xyz flat) }; garment: readWearable's; wearable: the datablock; images: the covered mesh's
 // { albedo } (RGBA { data, w, h }) by mesh name, or none. Gives the fitted mesh ({ positions, uvs, indices,
 // normals, joints, weights, pins }), the covered vertices by mesh name, the body under it (capsules) and the baked look
+// What stays drawn on the hips under a garment (`over`, from the garment's `foot` up) and stands out of the Body's shape, as
+// the waist of her shorts, held off by capsules on the hips' joint `on`, so cloth simulated over it keeps off it: rings of them as a string lies round it, the
+// furthest out first, until nothing stands out by more than a knit is thick. None where the shape holds it all
+const RING = { ways: 20, step: 0.01, thick: 0.02, out: 0.003 };
+export function waistOf(over, shape, on, foot) {
+  const held = { joints: [], ends: [], radii: [] }, points = Array.from(new Set(over.indices), (v) => [over.positions[3 * v], over.positions[3 * v + 1], over.positions[3 * v + 2]]); if (!points.length) return held;
+  const middle = [0, 1, 2].map((e) => points.reduce((s, p) => s + p[e], 0) / points.length), f = distanceOf(compile(shape)), heights = points.map((p) => p[1]), low = Math.max(foot, Math.min(...heights)), rows = Math.floor((Math.max(...heights) - low) / RING.step), ways = Array.from({ length: RING.ways }, (_, w) => [Math.cos((2 * Math.PI * w) / RING.ways), Math.sin((2 * Math.PI * w) / RING.ways)]);
+  const levels = Array.from({ length: rows }, (_, k) => low + (k + 0.5) * RING.step).map((y) => { const string = tautRound(over, points, UP, [y]); return ways.map(([x, z]) => { const at = [middle[0] + 0.001 * x, y, middle[2] + 0.001 * z], p = string(at, 0); return p === at ? null : p; }); });
+  const outOf = levels.map((ring) => ring.map((p) => (p ? f(...p) : -1)));
+  for (;;) {
+    const k = outOf.reduce((best, ring, i) => (Math.max(...ring) > Math.max(...outOf[best]) ? i : best), 0); if (!(Math.max(...(outOf[k] ?? [0])) > RING.out)) return held;
+    const inner = levels[k].map((p, w) => p && [p[0] - RING.thick * ways[w][0], p[1], p[2] - RING.thick * ways[w][1]]);
+    inner.forEach((a, w) => { const next = (w + 1) % RING.ways, b = inner[next]; if (a && b && Math.max(outOf[k][w], outOf[k][next]) > RING.out) { held.joints.push(on); held.ends.push(...a, ...b); held.radii.push(RING.thick, RING.thick); } });
+    // (as far up and down as its capsules reach, it is held)
+    outOf.forEach((ring, i) => { if (Math.abs(i - k) * RING.step <= RING.thick) ring.fill(-1); });
+  }
+}
+// the way from a place to the surface of a Body's shape, no further than FAR at once
+const FAR = 0.02, TILT = 1e-3;
+function surfaceToward(scene) {
+  const f = distanceOf(compile(scene)), slope = (p, e) => { const [a, b] = [[...p], [...p]]; a[e] += TILT; b[e] -= TILT; return f(...a) - f(...b); };
+  return (p) => { const d = Math.max(-FAR, Math.min(FAR, f(...p))), g = [0, 1, 2].map((e) => slope(p, e)), l = Math.hypot(...g) || 1; return g.map((v) => (-d * v) / l); };
+}
 export function wornOn(body, garment, wearable, images = {}, form = null) {
   const { skeleton, binds } = body, at = (b) => [binds[3 * b], binds[3 * b + 1], binds[3 * b + 2]];
   const to = Object.fromEntries(JOINTS.map((r) => [r, partNamed(skeleton, r)]).filter(([, b]) => b >= 0).map(([r, b]) => [r, at(b)]));
   const chains = chainsOf(skeleton), areas = new Set(wearable.hides.flatMap((a) => AREAS[a].bones(chains)).filter(Boolean).map((n) => skeleton.names.indexOf(n)));
   const merged = mergedOf(body.meshes), covered = coveredBy(merged, (j) => areas.has(j)), fit = wearable.fit;
   const surface = coveredSurface(merged, covered, fit.smoothing), points = [], hidden = Object.fromEntries(merged.ranges.map(([name, from, count]) => [name, covered.subarray(from, from + count)]));
+  if (!covered.includes(1)) throw new Error('It has nothing to be fitted to: no separate piece of this model is mostly the parts it hides');
   if (fit.to === 'skin') {
-    const part = joined(subdivided(reposed(garment, to), fit.subdivide), garment, merged, covered, surface, to.Neck, fit.offset, images);
-    for (const v of part.stained) covered[v] = 1;
-    const positions = Float32Array.from(figured(part.positions, part.normals, to, fit));
-    return bodyPart({ ...part, positions, normals: Float32Array.from(normalsOf(positions, part.indices)) }, hidden);
+    const part = joined(subdivided(reposed(garment, to), fit.subdivide), garment, merged, covered, surface, to.Neck, fit.offset, images, wearable.shape && surfaceToward(wearable.shape));
+    for (const [v] of part.stained) covered[v] = 1;
+    const positions = Float32Array.from(wearable.shape ? part.positions : figured(part.positions, part.normals, to, fit));
+    if (wearable.shape) return bodyPart(part, hidden);
+    // (the skin it took over keeps the way it faced)
+    const normals = Float32Array.from(normalsOf(positions, part.indices)); normals.set(part.normals.subarray(3 * part.own), 3 * part.own); return bodyPart({ ...part, positions, normals }, hidden);
   }
   for (let v = 0; v < covered.length; v++) if (covered[v]) points.push(merged.positions[3 * v], merged.positions[3 * v + 1], merged.positions[3 * v + 2]);
-  if (!points.length) throw new Error('It has nothing to be fitted to: no separate piece of this model is mostly the parts it hides');
   const { mesh: plain, bands } = unbanded(garment), trimmed = banded(evened(subdivided(plain, fit.subdivide)), bands, wearable.trim.layers);
   const loose = wrapped(lengthsFitted(reposed(trimmed, to), Float64Array.from(points), to, fit.longer), surface, fit);
   const under = { positions: merged.positions, indices: merged.indices.filter((_, t) => !covered[merged.indices[t - (t % 3)]]) };
@@ -62,7 +88,9 @@ export function wornOn(body, garment, wearable, images = {}, form = null) {
   const mesh = { positions: Float32Array.from(shaped.positions), uvs: Float32Array.from(shaped.uvs), indices: Uint32Array.from(shaped.indices),
     normals: Float32Array.from(normalsOf(shaped.positions, shaped.indices)), joints, weights, pins: Float32Array.from(pins),
     relaxed: undersized(shaped, relaxed, wearable.trim, under, UP), layers: shaped.layers };
-  return { mesh, hidden, under: collidersOf(merged, binds, skeleton, chains), look: wearable.look === 'covered' ? lookOf(shaped, level.positions, merged, hidden, body.meshes, images, wearable.trim.raglan) : null };
+  const hips = partNamed(skeleton, 'Hips'), rides = (v) => [0, 1, 2, 3].reduce((s, k) => s + (merged.joints[4 * v + k] === hips ? merged.weights[4 * v + k] : 0), 0) > 0.5;
+  const colliders = wearable.shape && waistOf({ ...over, indices: over.indices.filter((_, k, all) => [0, 1, 2].every((e) => rides(all[k - (k % 3) + e]))) }, wearable.shape, hips, shaped.positions.reduce((low, y, k) => (k % 3 === 1 ? Math.min(low, y) : low), Infinity));
+  return { mesh, hidden, under: collidersOf(merged, binds, skeleton, chains), ...(colliders?.joints.length && { colliders: { joints: Int32Array.from(colliders.joints), ends: Float64Array.from(colliders.ends), radii: Float64Array.from(colliders.radii) } }), look: wearable.look === 'covered' ? lookOf(shaped, level.positions, merged, hidden, body.meshes, images, wearable.trim.raglan) : null };
 }
 
 // the way from b to a

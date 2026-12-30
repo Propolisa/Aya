@@ -5,6 +5,7 @@ import { inPlaits, seenOf } from '../aya/hair.js';
 import { hung } from '../aya/hang.js';
 import { standIns } from '../aya/stand-ins.js';
 import { alongRope, bunOf, hungOn, setOn, strandsOf } from '../aya/sway.js';
+import { bentPlaces } from './bent.js';
 import { nearHead, nearOf, overClothes, withBun } from './hair-near.js';
 
 const CELL = 0.006, WIDE = 128, SHARES = 64;
@@ -34,7 +35,15 @@ function only({ strips, ...told }, kinds) {
   const to = new Map(); for (const v of strips) if (!to.has(v)) to.set(v, to.size); const out = Object.fromEntries(Object.entries(kinds).map(([k, a]) => { const size = SIZES[k], b = new Float32Array(size * to.size); for (const [v, w] of to) for (let e = 0; e < size; e++) b[size * w + e] = a[size * v + e]; return [k, b]; }));
   return { ...told, ...out, strips: strips.map((v) => to.get(v)) };
 }
-self.onmessage = ({ data: { id, solid, side, frame, record: asked, points, flip, scene, worn, beard, undone } }) => {
+// (the last head of hair as it was groomed, and it on that head bent into another: not groomed anew, so it stays the hair it is. Its strands alone where its hairs are `drawn` by the card)
+let last = null;
+function bentOn({ bend, scene, drawn }) {
+  const { place, way, sways, bun, middle, ball, wound, reach, worn, flip, free } = last, bent = (told, at) => (bend ? bentPlaces(bend, told, at, 2) : { places: told, ways: at }), one = (at) => (bend ? Array.from(bentPlaces(bend, at).places) : at), lined = (told) => (bend ? { ...told, line: bentPlaces(bend, told.line).places } : told), at = ball && one(ball), bare = nearHead(scene, middle, reach + 0.03), shapes = withBun(bare, at, wound), hair = !drawn && bent(place, way), strands = lined(sways);
+  const near = free ? null : nearOf(withBun(overClothes(bare, worn), at, wound)), knot = bun && lined(bun.sways), tie = knot && bend && bentPlaces(bend, knot.at, knot.n); if (tie) Object.assign(knot, { at: Array.from(tie.places), n: Array.from(tie.ways) }); const wrapped = !drawn && bun && bent(bun.place, bun.way), placed = (told) => told && { place: Float32Array.from(told.places), way: Float32Array.from(told.ways) };
+  return { ...placed(hair), sways: { ...strands, hung: free ? setOn(strands, flip) : hungOn(strands, near, flip), shapes }, bun: bun && { ...placed(wrapped), sways: { ...knot, hung: setOn(knot, flip), shapes } } };
+}
+self.onmessage = ({ data }) => { if (!data.again) { grow(data); return; } try { self.postMessage({ id: data.id, ...(last?.id === data.again && bentOn(data)) }); } catch (e) { self.postMessage({ id: data.id, error: e.message }); } };
+const grow = ({ id, solid, side, frame, record: asked, points, flip, scene, worn, beard, undone }) => {
   try {
     const head = headOf(solid, side, frame), record = beard ? { ...asked, from: 'read', read: offLips(asked.from === 'read' && asked.read?.beard ? asked.read : grownField(head, beard.eyes, beard.low), head, beard.eyes, beard) } : asked, free = !inPlaits(record), grown = guidesOf(record, head), strands = strandsOf(grown, record, head), bare = scene && nearHead(scene, frame.middle, strands.reach + 0.03), shapes = bare && withBun(bare, grown.ball, grown.wound), near = bare ? nearOf(withBun(overClothes(bare, worn), grown.ball, grown.wound)) : null, { groom, sways } = free ? hung(grown, strands, near ?? head.over, head) : { groom: grown, sways: strands }, all = hairsIn(groom, record), one = record.thick * 1e-6, seen = undone ? bareOf({ ...groom, ball: null }, record) : bareOf(groom, record), few = (told) => Math.min(all, Math.floor(points / pointsOf(groom, seen, told))), plain = { perTurn: 7, least: 9 }, told = { ...plain, wide: (one * all) / (few(plain) || 1) }, count = few(told), each = Math.max(1, Math.min(Math.ceil((LIKE * groom.count) / (count || 1)), Math.floor(all / (count || 1)), Math.floor(MADE / points))), made = hairsOf(groom, record, head, count * each, { ...told, seen }), wide = (one * all) / (count || 1);
     const tinted = new Float32Array(made.takes.length); for (let o = 0; o < tinted.length; o += 3) tinted.set(seenOf(made.takes.subarray(o, o + 3)), o);
@@ -47,6 +56,7 @@ self.onmessage = ({ data: { id, solid, side, frame, record: asked, points, flip,
     const laid = (mine) => { const strips = new Uint32Array(6 * (n - drawn.length)), shows = new Uint32Array(SHARES + 1); let s = 0, dense = 0; for (const h of order) { for (let j = 0; j < made.sizes[drawn[h]] - 1; j++) { const v = 2 * (from[h] + j); if (!mine(v)) continue; strips.set([v, v + 1, v + 2, v + 2, v + 1, v + 3], s); s += 6; } if (!airy(h)) { dense = s; shows.fill(s, Math.ceil(ranks[h] * SHARES)); } } return { strips: strips.slice(0, s), dense, shows }; };
     // (what is wound in a bun is a mesh of its own, that goes with the bun's ropes)
     const { strips, dense, shows } = laid((v) => !wound(v)), wide1 = 0.5 * wide * made.fine.reduce((m, v) => Math.max(m, v), 0), bunned = bun && { ...only(laid(wound), { place, way, like, tint, goes: winds, others }), wide: wide1, sways: { ...bun, hung: setOn(bun, flip), shapes } };
+    if (!beard && !undone && bare) last = { id, place: place.slice(), way: way.slice(), sways, bun: bunned && { place: bunned.place, way: bunned.way, sways: bun }, middle: frame.middle, ball: grown.ball, wound: grown.wound, reach: strands.reach, worn, flip, free };
     self.postMessage({ id, place, way, like, tint, goes, others, of, roots, told: beard && underBeard(record, head), sways: { ...sways, hung: rods, shapes }, bun: bunned, strips, dense, shows, wide: wide1, hairs: count, all }, [place, way, like, tint, goes, others, of, roots, strips].map((b) => b.buffer));
   } catch (e) { self.postMessage({ id, error: e.message }); }
 };

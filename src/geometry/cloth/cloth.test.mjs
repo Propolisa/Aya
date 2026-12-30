@@ -164,6 +164,11 @@ for (const [far, laid, dt, steps] of [[0.5, false, 1 / 60, 4], [0.5, false, 1 / 
   const both = (x) => { const one = skinAt([0, 0, 0], 0), out = Float64Array.from([...one, ...one]); out[16 + 14] += x; return out; }, cloth = createCloth(asset, limb); for (let f = 0; f < 20; f++) stepCloth(cloth, asset, { dt: 1 / 60, skin: both(0) }, SETTINGS); stepCloth(cloth, asset, { dt, skin: both(-far) }, SETTINGS);
   assert.ok(Math.abs(cloth.swept - far) < 1e-6 && !cloth.stepped === laid, `${far} m: ${cloth.swept} ${cloth.stepped}`); if (steps) assert.equal(cloth.body.pool.substeps, steps, `steps in ${dt.toFixed(3)} s`); if (laid) assert.deepEqual(cloth.x, cloth.anchors, 'on its skin');
 }
+// let down 30 cm in one frame of 0.3 s, of which a thirtieth is lived through, it stays behind as from the ninth it falls in that time
+{
+  const behind = (down, dt) => { const free = { ...SETTINGS, inertia: 1 }, cloth = run(asset, body, free); stepCloth(cloth, asset, { dt: 1 / 60, skin: skinAt([0, 0, 0], 0) }, free); stepCloth(cloth, asset, { dt, skin: skinAt([0, -down, 0], 0) }, free); return cloth.x.reduce((m, v, i) => (i % 3 === 1 ? Math.max(m, v - cloth.anchors[i]) : m), 0); };
+  const slow = behind(0.3, 0.3), lived = behind(0.3 / 9, 1 / 30); assert.ok(slow < 1.5 * lived && slow < 0.05, `${slow} m behind, ${lived} m from the lived share alone`);
+}
 // Max Distance 0: it follows the skin exactly
 {
   run(asset, body, { ...SETTINGS, distance: 0 }, (c) => { for (let i = 0; i < c.x.length; i++) assert.ok(Math.abs(c.x[i] - c.anchors[i]) < 1e-9, 'on the skin'); });

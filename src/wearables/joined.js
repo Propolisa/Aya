@@ -85,8 +85,9 @@ const ROUNDS = 12, SPREAD = 120, WIDE = 60, AWAY = { beneath: false, off: Infini
 // m: a mesh as posed, painted: as it was before it was subdivided; body: the Body's meshes as one (worn.js mergedOf), covered: its vertices hidden; surface: that part
 // smoothed (coveredSurface); neck: the neck's joint, whose seam's mesh is the Body's skin; offset: how far outside what it
 // covers it may lie (below 0, inside); images: the meshes' maps by name. The mesh as fitted, its look baked, `like`, the
-// mesh whose skin it takes, and `stained`, that skin's vertices it stands in for
-export function joined(m, painted, body, covered, surface, neck, offset, images) {
+// mesh whose skin it takes, and `stained`, that skin's vertices it stands in for. Where the Body has a shape of its own,
+// toward(p) the way from a place to its surface, it lies on that and not inside what it covers
+export function joined(m, painted, body, covered, surface, neck, offset, images, toward = null) {
   const { of, count } = weld(m.positions), triangles = Uint32Array.from(m.indices, (v) => of[v]), near = neighboursOf(of, count, m.indices), arms = new Float64Array(4 * count);
   let P = new Float64Array(3 * count);
   of.forEach((i, v) => { P.set(at(m.positions, v), 3 * i); arms.set(m.arms.subarray(4 * v, 4 * v + 4), 4 * i); });
@@ -96,7 +97,8 @@ export function joined(m, painted, body, covered, surface, neck, offset, images)
   const [like, from] = body.ranges[skinMesh], map = images[like]?.albedo, shown = map ? skinColours(own, from, body.uvs[skinMesh], map) : [];
   const edges = own.seams.flatMap((s) => {
     const points = s.points.flatMap((p, k) => { const d = sub(s.points[(k + 1) % s.points.length], p), n = Math.ceil(length(d) / STEP); return Array.from({ length: n }, (_, i) => add(p, scale(d, i / n))); }), onSkin = meshAt(s) === skinMesh;
-    s.meets = onSkin ? stainOf(points, shown) : 0; return points.map((at) => ({ at, onSkin, meets: s.meets }));
+    // (skin stained by what it was modelled under it takes over as its own, so it tucks in right at the seam)
+    s.meets = 0; const stain = onSkin ? stainOf(points, shown) : 0; return points.map((at) => ({ at, onSkin, meets: 0, stain }));
   });
   const skin = surfaceOf(own.where, own.triangles, CELL), cloth = surfaceOf(surface.soft, surface.triangles, CELL);
   // (a point by the Body's own surface, where that is near: its nearest place there, how far past the seam that lies and
@@ -115,6 +117,7 @@ export function joined(m, painted, body, covered, surface, neck, offset, images)
     for (let i = 0; i < count; i++) {
       const p = at(P, i), c = placeOf(p);
       if (c.beneath) { const d = sub(goalOf(c), p); if (c.past < c.meets + LAP || dot(d, c.normal) < 0) hold(i, d); continue; }
+      if (toward) { inward.set(toward(p), 3 * i); continue; }
       const f = cloth.closest(...p, 0.3, at(normals, i)); if (f.triangle < 0) continue;
       const n = unit(mixed(surface.normals, [0, 1, 2].map((k) => surface.of[surface.triangles[3 * f.triangle + k]]), [f.u, f.v, f.w])), out = dot(sub(p, f.point), n);
       if (out > offset) inward.set(scale(n, offset - out), 3 * i);
@@ -128,8 +131,22 @@ export function joined(m, painted, body, covered, surface, neck, offset, images)
     const field = spread(move, held, near);
     for (let i = 0; i < 3 * count; i++) P[i] += field[i];
   }
-  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf);
-  return { ...out, like, stained: stained(body, from, body.uvs[skinMesh], edges), look: map ? bakeColours(out, coloursOf(out.positions, clearSkin(edges, shown)), painted) : null };
+  if (toward) P = laidOn(P, near, toward, placeOf);
+  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, !!toward), clear = map ? clearSkin(edges, shown) : [], taken = map ? stained(body, from, body.uvs[skinMesh], edges) : [];
+  const pieces = [toward && hemOf(out, own, body, own.seams.filter((s) => meshAt(s) === skinMesh), clear), map && stripOf(body, skinMesh, taken, clear, map)].filter(Boolean), low = (uvs) => Float32Array.from(uvs, (v, i) => (i % 2 ? BELOW * v : v)), alone = out.positions.length / 3;
+  const all = [{ ...out, uvs: low(out.uvs), colours: coloursOf(out.positions, clear) }, ...celled(pieces)].reduce(joinedOf);
+  return { ...all, like, stained: taken, own: alone, look: map ? bakeColours(all, all.colours, { ...painted, uvs: low(painted.uvs) }) : null };
+}
+// its points on the Body's own surface, easing onto it from the seams over MEETS, m, for it is near it all over by then, their moves evened so its rows stay as even as they were
+const MEETS = 0.02, NEARER = 6;
+function laidOn(P, near, toward, placeOf) {
+  const move = new Float64Array(P.length), tucked = new Uint8Array(P.length / 3);
+  for (let i = 0; i < P.length / 3; i++) {
+    const p = at(P, i), c = placeOf(p), share = c.beneath ? 0 : ease(c.off / MEETS); tucked[i] = c.beneath; if (!share) continue;
+    let q = p; for (let k = 0; k < NEARER; k++) q = add(q, toward(q)); move.set(scale(sub(q, p), share), 3 * i);
+  }
+  // (what lies beneath the skin at a seam stays there)
+  const even = smoothedField(move, near, 1); return P.map((v, i) => (tucked[Math.floor(i / 3)] ? v : v + even[i]));
 }
 // moves held at some points spread smoothly to the rest: each the mean of its neighbours', SPREAD times over
 function spread(move, held, near) {
@@ -143,7 +160,7 @@ function spread(move, held, near) {
 }
 
 // the mesh as fitted, its weights what it covers', easing to the Body's own at the seams, its normals too
-function dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf) {
+function dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, sewn) {
   const n = of.length, positions = new Float64Array(3 * n), normals = new Float64Array(3 * n), faces = normalsOf(P, triangles);
   for (let v = 0; v < n; v++) positions.set(at(P, of[v]), 3 * v);
   const { joints, weights } = skinned({ positions, welded: { of, count, near } }, surface), places = Array.from({ length: count }, (_, i) => placeOf(at(P, i)));
@@ -155,34 +172,97 @@ function dressed(m, { of, count, near, P, triangles }, body, own, surface, place
     const best = [...map].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = best.reduce((s, [, w]) => s + w, 0);
     for (let k = 0; k < 4; k++) { joints[4 * v + k] = best[k]?.[0] ?? 0; weights[4 * v + k] = (best[k]?.[1] ?? 0) / sum; }
   }
-  return trimmed({ positions, normals, joints, weights, uvs: m.uvs, indices: m.indices }, (v) => places[of[v]].beneath && places[of[v]].past > places[of[v]].meets + LAP);
+  const mesh = { positions, normals, joints, weights, uvs: m.uvs, indices: m.indices }, sunk = trimmed(mesh, (t) => t.every((v) => places[of[v]].beneath && places[of[v]].past > places[of[v]].meets + LAP));
+  return sewn ? largest(trimmed(mesh, (t) => t.some((v) => { const c = places[of[v]]; return c.onSkin && (c.beneath || c.off < HEM); }) || t.every((v) => places[of[v]].beneath && places[of[v]].past > LAP))) : sunk;
 }
-// a mesh without the triangles wholly where `gone` says, nor the vertices they leave
+// a mesh without the triangles `gone`, nor the vertices they leave
 function trimmed(m, gone) {
-  const kept = Array.from(m.indices).flatMap((v, i, I) => (i % 3 ? [] : [I[i], I[i + 1], I[i + 2]].every(gone) ? [] : [I[i], I[i + 1], I[i + 2]])), vertices = [...new Set(kept)], to = new Map(vertices.map((v, k) => [v, k]));
+  const kept = Array.from(m.indices).flatMap((v, i, I) => (i % 3 || gone([I[i], I[i + 1], I[i + 2]]) ? [] : [I[i], I[i + 1], I[i + 2]])), vertices = [...new Set(kept)], to = new Map(vertices.map((v, k) => [v, k]));
   const take = (a, n) => Float32Array.from({ length: n * vertices.length }, (_, i) => a[n * vertices[Math.floor(i / n)] + (i % n)]);
   return { positions: take(m.positions, 3), normals: take(m.normals, 3), joints: take(m.joints, 4), weights: take(m.weights, 4), uvs: take(m.uvs, 2), indices: Uint32Array.from(kept, (v) => to.get(v)) };
 }
 
+// a mesh's largest piece, without the triangles that meet another at one point of its open edge alone
+function largest(mesh) {
+  for (let m = mesh; ;) {
+    const { of, count } = weld(m.positions), near = neighboursOf(of, count, m.indices), piece = new Int32Array(count).fill(-1), sizes = [];
+    for (let i = 0; i < count; i++) if (piece[i] < 0) { const queue = [i]; piece[i] = sizes.length; let size = 0; while (queue.length) { size++; for (const j of near[queue.pop()]) if (piece[j] < 0) { piece[j] = sizes.length; queue.push(j); } } sizes.push(size); }
+    const main = sizes.indexOf(Math.max(...sizes)), open = new Set(), leaves = new Map(); for (let t = 0; t < m.indices.length; t += 3) for (let k = 0; k < 3; k++) { const a = of[m.indices[t + k]], b = of[m.indices[t + (k + 1) % 3]]; if (!open.delete(`${b}>${a}`)) open.add(`${a}>${b}`); }
+    for (const e of open) { const a = +e.split('>')[0]; leaves.set(a, (leaves.get(a) ?? 0) + 1); }
+    const out = trimmed(m, (t) => t.some((v) => piece[of[v]] !== main || leaves.get(of[v]) > 1)); if (out.indices.length === m.indices.length) return out; m = out;
+  }
+}
+// ---- what sews its rim, cut HEM short of the skin's open edges, to them: a band between the two loops, triangle by
+// triangle across the shorter way, its corners the rim's and the skin's own
+const HEM = 0.01;
+function hemOf(m, own, body, seams, clear) {
+  const { of, count } = weld(m.positions), first = new Int32Array(count).fill(-1), corners = []; of.forEach((w, v) => { if (first[w] < 0) first[w] = v; });
+  const where = new Float64Array(3 * count); first.forEach((v, w) => where.set(at(m.positions, v), 3 * w));
+  const rims = loopsOf(Uint32Array.from(m.indices, (v) => of[v]), where), mine = (v) => ({ from: m, v }), theirs = (v) => ({ from: body, v });
+  for (const seam of seams) {
+    const off = (rim) => rim.points.reduce((s, p) => s + offOf(seam.points, p), 0) / rim.points.length, rim = rims.reduce((a, b) => (off(b) < off(a) ? b : a)); if (off(rim) > 3 * HEM) continue;
+    const turned = dot(rim.facing, seam.facing) < 0, A = rim.vertices.map((w, k) => ({ p: rim.points[k], c: mine(first[w]) })), B = seam.vertices.map((w, k) => ({ p: seam.points[k], c: theirs(own.vertex[w]) })); if (turned) B.reverse();
+    const start = B.reduce((least, b, k) => (length(sub(b.p, A[0].p)) < length(sub(B[least].p, A[0].p)) ? k : least), 0), a = (i) => A[i % A.length], b = (i) => B[(start + i) % B.length], across = (i, j) => length(sub(a(i).p, b(j).p));
+    for (let i = 0, j = 0; i < A.length || j < B.length;) {
+      if (j === B.length || (i < A.length && across(i + 1, j) < across(i, j + 1))) { corners.push(a(i + 1).c, a(i).c, b(j).c); i++; } else { corners.push(a(i).c, b(j).c, b(j + 1).c); j++; }
+    }
+  }
+  return corners.length ? soupOf(corners, (positions) => coloursOf(positions, clear)) : null;
+}
+// triangles given corner by corner, each a vertex of a mesh
+function soupOf(corners, colour) {
+  const of = (key, k, T) => T.from({ length: k * corners.length }, (_, i) => { const { from, v } = corners[Math.floor(i / k)]; return from[key][k * v + (i % k)]; }), positions = of('positions', 3, Float32Array);
+  return { positions, normals: of('normals', 3, Float32Array), joints: of('joints', 4, Uint16Array), weights: of('weights', 4, Float32Array), colours: colour(positions) };
+}
+
 // ---- its colour: the skin's own near the seams, past any stain there, each point the mean of those weighed by nearness
-const NEAR = 0.06, BAND = 0.005, SETTLED = 14, SOFT = 0.01;
+const NEAR = 0.06, SEEN = 0.09, BAND = 0.005, SETTLED = 14, SOFT = 0.01;
 // the skin's own surface about the seams: each vertex's place and colour
 const skinColours = (own, from, uvs, map) => [...new Set(own.triangles)].flatMap((w) => { const v = own.vertex[w] - from; return v < 0 || v >= uvs.length / 2 ? [] : [{ at: at(own.where, w), colour: sample(map, uvs[2 * v], uvs[2 * v + 1]) }]; });
 const offOf = (points, p) => points.reduce((least, q) => Math.min(least, length(sub(q, p))), Infinity);
-// how far past a seam's points its skin's colour settles: to within SETTLED (of 255) of what it is from there to NEAR
+// how far past a seam's points its skin's colour settles: to within SETTLED (of 255) of what it is in the farther half of SEEN
 function stainOf(points, shown) {
-  const bands = Array.from({ length: NEAR / BAND }, () => []);
+  const bands = Array.from({ length: Math.round(SEEN / BAND) }, () => []);
   for (const s of shown) { const k = Math.floor(offOf(points, s.at) / BAND); if (k < bands.length) bands[k].push(s.colour); }
-  const mean = (list) => [0, 1, 2].map((e) => list.reduce((s, c) => s + c[e], 0) / list.length), clear = mean(bands.slice(bands.length / 2).flat());
-  const last = bands.findLastIndex((list, k) => k < bands.length / 2 && list.length && mean(list).some((c, e) => Math.abs(c - clear[e]) > SETTLED));
+  const middle = (list) => [0, 1, 2].map((e) => list.map((c) => c[e]).sort((a, b) => a - b)[list.length >> 1]), clear = middle(bands.slice(bands.length / 2).flat());
+  const last = bands.findLastIndex((list, k) => k < bands.length / 2 && list.length && middle(list).some((c, e) => Math.abs(c - clear[e]) > SETTLED));
   return Math.max(BAND, (last + 1) * BAND);
 }
+const appended = (a, b) => { const out = new a.constructor(a.length + b.length); out.set(a); out.set(b, a.length); return out; };
+const joinedOf = (a, b) => ({ ...Object.fromEntries(['positions', 'normals', 'joints', 'weights', 'uvs', 'colours'].map((key) => [key, appended(a[key], b[key])])), indices: appended(a.indices, b.indices.map((v) => v + a.positions.length / 3)) });
+// pieces given corner by corner, each two triangles a cell of the map's top, the mesh's own map BELOW it
+const BELOW = 0.76, GAP = 0.12;
+function celled(pieces) {
+  const all = pieces.reduce((n, p) => n + Math.ceil(p.positions.length / 18), 0), across = Math.ceil(Math.sqrt(all / (1 - BELOW - 0.01))); let before = 0;
+  return pieces.map((p) => {
+    const n = p.positions.length / 3, uvs = new Float32Array(2 * n);
+    for (let i = 0; i < n; i++) {
+      const cell = before + Math.floor(i / 6), k = i % 6, [x, y] = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 1], [1, 0]][k], shift = k < 3 ? 0 : GAP / 2;
+      uvs[2 * i] = ((cell % across) + GAP + x * (1 - 2.5 * GAP) + shift) / across; uvs[2 * i + 1] = BELOW + 0.01 + (Math.floor(cell / across) + GAP + y * (1 - 2.5 * GAP) + shift) / across;
+    }
+    before += Math.ceil(n / 6); return { ...p, uvs, indices: Uint32Array.from({ length: n }, (_, i) => i) };
+  });
+}
+// the model's skin that is stained, as pieces of this mesh: where it lies, moving as it does, in the clear skin's colour,
+// easing to its own over FADE past the stain and wholly its own where the model's skin goes on
+const FADE = 0.012;
+function stripOf(body, mesh, taken, clear, map) {
+  const [, from, n] = body.ranges[mesh], far = new Map(taken), uv = body.uvs[mesh], place = (v) => at(body.positions, v).join(), goesOn = new Set(), corners = [];
+  for (let t = 0; t < body.indices.length; t += 3) { const c = [body.indices[t], body.indices[t + 1], body.indices[t + 2]]; if (c.some((v) => v < from || v >= from + n)) continue; if (c.every((v) => far.has(v))) corners.push(...c); else c.forEach((v) => goesOn.add(place(v))); }
+  if (!corners.length) return null;
+  return soupOf(corners.map((v) => ({ from: body, v })), (positions) => {
+    const colours = coloursOf(positions, clear);
+    corners.forEach((v, i) => { const own = sample(map, uv[2 * (v - from)], uv[2 * (v - from) + 1]), share = goesOn.has(place(v)) ? 1 : ease(far.get(v)); for (let e = 0; e < 3; e++) colours[3 * i + e] += share * (own[e] - colours[3 * i + e]); });
+    return colours;
+  });
+}
+// each vertex stained or within FADE of it, and how far through that it lies, 0 in the stain to 1
 function stained(body, from, uvs, edges) {
-  const seams = edges.filter((e) => e.meets > BAND), out = [];
-  for (let v = from; v < from + uvs.length / 2; v++) { const p = at(body.positions, v); if (seams.some((e) => length(sub(e.at, p)) < e.meets + STEP)) out.push(v); }
+  const seams = edges.filter((e) => e.stain > BAND), out = [];
+  for (let v = from; v < from + uvs.length / 2; v++) { const p = at(body.positions, v); const through = seams.reduce((least, e) => Math.min(least, Math.max(0, length(sub(e.at, p)) - e.stain) / FADE), 1); if (through < 1) out.push([v, through]); }
   return out;
 }
-const clearSkin = (edges, shown) => { const by = Map.groupBy(edges.filter((e) => e.onSkin), (e) => e.meets); return [...by].flatMap(([meets, list]) => { const points = list.map((e) => e.at); return shown.filter((s) => { const d = offOf(points, s.at); return d > meets && d < meets + NEAR / 2; }); }); };
+const clearSkin = (edges, shown) => { const by = Map.groupBy(edges.filter((e) => e.onSkin), (e) => e.stain); return [...by].flatMap(([meets, list]) => { const points = list.map((e) => e.at); return shown.filter((s) => { const d = offOf(points, s.at); return d > meets && d < meets + NEAR / 2; }); }); };
 function coloursOf(positions, skin) {
   const out = new Float32Array(positions.length);
   for (let v = 0; v < out.length / 3; v++) {

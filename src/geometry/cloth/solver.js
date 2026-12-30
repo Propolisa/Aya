@@ -453,8 +453,9 @@ export function prepareCloth(cloth, asset, frame, s, bits = 0) {
   points.setWind(cloth.id, s.wind ?? [0, 0, 0]);
   points.setWater(cloth.id, frame.water == null ? null : [frame.water, 0, 0]);
   cloth.stepped = true; cloth.dt = Math.min(frame.dt, body.pool.rods ? MOST_ROD_TIME : MOST_TIME); cloth.from.set(cloth.was);
-  // (what the head moved in time that is not lived through carries its strands along, or they would feel the move the faster. A garment's sleeves go with other bones than its reference)
-  cloth.carry = 1 - s.inertia * (asset.rods ? cloth.dt / frame.dt : 1);
+  // (what its reference moved in time that is not lived through carries it along, or it would feel the move the faster: let down 10 cm in one slow frame,
+  // a jumper's hem flew up over the belly and stayed there)
+  cloth.carry = 1 - (s.inertia * cloth.dt) / frame.dt;
   done(cloth, frame.skin, ref);
 }
 // (its owner's origin moved to near, once it has gone a metre from it: f32 stays fine within that, and the store's

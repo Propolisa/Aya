@@ -12,7 +12,7 @@ const asked = (told) => new Promise((done, fail) => {
 /** a mesh's own places and ways as its file has them, whatever build is on it */
 export const madeOf = (mesh) => made.get(mesh) ?? KINDS().map((k) => mesh.getVerticesData(k));
 const bodyOf = (ctx) => ctx.edits.find((e) => e.kind === 'collider' && e.enabled !== false && e.settings?.aya)?.settings, meshesOf = (ctx) => ctx.bound.model.meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0 && isBuilt(m.name));
-const turned = (body, from) => { const { controls } = body.aya; return [...new Set([...Object.keys(controls), ...Object.keys(from)])].some((k) => (controls[k] ?? 0) !== (from[k] ?? 0)); };
+const turned = (body, { from, neck }) => { if (neck) return true; const { controls } = body.aya; return [...new Set([...Object.keys(controls), ...Object.keys(from)])].some((k) => (controls[k] ?? 0) !== (from[k] ?? 0)); };
 const put = (mesh, all) => KINDS().forEach((k, i) => mesh.setVerticesData(k, all[i], true));
 const jobs = new WeakMap(), shows = new WeakMap();
 /** which build a bound model has on, for what is fitted to it: '' as it was made */
@@ -21,13 +21,14 @@ export const buildOn = (bound) => shows.get(bound) ?? '';
 defineGeometry({
   kind: 'build', label: 'Body Build',
   describe: "The model takes on its Body's build: what Aya's controls are turned by since this was added fills it out or slims it, clothes and all. Its file stays as it is, and so does its head",
-  settings: z.object({ from: z.record(z.string(), z.number()).default({}).meta({ title: 'From', description: 'Where the controls stood when the model began to follow them: that is the model as it is' }) }),
-  issue(ctx) { const body = bodyOf(ctx); if (!body) return 'Its Body has no Collider fitted with Aya: Fit Collider makes one'; const job = jobs.get(ctx.bound); return job?.failed ?? (job && !job.built && turned(body, ctx.settings.from) ? FITTING : null); },
+  settings: z.object({ from: z.record(z.string(), z.number()).default({}).meta({ title: 'From', description: 'Where the controls stood when the model began to follow them: that is the model as it is' }),
+    neck: z.boolean().default(false).meta({ title: 'Neck Muscles', description: "The model takes on the muscles its Body has at the neck and up to the shoulders, which it may have been made without" }) }),
+  issue(ctx) { const body = bodyOf(ctx); if (!body) return 'Its Body has no Collider fitted with Aya: Fit Collider makes one'; const job = jobs.get(ctx.bound); return job?.failed ?? (job && !job.built && turned(body, ctx.settings) ? FITTING : null); },
   parts(ctx) {
-    shows.delete(ctx.bound); const body = bodyOf(ctx), { from } = ctx.settings; if (!body || !turned(body, from)) return []; const meshes = meshesOf(ctx), key = JSON.stringify([body.scene, body.aya.controls, from]), { bound } = ctx; let job = jobs.get(bound);
+    shows.delete(ctx.bound); const body = bodyOf(ctx), { from, neck } = ctx.settings; if (!body || !turned(body, ctx.settings)) return []; const meshes = meshesOf(ctx), key = JSON.stringify([body.scene, body.aya.controls, from, neck]), { bound } = ctx; let job = jobs.get(bound);
     if (job?.key !== key) {
       const mine = { key, built: null, failed: null, was: job?.built && job.meshes.length === meshes.length ? job : null }; mine.meshes = meshes; job = mine; jobs.set(bound, job);
-      asked({ settings: JSON.parse(JSON.stringify(body)), from, meshes: meshes.map((m) => { const [positions, normals] = madeOf(m); return { positions: Float32Array.from(positions), normals: Float32Array.from(normals), indices: Uint32Array.from(m.getIndices()) }; }) })
+      asked({ settings: JSON.parse(JSON.stringify(body)), from, neck, meshes: meshes.map((m) => { const [positions, normals] = madeOf(m); return { positions: Float32Array.from(positions), normals: Float32Array.from(normals), indices: Uint32Array.from(m.getIndices()) }; }) })
         .then((built) => { mine.built = built; mine.was = null; }, (e) => { mine.failed = e.message; }).finally(() => { if (jobs.get(bound) === mine && bound.geometry) bound.geometry.stale = true; });
     }
     // (till it is made, as it last was)

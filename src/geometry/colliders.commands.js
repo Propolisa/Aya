@@ -75,12 +75,14 @@ defineCommand({
 defineCommand({
   name: 'body.model_follows', label: 'Shape the Model Too', effect: 'edit',
   describe: "Have a Body's model take on what Aya's controls are turned by from here on, in Play as in the Body workspace, or give it back as it was made. Its file is never written",
-  input: z.object({ body: z.string().meta({ ref: 'bodies', description: 'The Body' }), on: z.boolean().default(true) }),
-  run: (ctx, { body, on }) => {
+  input: z.object({ body: z.string().meta({ ref: 'bodies', description: 'The Body' }), on: z.boolean().default(true),
+    neck: z.boolean().default(true).meta({ description: "Lay the model's own neck on its Body's too, its muscles and all; false for one modelled in a hood or a high collar, which would be pressed to the skin" }) }),
+  run: (ctx, { body, on, neck }) => {
     const { settings } = colliderOf(ctx, body); if (!settings.aya) throw new CommandError('its Collider is not fitted with Aya');
-    const path = `bodies["${body}"].geometry`, edits = ctx.doc.get(['bodies', body, 'geometry']) ?? [], others = edits.filter((e) => e.kind !== 'build'); if (on && others.length < edits.length) return path;
+    const path = `bodies["${body}"].geometry`, edits = ctx.doc.get(['bodies', body, 'geometry']) ?? [], others = edits.filter((e) => e.kind !== 'build'); const built = edits.find((e) => e.kind === 'build');
+    if (on && built) { if (built.settings.neck !== neck) setPath(ctx, { path: `${path}[${edits.indexOf(built)}].settings.neck`, value: neck }); return path; }
     // (first of all, so what it wears is fitted to it as it then is)
-    setPath(ctx, { path, value: on ? [{ kind: 'build', name: 'Body Build', enabled: true, settings: { from: { ...settings.aya.controls } } }, ...others] : others }); return path;
+    setPath(ctx, { path, value: on ? [{ kind: 'build', name: 'Body Build', enabled: true, settings: { from: { ...settings.aya.controls }, neck } }, ...others] : others }); return path;
   },
 });
 

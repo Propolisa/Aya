@@ -3,14 +3,14 @@ import { builtBy, isBuilt } from '../geometry/model-build.js';
 import { fileOf as modelFileOf } from '../models/index.js';
 
 const FLOAT = 4, HEAD = 20, CHUNK = 8;
-/** what a Body's geometry stack builds its model by, as builtBy is told it, and the name that build goes by: { settings, from, key }, or null where the model stays as it was made */
+/** what a Body's geometry stack builds its model by, as builtBy is told it, and the name that build goes by: { settings, from, neck, key }, or null where the model stays as it was made */
 export function buildIn(geometry = []) {
   const entry = geometry.find((e) => e.kind === 'build' && e.enabled !== false), settings = geometry.find((e) => e.kind === 'collider' && e.enabled !== false && e.settings?.aya)?.settings; if (!entry || !settings) return null;
-  const { from = {} } = entry.settings ?? {}, { controls } = settings.aya; if (![...Object.keys(controls), ...Object.keys(from)].some((k) => (controls[k] ?? 0) !== (from[k] ?? 0))) return null;
-  return { settings, from, key: JSON.stringify([settings.scene, controls, from]) };
+  const { from = {}, neck = false } = entry.settings ?? {}, { controls } = settings.aya; if (!neck && ![...Object.keys(controls), ...Object.keys(from)].some((k) => (controls[k] ?? 0) !== (from[k] ?? 0))) return null;
+  return { settings, from, neck, key: JSON.stringify([settings.scene, controls, from, neck]) };
 }
 /** a .glb's `bytes` built so */
-export function builtGlb(bytes, { settings, from }) {
+export function builtGlb(bytes, { settings, from, neck }) {
   const file = Uint8Array.from(bytes), view = new DataView(file.buffer), length = view.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(file.subarray(HEAD, HEAD + length))), start = HEAD + length + CHUNK;
   const of = (i, size) => { const a = json.accessors[i], v = json.bufferViews[a.bufferView]; return { a, at: start + (v.byteOffset ?? 0) + (a.byteOffset ?? 0), stride: v.byteStride ?? size }; };
   const three = (i) => { const { a, at, stride } = of(i, 3 * FLOAT); return { a, told: Float32Array.from({ length: 3 * a.count }, (_, k) => view.getFloat32(at + Math.floor(k / 3) * stride + FLOAT * (k % 3), true)), tell: (P) => P.forEach((v, k) => view.setFloat32(at + Math.floor(k / 3) * stride + FLOAT * (k % 3), v, true)) }; };
@@ -18,7 +18,7 @@ export function builtGlb(bytes, { settings, from }) {
   const parts = new Map(); for (const node of json.nodes) if (node.mesh !== undefined && node.skin !== undefined && isBuilt(node.name)) for (const { attributes, indices } of json.meshes[node.mesh].primitives) if (attributes.NORMAL !== undefined && !parts.has(attributes.POSITION)) parts.set(attributes.POSITION, { P: three(attributes.POSITION), N: three(attributes.NORMAL), indices });
   // (a model in centimetres is built in metres and told back in its own)
   const all = [...parts.values()], unit = all.some(({ P }) => P.told.some((v) => Math.abs(v) > 10)) ? 100 : 1;
-  const built = builtBy(settings, from, all.map(({ P, N, indices }) => ({ positions: P.told.map((v) => v / unit), normals: N.told, indices: counted(indices, P.a.count) })));
+  const built = builtBy(settings, from, all.map(({ P, N, indices }) => ({ positions: P.told.map((v) => v / unit), normals: N.told, indices: counted(indices, P.a.count) })), neck);
   built.forEach(({ positions, normals }, i) => { const { P, N } = all[i], Q = positions.map((v) => v * unit); P.tell(Q); N.tell(normals); for (const [k, pick] of [['min', Math.min], ['max', Math.max]]) P.a[k] = [0, 1, 2].map((e) => { let m = Q[e]; for (let v = e; v < Q.length; v += 3) m = pick(m, Q[v]); return m; }); });
   // (the header again, its ranges changed; the rest of the file as it was)
   const text = new TextEncoder().encode(JSON.stringify(json)), room = Math.ceil(text.length / 4) * 4, out = new Uint8Array(HEAD + room + file.length - HEAD - length), head = new DataView(out.buffer);

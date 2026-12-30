@@ -3,10 +3,12 @@
 // each typed array (its path, type and length), then their bytes in turn.
 
 // (raised when the fit or the bake changes what it makes, so what was kept is made again)
-const MADE_BY = 44;
+const MADE_BY = 50;
 
-// what of a Wearable its fit is made from, so an edit to its cloth or name never fits it again
-export const fittedOf = ({ mesh, hides, fit, trim, holds, look, source, simulation, bone, items, seams }) => ({ mesh, hides, fit, trim, holds, look, ...(source?.mesh && { source, simulation, bone, items, seams }) });
+// what of a Wearable its fit is made from, so an edit to its cloth or name never fits it again. A part of the body, and what is cut over one, is
+// made from the shape of the Body too, where its stack has a Collider fitted with Aya
+export const shapeOf = (stack) => stack?.find((e) => e.kind === 'collider' && e.enabled !== false && e.settings?.aya)?.settings.scene;
+export const fittedOf = ({ mesh, hides, fit, trim, holds, look, source, simulation, bone, items, seams }, shape) => ({ mesh, hides, fit, trim, holds, look, ...(shape && (fit?.to === 'skin' || fit?.over) && { shape }), ...(source?.mesh && { source, simulation, bone, items, seams }) });
 
 export const digested = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 export const keptName = async (fitted, model) => `wearables/${await digested(new TextEncoder().encode(JSON.stringify({ fitted, model, MADE_BY })))}.bin`;

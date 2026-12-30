@@ -8,10 +8,10 @@ import { middleOf } from '../aya/groom.js';
 import { markRaw } from 'vue';
 import { viewport } from '@/viewport/stage.js';
 import { cardOf, onField, once, pipe, read, run, uniform } from './card.js';
-import { carriedOn } from './carried-hair.js';
+import { bentBy, carriedOn } from './carried-hair.js';
 import { creator } from './creator.js';
 import { eyesOf, linesOf } from './eye-shade.js';
-import { bonesGone, headGone, liveParts } from './figure.js';
+import { bonesGone, headBend, headGone, liveParts, shownNow } from './figure.js';
 import { DRAWN, isGrown, styled } from '../aya/hair.js';
 import { bandOf } from './hair-band.js';
 import { GOES, hairMaterial, OTHERS, STRAND, THIN, TINT } from './hair-shade.js';
@@ -61,7 +61,7 @@ export function tieHeld(share) {
 }
 /** whether the head has a bun, and how far its tie holds */
 export const tieNow = () => (GROOMS.head.grown?.bun ? GROOMS.head.grown.holds ?? 1 : null);
-const shed = (g) => { const { grown } = g; for (const m of [grown?.mesh, grown?.bun, grown?.whole, grown?.ring]) { m?.material?.dispose(); m?.dispose(); } for (const m of [grown?.mesh, grown?.bun]) m?.sways?.drop(); grown?.carried?.free(); g.grown = null; if (g === GROOMS.beard) creator.bearded = null; };
+const shed = (g) => { const { grown } = g; for (const m of [grown?.mesh, grown?.bun, grown?.whole, grown?.ring]) { m?.material?.dispose(); m?.dispose(); } for (const m of [grown?.mesh, grown?.bun]) m?.sways?.drop(); grown?.carried?.free(); grown?.bent?.forEach?.((b) => b?.free()); g.grown = null; if (g === GROOMS.beard) creator.bearded = null; };
 /** the time a head's hair goes by: `held`, it moves only as told, by `next` seconds at its next frame */
 export const hairClock = { held: false, next: 0 };
 // (by the wall's clock: the engine's tells the time since the display's last refresh, and not each is drawn)
@@ -69,11 +69,22 @@ let told = 0;
 const passed = () => { const { held, next } = hairClock, now = performance.now(), gone = (now - told) / 1000; hairClock.next = 0; told = now; return held ? next : gone; };
 function made(message) {
   if (!worker) { worker = new Worker(new URL('./groom.worker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data }) => { const { done, fail } = waits.get(data.id); waits.delete(data.id); if (data.error) fail(new Error(data.error)); else done(data); }; worker.onerror = (e) => { for (const { fail } of waits.values()) fail(new Error(e.message ?? 'the worker stopped')); waits.clear(); }; }
-  return new Promise((done, fail) => { const id = next++; waits.set(id, { done, fail }); worker.postMessage({ id, ...message }); });
+  return new Promise((done, fail) => { const id = ++next; waits.set(id, { done, fail }); worker.postMessage({ id, ...message }); });
+}
+const placedAt = (mesh, { place, way }) => [['PositionKind', place], ['NormalKind', way]].forEach(([kind, values]) => { const V = B().VertexBuffer; mesh.setVerticesBuffer(new V(viewport.scene.getEngine(), values, V[kind], false, false, 3), true, place.length / 3); });
+const drawnBy = (mesh, strand, count) => { const { VertexBuffer: V, Buffer } = B(), engine = viewport.scene.getEngine(); [V.PositionKind, V.NormalKind].forEach((kind, i) => mesh.setVerticesBuffer(new V(engine, new Buffer(engine, strand[i].held.getBuffer(), false), kind, { updatable: false, stride: 16, size: 3, useBytes: true }), true, count)); };
+// (a head bent into another takes its hair along as it does its skin: hairs, bun and tie, and the strands they swing by)
+async function bentAlong(g, bend) {
+  const { grown } = g, { settings, mesh, bun, homes } = grown; grown.bending = true; try {
+    const device = await cardOf(), meshes = [mesh, bun].filter(Boolean); grown.bent ??= await Promise.all(meshes.map((m, i) => bentBy(device, homes[i]))); if (g.grown !== grown) { grown.bent.forEach((b) => b?.free()); return; } const drawn = grown.bent.every(Boolean); if (drawn) grown.bent.forEach((b, i) => { b.to(bend); if (!b.shown) drawnBy(meshes[i], b.strand, homes[i].place.length / 3); b.shown = true; });
+    const got = await made({ again: grown.id, bend, drawn, scene: JSON.parse(JSON.stringify(bend ? shownNow().scene : settings.scene)) }); if (g.grown !== grown) return; if (!got.sways) return;
+    const swung = (m, told) => { if (!drawn) placedAt(m, told); m.strands = told.sways; if (!m.sways) return; const { lock } = m.sways; m.sways.drop(); m.sways = Object.assign(swaying(told.sways, settings, viewport.scene), lock && { lock }); };
+    swung(mesh, got); grown.sways = mesh.sways; if (bun) { swung(bun, got.bun); if (grown.ring) grown.ring.told = null; if (grown.whole) { grown.whole.dispose(); grown.whole = grown.undone = null; } }
+  } catch (e) { console.error('the hair could not go with its head:', e.message); } finally { grown.bend = bend; grown.bending = false; }
 }
 // (a beard goes with the skin it grows on: its places and ways are the card's)
 async function carriedBy(mesh, on, got) {
-  const carried = await carriedOn(on, got); if (!carried) return null; const b = B(), engine = viewport.scene.getEngine(); [b.VertexBuffer.PositionKind, b.VertexBuffer.NormalKind].forEach((kind, i) => mesh.setVerticesBuffer(new b.VertexBuffer(engine, new b.Buffer(engine, carried.strand[i].held.getBuffer(), false), kind, { updatable: false, stride: 16, size: 3, useBytes: true }), true, got.of.length)); return carried;
+  const carried = await carriedOn(on, got); if (carried) drawnBy(mesh, carried.strand, got.of.length); return carried;
 }
 // (what its model wears, where it is at rest: three numbers a place. A mesh that goes up past the middle of the head, `high` m, is the body's own)
 const clothes = (high) => { const all = restCopies().filter(isBodyMesh).map((c) => c.getVerticesData(B().VertexBuffer.PositionKind)).filter((p) => { for (let i = 1; i < p.length; i += 3) if (p[i] > high) return false; return true; }), out = new Float32Array(all.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of all) { out.set(p, o); o += p.length; } return out; };
@@ -81,7 +92,7 @@ async function begin(g) {
   const mine = (g.asked = g.due), beard = g === GROOMS.beard; g.due = null; try {
     const on = await solidOf(g, mine.on, mine.body, mine.face); if (!on) return; const lines = beard && linesOf(mine.body);
     const asks = { solid: on.solid, side: SIDE, frame: on.frame, record: JSON.parse(JSON.stringify(mine.record)), points: mine.shown ? SHOWN : KEPT, flip: mirrored(mine.rest) ? -1 : 1, scene: beard ? null : JSON.parse(JSON.stringify(mine.settings.scene)), worn: beard ? null : clothes(on.frame.middle[1]), beard: beard && { eyes: on.eyes, low: (lines.eyes[1] - lines.mouth[1]) / on.frame.k, wide: lines.mouth[0] / on.frame.k, ears: sharesOf(mine.settings.scene).shapes.filter((n) => /\bEar (Lobe|Bowl|Plate)$/.test(n.name)).map((n) => n.sphere) } }, got = await made(asks);
-    if (!viewport.scene) return; const mesh = drawnAs(g, got), carried = beard ? await carriedBy(mesh, (mine.face ?? mine.on).slice(0, 3), got) : null; shed(g); mesh.middle = B().Vector3.FromArray(on.frame.middle); mesh.strands = got.sways; mesh.rooted = { of: got.of, roots: got.roots, position: got.place, normal: got.way, [STRAND]: got.like, [TINT]: got.tint, [OTHERS]: got.others, [GOES]: got.goes }; mesh.sways = !beard && got.sways.count ? swaying(got.sways, mine.settings, viewport.scene) : null; g.grown = { ...mine, mesh, sways: mesh.sways, carried, bun: got.bun && bunAs(g, got.bun, mesh.middle, mine.settings), asks: got.bun && asks }; if (beard) creator.bearded = markRaw(got.told);
+    if (!viewport.scene) return; const mesh = drawnAs(g, got), carried = beard ? await carriedBy(mesh, (mine.face ?? mine.on).slice(0, 3), got) : null; shed(g); mesh.middle = B().Vector3.FromArray(on.frame.middle); mesh.strands = got.sways; mesh.rooted = { of: got.of, roots: got.roots, position: got.place, normal: got.way, [STRAND]: got.like, [TINT]: got.tint, [OTHERS]: got.others, [GOES]: got.goes }; mesh.sways = !beard && got.sways.count ? swaying(got.sways, mine.settings, viewport.scene) : null; g.grown = { ...mine, mesh, sways: mesh.sways, carried, id: got.id, bend: null, homes: [got, got.bun].filter(Boolean).map(({ place, way }) => ({ place, way })), bun: got.bun && bunAs(g, got.bun, mesh.middle, mine.settings), asks: got.bun && asks }; if (beard) creator.bearded = markRaw(got.told);
   } catch (e) { console.error(`the ${beard ? 'beard' : 'head hair'} could not be grown:`, e.message); g.grown = { ...mine, mesh: { dispose() {}, freezeWorldMatrix() {} } }; } finally { g.asked = null; if (g.due) begin(g); }
 }
 const partsOf = () => ['head', 'face'].map((name) => liveParts().find((t) => t.name === name)?.hairOn);
@@ -101,6 +112,7 @@ export const beardCarried = () => { const c = GROOMS.beard.grown?.carried; retur
 let carriedIn = null;
 function carried() {
   const dt = passed(), skin = restSkin(); if (!skin) return; const M = B().Matrix, rest = M.FromArray(skin, 0), gone = headGone(), bones = bonesGone();
+  const { grown: hair } = GROOMS.head, bend = hair?.id ? headBend() : null; if (hair?.id && !hair.bending && hair.bend !== bend) bentAlong(GROOMS.head, bend);
   for (const { grown } of Object.values(GROOMS)) {
     if (!grown) continue; const { mesh, bun, whole, holds = 1 } = grown, placed = gone && !grown.carried ? M.FromArray(gone).multiply(rest) : rest;
     if (bun) { const { record } = grown, told = [record.tieWide, record.tieThick, record.tieColour].join(); if (grown.ring?.told !== told) { grown.ring?.material.dispose(); grown.ring?.dispose(); grown.ring = Object.assign(bandOf(viewport.scene, bun.strands, record), { told }); } grown.ring.setEnabled(holds > 0); grown.ring.freezeWorldMatrix(grown.ring.stands.multiply(placed)); bun.setEnabled(holds === 1 || !whole); whole?.setEnabled(holds < 1); }

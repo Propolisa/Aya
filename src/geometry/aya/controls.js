@@ -13,11 +13,11 @@ import { add, clamp, dot, scale, sub } from './vec.js';
 export const LIMITS = [-2, 4];
 const act = (group, label, describe, ...does) => ({ group, label, describe, does }), face = (label, describe, traits) => ({ group: 'Face', label, describe, does: [], traits }), HAND = /Palm|Thumb|Finger|Index|Middle|Ring|Pinky/, FOOT = /Foot|Instep|Heel/;
 const WHOLE = {
-  muscle: act('Build', 'Muscle', 'How strongly its muscles stand out', [/Deltoid|Biceps|Triceps|Upper Arm|Calf|Quadriceps|Hamstrings/, { size: 0.16 }], [/Forearm/, { size: 0.16, only: 'a' }], [/Trapezius/, { size: 0.12, up: 0.15 }], [/Pectoral/, { out: 0.18 }], [/Latissimus/, { apart: 0.06 }], [/Blade|Back/, { out: 0.12 }]),
+  muscle: act('Build', 'Muscle', 'How strongly its muscles stand out', [/Deltoid|Biceps|Triceps|Upper Arm|Calf|Quadriceps|Hamstrings/, { size: 0.16 }], [/Forearm/, { size: 0.16, only: 'a' }], [/Trapezius/, { size: 0.12, up: 0.15 }], [/mastoid|Splenius|Scalene/, { size: 0.2, out: 0.1 }], [/Pectoral/, { out: 0.18 }], [/Latissimus/, { apart: 0.06 }], [/Blade|Back/, { out: 0.12 }]),
   definition: act('Build', 'Definition', 'How sharply the muscles of its arms and legs part from each other', [/^(Left|Right) (Arm|Leg)$/, { blend: -0.5 }]),
   weight: { traits: { cheeks: 0.8, jaw: 0.3 }, ...act('Build', 'Weight', 'How much it carries all over', [/Pelvis|Abdomen|Ribs|Belly/, { size: 0.16, apart: 0.12 }], [/Chest|Thigh|Quadriceps|Hamstrings|Upper Arm|Biceps|Triceps|Neck/, { size: 0.12 }], [/Shin|Calf|Radius|Ulna|Forearm/, { size: 0.08 }]) },
   limbs: act('Build', 'Limbs', 'How thick its arms and legs are', [/Deltoid|Biceps|Triceps|Upper Arm|Forearm|Radius|Ulna|Thigh|Quadriceps|Hamstrings|Shin|Calf|Kneecap/, { size: 0.22 }]),
-  shoulders: act('Torso', 'Shoulders', 'How broad its shoulders are', [/Trapezius/, { apart: 0.1 }], [/Chest/, { apart: 0.16 }], [/Deltoid/, { size: 0.04 }]),
+  shoulders: act('Torso', 'Shoulders', 'How broad its shoulders are', [/Trapezius/, { apart: 0.1 }], [/Chest/, { apart: 0.16 }], [/Deltoid/, { size: 0.1, up: 0.08 }]),
   chest: act('Torso', 'Chest', 'How deep and broad its ribcage is', [/Chest|Ribs|Sternum/, { size: 0.12, apart: 0.1 }], [/Pectoral/, { out: 0.16 }]),
   bust: act('Torso', 'Bust', 'How full its bust is', [/Breast/, { size: 0.08, out: 0.3, root: 0.3 }]),
   waist: act('Torso', 'Waist', 'How wide its waist is', [/Abdomen|Belly/, { size: 0.14, apart: 0.2 }]),
@@ -32,7 +32,8 @@ const WHOLE = {
   calves: act('Limbs', 'Calves', 'How full its calves are', [/Calf/, { size: 0.24, out: -0.12 }], [/Shin/, { size: 0.08 }]),
   feet: act('Limbs', 'Feet', 'How big its feet are', [FOOT, { whole: 0.25 }]),
   head: { size: 0.25, ...act('Head', 'Head', 'How big its head is', [/^Neck/, { whole: 0.25, only: 'b' }]) },
-  neck: act('Head', 'Neck', 'How thick its neck is', [/^Neck/, { size: 0.28 }]),
+  neck: act('Head', 'Neck', 'How thick its neck is', [/^Neck/, { size: 0.28 }], [/mastoid|Splenius|Scalene/, { apart: 0.28 }], [/^Larynx/, { out: 0.9 }]),
+  larynx: act('Head', "Adam's Apple", 'How far its larynx stands', [/^Larynx/, { size: 0.22, out: 0.45 }]),
   youth: face('Youth', 'From a grown head to a small child\'s', { youth: 0.5 }),
   strength: face('Bone Strength', 'From a slight build of face to a heavy one', { strong: 1 }),
   face: face('Face Width', 'How broad its face is', { face: 1.6 }),
@@ -67,7 +68,7 @@ const muscled = (name, where, about, limb) => part('Muscle by Area', 'muscle', `
 const ARM = /^(Left|Right) Arm$/, LEG = /^(Left|Right) Leg$/, UPPER = /Upper Arm|Biceps|Triceps|Forearm|Radius|Ulna/, THIGH = /Thigh|Quadriceps|Hamstrings/, CALF = /Calf|Shin/;
 export const CONTROLS = {
   ...WHOLE,
-  muscleShoulders: muscled('Shoulder', 'shoulders', /Deltoid|Trapezius/), muscleArms: muscled('Arm', 'arms', UPPER, ARM), muscleChest: muscled('Chest', 'chest', /Pectoral/), muscleBack: muscled('Back', 'back', /Latissimus|Blade|Back/), muscleThighs: muscled('Thigh', 'thighs', THIGH, LEG), muscleCalves: muscled('Calf', 'calves', CALF),
+  muscleNeck: muscled('Neck', 'neck', /mastoid|Splenius|Scalene/), muscleShoulders: muscled('Shoulder', 'shoulders', /Deltoid|Trapezius/), muscleArms: muscled('Arm', 'arms', UPPER, ARM), muscleChest: muscled('Chest', 'chest', /Pectoral/), muscleBack: muscled('Back', 'back', /Latissimus|Blade|Back/), muscleThighs: muscled('Thigh', 'thighs', THIGH, LEG), muscleCalves: muscled('Calf', 'calves', CALF),
   fatNeck: fat('Neck', 'neck', /Neck/), fatChest: fat('Chest', 'chest', /Chest|Ribs/), fatBelly: fat('Belly', 'belly', /Abdomen|Belly/), fatHips: fat('Hip', 'hips', /Pelvis/), fatArms: fat('Arm', 'arms', UPPER, ARM), fatThighs: fat('Thigh', 'thighs', THIGH, LEG), fatCalves: fat('Calf', 'calves', CALF),
 };
 

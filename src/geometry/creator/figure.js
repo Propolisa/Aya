@@ -460,6 +460,10 @@ export const underWay = () => !tiles.length || building || busy || makings > 0 |
 export const liveParts = () => live();
 /** where a head has gone from rest, as it is posed: 4 by 4, or null */
 export const headGone = () => taken;
+// (told once for each head it is turned to)
+let turned = {};
+/** how the finished head has been bent since it was made (stance.js bendOf), or null: the same one as long as it stays so */
+export function headBend() { const t = live().find((q) => q.name === 'head'); if (!t || !made) return null; if (turned.t !== t || turned.made !== made) { const slid = slidOf(t, surfaces(made)[t.of]); turned = { t, made, bend: slid?.told ? slid : null, scene: made }; } return turned.bend; }
 /** where each bone of the body as posed takes what it bears, by its name (a matrix, or null where it stays) */
 /** whether every part stands as the stance asked last */
 export const stoodHere = () => liveParts().length > 0 && liveParts().every((t) => t.stood === creator.stance);
@@ -494,7 +498,7 @@ async function copyOf(t) {
   if (hair) { shared(hair.index.held.getBuffer()); await strung(hair); Object.assign(hair.mesh, { material: lookLike(combed()), layerMask: APART, isVisible: true }); } const c = { of: t.part, from: shown, strung: t.hair, part, held, hair, meshes: shown.map((m) => twinOf(m, held)) }; copies.set(t, c); return c;
 }
 async function photographed(scene, { at, tall, frame, turn = 0, width, height }) {
-  const wide = 0.6 * Math.max(tall, (tall * width) / height), parts = live().filter(({ part, region: [x, y, z, r] }) => part?.at[0].held && Math.hypot(x - at[0], y - at[1], z - at[2]) < r + 1.2 * wide), skin = restSkin(); if (!skin || !kept || !made || !parts.some((t) => t.madeAs)) return null;
+  const wide = 0.6 * Math.max(tall, (tall * width) / height), parts = live().filter(({ part, region: [x, y, z, r] }) => part?.at[0].held && Math.hypot(x - at[0], y - at[1], z - at[2]) < r + 1.2 * wide), skin = restSkin(); if (coming() || !skin || !kept || !made || !parts.length) return null;
   for (const t of copies.keys()) if (!here(t)) uncopied(t);
   // (a part finished or taken away meanwhile: begun again)
   const all = await Promise.all(parts.map(copyOf)), allThere = () => all.every((c, i) => copies.get(parts[i]) === c && parts[i].part === c.of), anew = () => photographed(scene, { at, tall, frame, turn, width, height }), now = surfaces(scene), V = B().Vector3, m = B().Matrix.FromArray(skin, 0), { scene: stage } = viewport;
@@ -510,8 +514,8 @@ async function photographed(scene, { at, tall, frame, turn = 0, width, height })
     const px = await target.readPixels(), data = new Uint8ClampedArray(4 * width * height); for (let y = 0; y < height; y++) data.set(px.subarray(4 * width * (height - 1 - y), 4 * width * (height - y)), 4 * width * y); return { data, width, height };
   } finally { target.dispose(); }
 }
-/** whether a body's fine parts are still on their way */
-export const coming = () => building || (tiles.length > 0 && !live().some((t) => t.madeAs)) || (!tiles.length && !!wanted);
+/** whether a body's parts are still being made: a picture waits for them all, or a face would be missing from it */
+export const coming = () => building || makings > 0 || (!tiles.length && !!wanted);
 /** a body's `scene` as a slider would have it, in small, as its skin truly looks: { data, width, height }, eight bits a channel, or null while its fine parts are not up */
 export const pictureOff = (scene, view) => (taking = taking.catch(() => {}).then(() => photographed(scene, view)));
 /** the body as it is shown now, as a fit has it */

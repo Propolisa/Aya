@@ -5,7 +5,7 @@
 // export's host: in a worker or in Node) and kept there, so the app finds it too.
 import { builtIn } from '../core/doc.js';
 import { Wearable, WearSettings } from '../wearables/wearable.js';
-import { fittedOf, keptName, packed, unpacked } from '../wearables/kept.js';
+import { fittedOf, shapeOf, keptName, packed, unpacked } from '../wearables/kept.js';
 import { MESH, WORN } from '../wearables/shipped.js';
 import { writeContainer } from '../motion/model.js';
 import { pngOf } from './png.js';
@@ -33,7 +33,7 @@ export async function wornFiles(d, area, fit) {
   const files = {}, build = buildIn(d.body?.geometry);
   for (const [k, e] of (d.body?.geometry ?? []).entries()) {
     if (e.kind !== 'wear' || e.enabled === false) continue;
-    const wearable = wearableOf(d, WearSettings.parse(e.settings ?? {}).wearable), fitted = fittedOf(wearable);
+    const wearable = wearableOf(d, WearSettings.parse(e.settings ?? {}).wearable), fitted = fittedOf(wearable, shapeOf(d.body.geometry));
     if (!wearable.mesh && !wearable.source.mesh) continue;
     const out = await fittedFor(area, await keptName(fitted, `${d.body.model}${build ? ` built ${build.key}` : ''}`), () => fit(d.body.model, fitted, build ? (bytes) => builtGlb(bytes, build) : undefined));
     files[`worn/${k}.bin`] = wornFile({ ...out, cloth: wearable.cloth });

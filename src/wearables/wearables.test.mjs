@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readWearable } from './mesh.js';
-import { wornAsset, spared } from './worn.js';
+import { wornAsset, spared, waistOf } from './worn.js';
+import { capsulesScene } from '../geometry/collider.js';
 import { evened, coveredSurface, wrapped, normalsOf } from './fit.js';
 import { unbanded, banded, laidOut, bandVertex, cutOver, spread as spreadOut, onBands } from './trims.js';
 import { createCloth, stepCloth, drawCloth, drawShare } from '../geometry/cloth/solver.js';
@@ -109,5 +110,13 @@ assert.throws(() => regionOn({ meshes: [moved], skeleton }, quiver), /extract it
   const belt = { positions: Float64Array.from({ length: 6 * N }, (_, k) => { const v = Math.floor(k / 3), w = (2 * Math.PI * (v % N)) / N; return [0.175 * Math.cos(w), v < N ? 1.245 : 1.235, 0.175 * Math.sin(w)][k % 3]; }), indices: Uint32Array.from(Array.from({ length: N }, (_, c) => [c, (c + 1) % N, c + N, (c + 1) % N, N + ((c + 1) % N), c + N]).flat()) };
   const over = cutOver(garment, { ...form, over: belt, tubes: [all(form)] }, [all(garment)], [[0, 1, 0]], { room: 0.01, sleeves: 0.01, straight: 0 }), off = (m, v) => Math.hypot(m.positions[3 * v], m.positions[3 * v + 2]);
   for (let v = 0; v < first; v++) { const y = garment.positions[3 * v + 1]; if (Math.abs(y - 1.24) < 0.008) assert.ok(off(over, v) > 0.177, `${off(over, v).toFixed(4)} m from the middle over a belt 0.175 m round`); if (Math.abs(y - 1.24) > 0.05) assert.ok(Math.abs(off(over, v) - off(cut, v)) < 1e-9, 'off the belt it lies as it did'); }
+}
+// ---- a belt that stands 2 cm out of a body's shape is held off all round, on it and not past it; one within the shape needs nothing
+{
+  const N = 48, belt = (r) => ({ positions: Float64Array.from({ length: 6 * N }, (_, k) => { const v = Math.floor(k / 3), w = (2 * Math.PI * (v % N)) / N; return [0.03 + r * Math.cos(w), v < N ? 1.03 : 1.0, 0.02 + r * Math.sin(w)][k % 3]; }), indices: Uint32Array.from(Array.from({ length: N }, (_, c) => [c, (c + 1) % N, c + N, (c + 1) % N, N + ((c + 1) % N), c + N]).flat()) });
+  const shape = capsulesScene(Float64Array.of(0.03, 0.8, 0.02, 0.03, 1.2, 0.02, 0.1, 0.1)), held = waistOf(belt(0.12), shape, 7, 0.9), angles = [];
+  assert.ok(held.joints.length > 0 && held.joints.every((j) => j === 7), 'on its joint');
+  for (let k = 0; k < held.joints.length; k++) { const x = held.ends[6 * k] - 0.03, z = held.ends[6 * k + 2] - 0.02; assert.ok(Math.abs(Math.hypot(x, z) + held.radii[2 * k] - 0.12) < 0.002, 'its outside lies on the belt'); angles.push(Math.floor((4 * (Math.atan2(z, x) + Math.PI)) / (2 * Math.PI + 1e-9))); }
+  assert.equal(new Set(angles).size, 4, 'on every side'); assert.equal(waistOf(belt(0.09), shape, 7, 0.9).joints.length, 0, 'nothing where the shape holds it');
 }
 console.log('wearables ok');
