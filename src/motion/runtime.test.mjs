@@ -140,6 +140,8 @@ assert.ok(moved('Chest') && !moved('RightKnee'), 'the style moves the spine, not
 // modes: it goes on as another while its conditions hold and comes back, neither its pose nor its height jumping, and plays on from a save the same; set going in the air, it falls from there
 {
   const modes = [{ name: 'Fast', model, setup: {}, when: [{ if: 'speed', is: 'above', value: 2 }], until: [{ if: 'speed', is: 'below', value: 1 }], enters: 0.4, leaves: 0.4 }], made = () => createCharacter(model, { modes }), world = { ground: () => 0 }, ask = (i) => ({ intent: { velocity: [0, i < 90 ? 3 : 0] }, world });
+  // (set anew as it runs, as an edit does, whose modes name their Characters: it still goes on as them)
+  { const c = made(); let f; c.configure({ modes: [{ ...modes[0], character: 'fast' }] }); for (let i = 0; i < 80; i++) f = c.update(1 / 60, ask(i)); c.configure({ modes: [{ ...modes[0], character: 'fast' }] }); assert.equal(f.root.mode, 'Fast', 'set anew, it still goes on as another'); }
   const played = (c, from, to) => Array.from({ length: to - from }, (_, i) => c.update(dt, ask(from + i))), all = played(made(), 0, 240), names = all.map((f) => f.root.mode), on = names.indexOf('Fast'), off = names.indexOf('', on);
   assert.ok(on > 0 && off > 90 && names.slice(off).every((n) => n === ''), 'over once it is fast, back once it is slow, and no more');
   const step = (i) => Math.max(...all[i].pose.map((v, k) => Math.abs(v - all[i - 1].pose[k]))), usual = Math.max(...all.map((_, i) => (i && Math.min(Math.abs(i - on), Math.abs(i - off)) > 20 ? step(i) : 0)));

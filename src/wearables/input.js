@@ -42,7 +42,7 @@ export async function inputOf(meshes, wearable, file, pixels) {
 // the skinned meshes of a model as loaded
 export const skinnedOf = (meshes) => meshes.filter((m) => m.skeleton && m.getTotalVertices?.() > 0 && m.isVerticesDataPresent(B().VertexBuffer.MatricesWeightsKind));
 /** a model's skinned meshes and bind-pose skeleton as plain arrays, as a Collider is fitted to them, or null without any */
-export function fitModelOf(meshes) {
+export function fitModelOf(meshes, trianglesOf = (m) => m.getIndices()) {
   const V = B().VertexBuffer, skinned = skinnedOf(meshes);
   if (!skinned.length) return null;
   const bones = skinned[0].skeleton.bones, names = [], parent = [], binds = new Float64Array(16 * bones.length);
@@ -52,7 +52,7 @@ export function fitModelOf(meshes) {
     parent[j] = b.getParent()?.getIndex() ?? -1;
     binds.set(b.getAbsoluteInverseBindMatrix().m, 16 * j);
   }
-  const plain = skinned.map((m) => ({ name: m.name, bones: names, positions: madeOf(m)[0], normals: madeOf(m)[1], indices: m.getIndices(), joints: m.getVerticesData(V.MatricesIndicesKind), weights: m.getVerticesData(V.MatricesWeightsKind) }));
+  const plain = skinned.map((m) => ({ name: m.name, bones: names, positions: madeOf(m)[0], normals: madeOf(m)[1], indices: trianglesOf(m), joints: m.getVerticesData(V.MatricesIndicesKind), weights: m.getVerticesData(V.MatricesWeightsKind) }));
   return { meshes: plain, skeleton: fitSkeletonOf(names, parent, binds) };
 }
 

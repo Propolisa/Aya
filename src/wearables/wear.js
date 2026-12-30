@@ -18,6 +18,8 @@ import { WearSettings } from './wearable.js';
 import { fittedOf, shapeOf } from './kept.js';
 import { inputOf, shownPixels } from './input.js';
 import { rigidState, stepRigid, settleRigid, rigidPart } from './rigid.js';
+import { beneathOf } from './beneath.js';
+import { layered, unlayered } from '../engines/babylon/layers.js';
 
 const B = () => globalThis.BABYLON;
 const wearableOf = (id) => state.value.wearables?.[id] ?? builtIn('wearables', id);
@@ -83,6 +85,7 @@ defineGeometry({
     if (out.look) knitted(part, (state.value.fabrics?.[ctx.settings.fabric] ?? builtIn('fabrics', ctx.settings.fabric))?.stitch, drawn);
     ctx.state = stateOf(ctx, asset, { mesh: covered.mesh, part, mirrored: covered.mirrored, vertices: drawn.vertices });
     drawCloth(ctx.state.cloth, regionDrawing(worn, asset));
+    if (out.look) ctx.state.over = meshes.map(({ mesh, positions }) => { layered(mesh, beneathOf({ positions: drawn.rest, indices: drawn.indices, faces: drawn.faces }, positions)); return mesh; });
     return [{ mesh: part, shared: !out.look }];
   },
   // (a rigid one skinned here as bound, the rest stepped as cloth)
@@ -94,6 +97,6 @@ defineGeometry({
     upload(a.state); a.state.part.isVisible = a.state.mesh.isVisible; a.state.part.visibility = a.state.mesh.visibility;
     return look.face;
   },
-  dispose(a) { if (!a.state?.rigid) clothMotion.dispose(a); if (a.parts[0] && !a.parts[0].shared) a.parts[0].mesh.material?.bumpTexture?.dispose(); },
+  dispose(a) { a.state?.over?.forEach(unlayered); if (!a.state?.rigid) clothMotion.dispose(a); if (a.parts[0] && !a.parts[0].shared) a.parts[0].mesh.material?.bumpTexture?.dispose(); },
 });
 const count = (a) => (a ? a.reduce((s, x) => s + x, 0) : 0);

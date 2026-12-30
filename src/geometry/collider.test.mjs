@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compile, distanceOf } from '@propolisa/sdf';
 import { readGlb } from '../clips/gltf-clips.js';
-import { fitAya, fitBest, fitBones, fitBoxes, fitSpheres, skeletonOf } from './collider-fit.js';
+import { bodySeen, fitAya, fitBest, fitBones, fitBoxes, fitSpheres, skeletonOf } from './collider-fit.js';
 import { bareness, bodyOf, CONTROLS, ownBody, PRESETS, tuned } from './aya/index.js';
 import { SEEN } from './aya/settle.js';
 import { tabled } from './aya/detail.js';
@@ -16,20 +16,27 @@ import { muscled, volumeOf } from './aya/muscles.js';
 import { HEADS } from '../models/heads.js';
 import { boneNamed, GAME_SKELETON, partNamed } from '../motion/bones.js';
 import { refined } from './collider-refine.js';
-import { authoredPart, bodyCollider, placedProgram, placedScene, slotSkins } from './collider.js';
+import { authoredPart, bodyCollider, capsulesScene, placedProgram, placedScene, slotSkins } from './collider.js';
 import { stackColliders } from './cloth/stack.js';
 import { finerOf } from './creator/still-frames.js';
 import { mayLeave } from './whose-face.js';
+import { builtIn } from '../core/doc.js';
+import { readWearable } from '../wearables/mesh.js';
+import '../wearables/wearable.js';
+import { wornOn } from '../wearables/worn.js';
 
-const { json, bin } = readGlb(new Uint8Array(readFileSync(new URL('../../public/models/Akai.glb', import.meta.url))));
-const read = (i, T) => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], at = bin.byteOffset + (v.byteOffset ?? 0) + (a.byteOffset ?? 0); return T.from(new { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType](bin.buffer.slice(at, at + a.count * n * { 5126: 4, 5123: 2, 5125: 4, 5121: 1 }[a.componentType]))); };
-const skin = json.skins[0], names = skin.joints.map((n) => json.nodes[n].name), index = new Map(skin.joints.map((n, j) => [n, j]));
-const parent = names.map(() => -1);
-skin.joints.forEach((n, j) => (json.nodes[n].children ?? []).forEach((c) => index.has(c) && (parent[index.get(c)] = j)));
-const meshes = json.nodes.filter((n) => n.skin === 0).flatMap((n) => json.meshes[n.mesh].primitives.map((p, k) => ({
-  name: `${n.name}${k}`, bones: names, positions: read(p.attributes.POSITION, Float64Array), normals: read(p.attributes.NORMAL, Float64Array), joints: read(p.attributes.JOINTS_0, Int32Array), weights: read(p.attributes.WEIGHTS_0, Float64Array), indices: read(p.indices, Uint32Array),
-})));
-const skeleton = skeletonOf(names, parent, read(skin.inverseBindMatrices, Float64Array));
+const modelOf = (file) => {
+  const { json, bin } = readGlb(new Uint8Array(readFileSync(new URL(`../../public/models/${file}`, import.meta.url))));
+  const read = (i, T) => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], at = bin.byteOffset + (v.byteOffset ?? 0) + (a.byteOffset ?? 0); return T.from(new { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType](bin.buffer.slice(at, at + a.count * n * { 5126: 4, 5123: 2, 5125: 4, 5121: 1 }[a.componentType]))); };
+  const skin = json.skins[0], names = skin.joints.map((n) => json.nodes[n].name), index = new Map(skin.joints.map((n, j) => [n, j]));
+  const parent = names.map(() => -1);
+  skin.joints.forEach((n, j) => (json.nodes[n].children ?? []).forEach((c) => index.has(c) && (parent[index.get(c)] = j)));
+  const meshes = json.nodes.filter((n) => n.skin === 0).flatMap((n) => json.meshes[n.mesh].primitives.map((p, k) => ({
+    name: `${n.name}${k}`, bones: names, positions: read(p.attributes.POSITION, Float64Array), normals: read(p.attributes.NORMAL, Float64Array), joints: read(p.attributes.JOINTS_0, Int32Array), weights: read(p.attributes.WEIGHTS_0, Float64Array), indices: read(p.indices, Uint32Array),
+  })));
+  return { names, parent, meshes, skeleton: skeletonOf(names, parent, read(skin.inverseBindMatrices, Float64Array)) };
+};
+const { names, parent, meshes, skeleton } = modelOf('Akai.glb');
 
 const started = performance.now(), fit = fitBones(meshes, skeleton), took = performance.now() - started;
 const jointOf = (name) => names.indexOf(name);
@@ -169,5 +176,13 @@ assert.ok(samples.every((p) => Math.abs(mirrored(-p[0], p[1], p[2]) - sdf(...p))
   const c = Math.cos(1.2), s = Math.sin(1.2), bent = (n) => (/Knee|Ankle|Toe/.test(n) ? [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1] : null), worked = (set) => muscled(body.scene, { bones: body.bones, frame: body.aya.frame }, rig, bent, data, set);
   assert.equal(worked({ response: 0 }), body.scene); const now = worked({ response: 1 });
   for (const name of ['Quadriceps', 'Hamstrings', 'Calf']) { const [was, left, right] = [named(body.scene, `Left ${name}`), named(now, `Left ${name}`), named(now, `Right ${name}`)]; assert.notDeepEqual(left.a, was.a, `${name} goes with the knee`); assert.ok(Math.abs(volume(left) / volume(was) - 1) < 1e-6, `${name} keeps its volume`); left.a.forEach((v, e) => assert.ok(Math.abs(v - (e ? 1 : -1) * right.a[e]) < 2e-3, `${name} is the same on both sides`)); }
+}
+// a Body under clothes is fitted to its model again and again the same: the part of the body it wears is drawn on the
+// Body's own turned shape, and is no measure of the model
+{
+  const { names, parent, meshes, skeleton } = modelOf('Leonard.glb'), fit = { ...builtIn('wearables', 'under_body'), fit: { ...builtIn('wearables', 'under_body').fit, subdivide: 0 }, look: 'own' }, garment = readWearable(new Uint8Array(readFileSync(new URL('../../public/wearables/UnderBody.glb', import.meta.url))));
+  const model = { meshes: meshes.map((m) => ({ ...m, uvs: new Float32Array(m.positions.length / 3 * 2) })), skeleton: { names, parents: parent }, binds: Float64Array.from(skeleton.at.flat()) };
+  const bare = wornOn(model, garment, fit), turned = wornOn(model, garment, { ...fit, shape: capsulesScene(Float64Array.of(-0.1, 1.2, 0, 0.1, 1.2, 0, 0.19, 0.19)) }), given = (worn) => bodySeen(meshes, [worn]).map(({ positions, indices }) => `${positions} ${indices}`).join();
+  assert.ok(turned.mesh.positions.length !== bare.mesh.positions.length || turned.mesh.positions.some((v, i) => Math.abs(v - bare.mesh.positions[i]) > 0.005), 'drawn, it lies on the Body'); assert.ok(given(turned) === given(bare), 'a fit is given the model');
 }
 console.log('collider: ok');

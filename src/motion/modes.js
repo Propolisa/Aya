@@ -61,7 +61,7 @@ export function several(own, modes) {
     place(to, facing) { now = shown = left = null; own.place(to, facing); },
     // (set going as itself, the mode what is there calls for taking over with the next step)
     enter(state) { now = left = null; own.enter(state); shown = { pose: null, y: state.at[1], velocity: state.velocity, spin: null }; },
-    configure({ modes: next = [], ...setup }) { own.configure(setup); for (const m of modes) { const { setup: its, model: _, ...told } = next.find((n) => n.name === m.name) ?? {}; if (its) { Object.assign(m, told); m.character.configure(its); } } },
+    configure({ modes: next = [], ...setup }) { own.configure(setup); for (const m of modes) { const { setup: its, model: _, character: __, ...told } = next.find((n) => n.name === m.name) ?? {}; if (its) { Object.assign(m, told); m.character.configure(its); } } },
     dress: each('dress'), profiling: each('profiling'), trace: each('trace'), watch: each('watch'),
   };
 }

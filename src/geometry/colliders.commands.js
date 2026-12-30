@@ -36,7 +36,9 @@ const models = new WeakMap();
 export const modelOf = (p) => {
   const meshes = p?.bound?.model.meshes ?? [], parts = (p?.bound?.geometry?.applied ?? []).map((a) => a.state?.bodyPart).filter(Boolean), was = models.get(meshes);
   if (was && was.parts.length === parts.length && was.parts.every((q, i) => q === parts[i])) return was.model;
-  const fit = fitModelOf(meshes), model = fit && { ...fit, meshes: bodySeen(fit.meshes, parts) }; if (model) models.set(meshes, { parts, model }); return model;
+  // (a mesh as drawn, with what a part of the body worn over it leaves out: what of that is hidden, bodySeen tells)
+  const whole = (m) => { const drawn = m.getIndices(), own = p.bound.geometry?.originals?.get(m), hidden = parts.map((q) => q.hidden[m.name]).filter(Boolean); if (!own || !hidden.length) return drawn; const seen = new Set(); for (let t = 0; t < drawn.length; t += 3) seen.add(`${drawn[t]} ${drawn[t + 1]} ${drawn[t + 2]}`); return Array.from(own).filter((_, i) => { const t = i - (i % 3), c = [own[t], own[t + 1], own[t + 2]]; return seen.has(c.join(' ')) || hidden.some((h) => c.every((v) => h[v])); }); };
+  const fit = fitModelOf(meshes, whole), model = fit && { ...fit, meshes: bodySeen(fit.meshes, parts) }; if (model) models.set(meshes, { parts, model }); return model;
 };
 
 defineCommand({

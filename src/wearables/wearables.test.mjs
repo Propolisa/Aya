@@ -119,4 +119,12 @@ assert.throws(() => regionOn({ meshes: [moved], skeleton }, quiver), /extract it
   for (let k = 0; k < held.joints.length; k++) { const x = held.ends[6 * k] - 0.03, z = held.ends[6 * k + 2] - 0.02; assert.ok(Math.abs(Math.hypot(x, z) + held.radii[2 * k] - 0.12) < 0.002, 'its outside lies on the belt'); angles.push(Math.floor((4 * (Math.atan2(z, x) + Math.PI)) / (2 * Math.PI + 1e-9))); }
   assert.equal(new Set(angles).size, 4, 'on every side'); assert.equal(waistOf(belt(0.09), shape, 7, 0.9).joints.length, 0, 'nothing where the shape holds it');
 }
+// What lies under a garment: a tube round a rod has it beneath at half its height, whichever way it winds, not at its rim, outside or past it
+{
+  const { beneathOf } = await import('./beneath.js'), N = 48, positions = [], indices = [], at = [[0.08, 0.2, 0], [0.08, 0.002, 0], [0.12, 0.2, 0], [0.08, 0.45, 0]];
+  for (let j = 0; j <= 20; j++) for (let k = 0; k < N; k++) positions.push(0.1 * Math.cos((2 * Math.PI * k) / N), 0.02 * j, 0.1 * Math.sin((2 * Math.PI * k) / N));
+  for (let j = 0; j < 20; j++) for (let k = 0; k < N; k++) { const a = j * N + k, b = j * N + ((k + 1) % N); indices.push(a, a + N, b, b, a + N, b + N); }
+  for (const way of [indices, indices.map((_, i, all) => all[i % 3 ? i + 3 - 2 * (i % 3) : i])]) assert.deepEqual(Array.from(beneathOf({ positions, indices: way }, at.flat()), (v) => Math.round(v * 20) / 20), [1, 0, 0, 0], 'what lies under a tube');
+}
+
 console.log('wearables ok');

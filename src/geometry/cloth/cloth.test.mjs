@@ -164,11 +164,6 @@ for (const [far, laid, dt, steps] of [[0.5, false, 1 / 60, 4], [0.5, false, 1 / 
   const both = (x) => { const one = skinAt([0, 0, 0], 0), out = Float64Array.from([...one, ...one]); out[16 + 14] += x; return out; }, cloth = createCloth(asset, limb); for (let f = 0; f < 20; f++) stepCloth(cloth, asset, { dt: 1 / 60, skin: both(0) }, SETTINGS); stepCloth(cloth, asset, { dt, skin: both(-far) }, SETTINGS);
   assert.ok(Math.abs(cloth.swept - far) < 1e-6 && !cloth.stepped === laid, `${far} m: ${cloth.swept} ${cloth.stepped}`); if (steps) assert.equal(cloth.body.pool.substeps, steps, `steps in ${dt.toFixed(3)} s`); if (laid) assert.deepEqual(cloth.x, cloth.anchors, 'on its skin');
 }
-// a frame that lasts longer than its Damping lets it remember lays it on its skin, one it remembers through goes on
-for (const [damping, laid] of [[24, true], [0.5, false]]) {
-  const heavy = { ...SETTINGS, damping }, cloth = run(asset, body, heavy), at = (x, dt) => stepCloth(cloth, asset, { dt, skin: skinAt([x, 0, 0], 0) }, heavy); at(0, 1 / 60); at(0, 1 / 60); at(0.1, 0.5);
-  assert.equal(!cloth.stepped, laid, `Damping ${damping}/s through half a second`);
-}
 // let down 30 cm in one frame of 0.3 s, of which a thirtieth is lived through, it stays behind as from the ninth it falls in that time
 {
   const behind = (down, dt) => { const free = { ...SETTINGS, inertia: 1 }, cloth = run(asset, body, free); stepCloth(cloth, asset, { dt: 1 / 60, skin: skinAt([0, 0, 0], 0) }, free); stepCloth(cloth, asset, { dt, skin: skinAt([0, -down, 0], 0) }, free); return cloth.x.reduce((m, v, i) => (i % 3 === 1 ? Math.max(m, v - cloth.anchors[i]) : m), 0); };

@@ -15,7 +15,7 @@ import { placedProgram, placedScene, slotSkins, bodyCollider, conesPart, placedC
 import { SDF_HOST } from './sdf-host.js';
 import { standsOf } from './solid.js';
 
-const MOST_TIME = 1 / 30, MOST_ROD_TIME = 1 / 10, JUMP = 0.75, FORGOTTEN = Math.log(100), TURN = 1.2, QUIET = 1e-4, DROWSY = 30, SLACK = 1.02, COLLIDER = 1, ITERATIONS = 3, RAMP = 2e8, ROD_RAMP = 1e4;
+const MOST_TIME = 1 / 30, MOST_ROD_TIME = 1 / 10, JUMP = 0.75, TURN = 1.2, QUIET = 1e-4, DROWSY = 30, SLACK = 1.02, COLLIDER = 1, ITERATIONS = 3, RAMP = 2e8, ROD_RAMP = 1e4;
 
 // (Math.hypot is slow in the hot loops)
 const length = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
@@ -449,10 +449,7 @@ export function prepareCloth(cloth, asset, frame, s, bits = 0) {
   frameOf(cloth, frame.skin, ref);
   // (a limb gone as far in a frame as the Body jumps by is out of its sleeve before it is met, and stood beside it for good)
   cloth.swept = sweptPast(cloth);
-  // (so is one left still for longer than its Damping lets it remember how it moved, to a hundredth: a sleeve that went on from before
-  // a stall of half a second slipped down over its cuff)
-  const forgot = (frame.dt - MOST_TIME) * s.damping > FORGOTTEN;
-  if ((cloth.swept > JUMP || forgot) && !asset.rods) { reset(cloth); return done(cloth, frame.skin, ref); }
+  if (cloth.swept > JUMP && !asset.rods) { reset(cloth); return done(cloth, frame.skin, ref); }
   points.setWind(cloth.id, s.wind ?? [0, 0, 0]);
   points.setWater(cloth.id, frame.water == null ? null : [frame.water, 0, 0]);
   cloth.stepped = true; cloth.dt = Math.min(frame.dt, body.pool.rods ? MOST_ROD_TIME : MOST_TIME); cloth.from.set(cloth.was);

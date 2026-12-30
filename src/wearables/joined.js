@@ -98,8 +98,8 @@ export function joined(m, painted, body, covered, surface, neck, offset, images,
   const edges = own.seams.flatMap((s) => {
     const points = s.points.flatMap((p, k) => { const d = sub(s.points[(k + 1) % s.points.length], p), n = Math.ceil(length(d) / STEP); return Array.from({ length: n }, (_, i) => add(p, scale(d, i / n))); }), onSkin = meshAt(s) === skinMesh;
     // (skin stained by what it was modelled under it takes over as its own, so it tucks in right at the seam)
-    // (`clothed`, it takes none over and passes over the stain: the body as its model has it, for what is fitted to that)
-    const stain = onSkin ? stainOf(points, shown) : 0; s.meets = clothed ? stain : 0; return points.map((at) => ({ at, onSkin, meets: s.meets, stain }));
+    // (`clothed`, it takes none over but lies over it past the stain: the body as its model has it, for what is fitted to that)
+    const stain = onSkin ? stainOf(points, shown, clothed ? AS_SEEN : AS_WORN) : 0; s.meets = clothed ? stain : 0; return points.map((at) => ({ at, onSkin, meets: s.meets, stain }));
   });
   const skin = surfaceOf(own.where, own.triangles, CELL), cloth = surfaceOf(surface.soft, surface.triangles, CELL);
   // (a point by the Body's own surface, where that is near: its nearest place there, how far past the seam that lies and
@@ -133,7 +133,7 @@ export function joined(m, painted, body, covered, surface, neck, offset, images,
     for (let i = 0; i < 3 * count; i++) P[i] += field[i];
   }
   if (toward) P = laidOn(P, near, toward, placeOf);
-  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, !!toward); if (clothed) return out;
+  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, !!toward); if (clothed) return { ...out, stained: map ? stained(body, from, body.uvs[skinMesh], edges, AS_SEEN) : [] };
   const clear = map ? clearSkin(edges, shown) : [], taken = map ? stained(body, from, body.uvs[skinMesh], edges) : [];
   const pieces = [toward && hemOf(out, own, body, own.seams.filter((s) => meshAt(s) === skinMesh), clear), map && stripOf(body, skinMesh, taken, clear, map)].filter(Boolean), low = (uvs) => Float32Array.from(uvs, (v, i) => (i % 2 ? BELOW * v : v)), alone = out.positions.length / 3;
   const all = [{ ...out, uvs: low(out.uvs), colours: coloursOf(out.positions, clear) }, ...celled(pieces)].reduce(joinedOf);
@@ -223,11 +223,11 @@ const NEAR = 0.06, SEEN = 0.09, BAND = 0.005, SETTLED = 14, SOFT = 0.01;
 const skinColours = (own, from, uvs, map) => [...new Set(own.triangles)].flatMap((w) => { const v = own.vertex[w] - from; return v < 0 || v >= uvs.length / 2 ? [] : [{ at: at(own.where, w), colour: sample(map, uvs[2 * v], uvs[2 * v + 1]) }]; });
 const offOf = (points, p) => points.reduce((least, q) => Math.min(least, length(sub(q, p))), Infinity);
 // how far past a seam's points its skin's colour settles: to within SETTLED (of 255) of what it is in the farther half of SEEN
-function stainOf(points, shown) {
-  const bands = Array.from({ length: Math.round(SEEN / BAND) }, () => []);
+function stainOf(points, shown, { reach, usual }) {
+  const bands = Array.from({ length: Math.round(reach / BAND) }, () => []);
   for (const s of shown) { const k = Math.floor(offOf(points, s.at) / BAND); if (k < bands.length) bands[k].push(s.colour); }
-  const middle = (list) => [0, 1, 2].map((e) => list.map((c) => c[e]).sort((a, b) => a - b)[list.length >> 1]), clear = middle(bands.slice(bands.length / 2).flat());
-  const last = bands.findLastIndex((list, k) => k < bands.length / 2 && list.length && middle(list).some((c, e) => Math.abs(c - clear[e]) > SETTLED));
+  const clear = usual(bands.slice(bands.length / 2).flat());
+  const last = bands.findLastIndex((list, k) => k < bands.length / 2 && list.length && usual(list).some((c, e) => Math.abs(c - clear[e]) > SETTLED));
   return Math.max(BAND, (last + 1) * BAND);
 }
 const appended = (a, b) => { const out = new a.constructor(a.length + b.length); out.set(a); out.set(b, a.length); return out; };
@@ -258,10 +258,12 @@ function stripOf(body, mesh, taken, clear, map) {
     return colours;
   });
 }
+// (a stain as what is drawn takes it over, and as a model's own skin is told by when a Body is fitted to it: how far it is looked for, what a band's usual colour is and how far past it skin goes with it)
+const usualOf = (pick) => (list) => [0, 1, 2].map((e) => pick(list.map((c) => c[e]))), AS_WORN = { reach: SEEN, usual: usualOf((v) => v.sort((a, b) => a - b)[v.length >> 1]), fade: FADE }, AS_SEEN = { reach: NEAR, usual: usualOf((v) => v.reduce((s, x) => s + x, 0) / v.length), fade: STEP };
 // each vertex stained or within FADE of it, and how far through that it lies, 0 in the stain to 1
-function stained(body, from, uvs, edges) {
+function stained(body, from, uvs, edges, { fade } = AS_WORN) {
   const seams = edges.filter((e) => e.stain > BAND), out = [];
-  for (let v = from; v < from + uvs.length / 2; v++) { const p = at(body.positions, v); const through = seams.reduce((least, e) => Math.min(least, Math.max(0, length(sub(e.at, p)) - e.stain) / FADE), 1); if (through < 1) out.push([v, through]); }
+  for (let v = from; v < from + uvs.length / 2; v++) { const p = at(body.positions, v); const through = seams.reduce((least, e) => Math.min(least, Math.max(0, length(sub(e.at, p)) - e.stain) / fade), 1); if (through < 1) out.push([v, through]); }
   return out;
 }
 const clearSkin = (edges, shown) => { const by = Map.groupBy(edges.filter((e) => e.onSkin), (e) => e.stain); return [...by].flatMap(([meets, list]) => { const points = list.map((e) => e.at); return shown.filter((s) => { const d = offOf(points, s.at); return d > meets && d < meets + NEAR / 2; }); }); };

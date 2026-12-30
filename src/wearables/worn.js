@@ -69,7 +69,7 @@ export function wornOn(body, garment, wearable, images = {}, form = null) {
   if (fit.to === 'skin') {
     const whole = subdivided(reposed(garment, to), fit.subdivide), made = (toward, clothed) => joined(whole, garment, merged, covered, surface, to.Neck, fit.offset, images, toward, clothed);
     // (as its model has it, for a Body fitted to the model or finished as it: on a Body's own shape it would be fitted to itself)
-    const plain = made(null, true), at = Float32Array.from(figured(plain.positions, plain.normals, to, fit)), seen = { hidden: Object.fromEntries(Object.entries(hidden).map(([name, h]) => [name, h.slice()])), mesh: { positions: at, normals: Float32Array.from(normalsOf(at, plain.indices)), indices: plain.indices, joints: plain.joints, weights: plain.weights } };
+    const plain = made(null, true), at = Float32Array.from(figured(plain.positions, plain.normals, to, fit)), lies = covered.slice(); for (const [v] of plain.stained) lies[v] = 1; const seen = { hidden: Object.fromEntries(merged.ranges.map(([name, from, count]) => [name, lies.slice(from, from + count)])), mesh: { positions: at, normals: Float32Array.from(normalsOf(at, plain.indices)), indices: plain.indices, joints: plain.joints, weights: plain.weights } };
     const part = made(wearable.shape && surfaceToward(wearable.shape)); for (const [v] of part.stained) covered[v] = 1;
     const positions = Float32Array.from(wearable.shape ? part.positions : figured(part.positions, part.normals, to, fit));
     if (wearable.shape) return { ...bodyPart(part, hidden), seen };

@@ -9606,7 +9606,7 @@
     ["prepareCloth","dynamic",".subarray() through the value model",1,false],
     ["prepareCloth","dynamic","number read from an untyped value",6,false],
     ["prepareCloth","dynamic","optional chain on an untyped value",1,false],
-    ["prepareCloth","dynamic","property read on an untyped value",67,false],
+    ["prepareCloth","dynamic","property read on an untyped value",65,false],
     ["prepareCloth","dynamic","property write on an untyped value",14,false],
     ["probedStore > finally callback","dynamic","property write on an untyped value",1,false],
     ["probedStore > then callback","dynamic","property read on an untyped value",3,false],

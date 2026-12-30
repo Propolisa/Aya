@@ -5,6 +5,8 @@
 import { createGeometry } from '../../../exports/runtime/geometry.js';
 import { knitted } from '../../geometry/cloth/knit.js';
 import { FABRICS } from '../../geometry/cloth/fabrics.js';
+import { beneathOf } from '../../wearables/beneath.js';
+import { layered, unlayered } from './layers.js';
 import { skinOf, partOf, litAsSeen, upload, skinnedAs, intoOf, wireToStore, unwire, hairMaterial } from '../../geometry/cloth/babylon.js';
 
 const B = () => globalThis.BABYLON;
@@ -36,6 +38,7 @@ export function babylonBody(character, loaded, scene, give = (mesh, indices) => 
       const s = g.applied()[k].state, source = byName.get(p.mesh), name = `${p.mesh} ${p.name}`;
       s.part = partOf(name, source, scene, p.vertices, p.indices, p.uvs);
       s.part.material = p.colour ? hairMaterial(name, p.colour, source.material, scene) : p.albedo ? lookOf(name, source.material, p, scene) : source.material;
+      if (p.albedo && p.rest) skinned.forEach((m, i) => layered(m, beneathOf({ positions: p.rest, indices: p.indices, faces: p.faces }, meshes[i].positions)));
       if (p.albedo) knitted(s.part, (s.fabric ?? FABRICS[g.applied()[k].settings?.fabric])?.stitch, p);
       Object.assign(s.part, { sideOrientation: source.sideOrientation, isVisible: true });
       if (s.rigid && !s.items.length) { skinnedAs(s, source); g.applied()[k].kind = { ...g.applied()[k].kind, step: null }; }
@@ -68,7 +71,7 @@ export function babylonBody(character, loaded, scene, give = (mesh, indices) => 
     dispose() {
       g.drop();
       for (const { state: s } of g.applied()) s.part?.dispose();
-      for (const [k, m] of skinned.entries()) give(m, meshes[k].indices);
+      for (const [k, m] of skinned.entries()) { give(m, meshes[k].indices); unlayered(m); }
     },
   };
 }
