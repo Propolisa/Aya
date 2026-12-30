@@ -97,6 +97,7 @@ const body = babylonBody(character, loaded, scene, pieces.rebase);
 while (body.build());
 const bones = player.names.map((n) => byName.get(n) ?? null), hips = byName.get(player.hips);
 bones.forEach((n) => { if (n) n.rotationQuaternion ??= BABYLON.Quaternion.FromEulerVector(n.rotation); });
+player.placed.forEach((name, i) => byName.get(name)?.position.copyFromFloats(...player.places.subarray(3 * i, 3 * i + 3)));
 const camera = new BABYLON.UniversalCamera('camera', BABYLON.Vector3.Zero(), scene);
 Object.assign(camera, { minZ: 0.05, maxZ: 1000 });
 scene.activeCamera = camera;

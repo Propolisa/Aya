@@ -12,12 +12,15 @@ namespace Aya
         readonly Transform?[] bones;
         readonly Transform? hips;
 
-        public UnityPose(Transform model, string[] names, string hipsName)
+        // placed, places: the bones that sit elsewhere than the model's file has them, and where, three numbers each
+        public UnityPose(Transform model, string[] names, string hipsName, string[] placed, System.ReadOnlySpan<float> places)
         {
             var byName = model.GetComponentsInChildren<Transform>(true).GroupBy((t) => t.name).ToDictionary((g) => g.Key, (g) => g.First());
             Transform? Find(string name) => byName.TryGetValue(name, out var t) ? t : byName.TryGetValue(name.Replace(':', '_').Replace('/', '_'), out t) ? t : null;
             bones = names.Select(Find).ToArray();
             hips = Find(hipsName);
+            for (var i = 0; i < placed.Length; i++)
+                if (Find(placed[i]) is Transform bone) bone.localPosition = new Vector3(-places[3 * i], places[3 * i + 1], places[3 * i + 2]);
         }
 
         // turns: four numbers a bone in the order of names; hipsAt: the hips' place in their parent's space

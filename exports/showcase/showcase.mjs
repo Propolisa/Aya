@@ -66,15 +66,17 @@ const pictures = (dir) => readdirSync(dir).filter((f) => f.endsWith('.png'));
 
 // how an engine's run compares with Node's on the reference World
 function parity(reference, dir) {
-  const r = compare(reference, JSON.parse(readFileSync(join(dir, 'digests.json'), 'utf8')));
-  return `${r.equivalent ? 'equivalent' : `DIFFERS from frame ${Math.min(...Object.values(r.first).filter((f) => f >= 0))}`} to Node, most root ${r.most.root.toExponential(1)} m, pose ${r.most.pose.toExponential(1)}`;
+  const run = JSON.parse(readFileSync(join(dir, 'digests.json'), 'utf8')), r = compare(reference, run);
+  return `${r.equivalent ? 'equivalent' : `DIFFERS from frame ${Math.min(...Object.values(r.first).filter((f) => f >= 0))}`} to Node, most root ${r.most.root.toExponential(1)} m, pose ${r.most.pose.toExponential(1)}; wrists drawn within ${(1000 * run.wrists).toFixed(2)} mm of where it reckons them`;
 }
 
 installHost((path) => { try { return new Uint8Array(readFileSync(path.startsWith('file:') ? fileURLToPath(path) : path)); } catch { return null; } });
+// (--model=adam: drawn as; --shoulders=0.88: with a Shoulder Breadth of its rig's own)
+const given = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const engines = (process.argv.find((a) => a.startsWith('--engines='))?.slice(10) ?? 'babylon,godot,unity').split(',');
 const runs = process.argv.slice(2).filter((a) => !a.startsWith('--')).map((r) => r.split(':'));
 for (const [pkg, name] of runs.length ? runs : [['default', 'town-yard'], ['action-pack', 'park-actions']]) {
-  const files = await filesOf(pkg, SCENARIOS[name].scene), dirs = engines.map((e) => join(OUT, name, e)), scenario = SCENARIOS[name];
+  const files = await filesOf(pkg, SCENARIOS[name].scene, given('model'), given('shoulders')), dirs = engines.map((e) => join(OUT, name, e)), scenario = SCENARIOS[name];
   const reference = { frames: play(ready(new GameCharacter(await readPackage(pathToFileURL(files.pkg).href))), await referenceOf(scenario), scenario) };
   for (const [k, engine] of engines.entries()) {
     rmSync(dirs[k], { recursive: true, force: true });

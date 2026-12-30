@@ -33,6 +33,10 @@ Pipeline, Parkour, Rules and Skeleton), then its looks (Styles).
 The Pipeline, Skeleton and Parkour tabs show the ones the active Character uses. Choosing another from a tab's browse
 menu gives it to the Character, as choosing a mesh in Blender's Data tab does for the active object.
 
+**Shoulder Breadth**, in the Skeleton tab's Proportions, says how long the collarbones are, 1 as modelled. Many models have
+their shoulder joints set wider than people do: at 0.9 the arms sit closer to the trunk, the skin follows, and hands
+still reach what they hold. The model's file is never changed, and exported games draw the same.
+
 A Gym, a Recording, a Review or a Script has an editor of its own. Its tab shows only while you have chosen one, from
 the Outliner for example.
 

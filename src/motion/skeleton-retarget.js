@@ -7,7 +7,7 @@
 // model space by `toWorld` (an engine adapter gives its bound root's; a glTF read as it is is canonical-handed), so each
 // bone follows the canonical bone of its name.
 import { qmul, qconj, qrot, qlog, qexp } from '../corpus/analysis.js';
-import { sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf, presets } from './skeleton.js';
+import { armRoots, proportioned, sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf, presets } from './skeleton.js';
 import { springTo } from './spring.js';
 import { TO_ENGINE } from './handedness.js';
 import { FINGERS, palmBasis, fromBasis, basis, torsoOf, hipsOf, mid } from '../mocap/solve.js';
@@ -169,7 +169,7 @@ function spreadOf(source, from, fromPose, skeleton, to, toPose, pair) {
 export function bindRetarget(skeleton, canonical, { toWorld = TO_ENGINE } = {}) {
   // (the skeleton the motion is on: a character's own, as a node pipeline plays it, else Aya's canonical one; the map
   // onto a character's own found by its chains)
-  const source = canonical.block ?? canonicalSkeleton(canonical), from = restOf(source, TO_ENGINE), to = restOf(skeleton, toWorld);
+  const source = canonical.block ?? canonicalSkeleton(canonical), from = restOf(source, TO_ENGINE), shaped = proportioned(skeleton), to = restOf(shaped, toWorld);
   if (canonical.block) skeleton = { ...skeleton, map: mapOf(skeleton.chains, source) };
   const fromAxes = axesOf(from, source.chains), toAxes = axesOf(to, skeleton.chains);
   const fromPose = retargetPoseOf(from, source, fromAxes), toPose = retargetPoseOf(to, skeleton, toAxes);
@@ -392,6 +392,10 @@ export function bindRetarget(skeleton, canonical, { toWorld = TO_ENGINE } = {}) 
   const holder = above < 0 ? { at: skeleton.armature.at, turn: armature } : { at: skeleton.bones[above].at, turn: toWxyz(skeleton.bones[above].rotation) };
   const hipsLocal = (p) => qrot(qconj(holder.turn), sub(apply(back, p), holder.at)).map((v) => v / skeleton.armature.scale);
 
+  // the bones that sit elsewhere than the model's file has them, and where in their parent's space, for an engine to place once
+  const { bones: sits } = shaped, placed = (skeleton.shoulders ?? 1) === 1 ? [] : armRoots(shaped).map((i) => ({
+    name: sits[i].name, at: qrot(qconj(toWxyz(sits[sits[i].parent].rotation)), sub(sits[i].at, sits[sits[i].parent].at)).map((v) => v / skeleton.armature.scale) }));
+
   const reset = () => { bends.clear(); held = feet.map(() => null); sink = [0, 0]; raise = null; grips = arms.map(() => [0, 0]); treads = feet.map(() => [0, 0]); };
   // a pose as pose() would retarget it now, the binding left as it was (a ghost drawn beside the pose it holds)
   // (fresh: posed as a first pose, as a ghost of another moment is, none of the poses before it carried over)
@@ -404,7 +408,7 @@ export function bindRetarget(skeleton, canonical, { toWorld = TO_ENGINE } = {}) 
   // posed fresh as a ghost is (the motion's joint where it has no bone)
   const mapped = from.names.map((_, b) => pair.indexOf(b));
   const drawn = (world, options) => { const out = preview(world, options, true); return mapped.map((i, b) => (i >= 0 ? out.joints[i] : world.joints[b])); };
-  return { names: to.names, parents: to.parents, hips, ratio, pair, mapped, drawn, limbs, pose, preview, reset, hipsLocal, rest: to, retargetPose: toPose, source: { rest: from, retargetPose: fromPose } };
+  return { names: to.names, parents: to.parents, hips, ratio, pair, mapped, drawn, limbs, pose, preview, reset, hipsLocal, placed, rest: to, retargetPose: toPose, source: { rest: from, retargetPose: fromPose } };
 }
 
 // four numbers of a and b at ao, slerped t of the way, sign matched, into out

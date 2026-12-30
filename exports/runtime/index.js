@@ -10,7 +10,7 @@ export { browserDevices, pressLog } from '../../src/input/web-devices.js';
 export { intentOf } from '../../src/input/intent.js';
 export { controlsOf, glyphOf } from '../../src/input/controls-of.js';
 export { pictureOf } from '../../src/input/device-pictures.js';
-export { createPlayer } from './play.js';
+export { createPlayer, wristsOff } from './play.js';
 export { createGeometry } from './geometry.js';
 export { weld, clothAsset, strandAsset, bodyColliders } from '../../src/geometry/cloth/asset.js';
 export { clothPositions, clothNormals } from '../../src/geometry/cloth/solver.js';

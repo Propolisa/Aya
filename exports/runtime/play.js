@@ -52,6 +52,8 @@ export function createPlayer(character, { speeds = SPEEDS, rig = null, camera = 
   };
   return {
     names: binding.names, hips: binding.names[binding.hips],
+    // the bones that sit elsewhere than the model's file has them, and where, for the engine to place once
+    placed: binding.placed.map((p) => p.name), places: Float32Array.from(binding.placed.flatMap((p) => p.at)),
     // the model's bone by its own name or by the Aya part it plays (RightWrist), null when it has none: where a held thing goes
     bone: (name) => (binding.names.includes(name) ? name : Object.keys(skeleton.map ?? {}).find((b) => skeleton.map[b] === name)
       ?? binding.names[binding.pair.findIndex((k) => binding.source.rest.names[k] === name)] ?? null),
@@ -74,4 +76,12 @@ export function createPlayer(character, { speeds = SPEEDS, rig = null, camera = 
     // a frame played from an Intent given (a scripted run)
     drive,
   };
+}
+
+// how far an engine draws a model's wrists from where a step reckons them, m, told where it has its hips and wrists:
+// by their distances, so in the engine's own axes
+export function wristsOff(step, [hips, left, right]) {
+  const { names, joints } = step.bones, [H, L, R] = ['Hips', 'LeftWrist', 'RightWrist'].map((n) => joints[names.indexOf(n)]);
+  const far = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
+  return Math.max(Math.abs(far(left, right) - far(L, R)), Math.abs(far(hips, left) - far(H, L)), Math.abs(far(hips, right) - far(H, R)));
 }

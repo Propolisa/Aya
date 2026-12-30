@@ -579,6 +579,8 @@ function waterOf(scene, { name, level, contains }, extent) {
 // a game character's glTF (as loaded: meshes, skeletons, animationGroups) bound to the motion skeleton ({ names,
 // parents, rest }) by its Skeleton (skeleton.js; detected from the loaded bones when none is given) and retargeted
 // each frame (skeleton-retarget.js), casting shadows from a shadow generator if given
+// (each bone's place in its model's file, once it is placed elsewhere)
+const asModelled = new WeakMap();
 export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows = null, skeleton = modelSkeleton(loaded)) {
   loaded.animationGroups.forEach((g) => g.stop());
   const meshes = loaded.meshes, root = meshes[0];
@@ -587,6 +589,13 @@ export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows 
   const byName = new Map(loaded.skeletons[0].bones.map((b) => [b.name, b.getTransformNode()]));
   const nodes = binding.names.map((n) => byName.get(n) ?? null), hips = nodes[binding.hips];
   nodes.forEach((n) => { if (n) n.rotationQuaternion ??= B().Quaternion.FromEulerVector(n.rotation); });
+  // (the bones its Skeleton has elsewhere than its file does placed, and those it no longer has put back)
+  const places = new Map(binding.placed.map(({ name, at }) => [name, at]));
+  nodes.forEach((n, i) => {
+    const to = places.get(binding.names[i]); if (!n || !(to || asModelled.has(n))) return;
+    if (!asModelled.has(n)) asModelled.set(n, n.position.clone());
+    n.position.copyFrom(to ? B().Vector3.FromArray(to) : asModelled.get(n));
+  });
   // pose the model from the motion skeleton's world pose, standing on `ground` (a height or (x, z) => height)
   const options = (ground, contacts, hands, dt = frameTime(root.getScene())) => ({ ground, contacts, hands, dt });
   const place = (out) => {

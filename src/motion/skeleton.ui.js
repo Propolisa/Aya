@@ -1,5 +1,5 @@
-// Skeletons in the Outliner and the Properties editor: a Skeleton's tab holds what it leaves unmapped, its chains, its
-// retarget pose and neutral hand, and its bones with the canonical bone each takes its turn from.
+// Skeletons in the Outliner and the Properties editor: a Skeleton's tab holds what it leaves unmapped, its
+// proportions, its chains, its retarget pose and neutral hand, and its bones with the canonical bone each takes its turn from.
 import { h } from 'vue';
 import { Bone } from '@lucide/vue';
 import { definePanel, defineTypeUI } from '@/ui/registry.js';
@@ -18,6 +18,7 @@ const panel = (id, label, render, closed) => definePanel({ id, label, closed, ed
 const props = (fields) => () => h('div', { class: 'flex flex-col gap-1' }, fields.map((f) => h(Prop, { path: `${path()}.${f}` })));
 
 panel('SKELETON_PT_report', 'Skeleton', () => h(SkeletonReport, { skeleton: active() }));
+panel('SKELETON_PT_proportions', 'Proportions', props(['shoulders']));
 panel('SKELETON_PT_chains', 'Chains', props(['chains']));
 panel('SKELETON_PT_retarget', 'Retarget Pose', props(['retarget', 'hand']));
 panel('SKELETON_PT_bones', 'Bones', () => h(SkeletonBones, { skeleton: active() }));

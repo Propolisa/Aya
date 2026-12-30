@@ -70,6 +70,8 @@ export const player = {
   properties: [
     { name: 'names', type: 'string[]', describe: "The model's bones, in the order of a Played's local turns" },
     { name: 'hips', type: 'string', describe: "The model's hips bone" },
+    { name: 'placed', type: 'string[]', describe: "The bones that sit elsewhere than the model's file has them, as a Skeleton's Shoulder Breadth moves its arms: to be placed once, as the model is loaded" },
+    { name: 'places', type: 'Float32Array', describe: "Where each of those sits in its parent's space, three numbers a bone, as a Played's hips are told" },
   ],
 };
 

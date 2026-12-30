@@ -855,6 +855,10 @@ namespace Aya.Api
         public StringList Names { get { var x = R.Get(Raw, "names"); return new StringList(x); } }
         /// <summary>The model's hips bone</summary>
         public string Hips { get { var x = R.Get(Raw, "hips"); return R.Str(x); } }
+        /// <summary>The bones that sit elsewhere than the model's file has them, as a Skeleton's Shoulder Breadth moves its arms: to be placed once, as the model is loaded</summary>
+        public StringList Placed { get { var x = R.Get(Raw, "placed"); return new StringList(x); } }
+        /// <summary>Where each of those sits in its parent's space, three numbers a bone, as a Played's hips are told</summary>
+        public ReadOnlySpan<float> Places { get { var x = R.Get(Raw, "places"); return x.O is F32 f ? f.Span : default; } }
     }
 
     /// <summary>The devices a Player reads: the keyboard and mouse and a pad, each a press log the engine writes once a frame</summary>

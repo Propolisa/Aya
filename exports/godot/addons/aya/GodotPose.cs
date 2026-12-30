@@ -11,11 +11,14 @@ namespace Aya
         readonly int[] bones;
         readonly int hips;
 
-        public GodotPose(Skeleton3D skeleton, string[] names, string hipsName)
+        // placed, places: the bones that sit elsewhere than the model's file has them, and where, three numbers each
+        public GodotPose(Skeleton3D skeleton, string[] names, string hipsName, string[] placed, System.ReadOnlySpan<float> places)
         {
             this.skeleton = skeleton;
             bones = System.Array.ConvertAll(names, Find);
             hips = Find(hipsName);
+            for (var i = 0; i < placed.Length; i++)
+                if (Find(placed[i]) is var bone and >= 0) skeleton.SetBonePosePosition(bone, new Vector3(places[3 * i], places[3 * i + 1], places[3 * i + 2]));
         }
 
         // (Godot's glTF import writes a bone's ':' and '/' as '_', so mixamorig:Hips is found as mixamorig_Hips)

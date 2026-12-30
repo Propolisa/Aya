@@ -20,6 +20,9 @@ namespace Aya.Harness
         V[] intents = [];
         double dt;
         GodotPose? pose;
+        Skeleton3D skeleton = null!;
+        int[] wrists = [];
+        double off;
         string output = "";
         readonly JsArray digests = new();
         V character;
@@ -43,7 +46,9 @@ namespace Aya.Harness
             player = R.Call(R.Get(aya, "createPlayer"), default(V), character, options);
             world = R.Call(R.Get(aya, "canonicalWorld"), default(V), WorldValue.Of(new GodotWorld(GetWorld3D().DirectSpaceState, scene: this)));
             var skeleton = model.FindChildren("*", nameof(Skeleton3D), owned: false).OfType<Skeleton3D>().First();
-            pose = new GodotPose(skeleton, R.Iter(R.Get(player, "names")).Select((n) => R.Str(n)).ToArray(), R.Str(R.Get(player, "hips")));
+            pose = new GodotPose(skeleton, R.Iter(R.Get(player, "names")).Select((n) => R.Str(n)).ToArray(), R.Str(R.Get(player, "hips")), R.Iter(R.Get(player, "placed")).Select((n) => R.Str(n)).ToArray(), Doubles(R.Get(player, "places")).Select((v) => (float)v).ToArray());
+            this.skeleton = skeleton;
+            wrists = new[] { "Hips", "LeftWrist", "RightWrist" }.Select((part) => R.Str(R.Invoke(player, "bone", part))).Select((n) => skeleton.FindBone(n) is var at and >= 0 ? at : skeleton.FindBone(n.Replace(':', '_'))).ToArray();
             var scenario = R.Get(R.Get(aya, "SCENARIOS"), args["--scenario"]);
             dt = R.Get(scenario, "dt").IsUndefined ? 1 / 30.0 : R.Num(R.Get(scenario, "dt"));
             intents = R.Iter(R.Call(R.Get(aya, "intentsOf"), default(V), scenario)).ToArray();
@@ -68,6 +73,7 @@ namespace Aya.Harness
             var step = R.Invoke(player, "drive", dt, intents[frame], world);
             digests.Push(R.Call(R.Get(aya, "digestOf"), default(V), character, R.Get(step, "frame")));
             pose!.Write(Doubles(R.Get(step, "local")), Vec3.From(Doubles(R.Get(step, "hips"))));
+            off = Math.Max(off, R.Num(R.Call(R.Get(aya, "wristsOff"), default(V), step, List(wrists.Select((bone) => skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(bone).Origin).Select((at) => List(new V[] { at.X, at.Y, at.Z }))))));
             GodotCamera.Place(camera, Vec3.From(Doubles(R.Get(step, "eye"))), Vec3.From(Doubles(R.Get(step, "target"))), R.Num(R.Get(step, "fov")));
         }
 
@@ -79,10 +85,12 @@ namespace Aya.Harness
             if (frame < intents.Length) return;
             var run = new JsObject();
             run.Define("frames", digests);
+            run.Define("wrists", off);
             System.IO.File.WriteAllText(System.IO.Path.Combine(output, "digests.json"), R.Str(Js.Json.Stringify(run, default)));
             GetTree().Quit();
         }
 
+        static V List(System.Collections.Generic.IEnumerable<V> items) { var list = new JsArray(); foreach (var item in items) list.Push(item); return list; }
         static double[] Doubles(V list) => R.Iter(list).Select(R.Num).ToArray();
     }
 }

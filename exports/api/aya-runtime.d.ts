@@ -514,6 +514,10 @@ export interface Player<N extends Names = Names> {
   readonly names: string[];
   /** The model's hips bone */
   readonly hips: string;
+  /** The bones that sit elsewhere than the model's file has them, as a Skeleton's Shoulder Breadth moves its arms: to be placed once, as the model is loaded */
+  readonly placed: string[];
+  /** Where each of those sits in its parent's space, three numbers a bone, as a Played's hips are told */
+  readonly places: Float32Array;
 }
 
 /** A Character played from devices on a model; rig: the model's Skeleton block when it is not the Character's */

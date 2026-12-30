@@ -51,6 +51,7 @@ export const Skeleton = defineType({
     armature: z.object({ at: Vec3, rotation: Vec4, scale: z.number() }).default({ at: [0, 0, 0], rotation: [0, 0, 0, 1], scale: 1 })
       .meta({ description: 'The space its root bone is in' }),
     floor: z.number().default(0).meta({ description: 'Where its feet stand at rest, m up' }),
+    shoulders: z.number().min(0.6).max(1.4).default(1).meta({ title: 'Shoulder Breadth', description: 'How long its collarbones are, 1 as modelled: its arms sit so much closer or farther apart, the skin following' }),
     chains: z.record(z.string(), Chain).default({}).meta({ description: 'Its named chains' }),
     map: z.record(z.string(), z.string()).default({}).meta({ description: 'Each bone\'s canonical bone, whose turn it takes' }),
     retarget: Retarget.prefault({}),
@@ -173,6 +174,21 @@ export function reportOf(skeleton) {
 }
 export const isComplete = (report) => !report.missing.length && !report.undriven.length;
 export const reportLine = (r) => `${presets.get(r.preset)?.label ?? 'No preset'}: ${r.mapped} mapped${r.missing.length ? `, ${r.missing.length} chains missing` : ''}${r.undriven.length ? `, ${r.undriven.length} undriven` : ''}, ${r.tips.length + r.extra.length} unmapped`;
+
+// the arms' first bones of a Skeleton, by index, and the Skeleton with them as far apart as its shoulders are broad
+export const armRoots = ({ bones, chains }) => ['left_arm', 'right_arm'].flatMap((id) => {
+  const arm = chains[id]?.bones ?? [], upper = arm.indexOf(chains[id]?.goal) - 2; return upper > 0 ? [bones.findIndex((b) => b.name === arm[upper])] : [];
+});
+export function proportioned(skeleton) {
+  if ((skeleton.shoulders ?? 1) === 1) return skeleton;
+  const bones = skeleton.bones.map((b) => ({ ...b }));
+  for (const root of armRoots(skeleton)) {
+    const by = bones[root].at.map((v, k) => (v - bones[bones[root].parent].at[k]) * (skeleton.shoulders - 1)), below = new Set([root]);
+    bones.forEach((b, i) => { if (below.has(b.parent)) below.add(i); });
+    for (const i of below) bones[i].at = bones[i].at.map((v, k) => v + by[k]);
+  }
+  return { ...skeleton, bones };
+}
 
 // Aya's canonical skeleton ({ names, parents, rest offsets }, as a model file has it) as a Skeleton: its T-pose, each
 // bone's frame the world's but the head's, turned as the corpus holds it standing (the preset's neutral, summed down the

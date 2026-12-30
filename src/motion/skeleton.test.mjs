@@ -209,4 +209,11 @@ for (let i = 0; i < 10; i++) {
 }
 disposeAside(playingNow);
 assert.deepEqual(held(), before, 'ten swaps leave nothing behind');
+// shoulders narrower than modelled: the arms' first bones placed along the collarbones for an engine, nothing told as modelled
+{
+  const own = detectSkeleton(rigs.Sophie, 'Sophie'), [as, narrow] = [1, 0.9].map((shoulders) => bindRetarget({ ...own, shoulders }, model.skeleton)), apart = ({ rest: { P } }) => Math.hypot(...P[narrow.names.indexOf(narrow.placed[0].name)].map((v, k) => v - P[narrow.names.indexOf(narrow.placed[1].name)][k]));
+  assert.deepEqual([as.placed.length, narrow.placed.length], [0, 2], 'told only where it differs from the file');
+  assert.ok(apart(narrow) < apart(as) && apart(narrow) > 0.9 * apart(as), 'the arms closer by what the collarbones are shorter');
+}
+
 console.log('skeleton: all passed');

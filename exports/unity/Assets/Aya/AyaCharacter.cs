@@ -90,7 +90,7 @@ namespace Aya
             Character = Character.Load(UrlOf(package));
             Player = new Player(Character, rig == "" ? null : File.ReadAllText(rig));
             World = World.Of(scenery = new UnityWorld(transform));
-            if (model != null) pose = new UnityPose(model, Player.Names.ToArray(), Player.Hips);
+            if (model != null) pose = new UnityPose(model, Player.Names.ToArray(), Player.Hips, Player.Placed.ToArray(), Player.Places);
             // (hidden until its move data is made, a few ms a frame)
             Show(false);
             Character.AnyEvent += Heard;

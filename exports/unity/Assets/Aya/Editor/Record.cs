@@ -42,7 +42,7 @@ namespace Aya.Unity
             var player = new Player(character, args.TryGetValue("--rig", out var rig) ? File.ReadAllText(rig) : null);
             var scenery = new UnityWorld(scene);
             var world = World.Of(scenery);
-            var pose = new UnityPose(model.transform, player.Names.ToArray(), player.Hips);
+            var pose = new UnityPose(model.transform, player.Names.ToArray(), player.Hips, player.Placed.ToArray(), player.Places);
             var scenario = R.Get(R.Get(aya, "SCENARIOS"), args["--scenario"]);
             var dt = R.Get(scenario, "dt").IsUndefined ? 1 / 30.0 : R.Num(R.Get(scenario, "dt"));
             var intents = R.Iter(R.Call(R.Get(aya, "intentsOf"), default(V), scenario)).Select((i) => new Intent((JsObject)i.O)).ToArray();
@@ -53,12 +53,15 @@ namespace Aya.Unity
             (camera.nearClipPlane, camera.farClipPlane, camera.clearFlags, camera.backgroundColor, camera.targetTexture) = (0.05f, 1000, CameraClearFlags.SolidColor, Look.Background(glb), target);
             var picture = new Texture2D(size[0], size[1], TextureFormat.RGB24, false);
             var digests = new JsArray();
+            var wrists = new[] { "Hips", "LeftWrist", "RightWrist" }.Select((part) => model.GetComponentsInChildren<Transform>(true).First((t) => t.name == player.Bone(part))).ToArray();
+            var off = 0.0;
             for (var frame = 0; frame < intents.Length; frame++)
             {
                 scenery.Stepped();
                 var played = player.Drive(dt, intents[frame], world);
                 digests.Push(R.Call(R.Get(aya, "digestOf"), default(V), character.Raw, played.Frame.Raw));
                 pose.Write(played.Local, played.Hips);
+                off = Math.Max(off, R.Num(R.Call(R.Get(aya, "wristsOff"), default(V), played.Raw, List(wrists.Select((t) => List(new V[] { t.position.x, t.position.y, t.position.z }))))));
                 foreach (var bake in skins) bake();
                 UnityCamera.Place(camera, played.Eye, played.Target, played.Fov);
                 camera.Render();
@@ -69,8 +72,11 @@ namespace Aya.Unity
             }
             var run = new JsObject();
             run.Define("frames", digests);
+            run.Define("wrists", off);
             File.WriteAllText(Path.Combine(output, "digests.json"), R.Str(Js.Json.Stringify(run, default)));
         }
+
+        static V List(System.Collections.Generic.IEnumerable<V> items) { var list = new JsArray(); foreach (var item in items) list.Push(item); return list; }
 
         // A skinned mesh drawn from a copy baked each frame (unscaled, as BakeMesh gives it): Unity skins in its player loop,
         // which the editor does not run between renders here

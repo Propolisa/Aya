@@ -96,7 +96,7 @@ namespace Aya
             Player = new Player(Character, Rig == "" ? null : FileAccess.GetFileAsString(Rig));
             World = World.Canonical(new GodotWorld(GetWorld3D().DirectSpaceState, scene: GetTree().CurrentScene as Node3D ?? this));
             skeleton = Model?.FindChildren("*", nameof(Skeleton3D)).OfType<Skeleton3D>().FirstOrDefault();
-            if (skeleton is not null) pose = new GodotPose(skeleton, Player.Names.ToArray(), Player.Hips);
+            if (skeleton is not null) pose = new GodotPose(skeleton, Player.Names.ToArray(), Player.Hips, Player.Placed.ToArray(), Player.Places);
             // (hidden until its move data is made, a few ms a frame)
             if (Model is not null) Model.Visible = false;
             Character.AnyEvent += Heard;
