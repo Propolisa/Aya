@@ -4,7 +4,7 @@ import { readModel, loadModel, SOURCE_FIELDS } from '../motion/model.js';
 import { bakeMarks } from '../motion/methods/warp.js';
 import { FILES, GNM_HEAD, manifestOf, modeFile, playsFace, propFile } from '../motion/game/package.js';
 import { mayLeave } from '../geometry/whose-face.js';
-import { creditsOf, LICENCES, setOfName, shippable } from '../corpus/licences.js';
+import { creditsOf, LICENCES, SHIPPED_SETS, setOfName, shippable } from '../corpus/licences.js';
 import { pictureOf, promptFiles } from '../input/device-pictures.js';
 
 const PROMPTS_CREDIT = "\nController pictures and button glyphs (prompts/): Kenney's Input Prompts, www.kenney.nl, CC0 1.0.\n";
@@ -48,7 +48,7 @@ export const promptsOf = (data) => [...new Set(['xbox', 'playstation'].flatMap((
 // its Wearables' files (export/worn.js)
 export function packageOf(project, data, model, { licence, prompt }, before = null, worn = {}) {
   mayLeave(data);
-  const models = [model, ...Object.keys(data.modes ?? {}).map((id) => worn[modeFile(id)])].filter(Boolean), sets = [...new Set(models.flatMap(setsOf))].sort();
+  const models = [model, ...Object.keys(data.modes ?? {}).map((id) => worn[modeFile(id)])].filter(Boolean), sets = [...new Set([...SHIPPED_SETS, ...models.flatMap(setsOf)])].sort();
   shippable(sets);
   const names = promptsOf(data), prompts = Object.fromEntries(names.map((n) => [`prompts/${n}.svg`, text(prompt(n))]));
   const files = { [FILES.data]: text(JSON.stringify(data)), ...(model && { [FILES.model]: model }),

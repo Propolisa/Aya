@@ -16,13 +16,16 @@ operators:
 
 # Characters and the Node Editor
 
-A Character is what plays in the 3D Viewport. It makes its motion in three parts.
+A Character is what plays in the 3D Viewport. It makes its motion in these parts.
 
 - **Pipeline**: the stages every frame runs, from what the player asks to a pose: travel, synthesis, warp, select,
   transition, ground, flight and balance. Each stage has methods to choose from, each with its own settings.
 - **Layers**: changes laid over the motion, as Blender's modifiers: a lean into turns, feet kept on the ground, a hand
   reaching for a target. **Hands** shapes the fingers of hands that hold nothing: loose at rest, closing at a run, shut
   into a flipper as a swimmer pulls. They run in order, those on the motion's coefficients first, then those on the pose.
+- **Stands In**: the Clip it stands in. Aya ships two, made from recorded people: `aya/idle`, a man at ease who changes from leg
+  to leg (100STYLE, CC BY 4.0), and `aya/idle-upright`, a woman standing straight (ACCAD, CC BY 3.0). Any looping Clip
+  of your own works too. Left empty, the pipeline's plays.
 - **Rules**: moves the Character takes when a situation calls for one: a vault over a low wall, a climb, sitting on a
   bench. Rules come from behaviours, such as the runner's traversal or the townsperson's everyday ones.
 - **Geometry**: changes to the Character's model as it is loaded, such as Procedural Eyes. They belong to this

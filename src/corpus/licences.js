@@ -27,6 +27,8 @@ const PREFIXES = { ACCAD: 'accad', HOLD: 'hold', CMU: 'cmu', PARC: 'parc', Parko
 export const setOfName = (name) => PREFIXES[name.split(' ')[0]] ?? '100style';
 
 const licenceOf = (set) => LICENCES[set] ?? (() => { throw new Error(`no licence recorded for clip set "${set}"`); })();
+// the sets the Clips Aya ships are from (src/clips/built-in.json), credited with every package
+export const SHIPPED_SETS = ['100style', 'accad'];
 // each licence once, in set order (abm and abmlegs share one)
 const distinct = (sets) => [...new Set(sets.map(licenceOf))];
 

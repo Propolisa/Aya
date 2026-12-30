@@ -24,7 +24,8 @@ export const valueAt = (data, [, id, ...rest]) => getAt(authoredClip(data, id), 
 // Clips from elsewhere (the corpus), by key: get(key) gives a Clip, or an empty one while it loads; `version` grows as
 // each arrives, so what reads them reads them again
 export const clipSources = [], sourceVersion = shallowRef(0);
-// (the Clips Aya ships, keyed aya/<name>: its idle; scripts/idle-clip.mjs makes it)
+// (the Clips Aya ships, keyed aya/<name>: what its people stand in; scripts/standing-clips.mjs makes them)
+export const shippedClips = Object.keys(BUILT_IN);
 clipSources.push({ owns: (key) => key in BUILT_IN, get: (key) => parse(BUILT_IN[key]) });
 /** @param {{ owns: (key: string) => boolean, get: (key: string) => object }} s */
 export const defineClipSource = (s) => clipSources.push(s);

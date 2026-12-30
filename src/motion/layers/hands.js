@@ -22,7 +22,7 @@ defineLayer({
   kind: 'hands', category: 'secondary', stage: 'pose',
   describe: 'The fingers of hands that hold nothing: a loose curl at rest, closing as the body runs, trailing as the arm swings, shut into a flipper that catches water as a swimmer pulls and slips back through it, and flat on what they bear on',
   settings: z.object({
-    rest: Curl(0.36, 'How the hand rests'), run: Curl(0.92, 'How it closes at a run'),
+    rest: Curl(0.5, 'How the hand rests'), run: Curl(0.92, 'How it closes at a run'),
     flat: Curl(0.12, 'How flat it lies on a surface, and cups as its palm catches water'), slip: Curl(0.24, 'How it softens as it slips back through water'),
     halflife: z.number().positive().max(1).default(0.1).meta({ description: 'Seconds it takes to go half way to a new shape' }),
   }),

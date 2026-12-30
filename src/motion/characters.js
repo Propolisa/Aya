@@ -48,6 +48,7 @@ export const Character = defineType({
     pipeline: z.string().default('').meta({ ref: 'pipelines', description: 'The pipeline whose model makes its motion' }),
     parkour: z.string().default('').meta({ ref: 'parkour', description: 'How its traversal rules meet the world (Rules, Affordance); Rules when none' }),
     modes: z.array(Mode).default([]).meta({ title: 'Modes', description: 'Other Characters it goes on as while something holds, on this Body, the first that holds first: a swimmer in deep water, a glider in the air, a rider when the game says' }),
+    stands: z.string().default('').meta({ ref: 'clips', title: 'Stands In', description: 'The Clip it stands in, over its pipeline\'s: aya/idle, a man at ease who changes from leg to leg, aya/idle-upright, a woman standing straight, or one of your own; none: its pipeline\'s' }),
     mass: z.number().min(10).max(400).default(BODY_MASS).meta({ unit: 'kg', description: 'What it weighs: how water carries it, how it leans against what it carries, and how hard its muscles work' }),
     detail: z.enum(DETAILS).default('high').meta({ description: 'Level of detail: the model\'s quality tier, its first atoms',
       descriptions: { low: 'The fewest atoms: a walk and each move kind', medium: 'A third of the atoms', high: 'Every atom' } }),
@@ -84,6 +85,11 @@ const reportOnce = (text) => { if (!told.has(text)) { told.add(text); console.wa
 // a layer as the runtime takes it: its mask as the bones it may move, and the rule it belongs to (it applies only while
 // that rule's move plays)
 // (the Clip a pipeline's synthesis stands in, as a layer that plays it, so it is collected with theirs)
+// (a pipeline whose idle is a Clip, with the one its Character stands in)
+function standingIn(pipeline, clip) {
+  const synthesis = pipeline?.stages?.synthesis; if (!clip || synthesis?.settings?.idle !== 'clip') return pipeline;
+  return { ...pipeline, stages: { ...pipeline.stages, synthesis: { ...synthesis, settings: { ...synthesis.settings, clip } } } };
+}
 const idleClip = (pipeline) => { const s = pipeline?.stages?.synthesis?.settings; return s?.idle === 'clip' ? [{ kind: 'clip', settings: { clip: s.clip ?? IDLE_CLIP } }] : []; };
 export const runtimeLayer = (skeleton, rule) => (l) => ({ ...l, bones: maskedBones(skeleton, ...(l.masks ?? [l.mask])), ...(rule !== undefined && { rule }) });
 
@@ -124,7 +130,7 @@ export function characterSetup(character, data, model, { preview = isOnCharacter
     const style = data.styles[l.settings.style], measured = measureStyle(model, style, data.actions);
     return [l.settings.style, measured && { ...measured, bones: maskedBones(model.skeleton, style.mask) }];
   }).filter(([, s]) => s));
-  const pipeline = data.pipelines?.[character.pipeline];
+  const pipeline = standingIn(data.pipelines?.[character.pipeline], character.stands);
   const parkour = data.parkour?.[character.parkour] ?? PARKOUR_PRESETS[character.parkour];
   const clips = new Map();
   // (and the Clips their Clips' own nodes play, each once, so a cycle ends)

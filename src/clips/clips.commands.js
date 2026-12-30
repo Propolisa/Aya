@@ -14,7 +14,7 @@ import { encodeData } from './spectral.js';
 import { captureOf } from './captured.js';
 import { keysBody } from './formats.js';
 import { bakeClip, unbakeClip } from './program.js';
-import { resolver, valueAt, clipKeys, sourced, keptResolver, savedClips } from './library.js';
+import { shippedClips, resolver, authored, valueAt, clipKeys, sourced, keptResolver, savedClips } from './library.js';
 import { clipLength, problemsOf, sourceOf, stripEnd, withStripResized } from './graph.js';
 import { isPose } from './poses.js';
 import { retimeSpan } from './retime.js';
@@ -29,7 +29,7 @@ defineTopic({ name: 'clips', describe: 'Clips: motion as data, tracks of strips 
 
 // (a Clip is named by its key wherever it is kept: the project or Global)
 // (each with its Clip, the project's or Global's, for the type's detail line)
-defineRefs('clips', (data) => { const resolve = keptResolver(data); return clipKeys(data).map((id) => ({ id, name: id, block: resolve(id), origin: data.clips?.[id] ? 'project' : 'global' })); });
+defineRefs('clips', (data) => { const resolve = keptResolver(data); return [...new Set([...clipKeys(data), ...shippedClips])].map((id) => ({ id, name: id, block: resolve(id), origin: data.clips?.[id] ? 'project' : authored(data, id) ? 'global' : 'built-in' })); });
 
 // the strip a command acts on when it names none (the Clip editor's selected one)
 // (what the Clip editor has chosen: its strip and Clip, and open(path) to show a Clip it made)
