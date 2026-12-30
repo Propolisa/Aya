@@ -10,6 +10,7 @@ import { HEADS } from '../models/heads.js';
 import { LIMITS, tuned } from './aya/index.js';
 import { newer } from './aya/older.js';
 import { bared, necked, neckedAs } from './aya/neck.js';
+import { asPeople } from './aya/trunk.js';
 import { Body as Bodies } from '../models/body.js';
 import { fitModelOf } from '../wearables/input.js';
 import { edit } from '@propolisa/sdf';
@@ -24,6 +25,7 @@ export const FitInput = z.object({
   method: z.enum(Object.keys(FIT_METHODS)).default('aya').meta({ title: 'Method', names: Object.fromEntries(Object.entries(FIT_METHODS).map(([k, m]) => [k, m.label])) }),
   detail: z.enum(Object.keys(AYA_DETAILS)).default('full').meta({ title: 'Detail', names: AYA_DETAILS, description: "Aya's level of detail: Full every bone and muscle that shows, Medium what light finds, Low the masses and the outline" }),
   exact: z.boolean().default(false).meta({ title: 'Exact Face', description: "Aya's face settled on the model's own, shape by shape: up to a minute. The characters Aya comes with have theirs already" }),
+  people: z.boolean().default(true).meta({ title: "People's Trunk", description: "Aya's trunk held to the line people have, front, back and sides, at its own size: a model in clothes has their folds in it otherwise. Off: as the model is, for what is no person" }),
   smoothing: z.enum(Object.keys(SMOOTHING)).default('uniform').meta({ title: 'Smoothing', names: { uniform: 'One Blend', radius: 'By Radius' },
     description: 'One Blend: every shape meets its neighbours within Blend. By Radius: Blend is a share of each shape\'s smaller radius' }),
   blend: z.number().min(0).max(1).default(0.03).meta({ title: 'Blend', step: 0.005, description: 'How far shapes melt into each other where they meet: metres, or a share of the radius By Radius' }),
@@ -45,7 +47,7 @@ defineCommand({
   name: 'collider.fit', label: 'Fit Collider', effect: 'edit',
   describe: "Fit a Body's Collider to the followed Character's model in its bind pose: added to its geometry stack, or its shapes replaced",
   input: FitInput,
-  run: (ctx, { body, method, detail, exact, smoothing, blend }) => {
+  run: (ctx, { body, method, detail, exact, people, smoothing, blend }) => {
     const edits = ctx.doc.get(['bodies', body, 'geometry']);
     if (!edits) throw new CommandError(`no Body "${body}"`);
     const followed = viewHere()?.followed(), model = modelOf(followed);
@@ -54,10 +56,24 @@ defineCommand({
     if (followed.bound.geometry?.applied.some((a) => a.kind.kind === 'wear' && !a.state)) throw new CommandError('what it wears is still being fitted to it: fit its Collider once that is done');
     // (fitted again, it keeps what an artist turned)
     const path = `bodies["${body}"].geometry`, at = edits.findIndex((e) => e.kind === 'collider'), controls = edits[at]?.settings.aya?.controls;
-    const settings = neckedAs(edits, FIT_METHODS[method].fit(model.meshes, model.skeleton, { smoothing: { kind: smoothing, k: blend }, detail, controls, exact, kept: HEADS[ctx.doc.get(['bodies', body, 'model'])] }));
+    const fitted = FIT_METHODS[method].fit(model.meshes, model.skeleton, { smoothing: { kind: smoothing, k: blend }, detail, controls, exact, kept: HEADS[ctx.doc.get(['bodies', body, 'model'])] });
+    const settings = neckedAs(edits, method === 'aya' && people ? asPeople(fitted, trunkRig(model.skeleton)) : fitted);
     if (at >= 0) setPath(ctx, { path: `${path}[${at}].settings`, value: settings });
     else setPath(ctx, { path, value: [...edits, { kind: 'collider', name: 'Collider', enabled: true, settings }] });
     return `${path}[${at >= 0 ? at : edits.length}]`;
+  },
+});
+
+const trunkRig = ({ names, at }) => ({ names, at: names.map((_, i) => (Array.isArray(at[i]) ? at[i] : Array.from(at.slice(3 * i, 3 * i + 3)))) });
+defineCommand({
+  name: 'collider.people_trunk', label: "People's Trunk", effect: 'edit',
+  describe: "Hold a Body's trunk to the line people have, front, back and sides, at its own size, with what an artist turned kept: for one fitted to a model in clothes, whose folds it took for its own",
+  input: z.object({ body: z.string().meta({ ref: 'bodies', description: 'The Body, shown by the followed Character' }) }),
+  run: (ctx, { body }) => {
+    const edits = ctx.doc.get(['bodies', body, 'geometry']) ?? [], at = edits.findIndex((e) => e.kind === 'collider' && e.settings.aya), model = modelOf(viewHere()?.followed());
+    if (at < 0) throw new CommandError(`"${body}" has no Body of Aya's: Fit Collider first`);
+    if (!model) throw new CommandError('no Character with a skinned model followed in the 3D Viewport');
+    const path = `bodies["${body}"].geometry[${at}].settings`; setPath(ctx, { path, value: asPeople(edits[at].settings, trunkRig(model.skeleton)) }); return path;
   },
 });
 

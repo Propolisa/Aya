@@ -214,8 +214,9 @@ assert.deepEqual(held(), before, 'ten swaps leave nothing behind');
   const own = detectSkeleton(rigs.Sophie, 'Sophie'), [as, narrow] = [1, 0.9].map((shoulders) => bindRetarget({ ...own, shoulders }, model.skeleton)), apart = ({ rest: { P } }) => Math.hypot(...P[narrow.names.indexOf(narrow.placed[0].name)].map((v, k) => v - P[narrow.names.indexOf(narrow.placed[1].name)][k]));
   assert.deepEqual([as.placed.length, narrow.placed.length], [0, 2], 'told only where it differs from the file');
   assert.ok(apart(narrow) < apart(as) && apart(narrow) > 0.9 * apart(as), 'the arms closer by what the collarbones are shorter');
-  const ahead = bindRetarget({ ...own, shouldersAhead: 0.03 }, model.skeleton), moved = ({ rest: { P } }, b) => P[narrow.names.indexOf(b.name)], [arm] = ahead.placed;
-  const by = moved(ahead, arm).map((v, k) => v - moved(as, arm)[k]); assert.ok(ahead.placed.length === 2 && Math.abs(Math.hypot(...by) - 0.03) < 1e-3 && by[2] > 0.029, 'and ahead by what is asked, the way it faces');
+  const ahead = bindRetarget({ ...own, shouldersAhead: 0.03 }, model.skeleton), moved = ({ rest: { P } }, b) => P[narrow.names.indexOf(b.name)], [, arm] = ahead.placed;
+  const by = moved(ahead, arm).map((v, k) => v - moved(as, arm)[k]); assert.ok(ahead.placed.length === 4 && Math.abs(Math.hypot(...by) - 0.03) < 1e-3 && by[2] > 0.029, 'and ahead by what is asked, the way it faces');
+  const let_down = bindRetarget({ ...own, shouldersUp: -0.03 }, model.skeleton); assert.ok(Math.abs(moved(let_down, arm)[1] - moved(as, arm)[1] + 0.03) < 1e-3, 'and let down');
 }
 
 console.log('skeleton: all passed');

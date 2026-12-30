@@ -74,6 +74,7 @@ const shapeRun = (name, input) => run(name, { body: props.body, ...input }).then
     <button type="button" class="flex h-row items-center justify-center rounded-widget bg-widget px-2 hover:bg-widget-hover" data-collider-fit @click="fitNow">
       {{ entry ? 'Fit Again' : 'Fit Collider' }}
     </button>
+    <button v-if="turned" type="button" class="flex h-row items-center justify-center rounded-widget bg-widget px-2 hover:bg-widget-hover" title="Its trunk on the line people have, at its own size" data-people-trunk @click="shapeRun('collider.people_trunk')">People's Trunk</button>
     <p v-if="failed" class="m-0 text-xs text-destructive">{{ failed }}</p>
     <template v-if="turned">
       <template v-for="(schema, group) in AyaControls" :key="group">

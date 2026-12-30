@@ -185,4 +185,14 @@ assert.ok(samples.every((p) => Math.abs(mirrored(-p[0], p[1], p[2]) - sdf(...p))
   const bare = wornOn(model, garment, fit), turned = wornOn(model, garment, { ...fit, shape: capsulesScene(Float64Array.of(-0.1, 1.2, 0, 0.1, 1.2, 0, 0.19, 0.19)) }), given = (worn) => bodySeen(meshes, [worn]).map(({ positions, indices }) => `${positions} ${indices}`).join();
   assert.ok(turned.mesh.positions.length !== bare.mesh.positions.length || turned.mesh.positions.some((v, i) => Math.abs(v - bare.mesh.positions[i]) > 0.005), 'drawn, it lies on the Body'); assert.ok(given(turned) === given(bare), 'a fit is given the model');
 }
+// a trunk with the folds of its clothes in it (a ball for a chest, a groove under the ribs) held to people's line at its own size, and on it still however strong, lean or heavy it is turned
+{
+  const { ownBody, tuned } = await import('./aya/index.js'), { asPeople, offLine, profileOf, soundLine } = await import('./aya/trunk.js');
+  const own = await ownBody({ height: 1.75 }), skeleton = { names: ['LeftArm', 'RightArm', 'HeadTop_End'], at: [[0.195, 1.417, -0.025], [-0.195, 1.417, -0.025], [0, 1.75, 0]] }, about = { joint: skeleton.at[0], height: 1.75 };
+  const off = (s) => { const p = profileOf(s.scene, about); return offLine(p, soundLine(p, 'man'), 'man', about.height).all; }, bad = structuredClone(own);
+  (function spoil(n) { if (/(Left|Right) Breast/.test(n.name)) { n.args.r1 = n.args.r2 = 0.085; n.args.b[2] += 0.03; } if (/(Left|Right) Abdomen/.test(n.name)) { n.args.r1 *= 0.7; n.args.r2 *= 0.7; } n.children?.forEach(spoil); })(bad.scene);
+  const sound = asPeople(bad, skeleton, { like: 'man' }), turned = [{ muscle: 1 }, { muscle: -1 }, { weight: 1 }, { weight: -1 }].map((c) => off(tuned(sound, c)));
+  assert.ok(off(bad) > 12 && off(sound) < 6, `a trunk on people's line: ${off(bad).toFixed(1)} to ${off(sound).toFixed(1)} mm`); assert.ok(Math.max(...turned) < 12, `and near it as it is turned: ${turned.map((v) => v.toFixed(1))} mm`);
+}
+
 console.log('collider: ok');

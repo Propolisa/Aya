@@ -18,7 +18,7 @@ const panel = (id, label, render, closed) => definePanel({ id, label, closed, ed
 const props = (fields) => () => h('div', { class: 'flex flex-col gap-1' }, fields.map((f) => h(Prop, { path: `${path()}.${f}` })));
 
 panel('SKELETON_PT_report', 'Skeleton', () => h(SkeletonReport, { skeleton: active() }));
-panel('SKELETON_PT_proportions', 'Proportions', props(['shoulders', 'shouldersAhead']));
+panel('SKELETON_PT_proportions', 'Proportions', props(['shoulders', 'shouldersAhead', 'shouldersUp']));
 panel('SKELETON_PT_chains', 'Chains', props(['chains']));
 panel('SKELETON_PT_retarget', 'Retarget Pose', props(['retarget', 'hand']));
 panel('SKELETON_PT_bones', 'Bones', () => h(SkeletonBones, { skeleton: active() }));
