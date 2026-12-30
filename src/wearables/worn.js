@@ -67,12 +67,14 @@ export function wornOn(body, garment, wearable, images = {}, form = null) {
   const surface = coveredSurface(merged, covered, fit.smoothing), points = [], hidden = Object.fromEntries(merged.ranges.map(([name, from, count]) => [name, covered.subarray(from, from + count)]));
   if (!covered.includes(1)) throw new Error('It has nothing to be fitted to: no separate piece of this model is mostly the parts it hides');
   if (fit.to === 'skin') {
-    const part = joined(subdivided(reposed(garment, to), fit.subdivide), garment, merged, covered, surface, to.Neck, fit.offset, images, wearable.shape && surfaceToward(wearable.shape));
-    for (const [v] of part.stained) covered[v] = 1;
+    const whole = subdivided(reposed(garment, to), fit.subdivide), made = (toward, clothed) => joined(whole, garment, merged, covered, surface, to.Neck, fit.offset, images, toward, clothed);
+    // (as its model has it, for a Body fitted to the model or finished as it: on a Body's own shape it would be fitted to itself)
+    const plain = made(null, true), at = Float32Array.from(figured(plain.positions, plain.normals, to, fit)), seen = { hidden: Object.fromEntries(Object.entries(hidden).map(([name, h]) => [name, h.slice()])), mesh: { positions: at, normals: Float32Array.from(normalsOf(at, plain.indices)), indices: plain.indices, joints: plain.joints, weights: plain.weights } };
+    const part = made(wearable.shape && surfaceToward(wearable.shape)); for (const [v] of part.stained) covered[v] = 1;
     const positions = Float32Array.from(wearable.shape ? part.positions : figured(part.positions, part.normals, to, fit));
-    if (wearable.shape) return bodyPart(part, hidden);
+    if (wearable.shape) return { ...bodyPart(part, hidden), seen };
     // (the skin it took over keeps the way it faced)
-    const normals = Float32Array.from(normalsOf(positions, part.indices)); normals.set(part.normals.subarray(3 * part.own), 3 * part.own); return bodyPart({ ...part, positions, normals }, hidden);
+    const normals = Float32Array.from(normalsOf(positions, part.indices)); normals.set(part.normals.subarray(3 * part.own), 3 * part.own); return { ...bodyPart({ ...part, positions, normals }, hidden), seen };
   }
   for (let v = 0; v < covered.length; v++) if (covered[v]) points.push(merged.positions[3 * v], merged.positions[3 * v + 1], merged.positions[3 * v + 2]);
   const { mesh: plain, bands } = unbanded(garment), trimmed = banded(evened(subdivided(plain, fit.subdivide)), bands, wearable.trim.layers);

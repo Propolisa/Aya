@@ -87,7 +87,7 @@ const ROUNDS = 12, SPREAD = 120, WIDE = 60, AWAY = { beneath: false, off: Infini
 // covers it may lie (below 0, inside); images: the meshes' maps by name. The mesh as fitted, its look baked, `like`, the
 // mesh whose skin it takes, and `stained`, that skin's vertices it stands in for. Where the Body has a shape of its own,
 // toward(p) the way from a place to its surface, it lies on that and not inside what it covers
-export function joined(m, painted, body, covered, surface, neck, offset, images, toward = null) {
+export function joined(m, painted, body, covered, surface, neck, offset, images, toward = null, clothed = false) {
   const { of, count } = weld(m.positions), triangles = Uint32Array.from(m.indices, (v) => of[v]), near = neighboursOf(of, count, m.indices), arms = new Float64Array(4 * count);
   let P = new Float64Array(3 * count);
   of.forEach((i, v) => { P.set(at(m.positions, v), 3 * i); arms.set(m.arms.subarray(4 * v, 4 * v + 4), 4 * i); });
@@ -98,7 +98,8 @@ export function joined(m, painted, body, covered, surface, neck, offset, images,
   const edges = own.seams.flatMap((s) => {
     const points = s.points.flatMap((p, k) => { const d = sub(s.points[(k + 1) % s.points.length], p), n = Math.ceil(length(d) / STEP); return Array.from({ length: n }, (_, i) => add(p, scale(d, i / n))); }), onSkin = meshAt(s) === skinMesh;
     // (skin stained by what it was modelled under it takes over as its own, so it tucks in right at the seam)
-    s.meets = 0; const stain = onSkin ? stainOf(points, shown) : 0; return points.map((at) => ({ at, onSkin, meets: 0, stain }));
+    // (`clothed`, it takes none over and passes over the stain: the body as its model has it, for what is fitted to that)
+    const stain = onSkin ? stainOf(points, shown) : 0; s.meets = clothed ? stain : 0; return points.map((at) => ({ at, onSkin, meets: s.meets, stain }));
   });
   const skin = surfaceOf(own.where, own.triangles, CELL), cloth = surfaceOf(surface.soft, surface.triangles, CELL);
   // (a point by the Body's own surface, where that is near: its nearest place there, how far past the seam that lies and
@@ -132,7 +133,8 @@ export function joined(m, painted, body, covered, surface, neck, offset, images,
     for (let i = 0; i < 3 * count; i++) P[i] += field[i];
   }
   if (toward) P = laidOn(P, near, toward, placeOf);
-  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, !!toward), clear = map ? clearSkin(edges, shown) : [], taken = map ? stained(body, from, body.uvs[skinMesh], edges) : [];
+  const out = dressed(m, { of, count, near, P, triangles }, body, own, surface, placeOf, !!toward); if (clothed) return out;
+  const clear = map ? clearSkin(edges, shown) : [], taken = map ? stained(body, from, body.uvs[skinMesh], edges) : [];
   const pieces = [toward && hemOf(out, own, body, own.seams.filter((s) => meshAt(s) === skinMesh), clear), map && stripOf(body, skinMesh, taken, clear, map)].filter(Boolean), low = (uvs) => Float32Array.from(uvs, (v, i) => (i % 2 ? BELOW * v : v)), alone = out.positions.length / 3;
   const all = [{ ...out, uvs: low(out.uvs), colours: coloursOf(out.positions, clear) }, ...celled(pieces)].reduce(joinedOf);
   return { ...all, like, stained: taken, own: alone, look: map ? bakeColours(all, all.colours, { ...painted, uvs: low(painted.uvs) }) : null };

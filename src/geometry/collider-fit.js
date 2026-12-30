@@ -25,9 +25,9 @@ export function skeletonOf(names, parent, binds) {
 }
 
 /** a model's meshes with the parts of the body worn on it ({ mesh, hidden (each mesh's vertices it hides, by name) }) in
- * place of what they hide: the body as it is under its clothes */
-export function bodySeen(meshes, parts) {
-  if (!parts.length) return meshes;
+ * place of what they hide, each as the model alone gives it (`seen`): the body as it is under its clothes */
+export function bodySeen(meshes, worn) {
+  if (!worn.length) return meshes; const parts = worn.map((p) => p.seen ?? p);
   return [...meshes.map((m) => {
     const vertices = Array.from({ length: m.positions.length / 3 }, (_, v) => v).filter((v) => !parts.some((p) => p.hidden[m.name]?.[v])), to = new Map(vertices.map((v, k) => [v, k])), indices = [];
     for (let t = 0; t < m.indices.length; t += 3) { const c = [0, 1, 2].map((k) => to.get(m.indices[t + k])); if (!c.includes(undefined)) indices.push(...c); }
