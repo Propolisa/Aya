@@ -3,7 +3,7 @@
 import { hungRods, setRods } from '../cloth/rods.js';
 import { edgeOf, lockTold, packedFor, POINT, pointAt, rodOf } from './groom.js';
 import { gluedOf } from './hair.js';
-import { ropesOf } from './tied.js';
+import { ropesOf, TWIST } from './tied.js';
 
 const { atan2, cos, floor, hypot, max, min, PI, sin, sqrt } = Math, GRAVITY = 9.81;
 /** how many hairs a strand stands for: they slide on each other, so it bends as they do by themselves, that many times as hard as one */
@@ -47,11 +47,11 @@ export function strandsOf(groom, record, head, { most = 256, points = 16 } = {})
 const WOUND = 4000, ROPE = 24, ASIDE = 0.8;
 /** how far along its bun's rope the place `t` of lock `g` is, m; under 0 it has not come to the tie. (It twists about the rope, so it is longer than what it goes along) */
 export const alongRope = ({ winds, held, long }, g, t) => { const drawnIn = (held[g] * winds[g]) / (1 - held[g]); return ((t * long[g] - drawnIn) / (long[g] - drawnIn)) * winds[g]; };
-/** a bun as the ropes it is wound of, strands as strandsOf's: at rest as they are wound, so without a tie they fall from that as a tail that keeps some of it; `rests` is what the tie holds each point with, `at` and `n` where that is and its way out of the skin, `past` how much hair hangs from it (kg). Null where none is wound */
+/** a bun as the ropes it is wound of, strands as strandsOf's: at rest as they are wound, so without a tie they fall from that as a tail that keeps some of it; `rests` is what the tie holds each point with, `at` and `n` where that is and its way out of the skin, `shut` how much of what goes by its ropes meet while they are wound (as the ball they make, not each for itself), `twists` how far its hairs go about a rope a metre along it (radians, right-handed), `past` how much hair hangs from it (kg). Null where none is wound */
 export function bunOf(groom, record) {
   const { tie, winds } = groom; if (!tie) return null; const rod = rodOf(record), rests = winds.filter((m) => m > 0), rest = max(...rests), lines = ropesOf(tie, rest, 1 - record.combed, ROPE), hairs = tie.all / rod.area / lines.length, wide = 1e-6 * record.thick, kg = (hairs * rod.weight) / GRAVITY, half = sqrt((hairs * rod.area) / (0.5 * PI));
   const line = Float64Array.from(lines.flat(2)), all = lines.length * ROPE, bent = Float64Array.from(line, (v, i) => { const j = floor(i / 3) % ROPE; if (!j || j === ROPE - 1) return 0; const way = (q) => { const w = [0, 1, 2].map((e) => line[3 * (q + 1) + e] - line[3 * q + e]), l = hypot(...w); return w[i % 3] / l; }, p = floor(i / 3); return way(p) - way(p - 1); }), one = (v) => lines.map(() => v);
-  return { count: lines.length, points: ROPE, line, bent, weight: one(kg), bends: one(hairs * rod.bends * stiffOf(record)), stretch: one(TIGHT * kg * GRAVITY * rest), off: ASIDE * half, reach: 0, rests: new Float32Array(all).fill(WOUND), keeps: new Float32Array(all).fill(1), leads: null, packs: one(0), rubs: 6, fibre: [wide, rod.weight / GRAVITY, min(1, drawn(2 * half) / (hairs * drawn(wide)))], opens: one(1), rest, at: tie.at, n: tie.n, band: tie.band, ball: tie.ball, tension: record.tieTension, tieWide: record.tieWide, tieThick: record.tieThick, tieColour: record.tieColour, past: kg * lines.length * (rests.reduce((s, v) => s + v, 0) / rests.length) };
+  return { count: lines.length, points: ROPE, line, bent, weight: one(kg), bends: one(hairs * rod.bends * stiffOf(record)), stretch: one(TIGHT * kg * GRAVITY * rest), off: ASIDE * half, reach: 0, rests: new Float32Array(all).fill(WOUND), keeps: new Float32Array(all).fill(1), leads: null, packs: one(0), rubs: 6, fibre: [wide, rod.weight / GRAVITY, min(1, drawn(2 * half) / (hairs * drawn(wide)))], opens: one(1), shut: min(1, (PI * tie.ball ** 2) / (lines.length * rest * 2 * half)), twists: (-2 * PI) / TWIST, rest, at: tie.at, n: tie.n, band: tie.band, ball: tie.ball, tension: record.tieTension, wound: record.tieWound, tieWide: record.tieWide, tieThick: record.tieThick, tieColour: record.tieColour, past: kg * lines.length * (rests.reduce((s, v) => s + v, 0) / rests.length) };
 }
 /** strands that were let hang (hang.js) as rods, at rest as bent as their hair keeps, in a space that is `flip` (-1) times theirs across */
 export const setOn = ({ line, points, weight, bends, stretch, bent, opens }, flip = 1) => { const across = (v, i) => (i % 3 ? v : flip * v); return setRods(line.map(across), points, bent.map(across), (s) => ({ weight: weight[s], bends: bends[s], stretch: stretch[s], open: opens[s] })); };

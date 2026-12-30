@@ -4,7 +4,9 @@
 const { max, min, sqrt, sin, cos, hypot, PI } = Math, clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]], by = (a, k) => [a[0] * k, a[1] * k, a[2] * k], unit = (a) => by(a, 1 / (hypot(...a) || 1)), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], laidOn = (a, n) => add(a, n, -dot(a, n));
 // (how much of the room in hair drawn taut, in a tie and wound in a bun is hair; m between places along a lock; the ropes of a bun, m along one to a turn of its twist, and how many of its widths it climbs a turn)
-const TAUT = 0.35, BOUND = 0.6, WOUND = 0.5, STEP = 0.003, ROPES = 3, TWIST = 0.09, CLIMBS = 3.2;
+const TAUT = 0.35, BOUND = 0.6, WOUND = 0.5, STEP = 0.003, ROPES = 3, CLIMBS = 3.2;
+/** how far along a rope its hairs go once about it, m */
+export const TWIST = 0.09;
 // (how much of its wave a hair keeps twisted in among others)
 const TWISTED = 0.25;
 

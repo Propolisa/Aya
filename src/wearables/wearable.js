@@ -89,7 +89,7 @@ export const Wearable = defineType({
 });
 
 defineBuiltIn('wearables', {
-  fisherman_sweater: { name: WEARABLE_MESHES.fisherman_sweater.name, mesh: 'fisherman_sweater', hides: ['torso', 'shoulders', 'upper_arms', 'forearms'], fit: { offset: 0.013, longer: 0.05, over: 'under_body', room: 0.004, sleeves: 0.012, straight: 0.7 }, trim: { layers: 2.5, ease: 0.18, hem: 0, collar: 0.06, raglan: true },
+  fisherman_sweater: { name: WEARABLE_MESHES.fisherman_sweater.name, mesh: 'fisherman_sweater', hides: ['torso', 'shoulders', 'upper_arms', 'forearms'], fit: { offset: 0.013, longer: 0.05, over: 'under_body', room: 0.004, sleeves: 0.012, straight: 0.3 }, trim: { layers: 2.5, ease: 0.18, hem: 0, collar: 0.06, raglan: true },
     holds: [{ opening: 'shoulders', slide: 0.07, reach: 0.5 }, { opening: 'collar', slide: 0.05, reach: 0.12 }, { opening: 'cuffs', slide: 0.09, reach: 0.08 }], cloth: { distance: 0.14, backstop: 1, inertia: 1, fabric: 'cotton_knit' } },
   under_body: { name: WEARABLE_MESHES.under_body.name, kind: 'body', mesh: 'under_body', layer: 0, hides: ['torso', 'shoulders', 'upper_arms', 'forearms'],
     simulation: 'none', fit: { to: 'skin', offset: -0.01, bust: 0.02, waist: 0.018 }, look: 'skin' },

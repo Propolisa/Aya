@@ -456,6 +456,14 @@ A wound bun is three ropes, each a strand of its own (`bunOf` in `src/geometry/a
 lets go, from their ends in, the bun comes undone and hangs as a tail. `tieAtWork` (`src/geometry/aya/hair-devices.js`) says how far it still
 holds: it grips with about 2.2 times its tension and slips while the hair past it pulls harder, by its weight, its moves, wind and water. Off after 60 mm.
 
+A bun also comes undone inside its tie, by what she does. Its windings hold by rubbing, pressed as the tie presses, and nothing moves while they hold: not in calm water, walking or running, however long. What goes over their hold,
+as a sprint, a dive, a sharp turn or a shaken head, slips them for as long as it lasts, rope by rope, from their ends in (`tie.loose`, m). A looser bun holds less and a wet one a quarter less; only `again()` winds it up. Winding
+(`tieWound`) and Tie Tension say how much it holds; how much of the tie's grip that is was chosen by eye. Of Sophie's three ropes of 396 mm, after 5 and 20 minutes of moves logged in the Pool: treading water and calm swimming 0,
+an ordinary swim with turns at most 36 and 155 mm, sprints with dives and turns two and three ropes wholly out.
+
+While it is wound a rope meets only its share of what goes past the ball they make (`shut`), and rests as it is wound. Out of it, it meets all of it, and once it has been wet it rests straight (`tie.set`). Carried at 1.4 m/s
+under water a wound bun is pushed 11 mm off its place, 48 without that.
+
 A game gets it with a packed face: `swingBun(face, swaying, pool, onto)` in `face.js`, null where she has none. `prepare` and `tell` as `swingLocks`,
 `tie.tension` in N, `tie.off`, and `again()` to tie it anew. `node exports/face/locks.mjs <folder> <project> <character> --head=<points>` packs
 the bun as it shows wound, `--undone=<points>` the same hair whole, drawn only once it slips.

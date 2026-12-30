@@ -54,6 +54,7 @@ export const HAIR = {
   frizz: share('Frizz', 'How far each hair goes its own way out of the curl of its lock', ['Smooth', 'Frizzy'], 0.15, { group: 'Strands' }),
   stray: share('Flyaways', 'How many hairs keep to no lock at all', ['None', 'Many'], 0.02, { group: 'Strands', high: 0.25 }),
   tieTension: { group: 'Devices', label: 'Tie Tension', describe: 'How hard its elastic is stretched, all turns together. What it grips with is a little over twice that; a harder pull, as of a dive, slips it off', ends: ['Worn Out', 'Tight'], at: 4, low: 0.5, high: 12, unit: 'N', of: 'tied' },
+  tieWound: share('Winding', 'How tightly its bun was wound. Calm swimming never undoes it; what goes over its hold, as a sprint, a dive or a sharp turn, loosens it by so much each time, and a loosened bun holds less. All of it holds twice as much as half', ['Slack', 'Tight'], 1, { group: 'Devices', of: 'tied', low: 0.1 }),
   tieWide: { group: 'Devices', label: 'Tie Width', describe: 'How much of the hair it covers along', ends: ['Thin', 'Broad'], at: 6, low: 2, high: 30, unit: 'mm', of: 'tied' },
   tieThick: { group: 'Devices', label: 'Tie Thickness', describe: 'How far it stands off the hair', ends: ['Flat', 'Thick'], at: 2.5, low: 1, high: 12, unit: 'mm', of: 'tied' },
   gel: share('Gel', 'How much gel has dried in it: hairs glued together along their length, so its locks are drawn together, smooth, stiff and glossy', ['None', 'Slicked'], 0, { group: 'Products' }),

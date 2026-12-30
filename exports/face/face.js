@@ -53,7 +53,9 @@ const onHead = (meshes) => meshes.filter((m) => m.name.startsWith('hair_') && m.
 function headIn(meshes) { const all = onHead(meshes).filter((m) => /^hair_head/.test(m.name)); if (!all.length) return null; const V = BABYLON.Vector3, { min, max } = all.map((m) => m.getVerticesData('position')).reduce((box, p) => { for (let i = 0; i < p.length; i += 3) { const at = V.FromArray(p, i); box.min.minimizeInPlace(at); box.max.maximizeInPlace(at); } return box; }, { min: new V(1e9, 1e9, 1e9), max: new V(-1e9, -1e9, -1e9) }); return { middle: min.add(max).scale(0.5).asArray(), half: 0.5 * Math.max(...max.subtract(min).asArray()) }; }
 const soaking = (meshes, { wets }) => { if (wets) for (const m of onHead(meshes)) m.wets = wets; };
 const packed = (v) => (Array.isArray(v) ? (v.length > 4 && typeof v[0] === 'number' ? Float64Array.from(v) : v.map(packed)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, packed(x)])) : v);
-/** her bun moved the same way, and its tie: as that grips less than what pulls on it, by her moves, wind and water, it slips and the bun comes undone. prepare(), tell(), rest(), stride() as swingLocks; `tie` at work ({ tension, slip, load, grip, off }), again() ties it anew. A game shows hair_head or hair_head_far, and either has its bun. Null where she has none */
+// (how far a rope of a bun is out before its hair is drawn whole, m)
+const OUT = 0.01;
+/** her bun moved the same way, and its tie: as that grips less than what pulls on it, by her moves, wind and water, it slips and the bun comes undone; and what she does harder than its windings hold (a sprint, a dive, a sharp turn) slips its ropes out of it one by one, till a tail is left in the tie. prepare(), tell(), rest(), stride() as swingLocks; `tie` at work ({ tension, wound, loose, slip, load, grip, off }), again() ties it anew. A game shows hair_head or hair_head_far, and either has its bun. Null where she has none */
 export function swingBun({ about, tied, meshes, band }, swaying, pool, onto = null) {
   const found = (name) => meshes.find((m) => m.name === name), heads = ['', '_far'].map((far) => ({ mesh: found(`hair_head${far}`), whole: found(`hair_undone${far}`) ?? found('hair_undone'), bun: about.parts.find((p) => p.name === `hair_head${far}`)?.bun })).filter(({ mesh, bun }) => mesh && bun); if (!tied || !heads.length) return null;
   const B = BABYLON, scene = heads[0].mesh.getScene(), all = heads.map(({ mesh }) => mesh.getTotalIndices()), head = about.follows.bones.find((b) => /Head$/.test(b));
@@ -62,11 +64,24 @@ export function swingBun({ about, tied, meshes, band }, swaying, pool, onto = nu
   const undone = (on) => { heads.forEach(({ mesh, whole, bun }, i) => { if (whole) for (const m of [mesh, mesh.rim]) if (m) m.subMeshes[0].indexCount = all[i] - (on ? bun : 0); }); for (const whole of new Set(heads.map((h) => h.whole))) whole?.setEnabled(on && heads.some((h) => h.whole === whole && h.mesh.isEnabled())); };
   return {
     prepare(dt, boneNow, about) {
-      const at = boneNow(head), back = B.Matrix.Invert(at); swing.prepare(dt, at.asArray(), null, (name) => boneNow(name)?.multiply(back).asArray(), about); const { off, slip } = swing.tie; undone(off || slip > 5e-4);
+      const at = boneNow(head), back = B.Matrix.Invert(at); swing.prepare(dt, at.asArray(), null, (name) => boneNow(name)?.multiply(back).asArray(), about); const { off, slip, loose } = swing.tie; undone(off || slip > 5e-4 || loose.some((v) => v > OUT));
       // (off, it drops to the ground)
       const placed = ring.stands.multiply(at); if (!off) fell = null; else if (!fell) fell = { from: placed, t: 0 }; if (fell) { fell.t += dt; const to = fell.from.clone(), y = Math.max(0.004, to.m[13] - 4.9 * fell.t ** 2); ring.freezeWorldMatrix(to.setTranslationFromFloats(to.m[12], y, to.m[14])); } else ring.freezeWorldMatrix(B.Matrix.Translation(...tied.strands.n.map((v) => v * slip)).multiply(placed));
     },
     tell: () => swing.tell(), stride: (steps) => swing.stride(steps), get tie() { return swing.tie; }, again() { swing.tie?.again(); swing.restart(); }, rest: () => swing.leave(), drop() { swing.drop(); ring.material.dispose(); ring.dispose(); },
+  };
+}
+/** her bun by itself, solved apart from all else she wears: step(dt, boneNow, about) once a picture, with what swingLocks' prepare() is given, reset() as she is put back somewhere, `tie` as swingBun's. Until the first step() it stays the stiff bun it was, and where a package has none this does nothing */
+export function looseBun(face, swaying) {
+  let bun = null, asked = false;
+  return {
+    step(dt, boneNow, about = {}) {
+      if (!asked) { asked = true; bun = swingBun(face, swaying); bun?.stride(2); }
+      if (!bun) return;
+      bun.prepare(dt, boneNow, about);
+      bun.tell();
+    },
+    reset: () => bun?.again(), drop: () => bun?.drop(), get tie() { return bun?.tie ?? null; },
   };
 }
 // (loose locks, or all the hair of a head, each hair in its own colour and of the finish it has in Aya, in the shade of the head)

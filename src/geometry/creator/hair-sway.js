@@ -39,9 +39,39 @@ const undone = ([x, y, z, w]) => [-x, -y, -z, w];
 /** the strands `sways` of a head, off their shapes whose `bones` are named by id: { textures, step(dt, rest, headMoved, moveOf), restart(), drop() }. In a `pool` shared with cloth (solver.js poolOf) its step is
  * two: prepare() before the pool's bodies are solved, tell() after. `into` the textures { rests, gone } its hairs are drawn by, where something has them already. `onto()` a cloth of the same pool it lies on (a body's cloth(name)), or null; `soaks` { middle, half } the cube of the head's own space whose hair, that no strand carries, gets as wet as they do (`wets`, hair-soaks.js); `slips`, the tie of a bun gives way to what pulls on it (`tie`, hair-devices.js tieAtWork) */
 export function swaying(sways, { bones }, view, { pool = rodPoolOf(view, true), into = null, onto = null, slips = false, soaks = null } = {}) {
-  const { count, points: each } = sways, engine = view.getEngine(), C = B().Constants, all = count * each; const settings = { ...SETTINGS, thickness: sways.off, fibre: sways.fibre, damping: sways.rubs }; let flip = 1, state = null, soaked = false, dropped = false, sheds = null, past = 0, went = null, over = DRY, beenCard = null, flowing = false, device = null, telling = null, steady = null, salted = 0, grip = 1, gripped = '1', tie = null;
+  const { count, points: each } = sways, engine = view.getEngine(), C = B().Constants, all = count * each; const settings = { ...SETTINGS, thickness: sways.off, fibre: sways.fibre, damping: sways.rubs }; let flip = 1, state = null, soaked = false, dropped = false, sheds = null, past = 0, went = null, over = DRY, beenCard = null, flowing = false, device = null, telling = null, steady = null, salted = 0, grip = Array(count).fill(1), gripped = grip.join(), tie = null;
   const texture = (data, height, more = 0) => new (B().RawTexture)(data, each, height, C.TEXTUREFORMAT_RGBA, view, false, false, C.TEXTURE_NEAREST_SAMPLINGMODE, C.TEXTURETYPE_FLOAT, more);
   const slackened = (share, along) => { const t = Math.min(1, Math.max(0, (1.25 * share - along) / 0.25)); return t * t * (3 - 2 * t); };
+  // (each segment as it is where so much of it is wound: shut to what goes by as the whole bun shuts it, and at rest bent as wound; out of it, open, and at rest as straight as the water that took its set leaves it)
+  const unwound = ({ rests, open, bend }, wound) => {
+    const out = { rests: rests.slice(), open: bend.slice() };
+    bend.forEach((_, k) => {
+      const w = wound(k + Math.floor(k / (each - 1))), kept = w + (1 - w) * (tie?.set ?? 1), turn = rests.slice(4 * k, 4 * k + 4), side = turn[3] < 0 ? -1 : 1;
+      const eased = turn.map((v, e) => kept * side * v + (e === 3 ? 1 - kept : 0)), l = Math.hypot(...eased);
+      eased.forEach((v, e) => { out.rests[4 * k + e] = v / l; });
+      out.open[k] = (open?.[k] ?? 1) * (1 + (sways.shut - 1) * w);
+    });
+    return out;
+  };
+  // (how far the hairs of a rope are turned back about it by each of its points, told beside its place at rest: all they were twisted by from where it is out of the bun on)
+  function untwisted(wound) {
+    const told = new Float32Array(4 * all), gap = sways.rest / (each - 1);
+    for (let i = 0, back = 0; i < all; i++) {
+      if (i % each === 0) back = 0; else back += sways.twists * gap * (1 - (wound(i - 1) + wound(i)) / 2);
+      told.set([...sways.line.subarray(3 * i, 3 * i + 3), 1 + back], 4 * i);
+    }
+    rests.update(told);
+  }
+  // (a bun held as far as it is still wound, once that has changed)
+  function letOut({ id, asset, cloth }) {
+    const now = `${grip.map((v) => v.toFixed(3))} ${tie?.set.toFixed(2)} ${id}`;
+    if (id < 0 || gripped === now) return;
+    gripped = now; cloth.quiet = 0;
+    const wound = (i) => slackened(grip[Math.floor(i / each)], (i % each) / (each - 1));
+    pool.points.setTargetStiffness(id, Float32Array.from(asset.inverseMass, (w, i) => (w > 0 ? (sways.rests[i] * wound(i)) / w : 0)));
+    if (sways.shut) pool.points.setRods(id, unwound(asset.rods, wound));
+    if (sways.twists) untwisted(wound);
+  }
   const wets = soaks && soaksOf(view, soaks, SETTINGS);
   const shows = showing(all), beenHere = shows.been, wetness = (i, soak, y) => { const { film, dried, salt } = shows.shown(i, soak, y); return wetTold(film, dried, salt); };
   const still = () => { const out = new Float32Array(8 * all); for (let i = 0; i < all; i++) { const row = 8 * each * Math.floor(i / each) + 4 * (i % each); out.set(sways.line.subarray(3 * i, 3 * i + 3), row); out[row + 3] = wetness(i, beenHere[all + i], Infinity); out[row + 4 * each + 3] = 1; } return out; };
@@ -50,7 +80,7 @@ export function swaying(sways, { bones }, view, { pool = rodPoolOf(view, true), 
   const rests = into?.rests ?? texture(Float32Array.from({ length: 4 * all }, (_, k) => (k % 4 < 3 ? sways.line[3 * (k >> 2) + (k % 4)] : 1)), count), gone = into?.gone ?? texture(still(), 2 * count, engine.isWebGPU ? C.TEXTURE_CREATIONFLAG_STORAGE : 0);
   const { shapes } = sways, names = [...new Set(Object.values(bones))], part = shapes && authoredPart({ scene: shapes, bones }, (name) => (name == null ? null : 1 + names.indexOf(name)));
   function begin(rest) {
-    flip = mirrored(rest) ? -1 : 1; if (slips && sways.at) tie ??= tieAtWork({ ...sways, at: [flip * sways.at[0], ...sways.at.slice(1)], n: [flip * sways.n[0], ...sways.n.slice(1)] }, sways.tension ?? 4); const line = Float64Array.from(sways.line, (v, i) => (i % 3 ? v : flip * v)), asset = rodAsset(line, 0, each, sways.hung, sways.rests);
+    flip = mirrored(rest) ? -1 : 1; if (slips && sways.at) tie ??= tieAtWork({ ...sways, at: [flip * sways.at[0], ...sways.at.slice(1)], n: [flip * sways.n[0], ...sways.n.slice(1)] }, sways.tension ?? 4, sways.wound); const line = Float64Array.from(sways.line, (v, i) => (i % 3 ? v : flip * v)), asset = rodAsset(line, 0, each, sways.hung, sways.rests);
     const body = createBody(part && bodyCollider([part]), pool); state = { asset, body, cloth: createCloth(asset, null, body), skin: new Float64Array(16 * (1 + names.length)) }; soaked = beenHere.subarray(all, 2 * all).some((w) => w > 0);
   }
   // (each joint's move, then the model's own placing)
@@ -79,10 +109,17 @@ export function swaying(sways, { bones }, view, { pool = rodPoolOf(view, true), 
     step(dt, rest, head, moveOf, about) { this.prepare(dt, rest, head, moveOf, about); this.tell(); },
     /** `about` what it goes through, in the world: its `wind` (m/s), the height of the `water` over it and its `salt` (0 fresh, 1 the sea's), and flow(places) how that goes at each of its points beyond the wind (m/s, x y z a point) */
     prepare(dt, rest, head, moveOf, { wind = STILL, water = null, salt = 0, flow = null } = {}) {
-      if (!state) begin(rest); const { cloth, asset, body, skin } = state; placed(rest, head, 0, flip); if (tie) grip = tie.step(dt, skin, { wind, water }); names.forEach((name, n) => placed(rest, moveOf(name) ?? null, 16 * (n + 1)));
+      if (!state) begin(rest);
+      const { cloth, asset, body, skin } = state;
+      placed(rest, head, 0, flip);
+      if (tie) {
+        const held = tie.step(dt, skin, { wind, water });
+        grip = grip.map((_, s) => held * (1 - tie.loose[s] / sways.rest));
+      }
+      names.forEach((name, n) => placed(rest, moveOf(name) ?? null, 16 * (n + 1)));
       const now = `${wind} ${water}`; if (flow || flowing || now !== went) cloth.quiet = 0; went = now; over = water ?? DRY; salted = salt; past += dt; wets?.step(dt, skin, { water, salt });
       cloth.over = onto?.() ?? null; prepareCloth(cloth, asset, { dt, skin, water }, { ...settings, wind });
-      if (cloth.id >= 0 && gripped !== `${grip} ${cloth.id}`) { gripped = `${grip} ${cloth.id}`; cloth.quiet = 0; pool.points.setTargetStiffness(cloth.id, Float32Array.from(asset.inverseMass, (w, i) => (w > 0 ? (sways.rests[i] * slackened(grip, (i % each) / (each - 1))) / w : 0))); }
+      letOut({ id: cloth.id, asset, cloth });
       if (soaked) { pool.points.setWet(cloth.id, beenHere.slice(all, 2 * all)); soaked = false; }
       if (flow || flowing) pool.points.setFlow(cloth.id, flow && flow(pool.points.readBack ? cloth.x : cloth.anchors)); flowing = !!flow; solveBody(body);
     },
@@ -95,7 +132,7 @@ export function swaying(sways, { bones }, view, { pool = rodPoolOf(view, true), 
     /** how many of its pool's steps each of its own covers from now on (1): at 2 it takes half the time, and swings nearly as well */
     stride(steps) { settings.stride = steps; },
     /** how far a tie still holds a bun wound (sway.js bunOf), 1 as it was tied to 0: it comes undone from the ends of its ropes in */
-    hold(share) { grip = share; },
+    hold(share) { grip.fill(share); },
     /** the drops its wet tips have let go of since last asked, in the world: [x, y, z, how each goes (m/s) three, how much it is (kg)] */
     drops: () => sheds?.drops() ?? [],
     /** combed through: what drying left in it is gone */

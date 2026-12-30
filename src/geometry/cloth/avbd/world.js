@@ -491,6 +491,19 @@ export class PointWorld {
     this.touchedPoints(this.W.targetStiffness, s.inStore, 1);
   }
 
+  /** What a set's rod segments are from now on, each told as add() was, those left out as they are: how hard the turn to the next is to change (`bend`), that turn at rest (`rests`), how open its fibres stand (`open`). What is wound up is stiffer, bent and shut, and comes undone so. */
+  setRods(id, told) {
+    if (this.later(id, () => this.setRods(id, Object.fromEntries(Object.entries(told).map(([k, v]) => [k, v.slice()]))))) return;
+    const s = this.sets.get(id), into = { bend: this.W.rodBend, rests: this.W.rodRest, open: this.W.rodOpen };
+    s.rods = { ...s.rods, ...told };
+    if (!s.inStore) return;
+    for (const [name, values] of Object.entries(told)) {
+      const wide = values.length / s.inRods.length;
+      s.inRods.forEach((q, k) => { for (let e = 0; e < wide; e++) into[name][wide * q + e] = values[wide * k + e]; });
+      this.touchedPoints(into[name], s.inRods, wide);
+    }
+  }
+
   /** How its frame lies from now on (a quaternion x, y, z, w): its held rod segments turn with it. */
   setTurn(id, turn) {
     const s = this.sets.get(id);
