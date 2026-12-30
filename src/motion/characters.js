@@ -130,7 +130,10 @@ export function characterSetup(character, data, model, { preview = isOnCharacter
     const style = data.styles[l.settings.style], measured = measureStyle(model, style, data.actions);
     return [l.settings.style, measured && { ...measured, bones: maskedBones(model.skeleton, style.mask) }];
   }).filter(([, s]) => s));
-  const pipeline = standingIn(data.pipelines?.[character.pipeline], character.stands);
+  // (a Clip to stand in that is nowhere to be found: the pipeline's is played, never the data's cycles)
+  const stands = character.stands && resolve(character.stands) ? character.stands : '';
+  if (character.stands && !stands) reportOnce(`${character.name || character.id || 'A Character'} stands in the Clip ${character.stands}, which is not in the project: it stands in its pipeline's`);
+  const pipeline = standingIn(data.pipelines?.[character.pipeline], stands);
   const parkour = data.parkour?.[character.parkour] ?? PARKOUR_PRESETS[character.parkour];
   const clips = new Map();
   // (and the Clips their Clips' own nodes play, each once, so a cycle ends)

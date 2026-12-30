@@ -6,8 +6,10 @@ import { metaOf, unwrap, withBuiltIns } from './doc.js';
 import { freeName } from './paths.js';
 
 const registries = new Map();
-/** A registry's entries as references name them: (data) => [{ id, name, describe?, settings?: ZodObject, origin?: 'project' | 'global' }] */
-export const defineRefs = (kind, entries) => (registries.set(kind, entries), kind);
+/** A registry's entries as references name them: (data) => [{ id, name, describe?, settings?: ZodObject, origin?: 'project' | 'global' | 'built-in' }] */
+// (has(id): whether an id its entries do not list is one all the same, as a Clip of a motion library is)
+const unlisted = new Map();
+export const defineRefs = (kind, entries, has) => { registries.set(kind, entries); if (has) unlisted.set(kind, has); return kind; };
 
 export const ref = (kind, description) => z.string().meta({ ref: kind, description });
 export const ID = /^[\w.-]+$/;
@@ -32,7 +34,7 @@ export function refIssue(schema, value, data) {
   const meta = metaOf(schema), kind = refOf(schema);
   if (meta.newId && value && data?.[meta.newId]?.[value]) return `${meta.newId}["${value}"] exists`;
   if (!kind || value === undefined || value === '') return '';
-  const entries = entriesOf(kind, data), missing = entries && [value].flat().find((v) => !entries.some((e) => e.id === v));
+  const entries = entriesOf(kind, data), missing = entries && [value].flat().find((v) => v && !entries.some((e) => e.id === v) && !unlisted.get(kind)?.(v));
   return missing ? `no ${kind} "${missing}"` : '';
 }
 

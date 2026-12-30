@@ -37,7 +37,7 @@ const layers = (collection, id) => panel(collection, id, 'Layers', () => h(Layer
 
 // (its outfit once its Body has outfits)
 const bodyOf = (c) => state.value.bodies?.[c.body.id];
-panel('characters', 'CHARACTER_PT_character', 'Character', props('characters', ['body.id', { field: 'body.outfit', when: (c) => !!bodyOf(c)?.outfits.length }, 'pipeline', 'parkour', 'detail']));
+panel('characters', 'CHARACTER_PT_character', 'Character', props('characters', ['body.id', { field: 'body.outfit', when: (c) => !!bodyOf(c)?.outfits.length }, 'pipeline', 'stands', 'parkour', 'detail']));
 // (each input of its Body, wired to an output of its layers, once its Body has inputs)
 definePanel({ id: 'CHARACTER_PT_body_inputs', label: 'Body Inputs', editor: 'properties', region: 'main', category: 'characters', poll: () => !!activePath('characters') && !!bodyOf(active('characters'))?.inputs.length,
   component: { render: () => column(bodyOf(active('characters')).inputs.map((i) => h(Prop, { path: `${activePath('characters')}.body.inputs["${i.name}"]`, text: i.name }))) } });

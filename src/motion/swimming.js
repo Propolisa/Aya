@@ -222,8 +222,8 @@ export function swimmingOf(model, power, kg) {
         return [at[0] - x0, at[2] - z0];
       }
       const shut = (px, pz) => { const g = world?.ground?.(px, pz) ?? -Infinity; return g > state.y - SWIM.wall / 2 || !world?.markup?.([px, g, pz], SWIM.deepest)?.some((m) => m.tags.includes('water') && m.at[1] > g); }, step = [gone[0], gone[2]];
-      if (shut(x0 + step[0] + Math.sign(step[0]) * SWIM.wall, z0)) { stopped(state, [Math.sign(step[0], body.kg), 0, 0]); step[0] = 0; }
-      if (shut(x0 + step[0], z0 + step[1] + Math.sign(step[1]) * SWIM.wall)) { stopped(state, [0, 0, Math.sign(step[1], body.kg)]); step[1] = 0; }
+      if (shut(x0 + step[0] + Math.sign(step[0]) * SWIM.wall, z0)) { stopped(state, [Math.sign(step[0]), 0, 0], body.kg); step[0] = 0; }
+      if (shut(x0 + step[0], z0 + step[1] + Math.sign(step[1]) * SWIM.wall)) { stopped(state, [0, 0, Math.sign(step[1])], body.kg); step[1] = 0; }
       return step;
     },
     held: (state, [x0, z0]) => { const l = Math.hypot(x0, z0); if (l > 1e-6) stopped(state, [x0 / l, 0, z0 / l], body.kg); },

@@ -160,6 +160,8 @@ assert.ok(measureStyle(model, data.styles.tired).direction.some(Boolean), 'a sty
 assert.equal(measureStyle(model, { ...data.styles.tired, clips: ['nothing'] }), null);
 const hero = { ...data.characters.hero, layers: [{ ...data.characters.hero.layers[0], weight: 0.6 }] };
 const setup = characterSetup(hero, data, model);
+const posed = { ...data, pipelines: { ...data.pipelines, [hero.pipeline]: { stages: { synthesis: { settings: { idle: 'clip', clip: 'aya/idle' } } } } } }, standsIn = (stands) => characterSetup({ ...hero, stands }, posed, model).pipeline.stages.synthesis.settings.clip;
+assert.deepEqual(['', 'aya/idle-upright', 'nowhere'].map(standsIn), ['aya/idle', 'aya/idle-upright', 'aya/idle'], "a Character stands in its own Clip, in its pipeline's where that is nowhere to be found");
 assert.deepEqual(setup.rules, [], 'a character follows only the rules it names');
 const plain = play(createCharacter(model), walking).at(-1).state.channels, tired = play(createCharacter(model, setup), walking).at(-1).state.channels;
 assert.ok(tired.some((v, c) => Math.abs(v - plain[c]) > 1e-3), 'the tired walk differs from the plain one');

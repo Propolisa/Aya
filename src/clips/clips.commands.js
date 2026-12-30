@@ -29,7 +29,7 @@ defineTopic({ name: 'clips', describe: 'Clips: motion as data, tracks of strips 
 
 // (a Clip is named by its key wherever it is kept: the project or Global)
 // (each with its Clip, the project's or Global's, for the type's detail line)
-defineRefs('clips', (data) => { const resolve = keptResolver(data); return [...new Set([...clipKeys(data), ...shippedClips])].map((id) => ({ id, name: id, block: resolve(id), origin: data.clips?.[id] ? 'project' : authored(data, id) ? 'global' : 'built-in' })); });
+defineRefs('clips', (data) => { const resolve = keptResolver(data); return [...new Set([...clipKeys(data), ...shippedClips])].map((id) => ({ id, name: id, block: resolve(id), origin: data.clips?.[id] ? 'project' : authored(data, id) ? 'global' : 'built-in' })); }, (id) => !!sourced(id));
 
 // the strip a command acts on when it names none (the Clip editor's selected one)
 // (what the Clip editor has chosen: its strip and Clip, and open(path) to show a Clip it made)
