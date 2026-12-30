@@ -14,6 +14,11 @@
         "description": "How far aim is held: draws while held, lets down once let go"
       },
       {
+        "name": "down",
+        "type": "bool",
+        "description": "The bow held down: a stone in hand, or one just thrown with aim still held (Rocks down)"
+      },
+      {
         "name": "fire",
         "type": "event",
         "description": "Fire pressed: looses the arrow once drawn"

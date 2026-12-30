@@ -4,30 +4,5 @@
     "library": "presets",
     "id": "touch"
   },
-  "override": {
-    "bindings": {
-      "added": [
-        {
-          "after": "view",
-          "item": {
-            "name": "aim",
-            "action": "aim",
-            "controls": [
-              "touch/extra"
-            ]
-          }
-        },
-        {
-          "after": "view",
-          "item": {
-            "name": "fire",
-            "action": "fire",
-            "controls": [
-              "touch/use"
-            ]
-          }
-        }
-      ]
-    }
-  }
+  "override": {}
 }

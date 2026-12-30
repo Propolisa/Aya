@@ -5,7 +5,8 @@
 //   (centre, size, yaw), joint weights (only when they vary over frames): Uint8 frames x bones (0 to 255 for 0 to 1).
 //   Props that stand still (a clip's terrain) sit in the index as JSON, as do joint weights constant over the clip
 //   (`weight`, one per bone); a clip with neither has every joint measured (corpus/weights.js).
-// Index: { format, set, version (the compile stage's), clips: { <key>: { frames, bones, unmeasured, weight, weights, props, offset, bytes } } }
+// Index: { format, set, version (the compile stage's), clips: { <key>: { frames, bones, unmeasured, weight, weights, strokes, props, offset, bytes } } }
+// (strokes: its cycles found stroke by stroke, under this bandwidth, Hz)
 import { allOnes } from '../../corpus/weights.js';
 
 export const MAGIC = 0x31465941, FORMAT = 1; // 'AYF1'
@@ -30,11 +31,11 @@ export function encodeClip(frames) {
     if (moving) f.props.forEach((p, k) => block.set([...p.centre, ...p.size, p.yaw], n * (3 + 4 * B) + (i * P + k) * PROP));
   });
   const props = moving ? { moving: frames[0].props.map((p) => p.name) } : frames[0]?.props ? { still: frames[0].props } : null;
-  return { block, entry: { frames: n, bones: B, unmeasured: frames.unmeasured ?? [], ...weight, props } };
+  return { block, entry: { frames: n, bones: B, unmeasured: frames.unmeasured ?? [], ...weight, ...(frames.strokes && { strokes: frames.strokes }), props } };
 }
 
 // a clip's frames from its block (a Float32Array over its bytes), as the retarget made them
-export function decodeClip(block, { frames: n, bones: B, unmeasured, weight, weights, props }) {
+export function decodeClip(block, { frames: n, bones: B, unmeasured, weight, weights, strokes, props }) {
   const at = (o, len) => Array.from(block.subarray(o, o + len)), frames = new Array(n), P = props?.moving?.length ?? 0;
   for (let i = 0; i < n; i++) {
     const q = new Array(B); for (let b = 0; b < B; b++) q[b] = at(n * 3 + (i * B + b) * 4, 4);
@@ -42,7 +43,7 @@ export function decodeClip(block, { frames: n, bones: B, unmeasured, weight, wei
     if (props?.still) frames[i].props = props.still;
     if (P) frames[i].props = props.moving.map((name, k) => { const o = n * (3 + 4 * B) + (i * P + k) * PROP; return { name, centre: at(o, 3), size: at(o + 3, 3), yaw: block[o + 6] }; });
   }
-  frames.unmeasured = unmeasured;
+  frames.unmeasured = unmeasured; if (strokes) frames.strokes = strokes;
   if (weight) frames.weights = Float32Array.from({ length: n * B }, (_, i) => weight[i % B]);
   if (weights) { const at = block.byteOffset + n * (3 + 4 * B + PROP * P) * 4; frames.weights = Float32Array.from(new Uint8Array(block.buffer, at, n * B), (x) => x / 255); }
   return frames;

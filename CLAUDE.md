@@ -9,6 +9,9 @@ newest batch first unless told otherwise.
 - A Recording keeps its start state, inputs and settings (`data/global/recordings/<project>/<id>.json`).
   `node scripts/replay.mjs <id>` replays it exactly in Node: `--from`/`--to` print every frame, `--layers` adds the
   gait's clip and the layers on, `--strip file.png` draws a side view to look at.
+- `node scripts/render-recording.mjs <id> <out.mp4> --projects a,b [--angles ...]` renders a Recording frame by frame in
+  each project, side by side, from views locked to the character, in the owner's Chrome. The same run gives the same
+  frames: use it to compare looks (cloth, colliders) instead of real-time capture.
 - Find the cause in a replay before changing code. Fix it by design: remove or generalise a rule rather than add a
   parameter or a special case. Replay again to confirm, and look at the strip.
 - Run the full gate (`npm test`) before committing.

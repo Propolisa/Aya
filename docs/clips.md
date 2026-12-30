@@ -14,8 +14,8 @@ Each story names how it is done. The Clips test (`src/clips/clips.test.mjs`) cov
 1. Record a wave and a head turn, scrub back to the wave, and record a face pass from the playhead onto a new track,
    watching the result on the Character in the 3D Viewport as it records (its Head, Torso and Body views frame the
    part to watch). Record (Shift R) starts a strip growing from the playhead while the Clip plays on, and stopping
-   keeps everything the camera saw, the body with its fingers and the face, as one Clip in Global's `recorded`
-   dataset, placed there. Perform At (beside Record) records at a slower pace, steadier and sharper on a webcam: the
+   keeps everything the camera saw, the body with its fingers and the face, as one Clip, `mocap/<take>` in Global,
+   placed there: every channel as captured, beside the compressed copy it plays (Motion Quality). Perform At (beside Record) records at a slower pace, steadier and sharper on a webcam: the
    Clip plays along at that pace, and the take's strip plays it back at full speed (its Speed). The sidebar's Preview
    panel plays the Clip over the Character's own motion, over a base Clip (adding or replacing as the Clip's Blend
    says) or alone over the Rest Pose: then it plays as its data has it, its root moving the Character and setting the
@@ -82,7 +82,7 @@ Each story names how it is done. The Clips test (`src/clips/clips.test.mjs`) cov
     morph targets play the shapes by name (`eyeBlink_L` and `EyeBlinkLeft` are `eyeBlinkLeft`); a Clip layer's Morphs
     setting makes any other target from shapes, weighted. ✓
 19. Keep captures small: a part that moves less than a tolerance is kept once, in its data's `rest`, and plays still.
-    A face capture keeps only the points that move. The rest is kept as its principal components over time
+    A capture keeps its channels whole (`raw`); the copy it plays keeps only the points that move. The rest is kept as its principal components over time
     (`spectral`): its frames measured from its mean pose, the few directions it moves in found by PCA, and each
     direction's curve kept as the leading terms of its cosine series (Fourier compression for clips that need not
     loop). The directions are turned within the space they span until each moves as few parts as it can (varimax), so
@@ -137,10 +137,10 @@ Each story names how it is done. The Clips test (`src/clips/clips.test.mjs`) cov
     its face by the Face Landmarker, on a picture taken square on in rest pose, each point placed on the skin under
     it. The skin near the cage is bound to it as Blender's Surface Deform binds a mesh, and follows the face's offsets,
     turned and sized to its face, before skinning. ✓
-21. Adjust the cage in the Face Cage editor (`face.edit`, View > Edit Face Cage in the 3D Viewport, or any area set
+21. Adjust the cage in the Face editor (`face.edit`, View > Edit Face in the 3D Viewport, or any area set
     to it): a view of its own on a copy of the Character's model in rest pose, its face as modelled with the cage over
-    it, while the Character in the 3D Viewport plays on. The middle mouse button orbits, the right pans, the wheel
-    zooms. Click, Shift click, box (B), circle (C) or lasso select points; G or a drag moves them, S scales them (X, Y, Z
+    it, while the Character in the 3D Viewport plays on. It and the result beside it navigate as the 3D Viewport
+    does (the right button also pans). Click, Shift click, box (B), circle (C) or lasso select points; G or a drag moves them, S scales them (X, Y, Z
     along the face's axes); A selects all, Alt A none. Mirror (Shift X) mirrors each change across the face;
     Symmetrize copies one side onto the other; Fit to Face fits again. Cage, at the top right of the editor and of the
     result, draws the cage on that side or hides it (`face.cage_shown`). Reach sets how far from the cage the skin
@@ -150,8 +150,37 @@ Each story names how it is done. The Clips test (`src/clips/clips.test.mjs`) cov
     picks its falloff) moves the points near the selection too, as far as the falloff says by their distance; the
     wheel or Page Up and Down size its reach while a move runs, ringed and shaded on screen. Selected points and
     their edges take Blender's edit colours. Wireframe (Shift Z) draws the model's mesh in a colour of its own under
-    the cage. Result shows the face beside the editor as the cage deforms it, playing what the Character plays,
+    the cage. As Played shows the face beside the editor as the cage deforms it, playing what the Character plays,
     live as points move. Done closes the editor. ✓
+    Pin (or Ctrl click) pins the selected point to the face where clicked, as at a lip corner or along the lash line:
+    the cage bends smoothly so each pinned point lies where it is pinned, never across the lips or lids, and the lip
+    and lid cuts follow it. Pins show green, are kept on `face.pins` and hold through Fit to Face; Unpin (Alt P) frees
+    the selected. A GNM cage keeps the identity GNM fitted it with (`face.identity`, `face.axes`) and the expression
+    its face rests with (`face.neutral`), so a mouth modelled a little open plays shut when GNM's does. Identity, in
+    the sidebar, lists the identity components moving the selected point most and the teeth's, each a slider that
+    reshapes the cage, teeth and tongue as GNM shapes a face, edits and pins kept. A model may set its own components
+    (Sophie's teeth), which Fit to Face applies. Fit to Face fits GNM's head to the face's own skin after the pictures
+    place it (its identity, turn, size and place), then lays it on the skin: each point onto the nearest point of the
+    skin's surface, and where the lips and lids meet onto the skin's own edge. It sets each jaw's teeth touching the
+    inside of its lip. The
+    Procedural Mouth shows its teeth, gums and tongue only through the gap between the face's own lips, its edges
+    moving with them; the teeth are kept behind her lips as they move, and her own mouth's lining is not drawn while
+    the mouth is. Its teeth are GNM's average ones, as a closed mouth shows none to fit. Each lip binds only to its own
+    side of the cage, its side taken from the cage it lies on and, where the lips meet, from the way its skin faces. Where her lips touch they move
+    with GNM's touching lips, and where her lips' skin changes what it follows its moves are smoothed along each lip.
+    The teeth, gums and tongue darken with depth into the mouth, the teeth warm at the gum line and grey at the edge.
+    The lids turn about each eyeball, a sphere fitted to it, by how shut the performer's eye is, and come back to rest
+    exactly when it opens. A closing lid closes by the same share of its opening from corner to corner and meets the other
+    on a smooth arc near the lower lid, as real lids do. The lids open as far as the performer's do, a share of their opening at rest, whatever the expression
+    does to the skin about them. Each eye opens and shuts by its own amount, so winks and wide eyes play. Each
+    eyeball turns where the performer looks (`gazePitch`, `gazeYaw`), the lids following it up and down, less toward the
+    corners.
+    Procedural Lashes (a Geometry kind) grow from the lid margins and turn with them, in place of the model's own. A
+    GNM face plays against the performer's rest, taken from their still frames before and after speaking; each eye's
+    opening is measured between its lids' edges as GLR sees them. A recorded face is smoothed forward and back, so it keeps
+    its timing with the audio. A Body's `face.intensity` plays the performer's expression from their rest stronger or
+    weaker: at 1 exactly as performed, past 1 what it adds eased so it stays a face one can make; blinks and gaze play
+    as performed. A performer's rest is taken from all their takes, as one take may hold one expression throughout. ✓
 22. Mark moments and spans, as Blender's markers: a marker is a named time in a Clip, a range two ends with its span
     shaded between, each with a colour, a note, its source and an event it may fire (`src/clips/markers.js`). They show
     in a band along the bottom of the Clip editor and the Graph Editor, a line up through the rows, and on the Timeline

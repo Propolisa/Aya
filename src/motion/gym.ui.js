@@ -87,7 +87,7 @@ const worldFor = (level) => {
 };
 // the Gym runner's way in (scripts/gym.mjs): a Pipeline's or a Character's tracks on a level (a gym level, or the
 // town) laid in a scene through the engine adapter, played by this page's own modules on the project as it has it; `as`
-// overrides a Character's fields (another model and skeleton)
+// overrides a Character's fields (another Body)
 async function gymTracks(kind, id, level, tapes, as = {}) {
   const world = await worldFor(level);
   const block = doc.get([`${kind}s`, id]); if (!block) throw new Error(`no ${kind}s["${id}"]`);

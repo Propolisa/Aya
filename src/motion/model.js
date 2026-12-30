@@ -9,7 +9,7 @@ import { rowIndex } from './neighbours.js';
 import { layersOf } from './learned/networks.js';
 import './methods/index.js';
 
-const MAGIC = 0x4d415941, TYPES = { f32: Float32Array, i16: Int16Array, u8: Uint8Array, i8: Int8Array };
+const MAGIC = 0x4d415941, TYPES = { f32: Float32Array, i16: Int16Array, u8: Uint8Array, i8: Int8Array, u32: Uint32Array };
 // the i16 full scale: a quantized value is q / FULL of its field's scale
 export const FULL = 32767;
 // per atom in the index buffer: its kind, offset and length in the atoms buffer
@@ -69,13 +69,13 @@ export function readerFor(header, stage) {
 // a move's id: its source clip and where its span starts, so a rule's pinned moves outlast a rebuild
 export const moveId = (clip, from) => `${clip}@${from.toFixed(2)}`;
 // where an atom comes from: its clip, the clip's library key, its span in it (s) and, where its clip measured less than
-// all, each joint's weight (src/corpus/weights.js); null for a model built before sources
+// all, each joint's weight (src/corpus/weights.js; by its id in a model built before two atoms could share one); null for a model built before sources
 export function sourcesOf(header, arrays) {
   const from = header.sources && arrays[header.sources.buffer];
   return (atom) => {
     if (!from) return null;
     const at = SOURCE_FIELDS * atom, c = from[at], clip = header.sources.clips[c], span = [from[at + 1], from[at + 2]];
-    const id = moveId(clip, span[0]), weight = header.weights?.[id];
+    const id = moveId(clip, span[0]), weight = header.weights?.[atom] ?? header.weights?.[id];
     return { id, clip, key: header.sources.keys?.[c] ?? null, span, ...(weight && { weight }) };
   };
 }
@@ -107,12 +107,13 @@ export function loadModel(bytes, { tier } = {}) {
   const clipOf = (atom) => source(atom)?.clip ?? null;
   return {
     learned: true, header, skeleton, channels: C, dims, terms,
-    cycles: { count: cycleAtoms.length, stride, coeffs, points, ranges, atoms: cycleAtoms, index: rowIndex(points, dims), clips: cycleAtoms.map(clipOf), sources: cycleAtoms.map(source) },
+    cycles: { count: cycleAtoms.length, stride, coeffs, points, ranges, atoms: cycleAtoms, index: rowIndex(points, dims), clips: cycleAtoms.map(clipOf), sources: cycleAtoms.map(source), reach: header.reach ? cycleAtoms.map((a) => header.reach[a]) : null },
     moves,
     actions: header.actions.map((a) => ({ id: a.id, axes: a.axes, cycles: a.atoms.filter((i) => slot.has(i)).map((i) => slot.get(i)), moves: a.atoms.filter((i) => moveOf.has(i)).map((i) => moveOf.get(i)) })),
     styles: new Map(header.styles.map((s) => [s.id, Float64Array.from(s.direction)])),
     slope: header.slope && { channels: header.slope.channels, b: arrays[header.slope.buffer], range: header.slope.range },
     covariance: readerFor(header, 'covariance')(header.covariance, arrays[header.covariance.buffer], dims),
+    rank: header.rank ? { places: arrays[header.rank.buffer], scales: header.rank.scales } : null,
     networks: header.networks && Object.fromEntries(Object.entries(header.networks).map(([name, spec]) => [name, layersOf(spec, arrays)])),
   };
 }

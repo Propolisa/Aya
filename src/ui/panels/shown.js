@@ -7,5 +7,5 @@ import { ctx, state } from '@/aya.js';
 export function panelsIn(editor, region, area) {
   state.value;
   const context = Object.assign(Object.create(ctx), { area });
-  return [...panels.values()].filter((p) => p.editor === editor && p.region === region && (!p.poll || p.poll(context)));
+  return [...panels.values()].filter((p) => p.editor === editor && p.region === region && (!p.poll || p.poll(context))).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }

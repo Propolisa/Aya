@@ -9,6 +9,12 @@ import { bindRetarget } from '../../motion/skeleton-retarget.js';
 import { sceneOf, tilesOf } from '../../scenes/index.js';
 import { markupTags } from '../../scenes/markup.js';
 import { lookOf } from '../../scenes/look.js';
+import { babylonBody } from './body.js';
+import { babylonFace } from './face.js';
+import { skinOf } from '../../geometry/cloth/babylon.js';
+import { bindsOf, skinOfPose, bonesOf, flatPose, posePlaces } from '../../geometry/cloth/skin-pose.js';
+import { drawProps, disposeProps } from '../../playground/props.js';
+import { propFile } from '../../motion/game/package.js';
 
 const B = () => globalThis.BABYLON;
 // Babylon and its glTF loader, loaded once (an editor may open with the page, before any 3D Viewport has loaded them)
@@ -327,13 +333,20 @@ const seeThroughPlugin = () => class SeeThroughPlugin extends B().MaterialPlugin
     const looks = seen.get(scene), style = looks?.style, effect = subMesh.effect;
     effect.setFloat('seeAmount', looks?.amounts.get(subMesh.getMesh()) ?? 0); effect.setFloat('seeFloor', style?.floor ?? 1); effect.setFloat4('seeTint', ...(style?.tint ?? NO_TINT));
   }
-  getCustomCode(type) {
-    return type !== 'fragment' ? null : {
-      CUSTOM_FRAGMENT_DEFINITIONS: 'uniform float seeAmount;\nuniform float seeFloor;\nuniform vec4 seeTint;\nfloat seeBayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\nfloat seeBayer(vec2 a) { return seeBayer2(0.5 * a) * 0.25 + seeBayer2(a); }',
-      CUSTOM_FRAGMENT_MAIN_BEGIN: 'if (seeAmount > 0.0 && seeBayer(gl_FragCoord.xy) + 0.03125 > mix(1.0, seeFloor, seeAmount)) discard;',
-      CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: 'color.rgb = mix(color.rgb, seeTint.rgb, seeTint.a * seeAmount);',
-    };
+  isCompatible() { return true; }
+  getCustomCode(type, language) {
+    return type !== 'fragment' ? null : language === B().ShaderLanguage.WGSL ? SEE_WGSL : SEE_GLSL;
   }
+};
+const SEE_GLSL = {
+  CUSTOM_FRAGMENT_DEFINITIONS: 'uniform float seeAmount;\nuniform float seeFloor;\nuniform vec4 seeTint;\nfloat seeBayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\nfloat seeBayer(vec2 a) { return seeBayer2(0.5 * a) * 0.25 + seeBayer2(a); }',
+  CUSTOM_FRAGMENT_MAIN_BEGIN: 'if (seeAmount > 0.0 && seeBayer(gl_FragCoord.xy) + 0.03125 > mix(1.0, seeFloor, seeAmount)) discard;',
+  CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: 'color.rgb = mix(color.rgb, seeTint.rgb, seeTint.a * seeAmount);',
+};
+const SEE_WGSL = {
+  CUSTOM_FRAGMENT_DEFINITIONS: 'uniform seeAmount: f32;\nuniform seeFloor: f32;\nuniform seeTint: vec4f;\nfn seeBayer2(b: vec2f) -> f32 { let a = floor(b); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\nfn seeBayer(a: vec2f) -> f32 { return seeBayer2(0.5 * a) * 0.25 + seeBayer2(a); }',
+  CUSTOM_FRAGMENT_MAIN_BEGIN: 'if (uniforms.seeAmount > 0.0 && seeBayer(fragmentInputs.position.xy) + 0.03125 > mix(1.0, uniforms.seeFloor, uniforms.seeAmount)) { discard; }',
+  CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: 'color = vec4f(mix(color.rgb, uniforms.seeTint.rgb, uniforms.seeTint.a * uniforms.seeAmount), color.a);',
 };
 // The look's plugin on every StandardMaterial made from now on (its shader names the colour it draws `color`): called
 // before a scene's materials are made, so none compiles again mid-play
@@ -545,7 +558,7 @@ function sceneIn(scene, laying) {
   const touch = (t) => touches.push(touchOf(scene, t, heightAt(t.x, t.z)));
   const item = (t) => { const [width, height, depth] = t.size; items.push(placed(markOf(B().MeshBuilder.CreateBox(t.name, { width, height, depth }, scene), ['item', t.name], 'crate'), t.x, heightAt(t.x, t.z) + height / 2, t.z)); };
   const anchor = (a) => a.kind === 'bar' && drawnOnly(B().MeshBuilder.CreateTube('bar', { path: [v3(a.from), v3(a.to)], radius: a.radius ?? 0.025 }, scene), 'steel');
-  const decor = (d) => { if (d.shape === 'crown') placed(drawnOnly(B().MeshBuilder.CreateSphere('crown', { diameter: 1, segments: 6 }, scene), 'leaves'), ...d.at).scaling.set(d.size, d.size * 0.8, d.size); };
+  const decor = (d) => { if (d.shape === 'ring') drawnOnly(B().MeshBuilder.CreateTube('ring', { path: [...d.points, d.points[0]].map(v3), radius: d.radius ?? 0.05, tessellation: 8 }, scene), d.look ?? 'metal'); if (d.shape === 'crown') placed(drawnOnly(B().MeshBuilder.CreateSphere('crown', { diameter: 1, segments: 6 }, scene), 'leaves'), ...d.at).scaling.set(d.size, d.size * 0.8, d.size); };
   build({ box, chair, zone, link: () => {}, touch, item, anchor, decor });
   return { ground: terrain[0], terrain, boxes, chairs, touches, items, zones, water: water.map((body) => waterOf(scene, body, extent)) };
 }
@@ -566,7 +579,7 @@ function waterOf(scene, { name, level, contains }, extent) {
 // a game character's glTF (as loaded: meshes, skeletons, animationGroups) bound to the motion skeleton ({ names,
 // parents, rest }) by its Skeleton (skeleton.js; detected from the loaded bones when none is given) and retargeted
 // each frame (skeleton-retarget.js), casting shadows from a shadow generator if given
-export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows = null, skeleton = detectSkeleton(rigOf(loaded))) {
+export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows = null, skeleton = modelSkeleton(loaded)) {
   loaded.animationGroups.forEach((g) => g.stop());
   const meshes = loaded.meshes, root = meshes[0];
   meshes.forEach((m) => { m.alwaysSelectAsActiveMesh = true; m.layerMask = layerMask; m.receiveShadows = true; shadows?.addShadowCaster(m); });
@@ -575,13 +588,27 @@ export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows 
   const nodes = binding.names.map((n) => byName.get(n) ?? null), hips = nodes[binding.hips];
   nodes.forEach((n) => { if (n) n.rotationQuaternion ??= B().Quaternion.FromEulerVector(n.rotation); });
   // pose the model from the motion skeleton's world pose, standing on `ground` (a height or (x, z) => height)
-  const options = (ground, contacts, hands) => ({ ground, contacts, hands, dt: frameTime(root.getScene()) });
+  const options = (ground, contacts, hands, dt = frameTime(root.getScene())) => ({ ground, contacts, hands, dt });
   const place = (out) => {
     nodes.forEach((n, i) => n?.rotationQuaternion.set(out.local[4 * i], out.local[4 * i + 1], out.local[4 * i + 2], out.local[4 * i + 3]));
     hips?.position.copyFromFloats(...binding.hipsLocal(out.hips));
     return out;
   };
-  const pose = (world, ground, contacts, hands) => place(binding.pose(world, options(ground, contacts, hands)));
+  // (dt: the time it retargets by, the frame's when left out)
+  const pose = (world, ground, contacts, hands, dt) => measure(place(binding.pose(world, options(ground, contacts, hands, dt))));
+  // (each skinned mesh's binds, taken once from Babylon's own skin with the bones placed at a pose's out: skin-pose.js)
+  const binds = new Map(), parentOf = (name) => loaded.skeletons[0].bones.find((b) => b.name === name)?.getParent()?.name ?? '';
+  const measure = (out) => {
+    for (const mesh of meshes) if (mesh.skeleton && !binds.has(mesh)) {
+      const skin = skinOf(mesh), boneOf = bonesOf(mesh.skeleton.bones.map((x) => x.name), binding.names, parentOf, skin.length / 16);
+      binds.set(mesh, { boneOf, binds: bindsOf(flatPose(out, posePlaces(binding.names)), skin, boneOf) });
+    }
+    return out;
+  };
+  // (a motion step's: retargeted by the step's dt, the bones placed there)
+  const step = (world, ground, contacts, hands, dt) => measure(place(binding.pose(world, { ground, contacts, hands, dt })));
+  // (each skinned mesh's skin at a pose's out, engine-neutral)
+  const skinFrom = (out) => { const pose = flatPose(out, posePlaces(binding.names)); return (mesh) => skinOfPose(pose, binds.get(mesh).binds, binds.get(mesh).boneOf); };
   // (ghost: the bones set to a pose of its own, the retarget's state kept for the character's next frame)
   const ghost = (world, ground, contacts) => place(binding.preview(world, options(ground, contacts), true));
   // (a canonical bone's node: the model's bone mapped to it)
@@ -596,7 +623,7 @@ export function bindSkeleton(loaded, canonical, layerMask = 0x0fffffff, shadows 
     line.forEach((n) => n.computeWorldMatrix(true));
     return { at: node.getAbsolutePosition().asArray(), turn: node.absoluteRotationQuaternion.asArray() };
   };
-  return { skeleton: canonical, binding, nodeOf, jointsOf, partOf, pieces: piecesOf(meshes, skeleton), report: reportOf(skeleton), morphs: morphsOf(meshes), model: { meshes, pose, ghost, preview: (world, ground, contacts, fresh) => binding.preview(world, options(ground, contacts), fresh), show: (on) => meshes.forEach((m) => (m.isVisible = on)), fade: fader(meshes) } };
+  return { skeleton: canonical, binding, nodeOf, jointsOf, partOf, pieces: piecesOf(meshes, skeleton), report: reportOf(skeleton), morphs: morphsOf(meshes), model: { meshes, pose, step, place, skinFrom, ghost, preview: (world, ground, contacts, fresh) => binding.preview(world, options(ground, contacts), fresh), show: (on) => meshes.forEach((m) => (m.isVisible = on)), fade: fader(meshes) } };
 }
 // A model's mesh pieces: each mesh's connected parts (its triangles joined through shared corners, vertices at one place
 // welded), as a quiver's arrows or a belt's buckle are pieces of their own. Each: its id ("<mesh>:<n>"), how many
@@ -622,16 +649,20 @@ export function piecesOf(meshes, skeleton) {
       bone: p.bones.size ? canonicalOf([...p.bones].sort((a, b) => b[1] - a[1])[0][0]) : null, members: p.vertices }));
     return [{ mesh: m, indices: Array.from(indices), pieces }];
   });
-  let hidden = '';
+  // (each mesh drawn from its base triangles, its own until a geometry stack gives it others: rebase)
+  let hidden = '', gone = new Set();
+  const draw = (m) => {
+    const out = new Set(m.pieces.filter((p) => gone.has(p.id)).flatMap((p) => p.members)), kept = [], base = m.base ?? m.indices;
+    for (let t = 0; t < base.length; t += 3) if (!out.has(base[t])) kept.push(base[t], base[t + 1], base[t + 2]);
+    m.mesh.setIndices(kept);
+  };
   const hide = (ids) => {
     const key = [...ids].sort().join(' '); if (key === hidden) return; hidden = key;
-    const gone = new Set(ids);
-    for (const { mesh, indices, pieces } of byMesh) {
-      const out = new Set(pieces.filter((p) => gone.has(p.id)).flatMap((p) => p.members)), kept = [];
-      for (let t = 0; t < indices.length; t += 3) if (!out.has(indices[t])) kept.push(indices[t], indices[t + 1], indices[t + 2]);
-      mesh.setIndices(kept);
-    }
+    gone = new Set(ids); byMesh.forEach(draw);
   };
+  const entryOf = (mesh) => byMesh.find((m) => m.mesh === mesh);
+  const indicesOf = (mesh) => entryOf(mesh) && [...entryOf(mesh).indices];
+  const rebase = (mesh, indices) => { const m = entryOf(mesh); if (!m) return mesh.setIndices(indices); m.base = indices; draw(m); };
   // measure(frameOf): the pieces as the model draws them now, each vertex in the frame of the piece's own bone (frameOf(bone),
   // { at, turn } in the engine's axes): each piece's `ends`, its two vertices farthest apart along its longest side,
   // for nodes to place it by; geometry(ids), those pieces' triangles in that frame, for a prop of them
@@ -674,7 +705,7 @@ export function piecesOf(meshes, skeleton) {
     }
     return { positions, normals, uvs, indices, material };
   };
-  return { list, hide, measure, geometry };
+  return { list, hide, measure, geometry, indicesOf, rebase };
 }
 
 // A model's morph targets by name, written as ARKit's are (eyeBlink_L, EyeBlinkLeft and eyeblinkleft are one), so a
@@ -699,8 +730,8 @@ export function applyShapes({ morphs }, shapes) {
 
 // a Frame's pose on a bound character, its root at `at` turned to `heading`, standing on `ground` (a height or
 // (x, z) => height), its limb ends landing where the Frame's contacts are and its fingers as `hands` asks (the Mocap layer's)
-export function applyPose({ skeleton, model }, pose, at, heading, ground = 0, contacts = {}, hands = null) {
-  return model.pose(worldPose(skeleton, pose, at, heading), ground, contacts, hands);
+export function applyPose({ skeleton, model }, pose, at, heading, ground = 0, contacts = {}, hands = null, dt = undefined) {
+  return model.pose(worldPose(skeleton, pose, at, heading), ground, contacts, hands, dt);
 }
 // a Frame's pose as applyPose would pose the character, the character left as it is: its joints, for a ghost over it
 // (fresh: as a first pose, none before it carried over, as a ghost of another moment is)
@@ -727,6 +758,8 @@ export function disposeAside(loaded, shadows = null) {
   loaded.dispose();
 }
 
+// a loaded glTF's Skeleton, detected from its bones: the rig a model plays without a Skeleton block of its own
+export const modelSkeleton = (loaded) => detectSkeleton(rigOf(loaded));
 // a loaded glTF's skin as a rig (skeleton.js rigFromGltf reads the file alike): each bone's rest in the root's space,
 // the space of the first bone's parent, and the floor under its meshes
 export function rigOf(loaded) {
@@ -769,7 +802,8 @@ export function debugDraw(scene) {
 // A packaged Character (game/character.js GameCharacter) on a game's glTF, run as Babylon runs its behaviours: asked
 // `intent` and stepped before each render by the scene's clock (autoUpdate; else update(dt)), its root motion moving
 // the model, its events, its steps and its swaps (a newer package taken as it plays) as Observables. Made as the game
-// loads, it makes the Character's move data then (ready; else its frames make it in their spare time).
+// loads, it makes the Character's move data then (ready; else its frames make it in their spare time). Its Body (cloth,
+// braids, Wearables) is built a few ms a frame and drawn once built.
 export class AyaCharacter {
   constructor(scene, loaded, character, { world = babylonWorld(scene), autoUpdate = true, ready = true } = {}) {
     Object.assign(this, { scene, loaded, character, world, intent: { velocity: [0, 0] } });
@@ -777,19 +811,42 @@ export class AyaCharacter {
     const O = B().Observable;
     this.onEventObservable = new O(); this.onStepObservable = new O(); this.onSwapObservable = new O();
     this.bind();
-    this.stops = ['footfall', 'liftoff', 'contact', 'commit', 'land'].map((kind) => character.on(kind, (e) => this.onEventObservable.notifyObservers(e)));
+    this.stops = [character.on('event', (e) => this.onEventObservable.notifyObservers(e))];
     this.stops.push(character.on('swap', (e) => { if (e.how === 'reloaded') this.bind(); this.onSwapObservable.notifyObservers(e); }));
     if (autoUpdate) this.observer = scene.onBeforeRenderObservable.add(() => this.update(frameTime(scene)));
   }
-  bind() { const { model, data } = this.character.pkg; this.bound = bindSkeleton(this.loaded, model.skeleton, undefined, null, data.skeleton ?? undefined); }
+  bind() {
+    const { model, data } = this.character.pkg;
+    this.bound = bindSkeleton(this.loaded, model.skeleton, undefined, null, data.skeleton ?? undefined);
+    this.character.dress(this.bound.pieces.list);
+    this.body?.dispose(); this.face?.dispose();
+    this.body = this.face = null;
+    // (its face first, as its Body draws what the face leaves of the model's meshes)
+    const { bound } = this;
+    babylonFace(this.character, bound).catch((e) => { console.warn(`aya: its face does not play: ${e.message}`); return null; }).then((face) => {
+      if (bound !== this.bound || this.disposed) return;
+      this.face = face; this.body = babylonBody(this.character, this.loaded, this.scene, bound.pieces.rebase); this.building = true;
+    });
+  }
+  // the model's bone node for an Aya part (RightWrist) or by its own name, null when it has none: where a held thing goes
+  bone(name) { return this.bound.nodeOf(name) ?? this.loaded.skeletons[0]?.bones.find((b) => b.name === name)?.getTransformNode() ?? null; }
   update(dt) {
     const frame = this.character.update(dt, this.intent, this.world), c = this.character;
-    applyPose(this.bound, c.pose, c.at, c.heading, this.world.ground, c.contacts);
+    const bones = worldPose(c.pkg.model.skeleton, c.pose, c.at, c.heading), posed = this.bound.model.step(bones, this.world.ground, c.contacts, null, dt);
+    flatPose(posed, c.posed ??= posePlaces(this.bound.binding.names));
+    this.bound.pieces.hide(frame.hidden ?? []);
+    drawProps(this, this.scene, frame.props, { names: c.pkg.model.skeleton.names, ...bones, joints: this.bound.jointsOf(posed, bones.joints), part: this.bound.partOf, pieces: this.bound.pieces, file: (asset) => (c.pkg.base ? new URL(propFile(asset), c.pkg.base).href : asset) });
+    const until = performance.now() + BUILDING;
+    if (this.building) this.building = this.body.build(() => performance.now() > until);
+    this.face?.step(frame);
+    this.body?.step(dt);
     this.onStepObservable.notifyObservers(frame);
     return frame;
   }
   get position() { return B().Vector3.FromArray(this.character.at); }
   get heading() { return this.character.heading; }
   get state() { return this.character.state; }
-  dispose() { this.scene.onBeforeRenderObservable.remove(this.observer); this.stops.forEach((stop) => stop()); }
+  dispose() { this.scene.onBeforeRenderObservable.remove(this.observer); this.stops.forEach((stop) => stop()); this.disposed = true; this.body?.dispose(); this.face?.dispose(); disposeProps(this); }
 }
+// (ms a frame its Body is built in)
+const BUILDING = 4;

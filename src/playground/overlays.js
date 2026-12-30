@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { FALLOFFS } from '@/motion/synth.js';
 import { FALLOFF_CURVES } from './ghost-shade.js';
 import { intersectionMarks } from './checks.js';
-import { frameOf } from './character.js';
+import { frameOf, playing } from './character.js';
+import { hasEye, setEyes } from '../nodes/view.js';
 import { prefJson, setPref } from '../store/device.js';
 import { ui } from '@/ui/registry.js';
 import { boneNamed } from '../motion/bones.js';
@@ -21,6 +22,15 @@ export const OVERLAYS = [
   { id: 'skeleton', section: 'Character', label: 'Skeleton', describe: 'The bones, shaded by their share of the motion' },
   { id: 'contacts', section: 'Character', label: 'Contacts', describe: 'Where each foot holds the ground, as firmly as it does' },
   { id: 'intersections', section: 'Character', label: 'Intersections', describe: "Body parts through the world's geometry, as capsules drawn over the scene (the intersection check)" },
+  { id: 'colliders', section: 'Character', label: 'Colliders', describe: "The surface the Body's cloth keeps off, as the solver has it this frame, as the Body node's eye shows it in the Node Editor" },
+  { id: 'collidersBehind', section: 'Character', label: 'Colliders Behind Mesh', describe: 'Hide the colliders where the mesh is in front of them; off, they draw over it' },
+  { id: 'bodyParts', section: 'Body', label: 'Body Parts', describe: 'In the Body workspace, each part of the body in a colour of its own: head, eyes, nose, mouth, torso, arms, legs' },
+  { id: 'bodySkin', section: 'Body', label: "Model's Materials", describe: "In the Body workspace, the body in its model's own materials, each spot as the nearest of the model has it, with its hair, brows and lashes: whether it looks like them, at a glance" },
+  { id: 'bodyHair', section: 'Body', label: "Model's Hair", describe: "In the Body workspace, the model's own hair, brows, lashes and beard on the body as it is drawn; the body's own brows and lashes stay where the model has no brows" },
+  { id: 'bodyShapes', section: 'Body', label: 'Body Shapes', describe: 'In the Body workspace, the shapes the body is made of, as wires' },
+  { id: 'bodyClay', section: 'Body', label: 'Clay', describe: 'In the Body workspace, the body in plain clay in place of its skin, to judge its shape alone' },
+  { id: 'bodyGap', section: 'Body', label: 'Gap to Model', describe: 'In the Body workspace, the body painted by how far it lies off its model: green up to 0.1 mm, then red to yellow at 1 mm' },
+  { id: 'bodyModel', section: 'Body', label: 'Model', describe: 'In the Body workspace, the model itself in place of the body: turn it on and off to compare them' },
   { id: 'nodes', section: 'Character', label: 'Node Overlays', describe: "What the nodes looked at see: those selected, viewed or isolated, or with their eye on. An aim's target and line, a foot's ground probe, a ray and its hit" },
   { id: 'composition', section: 'Character', label: 'Pose Composition', describe: "Hover a playing Character's bone: what each step of its pipeline changed of it this frame, largest first. Click pins it; each row selects what it names" },
   { id: 'weights', section: 'Character', label: 'Bone Weights', describe: "Colour the Character's meshes by how much each vertex follows one bone, blue none to red all: hover the mesh to pick the bone, click to keep it, or choose it from the list" },
@@ -77,7 +87,7 @@ export const OnionSkins = z.object({
 });
 // (the settings shading takes, by its names)
 export const ONION_SHADING = { onionLit: 'lit', onionBlueprintCell: 'blueprintCell', onionBlueprintLine: 'blueprintLine', onionOpacity: 'opacity', onionFade: 'fade', onionFalloff: 'falloff', onionColourFade: 'colourFade', onionColourTo: 'colourTo', onionBlend: 'blend' };
-const DEFAULTS = { text: true, stats: false, traversals: false, trajectory: true, hints: true, offers: true, mesh: true, skeleton: false, contacts: false, intersections: false, nodes: true, composition: false, weights: false, selection: false, onion: false,
+const DEFAULTS = { bodyParts: false, bodyClay: false, bodySkin: false, bodyHair: false, bodyShapes: false, bodyGap: false, bodyModel: false, text: true, stats: false, traversals: false, trajectory: true, hints: true, offers: true, mesh: true, skeleton: false, contacts: false, intersections: false, collidersBehind: false, nodes: true, composition: false, weights: false, selection: false, onion: false,
   compositionChain: false, compositionReach: 4, compositionFalloff: 'smooth', onionGhosts: true, onionBefore: 4, onionAfter: 4, onionEvery: 0.25, onionSnap: true, onionStyle: 'character', onionLit: false, onionBlueprintCell: 0.08, onionBlueprintLine: 0.006, onionSheet: 'grid', onionSheetCell: 150, onionSheetStyle: 'flat', onionAlignRoot: true,
   onionCurves: true, onionCurvesOf: 'active', onionCurvesCount: 3, onionCurveStyle: 'tube', onionCurveColour: 'curve', onionCurveWidth: 0.012, onionCurveDash: 2, onionCurveThin: 0.6, onionCurveTool: 'point', onionOpacity: 1, onionFade: 0.75, onionFalloff: 'smooth', onionColourFade: 0.35, onionColourTo: 'neutral', onionBlend: 'normal' };
 // (only choices that differ from the defaults are kept; Layer Aims became Node Overlays)
@@ -96,11 +106,14 @@ Object.defineProperty(kept, 'show', {
   get() { return this.shownIn[ui.workspace] ?? !HIDDEN_IN.has(ui.workspace); },
   set(show) { this.shownIn = { ...this.shownIn, [ui.workspace]: show }; },
 });
+// (Colliders is the Body node's eye: one state with the Node Editor's, never kept here)
+Object.defineProperty(kept, 'colliders', { get: () => hasEye(playing.character, 'body') });
 export const overlays = reactive(kept);
 export const shown = (id) => overlays[id] && (overlays.show || OVERLAYS.find((o) => o.id === id)?.always);
 
 // The mesh and the skeleton are the rig's one Show choice; hiding both is not offered, so hiding one shows the other.
 export function setOverlay(id, show) {
+  if (id === 'colliders') { setEyes(playing.character, [{ node: 'body', keys: [] }], show); if (show) overlays.nodes = true; return; }
   overlays[id] = show;
   if (id === 'mesh' && !show) overlays.skeleton = true;
   if (id === 'skeleton' && !show) overlays.mesh = true;

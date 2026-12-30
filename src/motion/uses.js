@@ -11,13 +11,15 @@ const scriptOf = (registry, kind) => (registry?.get(kind) && !registry.get(kind)
 
 const layersUse = (block) => {
   const found = [];
-  for (const layer of block.layers ?? []) {
-    walkRefs(layerKinds.get(layer.kind)?.settings, layer.settings, (kind, id) => found.push([kind, id]));
+  for (const [i, layer] of (block.layers ?? []).entries()) {
+    walkRefs(layerKinds.get(layer.kind)?.settings, layer.settings, (kind, id, keys) => found.push([kind, id, ['layers', i, 'settings', ...keys]]));
     found.push(...scriptOf(layerKinds, layer.kind));
   }
   return found;
 };
 for (const collection of ['characters', 'groups', 'rules', 'clips']) defineUses(collection, layersUse);
+// (a Skillset's: each fill's layers, at their place in it)
+defineUses('skillsets', (block) => (block.fills ?? []).flatMap((fill, i) => layersUse(fill).map(([c, id, keys]) => [c, id, keys && ['fills', i, ...keys]])));
 defineUses('pipelines', (block) => Object.entries(block.stages ?? {}).flatMap(([stage, s]) => (s?.method && stages.has(stage) ? scriptOf(stages.get(stage).methods, s.method) : [])));
 
 // each script a project's datablocks name that the project does not have, as what names it and the script

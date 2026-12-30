@@ -13,19 +13,19 @@ corpus skeleton, judged by the clip checks in the Data workspace. The research b
 1. Open the Mocap workspace and press Camera. Pick the camera, its resolution and, under Engines, what reads each part
    of you (see Engines). The Hand and Face Landmarkers run beside the pose, each in a worker of its own, and the
    face plays live on the followed Character through its face cage, as the body does through a Mocap layer. The Face
-   Cage editor under the 3D Viewport shows that cage beside its Result, the face it plays.
-2. Press Mocap Layer. The playing Character gets a Mocap layer from the Wave and Gestures preset: the right arm by
-   angles, the right hand and fingers by positions. Match (in the header, and in the layer's panel) shows the body from
-   the front: click a part to cycle Off, Angles and Positions; the part under the pointer lights up on the Character.
-   Angles copies each bone's direction and keeps the Character's proportions; Positions places a hand from the body
+   editor under the 3D Viewport shows that cage beside As Played, the face it plays.
+2. Press Add Mocap Layer (the sidebar's Layer tab). The playing Character gets a Mocap layer from the Wave and Gestures preset: the arms by
+   angles, the hands and fingers by positions. Body Match (in the header, and in the layer's panel) shows the body
+   from the front, a slider per part from Animation through Your pose to Your touches; the part under the pointer lights up on the Character.
+   Your pose copies each bone's direction and keeps the Character's proportions; Positions places a hand from the body
    part nearest it (chest, face, pelvis), scaled to the Character's shoulders, and lets the motion's covariance bend
    the joints between. A palm the camera sees on the chest or face, facing it, lands on the Character's; palms
    together stay together. The presets are
-   Wave and Gestures, Full Body and Hands Only. Root, under the parts, is Recorded (the Character walks where you walk,
+   Wave and Gestures, Full Body, Hands Only and Face. Root, under the parts, is Recorded (the Character walks where you walk,
    your place in the picture scaled by its legs over yours) or In Place; Full Body is Recorded. Weight, blend, smoothing
    (One Euro), Unseen Joints and Balance (yours, so your knees and feet lift freely, or the Character's) are in
    Properties.
-3. Walk the Character as usual. The header shows frames a second, inference and the time from the camera's frame to
+3. Walk the Character as usual. The footer shows frames a second, inference and the time from the camera's frame to
    the pose laid on the Character, and "hand not seen" while the camera finds no hand.
 4. The Eyes button gives the Character Procedural Eyes (Characters manual), which follow your tracked irises. An
    arrow from each of your irises in the view shows the way it has moved in its opening. The Character's two eyes turn
@@ -33,7 +33,7 @@ corpus skeleton, judged by the clip checks in the Data workspace. The research b
 
 ## Several cameras
 
-The Mocap header's Add Camera sets up more cameras: others on the computer, or phones. Its popover takes four steps:
+The Cameras tab of the Mocap sidebar (N) sets up more cameras: others on the computer, or phones. It takes four steps:
 
 1. Cameras: tick the cameras to use beside the main one (the one picked in the header). Each shows in a thumbnail
    under the video with its body drawn, and says whether it sees you. Add Phone shows a QR code: scan it with a phone
@@ -74,7 +74,7 @@ alone, with no one in view and no sheet, wherever it was put. A textured floor g
 
 Footage, room pictures and landmarks are personal data: see [Personal data](personal-data.md).
 
-Once calibrated, Room, at the top right of the Mocap view, shows the cameras, sheets and landmarks around your skeleton,
+Once calibrated, Room, at the top right of the Mocap editor, shows the cameras, sheets and landmarks around your skeleton,
 on the floor, in place of the camera's picture: drag to turn, wheel to zoom, double-click to go back. A camera set aside
 after a move shows in amber.
 
@@ -89,7 +89,7 @@ fit best), then fitted to all of them. It is kept once its place is surely known
 uncertainty, through the fit, shows your joints no less surely than the cameras see them. With only one other camera
 it is fitted to your joints as both see them (their epipolar geometry), which gives its turn and the way to the other
 camera; its distance from it, which two cameras cannot tell, is kept as it was. A camera that shows the same room
-starts from how far the room slid. Its device and the Mocap view say which camera moved and what helps. One camera is
+starts from how far the room slid. Its device and the Mocap editor say which camera moved and what helps. One camera is
 placed again at a time.
 
 The moved camera's own device shows its picture with a faint copy of where it was over it, to line it up by. The Mocap
@@ -124,13 +124,13 @@ the main camera's, within 80 ms of the calibrated one; the clock follows the fit
 Every joint two or more cameras see is triangulated, weighted by how sure each is, and a view that disagrees is left
 out. A joint only one camera sees lies on that camera's ray, at the depth its own 3D body gives. With the floor found,
 the body is turned level and a take's root is placed on the floor. The body then feeds the Mocap layer, takes and
-recordings as one camera's does. Hands and the face still come from the main camera. The header's Cameras button
+recordings as one camera's does. Hands and the face still come from the main camera. The footer
 lights a dot per camera while it sees you, with the calibration's error beside them. With one camera, or none
 calibrated, nothing changes.
 
-The header's resolution defaults to Auto: the lowest mode that keeps the pose model's crop of you at least 256 px and,
+The resolution (the sidebar's Capture tab) defaults to Auto: the lowest mode that keeps the pose model's crop of you at least 256 px and,
 with fingers on, each hand's at least 224 px, up to 1080 lines with several cameras too: there the face across a room
-is found in nearly every frame at 1080 lines and missed in a quarter at 720, at the same frame rate. The header shows
+is found in nearly every frame at 1080 lines and missed in a quarter at 720, at the same frame rate. The footer shows
 the crop sizes beside the frame rate.
 
 A phone's stream stays private. The pairing code is random, works once, for one phone, for 5 minutes, and only over
@@ -143,7 +143,7 @@ pairing.
 
 ## Engines
 
-Engines in the Mocap header picks what reads your body, hands and face: a model of MediaPipe's or of RTMPose's.
+Engines, in the Capture tab of the Mocap sidebar, picks what reads your body, hands and face: a model of MediaPipe's or of RTMPose's.
 
 - MediaPipe gives 3D from one camera. Its Pose model comes as lite (fastest), full and heavy (the most accurate). Its
   face mesh also gives the face's expression and your eyes, so it is the face's engine for the Character's face.
@@ -208,11 +208,10 @@ each target along the Character's skin and its distance out of it, closing to ju
 lengths, turned as the person's hand is, so the gesture reads the
 same on any proportions; the retarget holds it on the model's own head and hands.
 
-Match has a slider under the figure for the part last pointed at, from Pose first to Gesture first: how strongly a hand
-is drawn onto what it touches. A hand at Gesture first holds its contacts fully; at Pose first its bones follow the
-camera as before. The arms, torso and head at
-Gesture first give way to the hands under the motion's prior; at Pose first they hold their own pose. Wave and Gestures
-puts the hands and arms at Gesture first, the head and torso halfway. While mocap runs the header lists the contacts
+Body Match's slider for each part, from Your pose to Your touches, sets how strongly a hand is drawn onto what it
+touches. A hand at Your touches holds its contacts fully; at Your pose its bones follow the camera as before. The arms, torso and head at
+Your touches give way to the hands under the motion's prior; at Your pose they hold their own pose. While mocap runs
+the footer lists the contacts
 ("right hand: mouth"); hover one to see its target ringed on the camera's picture and enlarged on the Character, where
 each contact shows as a small labelled marker.
 
@@ -224,7 +223,7 @@ last seen). Each finger bends at its three joints as the person's does, within a
 finger lost rests as the neutral hand has it. A thumb and index the camera sees touching are held
 together on the Character's own hand (an OK sign, a pinch).
 
-Your right hand always drives the Character's right hand. Mirror in the Mocap header only flips how the camera picture
+Your right hand always drives the Character's right hand. Mirror, in the Capture tab of the Mocap sidebar, only flips how the camera picture
 is shown: on by default, as a mirror (a selfie view) shows you.
 
 ## Takes
@@ -232,7 +231,7 @@ is shown: on by default, as a mirror (a selfie view) shows you.
 - Record, in the Clip editor under the video, keeps the camera's video (MediaRecorder, H.264 in MP4 where the browser records
   it, else VP9 in WebM) and every sample solved while recording. With three cameras recording, H.264 keeps the main
   camera at 30 fps where VP9 dropped it to 22, in half the bytes.
-- Open Video, or videos dropped on the Mocap view, decodes each video frame by frame and reads it with the heavy model,
+- Open Video, or videos dropped on the Mocap editor, decodes each video frame by frame and reads it with the heavy model,
   every frame answered before the next. One take's cameras are read together, placed by the rig on this device.
 
 A recording, a take read again and videos opened are one pipeline: each is Footage (a take's videos, the main camera's
@@ -255,8 +254,9 @@ job; a camera whose start is unknown is put on the main camera's clock from what
 camera, or with no rig on this device, is read from its main camera alone; its other videos are kept, to read again
 once the cameras are calibrated.
 
-Each lands as one Clip, `mocap/<time>` in Global's Clips, a strip of the Clip shown at the playhead, holding the
-body and the face as the camera saw them. It is saved as it is kept, as its video is, so a reload never loses it. The
+Each lands as one Clip, `mocap/<take>` in Global's Clips, a strip of the Clip shown at the playhead, holding the
+body and the face as the camera saw them: every channel as captured (`raw`) and the compressed copy it plays and
+edits (`data`), each Motion Quality made from the captured channels. It is saved as it is kept, as its video is, so a reload never loses it. The
 Clip keeps the take's record (its videos and their project, when each began, the rig, the settings), so the take is
 found and read again from any project, an example's included. Its body is solved onto the corpus skeleton at 30 frames a second, its root
 placed from the picture (a 60 degree camera), and kept as a Take with its video in the project's `media/` folder, its
@@ -279,5 +279,17 @@ What it finds is kept with the take. A read also reads every frame live had to s
 Reading the cameras at once took a three-camera take from 35 s to 29 s, as the GPU is then nearly full, so a video is
 not also split into parts read at once. Its dialog shows the take's quality now and what will read each part; Esc stops a read
 and leaves the take as it was. The redo panel then shows the quality before and after, and Ctrl Z takes it back.
+OK closes the dialog and the read runs as a job in the status bar, its progress the mean of every camera's, with Cancel.
+The Mocap workspace opens on the take's Clip and shows each camera's frames as they are read; a toast tells the quality
+before and after. A video a phone kept turned is read upright, as it is shown.
+
+A read keeps what it found beside the take's videos (`<take>.read.json`, about 2 MB for 45 s of three cameras): each
+moment's points in each camera's picture and the body placed in the room. With a take's Clip shown and no camera on, the
+Mocap editor reviews it: the main camera's video and each camera's beside it follow the Clip's playhead, seeked as it is
+scrubbed and played along as it plays, each with its landmarks drawn over it, and Room shows the take's rig with the
+body at that moment. A take read before keeps its footage without landmarks until it is read again.
+
+While it records, Auto resolution holds each camera's size: a recorder's H.264 cannot follow a change of size, and
+the rest of its video came out garbled.
 
 ![A recorded take in the Data workspace](media/mocap-take.png)

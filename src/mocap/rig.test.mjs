@@ -14,7 +14,8 @@ import { fuse, rebase, centreOf, mulv, tmulv, picturePoint, around, sampleAround
 import { readFileSync } from 'node:fs';
 import { sub, add, scale, cross, unit, mid, dot } from './solve.js';
 import { readBvh, skeletonOf, worldPose, qrot } from '../corpus/analysis.js';
-import { retarget } from '../corpus/retarget.js';
+import { SOURCES, retarget } from '../corpus/retarget.js';
+import { standingOf } from '../motion/skeleton.js';
 
 let seed = 7;
 const random = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -27,6 +28,8 @@ const gauss = (s) => s * Math.sqrt(-2 * Math.log(random() + 1e-12)) * Math.cos(2
 // hands' and feet's points hung from their bones; some face mesh points; and the way the head faces.
 const CLIPS = ['D0429_PKO010_04_Sk00_105', 'D0429_PKO010_05_Sk00_106', 'D0429_PKO010_06_Sk00_107'], FPS = 30, STAND = 45, BLEND = 15;
 const corpus = (path) => readFileSync(new URL(`../../data/mocap/${path}.bvh`, import.meta.url), 'utf8');
+// (the person filmed stands as they were recorded, whatever stance the corpus gives Aya)
+SOURCES.filmed = { ...SOURCES.parkour, stands: ['Chest', 'Chest2', 'Chest3', 'Chest4', 'Neck', 'Head'].map((name) => standingOf('aya')[name]) };
 const skel = skeletonOf(readBvh(`${corpus('100style/Angry_FW').split('MOTION')[0]}MOTION
 Frames: 0
 Frame Time: 0.0333333
@@ -65,7 +68,7 @@ function trimmed(take) {
   return take.slice(Math.max(0, moving.indexOf(true) - STAND), settled.lastIndexOf(true) + STAND);
 }
 const joined = CLIPS.reduce((all, name) => {
-  const take = trimmed(retarget(corpus(`parkour/${name}`), skel, FPS, 'parkour').frames.slice(2).map((f) => landmarksOf(worldPose(f, skel))));
+  const take = trimmed(retarget(corpus(`parkour/${name}`), skel, FPS, 'filmed').frames.slice(2).map((f) => landmarksOf(worldPose(f, skel))));
   if (!all.length) return take;
   const turn = facingOf(all.at(-1)) - facingOf(take[0]), pivot = HIPS(take[0].body), to = HIPS(all.at(-1).body), shift = [to[0] - pivot[0], 0, to[2] - pivot[2]];
   const placed = take.map((p) => movedBy(p, (q) => add(about(q, pivot, UP, turn), shift), (v) => about(v, [0, 0, 0], UP, turn)));

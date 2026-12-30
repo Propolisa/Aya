@@ -2,7 +2,8 @@
 // The Timeline's header, as Blender's: the transport in the middle (jump to the first frame, play or pause, jump to the
 // newest, record and stop), the playhead's time, and the range with Save and Submit for Review beside it. An open
 // Recording shows its name with Close. With two or more players, the player whose Character it follows. What a
-// settings change while paused does (Fork or Recompute) and Compare, with the replay's progress while one runs.
+// settings change while paused does (Fork or Recompute) and Compare, with the replay's progress while one runs. Where a
+// 3D Viewport shows the Cloth Lab, the Lab's transport (geometry/LabTimelineHeader.vue).
 import { computed } from 'vue';
 import { SquareDashed, MoveHorizontal, Circle, GitFork, Layers, Pause, Play, RefreshCw, Save, SkipBack, SkipForward, Square, X, MessageSquarePlus } from '@lucide/vue';
 import { run, state } from '@/aya.js';
@@ -13,6 +14,8 @@ import { playing as cast } from '@/playground/character.js';
 import { openMenu } from '@/ui/menu.js';
 import { forks, timeline } from './live.js';
 import { clock } from './ruler.js';
+import LabTimelineHeader from '@/geometry/LabTimelineHeader.vue';
+import { labViews } from '@/geometry/lab-view.js';
 
 const attempt = (name, input) => run(name, input).catch(() => {});
 // (what a drag on the Timeline does; Ctrl held gives the other)
@@ -30,7 +33,8 @@ const follows = (e) => openMenu(cast.cast.map((c) => ({ label: `Player ${c.playe
 </script>
 
 <template>
-  <div class="contents">
+  <LabTimelineHeader v-if="labViews.size" />
+  <div v-else class="contents">
     <div class="flex rounded-widget bg-widget" data-timeline-tool>
       <button v-for="(t, id) in TOOLS" :key="id" v-tip="{ command: 'timeline.tool_set', input: { tool: id }, label: t.label, description: t.tip }" type="button" :aria-pressed="timeline.tool === id"
         :class="['grid size-row place-items-center rounded-widget', timeline.tool === id ? 'bg-select text-text-hi' : 'hover:bg-widget-hover']" @click="attempt('timeline.tool_set', { tool: id })"><component :is="t.icon" class="size-3.5" /></button>

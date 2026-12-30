@@ -11,13 +11,14 @@ export const BoneRef = (bone, description) => z.string().default(bone).meta({ de
 
 // a target's settings, aiming at `at` in the character's frame by default
 export const targetSettings = (at, socket = 'spine') => ({
-  space: z.enum(['character', 'world', 'clip', 'socket', 'found', 'input', 'aim']).default('character').meta({ description: 'What the target is measured from',
+  space: z.enum(['character', 'world', 'clip', 'socket', 'found', 'input', 'aim', 'asked']).default('character').meta({ description: 'What the target is measured from',
     names: { clip: 'Clip' },
     descriptions: { character: 'The character: right, up from the ground, ahead', world: "The world's x, y and z",
       clip: "Fixed in the Clip's own space: still in the world wherever the Clip is placed (the world's, outside a Clip)", socket: "A bone: right, up and ahead of it as the mean pose holds it, turning with it",
       found: "What its rule's situation found for its chain (a hold on a trunk); nothing to aim at when it found none",
       input: "An input's point (its Group's or Clip's, or one its player asks), moved by the target in the world's axes",
-      aim: "Along the line from the socket's bone toward an input's point: right, up and ahead of that line" } }),
+      aim: "Along the line from the socket's bone toward an input's point: right, up and ahead of that line",
+      asked: 'Ahead of the socket\'s bone along the way the body is asked to go, before it has turned there, so the eyes lead a turn; asked nowhere, the way the view looks, level' } }),
   target: Vec3.default(at).meta({ description: 'Where it aims (m)' }),
   socket: BoneRef(socket, 'The bone a socket is held by'),
   input: z.string().default('').meta({ description: 'The point input it aims by (spaces input and aim)' }),
@@ -42,6 +43,10 @@ export function targetOf({ space, target, socket, chain, input, to, by }, skelet
       for (let k = 0; k < 3; k++) out[k] += line.from[k];
       return out;
     };
+  }
+  if (space === 'asked') {
+    const bone = boneOf(skeleton, socket); if (bone < 0) return null;
+    return (f, out) => { if (!f.going) return null; const at = f.pose.update(f.x, f.body).joint[bone]; for (let k = 0; k < 3; k++) out[k] = at[k] + f.going[k] * target[2]; return out; };
   }
   if (space === 'world') return (f, out) => copy3(out, target);
   if (space === 'clip') return (f, out) => (f.clip ? f.clip.toWorld(out, target) : copy3(out, target));

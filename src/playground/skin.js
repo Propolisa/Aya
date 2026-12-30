@@ -1,7 +1,7 @@
 // A Character's skinned meshes as they are drawn this frame, as Babylon's SkeletonViewer bone weight view shows them but
 // on WebGL and WebGPU alike: the bone under the pointer, by the weights of the triangle it hits on any of its meshes
-// (skinned on the CPU, as Babylon picks the rest pose), and a heat map of how much each vertex follows a set of bones,
-// painted as vertex colours under an unlit material and taken off again as it was.
+// (skinned on the CPU, as Babylon picks the rest pose), and a heat map of how much each vertex follows a set of bones
+// (or of any weight per vertex), painted as vertex colours under an unlit material and taken off again as it was.
 const B = () => window.BABYLON;
 
 // the heat ramp, none to all: Babylon's bone weight colours
@@ -63,13 +63,21 @@ export function skinOf(meshes) {
   // painting so the same one isn't painted again; null takes the colours off
   function paint(weightOf, key = '') {
     if (!weightOf) return clear();
+    colour((m) => {
+      const n = m.getTotalVertices(), value = new Float32Array(n), by = m.skeleton.bones.map((b) => weightOf(b.name));
+      for (const [indices, weights] of influencesOf(m)) for (let v = 0; v < n; v++) for (let j = 0; j < 4; j++) value[v] += weights[4 * v + j] * (by[indices[4 * v + j]] ?? 0);
+      return value;
+    }, key);
+  }
+  // the meshes `valueOf(mesh)` gives a weight per vertex (0 to 1) coloured by them, the rest as they are
+  function colour(valueOf, key = '') {
     if (key && key === painted) return;
     painted = key;
     material ??= Object.assign(new (B().StandardMaterial)('bone weights', skinned[0]?.getScene()), { disableLighting: true, emissiveColor: B().Color3.White(), diffuseColor: B().Color3.Black(), specularColor: B().Color3.Black() });
     for (const m of skinned) {
-      const n = m.getTotalVertices(), colours = new Float32Array(4 * n), value = new Float32Array(n), by = m.skeleton.bones.map((b) => weightOf(b.name));
-      for (const [indices, weights] of influencesOf(m)) for (let v = 0; v < n; v++) for (let j = 0; j < 4; j++) value[v] += weights[4 * v + j] * (by[indices[4 * v + j]] ?? 0);
-      for (let v = 0; v < n; v++) heat(value[v], colours, 4 * v);
+      const value = valueOf(m); if (!value) continue;
+      const colours = new Float32Array(4 * value.length);
+      for (let v = 0; v < value.length; v++) heat(value[v], colours, 4 * v);
       if (!kept.has(m)) kept.set(m, { material: m.material, colours: m.getVerticesData(B().VertexBuffer.ColorKind) });
       m.setVerticesData(B().VertexBuffer.ColorKind, colours, true, 4);
       m.material = material;
@@ -83,5 +91,5 @@ export function skinOf(meshes) {
     kept.clear(); painted = '';
   }
   const dispose = () => { clear(); material?.dispose(); material = null; };
-  return { pick, paint, dispose, meshes: skinned };
+  return { pick, paint, colour, dispose, meshes: skinned };
 }

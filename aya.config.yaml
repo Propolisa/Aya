@@ -13,3 +13,8 @@ assistant:
   ollama:                    # used when provider is ollama
     model: mychen76/qwen3_cline_roocode:14b
     contextTokens: 8192
+
+mocap:
+  modelDirs: []              # folders already holding mocap models, laid out as their source repository: linked, not fetched
+  backend: http://127.0.0.1:5590   # the capture backend: on this machine Aya starts it, anywhere else it is shared
+  gemx: ''                   # a GEM-X checkout with its .venv, for GEM-X Body Motion on the capture backend

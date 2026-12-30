@@ -7,6 +7,7 @@ import { prefill } from '@/core/refs.js';
 import { ctx, run } from '@/aya.js';
 import { addModal, pointer } from './input/events.js';
 import { labelOf } from './input/invoke.js';
+import { toast } from './toast.js';
 
 export const dialog = shallowRef(null);
 let removeModal = null;
@@ -24,11 +25,18 @@ function show(name, input, at, { describe, after } = {}) {
 
 const shown = (out) => (out === undefined ? 'Done' : typeof out === 'string' ? out : JSON.stringify(out, null, 1));
 
+// a command still running after its first task is a job, as Blender's: the dialog closes at once, and its failure is
+// told as a toast; one done by then shows its result or error here
 export async function confirm() {
   const d = dialog.value;
   if (!d) return;
+  const running = run(d.name, d.input);
+  if (commands.get(d.name).effect !== 'read' && !(await Promise.race([running.then(() => true, () => true), new Promise((r) => setTimeout(r))]))) {
+    closeDialog();
+    return running.then((out) => d.after?.(out), (e) => toast(e.message));
+  }
   try {
-    const out = await run(d.name, d.input);
+    const out = await running;
     if (commands.get(d.name).effect === 'read') Object.assign(d, { result: shown(out), error: '' }); else closeDialog();
     d.after?.(out);
   } catch (e) { d.error = e.message; }

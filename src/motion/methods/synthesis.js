@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { defineMethod, stages } from '../stages.js';
 import { K } from '../../corpus/analysis.js';
+import { channelWeight } from '../../corpus/weights.js';
 import { CONTACT_RANGES } from '../model.js';
 import { nearestRows, kernelRows } from '../neighbours.js';
 import { ROOT, rotationOf } from '../body.js';
@@ -47,7 +48,7 @@ const idleOf = ({ idle, loops, clip }) => ({ idle: idle === 'latent' ? 0 : loops
 
 // the channels at `phase` from a coefficient record, into `out`
 const cr = new Float64Array(K), ci = new Float64Array(K);
-function evaluate(model, coeffs, phase, out) {
+export function evaluate(model, coeffs, phase, out) {
   const C = model.channels, terms = model.terms;
   for (let k = 0; k < K; k++) { cr[k] = Math.cos((k + 1) * phase); ci[k] = Math.sin((k + 1) * phase); }
   for (let c = 0; c < C; c++) out[c] = coeffs[1 + c];
@@ -55,20 +56,38 @@ function evaluate(model, coeffs, phase, out) {
   return out;
 }
 
+// each cycle's say in each coefficient, by how much its clip measured the joint against its best measured one
+// (corpus/weights.js); null for a cycle measured whole
+const says = new WeakMap();
+const saysOf = (model) => says.get(model) ?? says.set(model, model.cycles.sources.map((source) => {
+  if (!source?.weight) return null;
+  const B = model.skeleton.names.length, best = Math.max(...source.weight) || 1, say = (c) => Math.min(1, channelWeight(source.weight, c, B) / best);
+  return Float64Array.from([1, ...Array.from({ length: model.channels }, (_, c) => say(c)), ...model.terms.flatMap(([, c]) => [say(c), say(c)])]);
+})).get(model);
+
+// each cycle's say as a whole, its best measured joint's; null where all are whole
+const wholes = new WeakMap();
+const wholeOf = (model) => (wholes.has(model) ? wholes : wholes.set(model, model.cycles.sources.some((x) => x?.weight) ? model.cycles.sources.map((x) => (x?.weight ? Math.max(...x.weight) : 1)) : null)).get(model);
+
 // a synthesis that mixes the atoms `near(model, z)` weighs: [[atom, weight]]
-function mixing(near) {
+function mixing(nearest) {
+  const near = (model, z) => {
+    const atoms = nearest(model, z), whole = wholeOf(model); if (!whole) return atoms;
+    const total = atoms.reduce((a, [j, w]) => a + w * whole[j], 0); return total ? atoms.map(([j, w]) => [j, w * whole[j] / total]) : atoms;
+  };
   return {
     near,
     evaluate,
     // the coefficients and contact ranges at z, mixed over its nearest atoms, into `out` ({ coeffs, ranges });
     // `out.atoms` lists [atom, weight]
     blend(model, z, out) {
-      const { stride, coeffs, ranges } = model.cycles; out.atoms = near(model, z);
+      const { stride, coeffs, ranges } = model.cycles, say = saysOf(model), total = new Float64Array(stride); out.atoms = near(model, z);
       out.coeffs.fill(0); out.ranges.fill(0);
       for (const [j, w] of out.atoms) {
-        for (let s = 0; s < stride; s++) out.coeffs[s] += w * coeffs[j * stride + s];
+        for (let s = 0; s < stride; s++) { const share = say[j] ? w * say[j][s] : w; total[s] += share; out.coeffs[s] += share * coeffs[j * stride + s]; }
         for (let s = 0; s < CONTACT_RANGES; s++) out.ranges[s] += w * ranges[j * CONTACT_RANGES + s];
       }
+      for (let s = 0; s < stride; s++) if (total[s]) out.coeffs[s] /= total[s];
       return out;
     },
     // the gait's mean forward and sideways speed and turn rate at z
@@ -113,6 +132,20 @@ defineMethod('synthesis', {
     ...Idle,
   }),
   make: (s) => ({ ...mixing((model, z) => nearestRows(model.cycles.index, z, s.neighbours, s.width * spreadOf(model))), ...idleOf(s) }),
+});
+defineMethod('synthesis', {
+  name: 'tracks', describe: 'One recorded cycle at a time, kept while it carries the body as asked, then warped into the cycle near the ask that best goes on from it, the least lately played first, so every cycle near an ask comes round',
+  settings: z.object({
+    neighbours: z.number().int().min(1).max(64).default(12).meta({ description: 'How many cycles nearest the asked travel set the travel the ask is read from' }),
+    width: z.number().min(0).max(2).default(0.25).meta({ description: "The asked travel's least reach, as a share of the cycles' spread" }),
+    tolerance: z.number().min(0).max(1).default(0.25).meta({ description: "How far from the best fit a cycle may be and still play, as a share of the best's fit: lower plays more of the recorded cycles, higher keeps closer to the ask" }),
+    plays: z.number().int().min(1).max(20).default(1).meta({ description: 'How many times a cycle loops before the next near the ask warps in (1: once, as it was recorded, the stroke its recording plays next the nearest)' }),
+    fade: z.number().min(0.05).max(2).default(0.5).meta({ description: 'Loops the warp into the next cycle takes' }),
+    resting: z.array(z.string()).default([]).meta({ description: 'The strokes a body let go in water rests in, by id (its clip @ its start, s), picked by eye; none: the calmest by their numbers' }),
+    weights: z.string().nullable().default(null).meta({ description: 'In water, the trained ranking that picks which strokes to try next (tools/learn/rank.py), from the repository root; none: a fit made by hand' }),
+    ...Idle,
+  }),
+  make: (s) => ({ ...mixing((model, z) => nearestRows(model.cycles.index, z, s.neighbours, s.width * spreadOf(model))), ...idleOf(s), tracks: { tolerance: s.tolerance, plays: s.plays, fade: s.fade, resting: s.resting } }),
 });
 defineMethod('synthesis', { name: 'nearest', describe: 'The single nearest cycle atom, as motion matching plays one row', settings: z.object(Idle), make: (s) => ({ ...mixing((model, z) => nearestRows(model.cycles.index, z, 1)), ...idleOf(s) }) });
 

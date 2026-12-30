@@ -21,8 +21,9 @@ defineAction({ id: 'jump', label: 'Jump', type: 'button', group: 'Movement', ico
 defineAction({ id: 'use', label: 'Use', type: 'button', group: 'Actions', icon: 'hand', describe: 'Take the action on offer here: pick up, put down, touch, sit' });
 defineAction({ id: 'freerun', label: 'Freerun', type: 'button', group: 'Movement', icon: 'wind', describe: 'Run fast and take what is in the way: vaults, mantles, climbs and gap leaps' });
 defineAction({ id: 'sneak', label: 'Sneak', type: 'button', group: 'Movement', icon: 'footprints', describe: 'Crouch: the gait is a crouched sneak; freerunning stands up' });
-defineAction({ id: 'up', label: 'Parkour Up', short: 'Up', type: 'button', group: 'Movement', icon: 'chevrons-up', describe: 'Held: climb onto what is ahead' });
-defineAction({ id: 'down', label: 'Parkour Down', short: 'Down', type: 'button', group: 'Movement', icon: 'chevrons-down', describe: 'Held: drop off a ledge' });
+defineAction({ id: 'roll', label: 'Roll', type: 'axis1', group: 'Movement', icon: 'rotate-cw', describe: 'Held in water: roll the body about the way it goes, left below 0 and right above; let go, it rights itself' });
+defineAction({ id: 'up', label: 'Parkour Up', short: 'Up', type: 'button', group: 'Movement', icon: 'chevrons-up', describe: 'Held: climb onto what is ahead; in water, rise' });
+defineAction({ id: 'down', label: 'Parkour Down', short: 'Down', type: 'button', group: 'Movement', icon: 'chevrons-down', describe: 'Held: drop off a ledge; in water, sink' });
 defineAction({ id: 'facing', label: 'Facing Lock', short: 'Lock', type: 'button', group: 'Movement', icon: 'lock', describe: "Held: face the camera's way, so moving strafes" });
 defineAction({ id: 'view', label: 'View', type: 'button', group: 'Camera', icon: 'video', describe: 'The next camera: follow, first person, top' });
 defineAction({ id: 'controls', label: 'Controls', type: 'button', group: 'Menu', icon: 'gamepad-2', describe: 'Show or hide the controls; play pauses while they show' });

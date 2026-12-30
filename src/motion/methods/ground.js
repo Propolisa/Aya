@@ -176,11 +176,14 @@ defineMethod('ground', {
             return [{ point: p, hold: 1, lock: [...lock.at], target: [...lock.at] }];
           }
           const want = stepping ? 1 : within(lock.at, q) ? smooth((q.contact - off) / (on - off)) : 0;
+          // (easing out, it goes along with the motion's point, as far off it as when it began to: held to its spot on the ground, it would be dragged the farther the longer it takes, and break off)
+          lock.off = release && want < lock.hold ? lock.off ?? lock.at.map((v, k) => v - q.at[k]) : null;
           lock.hold = fresh && !lock.eased ? want : lock.hold + Math.max(-step, Math.min(step, want - lock.hold));
           lock.was = [...q.at];
           // (on the World's ground, stepping down off a level, a lock let go out of reach is dropped, so one taken again lies where its point is)
           if (lock.hold <= 0 && (q.contact < off || (onto !== 'motion' && down && !fresh && want <= 0))) { locks[p] = null; return []; }
-          return lock.hold > 0 ? [{ point: p, hold: lock.hold, lock: lock.at, target: q.at.map((v, k) => v + (lock.at[k] - v) * lock.hold) }] : [];
+          const spot = lock.off ? q.at.map((v, k) => v + lock.off[k]) : lock.at;
+          return lock.hold > 0 ? [{ point: p, hold: lock.hold, lock: spot, target: q.at.map((v, k) => v + (spot[k] - v) * lock.hold) }] : [];
         });
       },
     };

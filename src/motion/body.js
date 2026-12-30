@@ -3,6 +3,7 @@
 // rotation vector off its orient rotation, then each contact point's contact. Quaternions are [w, x, y, z] inside the
 // core, as the analysis writes them, and xyzw in the files and frames it hands out.
 import { qmul, qexp, qlog, qconj, qrot, CONTACT_POINTS } from '../corpus/analysis.js';
+import { massModel } from './masses.js';
 import { Body } from './synth.js';
 
 export { CONTACT_POINTS };
@@ -23,21 +24,13 @@ export function localPose(skeleton, x, out = new Float32Array(4 * skeleton.names
   return out;
 }
 
-// a share of the body's mass per bone, carried by the segment from its joint toward its children (Winter's table, lumped)
-const MASS = { Hips: 0.142, Chest: 0.07, Chest2: 0.07, Chest3: 0.07, Chest4: 0.07, Neck: 0.02, Head: 0.07, Collar: 0.01, Shoulder: 0.028, Elbow: 0.016, Wrist: 0.006, Hip: 0.1, Knee: 0.0465, Ankle: 0.0145, Toe: 0 };
-const massOf = (name) => MASS[name.replace(/^(Right|Left)/, '')] ?? 0;
-export function massModel(skeleton) {
-  const children = skeleton.names.map((_, b) => skeleton.parents.flatMap((p, c) => (p === b ? [c] : [])));
-  const mass = skeleton.names.map(massOf), total = mass.reduce((a, m) => a + m, 0);
-  return { children, mass: mass.map((m) => m / total) };
-}
-// the centre of mass of joint positions `at`, each bone's mass at the middle of its segment
-export function centreOfMass({ children, mass }, at) {
+// the centre of mass of joint positions `at`, each bone's mass where it lies along its segment
+export function centreOfMass({ children, mass, along }, at) {
   const c = [0, 0, 0];
   at.forEach((p, b) => {
     if (!mass[b]) return;
     const ends = children[b], end = ends.length ? ends.reduce((s, k) => s.map((v, i) => v + at[k][i] / ends.length), [0, 0, 0]) : p;
-    for (let i = 0; i < 3; i++) c[i] += mass[b] * (p[i] + end[i]) / 2;
+    for (let i = 0; i < 3; i++) c[i] += mass[b] * (p[i] + along[b] * (end[i] - p[i]));
   });
   return c;
 }

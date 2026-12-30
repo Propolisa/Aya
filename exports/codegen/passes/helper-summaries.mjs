@@ -26,9 +26,12 @@ function returnsOf(node) {
   return node._fn.returns.map((r) => r.argument);
 }
 
+// (what an item of a vector can never be: a vector's items are read as numbers)
+const NOT_NUMBERS = new Set(['SpreadElement', 'ArrayExpression', 'ObjectExpression', 'ArrowFunctionExpression', 'FunctionExpression', 'ClassExpression', 'NewExpression', 'StringLiteral', 'TemplateLiteral', 'BooleanLiteral', 'NullLiteral']);
+
 // the length of the fresh array a return gives, or 0
 export function freshLength(e, fnOf) {
-  if (e?.type === 'ArrayExpression') return e.elements.every((x) => x && x.type !== 'SpreadElement') ? e.elements.length : 0;
+  if (e?.type === 'ArrayExpression') return e.elements.every((x) => x && !NOT_NUMBERS.has(x.type)) ? e.elements.length : 0;
   if (e?.type === 'CallExpression' && e.callee.type === 'Identifier') return fnOf(e.callee._b)?.fresh ?? 0;
   return 0;
 }

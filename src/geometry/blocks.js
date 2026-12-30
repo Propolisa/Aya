@@ -1,6 +1,7 @@
 // Aya's own blocks for Babylon's Node Geometry, registered as Babylon's are so a graph holding them serializes: a cut
 // that leaves out the triangles inside regions (a knife round an opening, keeping every vertex so skinning and a face
-// rig bound to them hold), and planar UVs with a bulge for a round part seen face on (an eye's iris and cornea).
+// rig bound to them hold), one that leaves out given triangles (a region another part draws: Cloth), and planar UVs
+// with a bulge for a round part seen face on (an eye's iris and cornea).
 const B = () => globalThis.BABYLON;
 let made = null;
 
@@ -31,6 +32,14 @@ export function cutInside(indices, at, regions) {
   return kept;
 }
 
+// the indices without the triangles whose corners (in any order) are a triangle of `left` (corners, 3 a triangle)
+export function leaveOut(indices, left) {
+  const key = (a, b, c) => { const lo = Math.min(a, b, c), hi = Math.max(a, b, c); return `${lo},${a + b + c - lo - hi},${hi}`; }, out = new Set(), kept = [];
+  for (let t = 0; t < left.length; t += 3) out.add(key(left[t], left[t + 1], left[t + 2]));
+  for (let t = 0; t < indices.length; t += 3) if (!out.has(key(indices[t], indices[t + 1], indices[t + 2]))) kept.push(indices[t], indices[t + 1], indices[t + 2]);
+  return kept;
+}
+
 export function geometryBlocks() {
   if (made) return made;
   const { NodeGeometryBlock, NodeGeometryBlockConnectionPointTypes: T, RegisterClass } = B();
@@ -44,6 +53,20 @@ export function geometryBlocks() {
       this.output._storedFunction = (state) => {
         const data = this.geometry.getConnectedValue(state)?.clone();
         if (data?.indices) data.indices = cutInside(data.indices, this.positions ?? data.positions, this.regions);
+        return data;
+      };
+    }
+  }
+  // the triangles of `left` left out
+  class LeaveOutBlock extends NodeGeometryBlock {
+    constructor(name) { super(name); this.registerInput('geometry', T.Geometry); this.registerOutput('output', T.Geometry); this.left = []; }
+    getClassName() { return 'LeaveOutBlock'; }
+    get geometry() { return this._inputs[0]; }
+    get output() { return this._outputs[0]; }
+    _buildBlock() {
+      this.output._storedFunction = (state) => {
+        const data = this.geometry.getConnectedValue(state)?.clone();
+        if (data?.indices) data.indices = leaveOut(data.indices, this.left);
         return data;
       };
     }
@@ -73,5 +96,6 @@ export function geometryBlocks() {
   }
   RegisterClass('BABYLON.CutInsideBlock', CutInsideBlock);
   RegisterClass('BABYLON.FaceOnUVBlock', FaceOnUVBlock);
-  return (made = { CutInsideBlock, FaceOnUVBlock });
+  RegisterClass('BABYLON.LeaveOutBlock', LeaveOutBlock);
+  return (made = { CutInsideBlock, LeaveOutBlock, FaceOnUVBlock });
 }

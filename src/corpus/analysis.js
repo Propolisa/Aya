@@ -11,6 +11,11 @@
 import { weightsOf, allOnes, spanWeight } from './weights.js';
 
 export const SCANS = [{ window: 4, hop: 0.5, periods: [0.4, 2.5], runs: 2 }, { window: 2, hop: 0.25, periods: [0.4, 0.95], runs: 3 }, { window: 1.2, hop: 0.2, periods: [0.4, 0.7], runs: 2 }];
+// (a take too short for those, a lab's stride and a half between its walls, is read whole: bandwidth, the most Hz fitted, as
+// so little of it repeats)
+export const BRIEF = { window: 1, hop: 0.1, periods: [0.5, 0.85], runs: 1, bandwidth: 6 }, briefly = (frames) => frames < SCANS[1].window * FPS;
+// (and a walk across a lab, some three strides in as many seconds, too short for the long windows and too slow for the short ones: windows of two strides)
+export const STROLL = { window: 2.1, hop: 0.1, periods: [0.9, 1.4], runs: 2, bandwidth: 6 }, strolling = (frames) => frames >= STROLL.window * FPS && frames < (SCANS[0].window + SCANS[0].hop) * FPS;
 export const FPS = 30, K = 12, WINDOW = 4, HOP = 0.5, PERIODS = [0.4, 2.5], STRENGTH = 0.5, REPEAT_LOSS = 0.1, NYQUIST_MARGIN = 0.8; // (REPEAT_LOSS: how much less a shorter period may explain and still be the cycle)
 
 // ---- quaternions [w, x, y, z]
@@ -19,7 +24,12 @@ export const qconj = (q) => [q[0], -q[1], -q[2], -q[3]];
 const qaxis = (axis, deg) => { const h = deg * Math.PI / 360, q = [Math.cos(h), 0, 0, 0]; q[1 + 'XYZ'.indexOf(axis)] = Math.sin(h); return q; };
 export const qlog = (q) => { const s = q[0] < 0 ? -1 : 1, v = [q[1] * s, q[2] * s, q[3] * s], n = Math.hypot(...v), a = 2 * Math.atan2(n, q[0] * s) / Math.max(n, 1e-12); return v.map((x) => x * a); };
 export const qexp = (r) => { const a = Math.hypot(...r), s = a > 1e-12 ? Math.sin(a / 2) / a : 0.5; return [Math.cos(a / 2), r[0] * s, r[1] * s, r[2] * s]; };
-export const qrot = (q, v) => qmul(qmul(q, [0, ...v]), qconj(q)).slice(1);
+// (q v q*, as qmul twice written out term for term: the same numbers, one array made a call, as it runs many times a frame)
+export const qrot = (q, v) => {
+  const t0 = q[0] * 0 - q[1] * v[0] - q[2] * v[1] - q[3] * v[2], t1 = q[0] * v[0] + q[1] * 0 + q[2] * v[2] - q[3] * v[1];
+  const t2 = q[0] * v[1] - q[1] * v[2] + q[2] * 0 + q[3] * v[0], t3 = q[0] * v[2] + q[1] * v[1] - q[2] * v[0] + q[3] * 0;
+  return [t0 * -q[1] + t1 * q[0] + t2 * -q[3] - t3 * -q[2], t0 * -q[2] - t1 * -q[3] + t2 * q[0] + t3 * -q[1], t0 * -q[3] + t1 * -q[2] - t2 * -q[1] + t3 * q[0]];
+};
 
 // ---- BVH: joints (offsets in metres; perMetre: the file's units in a metre, 100STYLE's centimetres by default) and each real joint's rotation relative to its parent per frame
 export function readBvh(text, perMetre = 100) {
@@ -52,12 +62,31 @@ export function localRotations(bvh, every) {
 
 // ---- tracks against the corpus's mean rotations
 // The way the body faces: about the vertical, from the hips' left-to-right axis turned a quarter round, so walking
-// forward reads as forward speed (positive along (sin h, cos h)); and the hips' rotation off that heading
+// forward reads as forward speed (positive along (sin h, cos h)); and the hips' rotation off that heading.
+// A body lying down (its spine tilted past LIE degrees, fully past the second) faces along its length, where the hips'
+// axis rolls with every stroke: head first lying on its front, as a swimmer or a crawler goes, feet first on its back,
+// the way its front faces, so tipping over never flips it.
+const LIE = [35, 65];
 export function facingYaw(frame, skel) {
   const rh = skel.names.indexOf('RightHip'), lh = skel.names.indexOf('LeftHip'), a = qrot(frame.q[0], skel.offsets[rh].map((x, k) => x - skel.offsets[lh][k]));
-  return Math.atan2(a[2], -a[0]);
+  const hips = Math.atan2(a[2], -a[0]), up = qrot(frame.q[0], skel.offsets[spineOf(skel)]), tilt = Math.acos(up[1] / Math.hypot(...up)) * 180 / Math.PI;
+  const w = Math.max(0, Math.min(1, (tilt - LIE[0]) / (LIE[1] - LIE[0]))), lying = w * w * (3 - 2 * w);
+  if (!lying) return hips;
+  const head = Math.atan2(up[0], up[2]), along = Math.cos(head - hips) < 0 ? head + Math.PI : head;
+  return Math.atan2(lying * Math.sin(along) + (1 - lying) * Math.sin(hips), lying * Math.cos(along) + (1 - lying) * Math.cos(hips));
 }
+// (the hips' child that leads up the spine: the highest of them)
+const spines = new WeakMap();
+const spineOf = (skel) => spines.get(skel) ?? spines.set(skel, skel.parents.map((p, b) => [p, b]).filter(([p]) => p === 0).reduce((best, [, b]) => (skel.offsets[b][1] > skel.offsets[best][1] ? b : best), skel.parents.indexOf(0))).get(skel);
 export const offHeading = (q0, h) => qmul(qaxis('Y', -h * 180 / Math.PI), q0);
+// a turn's rotation vector, of those that turn alike (its angle a whole turn more or less), nearest the one before, so a
+// track turning through half a turn goes on smoothly rather than jump to the other side
+export function unwrapped(r, before) {
+  const a = Math.hypot(...r); if (!before || a < 1e-9) return r;
+  let best = r, gap = Infinity;
+  for (const k of [-1, 0, 1]) { const s = (a + 2 * Math.PI * k) / a, c = r.map((v) => v * s), d = Math.hypot(c[0] - before[0], c[1] - before[1], c[2] - before[2]); if (d < gap) { gap = d; best = c; } }
+  return best;
+}
 export function tracks(frames, skel, meanQ) {
   const n = frames.length;
   let last = 0; const yaw = frames.map((f) => { const y = facingYaw(f, skel); last += Math.atan2(Math.sin(y - last), Math.cos(y - last)); return last; });
@@ -70,7 +99,7 @@ export function tracks(frames, skel, meanQ) {
     X[i][2] = (heading[Math.min(n - 1, i + 1)] - heading[Math.max(0, i - 1)]) / dt; X[i][3] = frames[i].root[1];
     skel.names.forEach((_, b) => {
       const q = b ? frames[i].q[b] : offHeading(frames[i].q[0], h);
-      const r = qlog(qmul(qconj(meanQ[b]), q)); X[i][4 + 3 * b] = r[0]; X[i][5 + 3 * b] = r[1]; X[i][6 + 3 * b] = r[2];
+      const r = unwrapped(qlog(qmul(qconj(meanQ[b]), q)), i && X[i - 1].subarray(4 + 3 * b, 7 + 3 * b)); X[i][4 + 3 * b] = r[0]; X[i][5 + 3 * b] = r[1]; X[i][6 + 3 * b] = r[2];
     });
   }
   // (bones the source did not measure sit at the mean, 0, and are listed: they count as neither motion nor stillness; every
@@ -96,8 +125,8 @@ export function tracks(frames, skel, meanQ) {
 
 // ---- contact: a foot plants its heel (the ankle) then rolls onto its ball (the toe joint). A point is in contact when
 // within CONTACT.height of its own planted height (its low percentile over the clip) and slower than CONTACT.speed,
-// softly. Skating: the points' horizontal speed while in contact (over half). A measurement of any motion, not a label.
-export const CONTACT_POINTS = ['RightAnkle', 'RightToe', 'LeftAnkle', 'LeftToe'], CONTACT = { height: [0.02, 0.05], speed: [0.2, 0.45] };
+// softly: that at a walker's pace, CONTACT.pace, and faster by as much as the body is, for a planted foot rolls as fast as what it carries. Skating: the points' horizontal speed while in contact (over half). A measurement of any motion, not a label.
+export const CONTACT_POINTS = ['RightAnkle', 'RightToe', 'LeftAnkle', 'LeftToe'], CONTACT = { height: [0.02, 0.05], speed: [0.2, 0.45], pace: 1.4 };
 export function worldPose(frame, skel) {
   const rot = [], at = [];
   skel.names.forEach((_, b) => {
@@ -146,7 +175,7 @@ export function contactOf(worlds, skel, frames) {
   const above = worlds.map((w, i) => idx.map((b) => w[b][1] - supportAt(frames[i], w[b][0], w[b][2], w[b][1] + 0.05)));
   const floor = idx.map((_, p) => { const h = above.map((a) => a[p]).sort((a, c) => a - c); return h[Math.floor(h.length * 0.05)]; });
   const speed = (i, b) => { const a = worlds[Math.max(0, i - 1)][b], c = worlds[Math.min(n - 1, i + 1)][b], dt = (Math.min(n - 1, i + 1) - Math.max(0, i - 1)) / FPS; return Math.hypot(c[0] - a[0], c[2] - a[2]) / dt; };
-  const contact = worlds.map((w, i) => idx.map((b, p) => soft(above[i][p] - floor[p], CONTACT.height) * soft(speed(i, b), CONTACT.speed)));
+  const contact = worlds.map((w, i) => idx.map((b, p) => soft(above[i][p] - floor[p], CONTACT.height) * soft(speed(i, b) / Math.max(1, speed(i, 0) / CONTACT.pace), CONTACT.speed)));
   let sum = 0, count = 0; for (let i = 0; i < n; i++) idx.forEach((b, p) => { if (contact[i][p] > 0.5) { sum += speed(i, b); count++; } });
   return { contact, skate: { speed: count ? sum / count : 0, share: count / (n * idx.length) } };
 }
@@ -203,6 +232,35 @@ export function periodOf(ac, range = PERIODS) {
   return { period: (best + shift) / FPS, strength: b };
 }
 
+// ---- strokes: a cycle at a time, whatever its tempo, as a swimmer's strokes and kicks speed and slow from one to the
+// next. The weighted joints' motion slower than the longest cycle (PERIODS) taken out, its leading component's analytic
+// phase (Hilbert) cut at each full turn: { spans: each stroke from and to, frames (exclusive), within the cycle range,
+// angles: every frame's phase, unwrapped }.
+export function strokes(X, weight) {
+  const n = X.length, live = []; for (let c = 4; c < weight.length; c++) if (weight[c]) live.push(c);
+  if (n < 2 * PERIODS[0] * FPS || !live.length) return { spans: [], angles: null };
+  const half = Math.round(PERIODS[1] * FPS / 2), Y = Array.from({ length: n }, (_, i) => Float64Array.from(live, (c) => X[i][c] * weight[c] * frameWeight(X, i, c)));
+  const slow = Y.map((_, i) => { const lo = Math.max(0, i - half), hi = Math.min(n, i + half + 1), m = new Float64Array(live.length); for (let k = lo; k < hi; k++) for (let j = 0; j < live.length; j++) m[j] += Y[k][j]; return m.map((v) => v / (hi - lo)); });
+  const Z = Y.map((y, i) => y.map((v, j) => v - slow[i][j]));
+  // (the leading component by power iteration on Z^T Z)
+  let v = new Float64Array(live.length).fill(1 / Math.sqrt(live.length));
+  for (let it = 0; it < 50; it++) { const u = new Float64Array(live.length); for (const z of Z) { let d = 0; for (let j = 0; j < z.length; j++) d += z[j] * v[j]; for (let j = 0; j < z.length; j++) u[j] += d * z[j]; } const l = Math.hypot(...u) || 1; v = u.map((x) => x / l); }
+  let size = 1; while (size < n) size <<= 1;
+  const re = new Float64Array(size), im = new Float64Array(size);
+  Z.forEach((z, i) => { let d = 0; for (let j = 0; j < z.length; j++) d += z[j] * v[j]; re[i] = d; });
+  fft(re, im, false);
+  for (let k = 1; k < size; k++) { const f = k < size / 2 ? 2 : k === size / 2 ? 1 : 0; re[k] *= f; im[k] *= f; }
+  fft(re, im, true);
+  const spans = [], angles = new Float64Array(n); let phase = Math.atan2(im[0], re[0]), turn = Math.floor(phase / (2 * Math.PI)), last = -1; angles[0] = phase;
+  for (let i = 1; i < n; i++) {
+    const p = Math.atan2(im[i], re[i]); let d = p - phase; d = Math.atan2(Math.sin(d), Math.cos(d)); phase += d; angles[i] = phase;
+    const t = Math.floor(phase / (2 * Math.PI)); if (t === turn) continue; turn = t;
+    if (last >= 0 && i - last >= PERIODS[0] * FPS && i - last <= PERIODS[1] * FPS) spans.push([last, i]);
+    last = i;
+  }
+  return { spans, angles };
+}
+
 // ---- the harmonic fit on one period, with a linear trend (drift over the window) taken out alongside: least squares by
 // the normal equations (a (2K+2)-square system shared by all channels)
 function solve(A, B) { // A n x n, B n x m: Gaussian elimination with partial pivoting
@@ -219,9 +277,12 @@ function solve(A, B) { // A n x n, B n x m: Gaussian elimination with partial pi
 // (only harmonics well below the Nyquist frequency of the frame rate: above it two harmonics alias onto each other and
 // the terms blow up, and just under it the sine column all but vanishes, ill-conditioned, and a slightly shorter period
 // in playback crosses it; those above stay zero)
-export function harmonicFit(X, from, length, period, weight) {
-  const C = weight.length, H = Math.min(K, Math.floor(period * FPS / 2 * NYQUIST_MARGIN)), P = 2 * H + 2, R = new Float64Array(length * P);
-  for (let i = 0, o = 0; i < length; i++, o += P) { const th = 2 * Math.PI * i / FPS / period; R[o] = 1; R[o + 1] = i / length - 0.5; for (let k = 1; k <= H; k++) { R[o + 2 * k] = Math.cos(k * th); R[o + 2 * k + 1] = Math.sin(k * th); } }
+// (angles: each frame's own angle round the cycle, from the window's start, in place of the period's even clock: strokes;
+// bandwidth: the most Hz the motion holds, none above it fitted; trended: a drift fitted alongside, off over one period
+// alone, already closed, where a drift and the harmonics are all but the same and the fit trades one for the other)
+export function harmonicFit(X, from, length, period, weight, angles = null, bandwidth = Infinity, trended = true) {
+  const C = weight.length, H = Math.max(1, Math.min(K, Math.floor(period * FPS / 2 * NYQUIST_MARGIN), Math.floor(period * bandwidth))), P = 2 * H + 2, R = new Float64Array(length * P);
+  for (let i = 0, o = 0; i < length; i++, o += P) { const th = angles ? angles[from + i] - angles[from] : 2 * Math.PI * i / FPS / period; R[o] = 1; R[o + 1] = trended ? i / length - 0.5 : 0; for (let k = 1; k <= H; k++) { R[o + 2 * k] = Math.cos(k * th); R[o + 2 * k + 1] = Math.sin(k * th); } }
   const coef = Array.from({ length: P }, () => new Float64Array(C)), share = new Float64Array(C);
   let total = 0, resid = 0;
   // (weighted least squares: channels whose frames weigh alike share one system; a channel no frame measured stays zero)
@@ -245,7 +306,7 @@ export function harmonicFit(X, from, length, period, weight) {
   return { mean: Float64Array.from(coef[0]), trend: Float64Array.from(coef[1]), re, im, explained: 1 - resid / Math.max(total, 1e-12), ...(X.weights && { share }) };
 }
 // a frame's weight on channel c (X.weights: frames x bones; the root's and contacts' channels count as measured)
-const frameWeight = (X, i, c) => (X.weights && c >= 4 && c < 4 + 3 * X.bones ? X.weights[i * X.bones + Math.floor((c - 4) / 3)] : 1);
+export const frameWeight = (X, i, c) => (X.weights && c >= 4 && c < 4 + 3 * X.bones ? X.weights[i * X.bones + Math.floor((c - 4) / 3)] : 1);
 // the window's channels grouped by how their frames weigh: all fully measured in one, each bone weighed otherwise alone
 function weightGroups(X, from, length, C) {
   if (!X.weights) return [{ channels: Array.from({ length: C }, (_, c) => c), w: null }];

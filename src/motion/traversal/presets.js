@@ -20,7 +20,8 @@ const WALL_TILT = 25, WALL_BLEND = 0.1;
 const CLEAR = 0.1;
 // (the head carried by the hips as if hung from them, a little: it nods with a landing, start or stop, never with a stride)
 const BODY_SWAY = { chains: ['head'], halflife: 0.05, limit: 8, inertia: 0.25 };
-const SPRINT_LEAN = { turn: 0.9, most: 25, accel: 0, speeds: [4.5, 5.5] };
+// (and into the run, as against a strong wind: 6 degrees at 4 m/s, 14 at 6)
+const SPRINT_LEAN = { turn: 0.9, most: 25, accel: 0, speeds: [4.5, 5.5], against: 16 };
 
 // each Rule preset: what it does, and the Rule's values (the rest take the Rule's defaults)
 export const RULE_PRESETS = {
@@ -35,7 +36,7 @@ export const RULE_PRESETS = {
   drop: { describe: 'Drop off a ledge 0.45 to 2.2 m down with room below, walking or freerunning', rule: { action: 'down', situation: 'drop', height: [0.45, 2.2], distance: 1.2 } },
   'leap-off': { describe: 'Run off a ledge 2.2 to 8 m down at 2.5 m/s or faster, freerunning: a running leap that falls the rest of the way, where slowing or easing up to the edge drops down with a roll',
     rule: { action: 'jump', situation: 'drop', height: [2.2, 8], distance: 4, speed: [2.5, 100], style: 'freerun' } },
-  'land-roll': { describe: 'Come down from a leap or a fall, the hips 2 to 8 m over the ground, into a forward roll that takes the landing, joined in its own flight where it has as far left to fall; its hands and head on the ground and never in it',
+  'land-roll': { describe: 'Come down from a leap or a fall, from 2 to 8 m up, into a forward roll that takes the landing, joined in its own flight where it has as far left to fall; its hands and head on the ground and never in it',
     rule: { action: 'roll', situation: 'landing', height: [2, 8], layers: [layerOf('push-out', { parts: ['RightWrist', 'LeftWrist', 'Head'], margin: CLEAR }, 'Out of the Ground')] } },
   'drop-roll': { describe: 'Drop off a ledge 2.2 to 8 m down with room below, landing in a forward roll that takes the fall, its hands and head on the ground and never in it, walking or freerunning',
     rule: { action: 'roll', situation: 'drop', height: [2.2, 8], distance: 1.2, layers: [layerOf('push-out', { parts: ['RightWrist', 'LeftWrist', 'Head'], margin: CLEAR }, 'Out of the Ground')] } },
@@ -84,13 +85,15 @@ export const CHARACTER_PRESETS = {
     name: 'Default',
     describe: 'Default, the character a project starts with: the runner\'s traversal and the townsperson\'s sitting, touching, high fives, carrying, sneaking and wading, its feet onto stair treads and the tops it climbs and clear of what stands beside them, its arms out of the walls and ledges it meets',
     rules: RUNNER, parkour: 'rules', everyday: ['sit', 'touch', 'high-five', 'carry', 'sneak', 'wade'], items: ['crate'],
-    layers: [layerOf('foot-placement', { floor: 'treads', moves: false, foot: 'kept', tilts: 'tread' }), layerOf('feet-clear', { aside: ['pick', 'carry', 'put'], sunk: 0.06, edge: 0.1 }), layerOf('lean', SPRINT_LEAN, 'Sprint Lean'), layerOf('spring-bones', BODY_SWAY, 'Body Sway'), layerOf('teeter', {}), layerOf('brace', {}), layerOf('grip', {}), layerOf('limbs-clear', {})],
+    layers: [layerOf('foot-placement', { floor: 'treads', moves: false, foot: 'kept', tilts: 'tread' }), layerOf('feet-clear', { aside: ['pick', 'carry', 'put'], sunk: 0.06, edge: 0.1 }), layerOf('lean', SPRINT_LEAN, 'Sprint Lean'), layerOf('spring-bones', BODY_SWAY, 'Body Sway'), layerOf('hands', {}), layerOf('teeter', {}), layerOf('brace', {}), layerOf('grip', {}), layerOf('limbs-clear', {})],
     stages: {
+      analysis: { method: 'export', settings: { tucked: ['dijon', 'bath'], flat: ['hold'], repeats: 'once', quicken: 1.3, sides: 'even', acted: 0.02, back: 'spread' } },
       moves: { method: 'dct', settings: { clean: 0.03 } },
       transition: { method: 'inertial', settings: { chain: true, layers: true } },
       ground: { method: 'locked', settings: { reach: 1.03, second: 'shown', sole: 'lower', contact: 'near', slow: 2, release: 0.08, released: 'whole', overreach: 0.055, rises: true, heel: 1, rate: 0.25, cycle: 0.25, slope: 0.1, restep: 0.08, resteps: 'spot', clear: 0.05, shown: 'moves', stairs: 'walked', landed: 'follows', soles: 'contacts', touches: 'ground' } },
       balance: { method: 'centre', settings: { corrects: 'beyond' } },
-      synthesis: { method: 'smooth', settings: { ease: 0.05, eases: 'upper', idle: 'clip' } },
+      basis: { method: 'each', settings: {} },
+      synthesis: { method: 'smooth', settings: { ease: 0.05, eases: 'all', idle: 'clip' } },
       flight: { method: 'airborne', settings: { absorb: 0.18, lands: 'footfall', bends: 'ballistic' } },
       steer: { method: 'predicted', settings: { turn: 'stepped', spot: 'stepped', cancel: true, tail: true, runout: true, teeter: true, brace: true } },
       covariance: { method: 'field' },

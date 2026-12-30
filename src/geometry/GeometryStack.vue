@@ -1,7 +1,8 @@
 <script setup>
-// A Character's geometry stack as Blender's modifier stack: Add Geometry lists the kinds, each entry opens to its settings.
+// A Body's geometry stack as Blender's modifier stack: Add Geometry lists the kinds, each entry opens to its settings
+// and says why it applies to nothing on this model.
 import { computed, ref } from 'vue';
-import { ChevronDown, ChevronRight, Eye, EyeOff, Plus, X } from '@lucide/vue';
+import { AlertTriangle, ChevronDown, ChevronRight, Eye, EyeOff, Plus, X } from '@lucide/vue';
 import { run, state } from '@/aya.js';
 import { getAt, parsePath } from '@/core/paths.js';
 import { openMenu } from '@/ui/menu.js';
@@ -10,13 +11,14 @@ import Prop from '@/ui/props/Prop.vue';
 import ObjectField from '@/ui/props/ObjectField.vue';
 import { useProperty } from '@/ui/props/edit.js';
 import { geometryKinds } from './kinds.js';
+import { issueOf } from './geometry.js';
 
-const props = defineProps({ character: { type: String, required: true } });
-const path = computed(() => `characters["${props.character}"].geometry`);
+const props = defineProps({ body: { type: String, required: true } });
+const path = computed(() => `bodies["${props.body}"].geometry`);
 const edits = computed(() => getAt(state.value, parsePath(path.value)) ?? []);
 const adder = ref(null), open = ref({});
-const add = () => openMenu([...geometryKinds.values()].map((k) => ({ command: 'geometry.add', input: { character: props.character, kind: k.kind }, label: k.label, describe: k.describe })), adder.value, { title: 'Add Geometry' });
-const remove = (index) => run('geometry.remove', { character: props.character, index }).catch(() => {});
+const add = () => openMenu([...geometryKinds.values()].map((k) => ({ command: 'geometry.add', input: { body: props.body, kind: k.kind }, label: k.label, describe: k.describe })), adder.value, { title: 'Add Geometry' });
+const remove = (index) => run('geometry.remove', { body: props.body, index }).catch(() => {});
 const enable = (i) => run('data.set', { path: `${path.value}[${i}].enabled`, value: !edits.value[i].enabled }).catch(() => {});
 const settingsOf = (e) => geometryKinds.get(e.kind)?.settings.safeParse(e.settings).data ?? e.settings;
 const on = (i) => useProperty(() => `${path.value}[${i}].settings`).on.value;
@@ -24,7 +26,7 @@ const on = (i) => useProperty(() => `${path.value}[${i}].settings`).on.value;
 
 <template>
   <div class="flex flex-col gap-1">
-    <button ref="adder" v-tip="{ label: 'Add Geometry', description: 'Change the model as loaded, never its file: these belong to this Character' }" type="button"
+    <button ref="adder" v-tip="{ label: 'Add Geometry', description: 'Change the model as loaded, never its file: these belong to this Body' }" type="button"
       class="flex h-(--row) items-center justify-center gap-1 rounded-field bg-field text-xs text-field-foreground hover:bg-field-hover" @click="add">
       <Plus class="size-3.5" />Add Geometry<ChevronDown class="size-3 opacity-70" />
     </button>
@@ -44,6 +46,9 @@ const on = (i) => useProperty(() => `${path.value}[${i}].settings`).on.value;
           <X class="size-3.5" />
         </button>
       </header>
+      <p v-if="e.enabled && issueOf(e)" class="m-0 flex items-start gap-1 px-(--panel-pad) pt-1 text-xs text-fail" data-geometry-issue>
+        <AlertTriangle class="mt-0.5 size-3 shrink-0" />{{ issueOf(e) }}
+      </p>
       <div v-if="open[e.name] && geometryKinds.has(e.kind)" class="flex flex-col gap-1 p-(--panel-pad)" :class="!e.enabled && 'opacity-60'">
         <ObjectField :schema="geometryKinds.get(e.kind).settings" :model-value="settingsOf(e)" :path="`${path}[${i}].settings`" v-bind="on(i)" />
       </div>

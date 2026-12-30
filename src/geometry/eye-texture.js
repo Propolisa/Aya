@@ -20,7 +20,11 @@ function drawn(g, s, share) {
 }
 
 // ---- the model's eye: the first opaque textured triangle along the ray, its UV there and how UV changes across and up
-const textureOf = (m) => (m?.needAlphaBlending?.() || m?.needAlphaTesting?.() ? null : m?.albedoTexture ?? m?.diffuseTexture ?? null);
+export const textureOf = (m) => (m?.needAlphaBlending?.() || m?.needAlphaTesting?.() ? null : m?.albedoTexture ?? m?.diffuseTexture ?? null);
+// (a skin asks for up to 20 textures with these two: cards that give a page no more than 16 go without)
+const ROOM = 20, roomy = (engine) => (engine._device?.limits.maxSampledTexturesPerShaderStage ?? engine.getCaps().maxTexturesImageUnits) >= ROOM;
+/** the picture a model's skin is painted by, `fine` its relief and how rough it is where the model has both */
+export const paintOf = (m) => { const paint = textureOf(m), { bumpTexture: relief, metallicTexture: rough } = m ?? {}; return paint && Object.assign(paint, { fine: relief && rough && m.useRoughnessFromMetallicTextureGreen && roomy(m.getScene().getEngine()) ? { relief, rough } : null }); };
 function hitEye(rest, own, from, dir, across, up) {
   let best = null;
   for (const { mesh, rest: at } of rest) {
@@ -45,10 +49,10 @@ function hitEye(rest, own, from, dir, across, up) {
 }
 // a texture's pixels read once, and a colour at a UV (wrapped)
 const pixelsOf = new WeakMap();
-async function sampler(texture) {
+export async function sampler(texture) {
   if (!pixelsOf.has(texture)) pixelsOf.set(texture, Promise.resolve(texture.readPixels()).then((data) => ({ data, ...texture.getSize() })));
   const { data, width, height } = await pixelsOf.get(texture), wrap = (x, n) => ((Math.floor(x) % n) + n) % n;
-  return ([u, v]) => { const i = 4 * (wrap(v * height, height) * width + wrap(u * width, width)); return [data[i], data[i + 1], data[i + 2]]; };
+  const at = ([u, v]) => 4 * (wrap(v * height, height) * width + wrap(u * width, width)); return Object.assign((uv) => { const i = at(uv); return [data[i], data[i + 1], data[i + 2]]; }, { solid: (uv) => data[at(uv) + 3] > 127, picture: { data, width, height } });
 }
 // the hit moved to its iris's true middle: the centroid of the darkest of the texture about it (the pupil), within
 // `reach` (model units); shift: how far it moved, across and up

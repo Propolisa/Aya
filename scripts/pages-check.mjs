@@ -1,5 +1,5 @@
 // Aya as GitHub Pages serves it: `vite build` under /Aya/, static files only (no /api), in a real browser. Checks a new
-// project saves to this browser and reads back, the page is cross-origin isolated by its service worker, an example opens with what it needs and saves as a project of your own.
+// project saves to this browser and reads back, the page is cross-origin isolated by its service worker, an example opens with what it needs, exports for Godot as a .zip and saves as a project of your own.
 // node scripts/pages-check.mjs [--no-build]. Exit 1 on a failed step; requests that failed are listed.
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -75,6 +75,11 @@ try {
   await page.waitForTimeout(3000);
   await page.screenshot({ path: join(SITE, 'archer.png') });
   check('the Archer opens and plays with its Script', !errors.length && await at() !== '[]');
+  // (File > Export with no server: the runtime generated as C# in a worker, the engine's code from the build)
+  const [exported] = await Promise.all([page.waitForEvent('download', { timeout: 300000 }), run('export.engine', { engine: 'godot', to: 'zip' })]);
+  const godot = join(SITE, 'archer-godot.zip'); await exported.saveAs(godot);
+  const { unzipSync } = await import('fflate'), inZip = Object.keys(unzipSync(new Uint8Array(readFileSync(godot))));
+  check(`the Archer exports for Godot as a .zip (${inZip.length} files)`, ['addons/aya/AyaCharacter3D.cs', 'addons/aya/Runtime/support/R.cs', 'aya/archer/model.bin', 'Directory.Build.props'].every((f) => inZip.includes(f)) && inZip.some((f) => f.startsWith('addons/aya/Runtime/gen/M_')));
   // (training's workers load in the static build: with no clip sets in the Aya folder the pipeline itself says so)
   const trained = await page.evaluate(() => globalThis.aya.run('training.run', { export: 'pages-check', sets: ['dijon'] }).then(() => 'trained', (e) => e.message));
   check(`training starts in this browser (${trained})`, /no clips of/.test(trained));

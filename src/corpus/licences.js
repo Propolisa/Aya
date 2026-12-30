@@ -17,11 +17,13 @@ export const LICENCES = {
   dijon: { name: 'Dijon', licence: 'CC0', url: 'https://creativecommons.org/publicdomain/zero/1.0/', commercial: true, credit: null },
   dorn: { name: 'Dorn', source: 'https://simtk.org/projects/runningspeeds', licence: 'MIT', url: 'https://simtk.org/projects/runningspeeds', commercial: true, credit: 'Dorn, Schache and Pandy 2012, Copyright (c) 2012 Stanford University', text: 'MIT-dorn.txt' },
   generated: { weight: 0.5, name: 'Generated (Kimodo)', licence: 'NVIDIA Open Model License, Llama 3 Community License', url: 'https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/', commercial: true, credit: ['Motions generated with NVIDIA Kimodo (NVIDIA Open Model License, https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)', 'Built with Meta Llama 3 (Llama 3 Community License, https://www.llama.com/llama3/license/)'] },
+  // (swimmers read from underwater game footage by GEM-X: monocular, so counted as half real; no pixels, faces or shapes kept)
+  swim: { weight: 0.5, name: 'Swim (GEM-X)', licence: 'NVIDIA Open Model License', url: 'https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/', commercial: true, credit: 'Swimming motion read from video with NVIDIA GEM-X (NVIDIA Open Model License, https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)' },
   motionpatches: { name: 'MotionPatches', licence: 'CC BY-NC', url: 'https://creativecommons.org/licenses/by-nc/4.0/', commercial: false, credit: null },
 };
 
 // a clip's set from its name, as corpus.js names clips (100STYLE's carry no prefix), for models built before clips kept their set
-const PREFIXES = { ACCAD: 'accad', HOLD: 'hold', CMU: 'cmu', PARC: 'parc', Parkour: 'parkour', ABM: 'abm', Bath: 'bath', Dijon: 'dijon', Dorn: 'dorn', Generated: 'generated' };
+const PREFIXES = { ACCAD: 'accad', HOLD: 'hold', CMU: 'cmu', PARC: 'parc', Parkour: 'parkour', ABM: 'abm', Bath: 'bath', Dijon: 'dijon', Dorn: 'dorn', Generated: 'generated', Swim: 'swim' };
 export const setOfName = (name) => PREFIXES[name.split(' ')[0]] ?? '100style';
 
 const licenceOf = (set) => LICENCES[set] ?? (() => { throw new Error(`no licence recorded for clip set "${set}"`); })();

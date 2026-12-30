@@ -1,5 +1,6 @@
 // A level in Godot's scene: boxes, each a static body standing on its base with its tags (World markup), drawn or not;
 // or a glTF scene as Aya's exporter writes one (exports/scenes), its nodes' extras read as the World reads them
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using Godot;

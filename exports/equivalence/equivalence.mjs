@@ -2,7 +2,7 @@
 // scenarios (packages.js) played in Node on the reference World and on each engine's, compared frame by frame
 // (compare.js); prints each run's ms/frame in steady frames (scenario.js steady), its first play's and its prepare time, a table of each package's mean and the wall time, and keeps the timings for
 // coverage.mjs. Exit 1 when any engine differs.
-import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { installHost } from '../runtime/host.js';
 import { GameCharacter, readPackage } from '../../src/motion/game/character.js';
@@ -13,13 +13,14 @@ import { LEVELS, SCENARIOS } from './scenarios.js';
 import { pickedPackages } from './packages.js';
 import { compare } from './compare.js';
 import { godotLevel, godotScene, godotAsk } from './godot.mjs';
+import { unityAsk } from './unity.mjs';
 import { exportScene, sceneWorld } from '../scenes/scenes.mjs';
 
 const started = performance.now(), at = (p) => fileURLToPath(new URL(p, import.meta.url));
 installHost((path) => { try { return new Uint8Array(readFileSync(path.startsWith('file:') ? fileURLToPath(path) : path)); } catch { return null; } });
 // (each package read once, so its move data is made once)
 const packages = new Map(), timed = async (base, world, scenario) => steady(GameCharacter, packages.get(base) ?? packages.set(base, await readPackage(base)).get(base), world, scenario);
-// each engine's run of a scenario: Babylon's World asked by the runtime in Node, Godot playing it with its generated runtime
+// each engine's run of a scenario: Babylon's World asked by the runtime in Node, Godot and Unity playing it with its generated runtime
 // (a scenario on one of Aya's levels plays on its GLB, and its reference is the app's World on the level as the app lays it)
 const glb = async ({ scene }) => (await exportScene(scene)).path;
 const ENGINES = {
@@ -27,6 +28,11 @@ const ENGINES = {
   godot: async (base, scenario, name) => {
     await (scenario.scene ? godotScene(await glb(scenario)) : godotLevel(LEVELS[scenario.level]));
     return godotAsk({ op: 'play', package: base, scenario: name, given: scenario });
+  },
+  unity: async (base, scenario, name) => {
+    const path = scenario.scene && await glb(scenario);
+    await unityAsk(path ? { op: 'scene', path, stamp: statSync(path).mtimeMs } : { op: 'level', boxes: LEVELS[scenario.level].boxes ?? [] });
+    return unityAsk({ op: 'play', package: base, scenario: name, given: scenario });
   },
 };
 const engines = process.argv.slice(2).filter((a) => !a.startsWith('--')), named = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');

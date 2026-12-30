@@ -1,6 +1,7 @@
 // Type inference the emitter relies on: which locals hold only numbers, booleans or one typed array kind, and which
 // functions always return a number. Optimistic ('?' unknown) then narrowed to a fixpoint; anything unsure is 'V'.
 import { N_KINDS, sizeOf, fits } from './values.mjs';
+import { listItems } from './passes/record-lists.mjs';
 export const TYPED = { Float64Array: 'F64', Float32Array: 'F32', Int32Array: 'I32' };
 export const TYPED_KINDS = new Set(['F64', 'F32', 'I32']);
 // arrays of vectors held as values (passes/vector-arrays.mjs), and the kind of their items
@@ -114,7 +115,8 @@ export function makeTyper(resolveImported) {
     const g = globalName(n.object), name = n.computed ? null : n.property.name;
     if (g === 'Math' && MATH_CONSTS.has(name)) return 'd';
     if (g === 'Number' && NUMBER_CONSTS.has(name)) return 'd';
-    if (n.computed && n.object.type === 'Identifier' && n.object._b?.itemType) return n.object._b.itemType;
+    const listed = n.computed && listItems(n.object, { shapeOf, typeOf, fnOf });
+    if (listed) return listed;
     const items = n.computed && itemsOf(n.object);
     if (items) return items;
     const o = typeOf(n.object);
@@ -141,6 +143,8 @@ export function makeTyper(resolveImported) {
     if (vector) return vector;
     if (g === 'Math') return 'd';
     if (g && STATIC_FNS[`${g}.${m}`]) return STATIC_FNS[`${g}.${m}`];
+    // (onto a record whose fields no source writes: passes/narrowing.mjs)
+    if (g === 'Object' && m === 'assign' && n._assigns) return typeOf(n.arguments[0]);
     if (g && TYPED[g] && (m === 'from' || m === 'of')) return TYPED[g];
     const o = typeOf(c.object);
     if (mapOf(o)) return m === 'get' ? mapOf(o).value : m === 'set' ? o : m === 'has' ? 'b' : 'V';
@@ -245,7 +249,7 @@ export function narrow(candidates, fns, typer, setRet) {
   let changed = false;
   for (const b of candidates) {
     if (b.args) { const t = b.mapOf && !mapped(b.mapOf, typeOf) ? 'V' : argsType(b.args, typer); if (t !== b.type) { b.type = t; changed = true; } continue; }
-    let t = b.vectors ?? (b.subarray ? 'Sub' : b.picked ? typer.pickedType(b.picked) : b.of ? ofItem(typeOf(b.of)) : typeOf(b.init));
+    let t = b.vectors ?? (b.subarray ? 'Sub' : b.picked ? typer.pickedType(b.picked) : b.itemsOf ? listItems(b.itemsOf, typer) ?? 'V' : b.of ? listItems(b.of, typer) ?? ofItem(typeOf(b.of)) : b.init ? typeOf(b.init) : '?');
     for (const a of b.assigns ?? []) {
       if (a.type === 'UpdateExpression') t = meet(t, 'd');
       else if (a.type === 'AssignmentExpression') t = meet(t, a.operator === '=' ? typeOf(a.right) : typeOf(a));

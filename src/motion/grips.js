@@ -53,11 +53,13 @@ export function palmBasisOf(turned, { palm, fingers }) {
   return [cross(y, z), y, z];
 }
 // finger ways into a Frame's hands for a side, mixed over any it has by `weight`
+// (and how far it moved them, for the Node Editor to light a grip that only closes the fingers)
 export function fingersInto(f, side, fingers, weight) {
   const hand = ((f.hands ??= {})[side] ??= { weight: 0, fingers: {}, seen: {} });
   for (const [finger, ways] of Object.entries(fingers)) {
     const was = hand.fingers[finger];
     hand.fingers[finger] = ways.map((w, k) => (was?.[k] ? unit(add(was[k], scale(sub(w, was[k]), weight))) ?? w : w));
+    f.fingersMoved = (f.fingersMoved ?? 0) + ways.reduce((d, w, k) => d + (was?.[k] ? Math.hypot(...sub(hand.fingers[finger][k], was[k])) : weight), 0);
   }
   hand.weight = Math.max(hand.weight, weight);
 }
@@ -131,7 +133,7 @@ function limitsOf(g, finger) {
   return g.fingers.bend.map((b, k) => [g.fingers.least[k], b]);
 }
 // a finger's ways on a hand of side `s` (1 right, -1 left), its joints bent by `bends` toward the palm (the thumb toward GRASP)
-function waysOf(g, s, finger, bends) {
+function waysOf(g, s, finger, bends, fan = 1) {
   let bent = 0;
   if (finger === 'thumb') {
     const from = unit([s * g.thumb.from[0], g.thumb.from[1], g.thumb.from[2]]), base = [s * HAND.thumb.at[0], HAND.thumb.at[1], HAND.thumb.at[2]];
@@ -139,10 +141,18 @@ function waysOf(g, s, finger, bends) {
     return bends.map((b) => { bent += b; return unit(add(scale(from, Math.cos(bent)), scale(toward, Math.sin(bent)))); });
   }
   const h = HAND[finger];
-  return bends.map((b) => { bent += b; return unit([s * h.spread * Math.cos(bent), Math.cos(bent), Math.sin(bent)]); });
+  return bends.map((b) => { bent += b; return unit([s * fan * h.spread * Math.cos(bent), Math.cos(bent), Math.sin(bent)]); });
 }
 // bends a share `t` of the way from least to full
 const bendsAt = (limits, t) => limits.map(([lo, hi]) => lo + (hi - lo) * t);
+// A hand holding nothing: `curl` from 0, open and flat, to 1, a soft fist, each finger closing more than the one before it;
+// `fan` how far the fingers and thumb spread: 0 side by side, below it pressed together, a flipper. LOOSE: a finger's joints' bends in the fist (rad), and each finger's share of them; the
+// thumb from beside the open hand to over the fist
+const LOOSE = { bend: [1, 1.6, 0.9], share: { index: 0.9, middle: 0.98, ring: 1.04, pinky: 1.08 }, thumb: { open: [-0.45, 0.86, 0.2], beside: [-0.16, 0.97, 0.16], closed: [-0.3, 0.84, 0.46], bend: [0.1, 0.3, 0.4] } };
+export function looseFingers(side, curl, fan = 1) {
+  const s = side === 'Right' ? 1 : -1, { open, beside, closed, bend } = LOOSE.thumb, out = clamp(fan, 0, 1), from = closed.map((v, k) => { const flat = beside[k] + (open[k] - beside[k]) * out; return flat + (v - flat) * curl; });
+  return Object.fromEntries([...FINGERS.map((f) => [f, waysOf(null, s, f, LOOSE.bend.map((b) => b * curl * LOOSE.share[f]), fan)]), ['thumb', waysOf({ thumb: { from } }, s, 'thumb', bend.map((b) => b * curl))]]);
+}
 // a finger's joints from its knuckle to its tip, in the palm's basis
 function jointsOf(finger, ways, s) {
   const h = HAND[finger], out = [[s * h.at[0], h.at[1], h.at[2]]];

@@ -5,7 +5,8 @@
 import { rowIndex, nearestRows } from './neighbours.js';
 
 // (the spread of ask and data matched over: m/s, m/s, rad/s)
-const WIDTH = [0.35, 0.35, 0.6], NEAR = 12;
+export const WIDTH = [0.35, 0.35, 0.6];
+const NEAR = 12;
 
 // the locomotion atoms' control (3 per atom, indexed for search) and latent point (dims per atom)
 export function locomotion(atoms, dims) {

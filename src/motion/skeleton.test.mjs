@@ -20,6 +20,7 @@ import './skeleton.commands.js';
 import './characters.js';
 import { createRequire } from 'node:module';
 import { useBabylon, bindSkeleton, applyPose, rigOf, loadAside, readyAside, disposeAside } from '../engines/babylon/index.js';
+import { readGlb, rigOf as rigOfGlb, worldAt, channelsOf } from '../clips/gltf-clips.js';
 
 const MODELS = fileURLToPath(new URL('../../public/models/', import.meta.url));
 const rigs = Object.fromEntries(readdirSync(MODELS).filter((f) => f.endsWith('.glb')).map((f) => [f.slice(0, -4), rigFromGltf(new Uint8Array(readFileSync(MODELS + f)))]));
@@ -50,6 +51,21 @@ for (const [name, rig] of Object.entries({ Quaternius2: unreal, Quaternius2F: un
   assert.ok(isComplete(reportOf(skeleton)), `${name}: body chains whole and driven`);
   assert.ok(skeleton.chains.left_leg.goal === 'foot_l' && skeleton.chains.right_arm.goal === 'hand_r');
   assert.deepEqual(FINGER_CHAINS.filter((id) => skeleton.chains[id]), FINGER_CHAINS, `${name}: fingers found`);
+}
+// SOMA's 77 joints (GEM-X, Kimodo) in its own order, and not taken for Mixamo, whose names it shares but for its legs
+{
+  const bones = [], add = (name, parent) => (bones.push({ name, parent: bones.findIndex((b) => b.name === parent), at: [0, 0, 0], rotation: [0, 0, 0, 1] }), name);
+  add('Hips'); add('Chest', add('Spine2', add('Spine1', 'Hips'))); add('Head', add('Neck2', add('Neck1', 'Chest')));
+  for (const s of ['Left', 'Right']) {
+    const hand = add(`${s}Hand`, add(`${s}ForeArm`, add(`${s}Arm`, add(`${s}Shoulder`, 'Chest'))));
+    for (const f of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) (f === 'Thumb' ? [1, 2, 3] : [1, 2, 3, 4]).reduce((p, k) => add(`${s}Hand${f}${k}`, p), hand);
+  }
+  for (const s of ['Left', 'Right']) add(`${s}ToeBase`, add(`${s}Foot`, add(`${s}Shin`, add(`${s}Leg`, 'Hips'))));
+  const skeleton = detectSkeleton({ bones, armature: { at: [0, 0, 0], rotation: [0, 0, 0, 1], scale: 1 }, floor: 0 }, 'SOMA');
+  assert.equal(skeleton.preset, 'soma', 'SOMA: detected as SOMA');
+  assert.ok(isComplete(reportOf(skeleton)), 'SOMA: body chains whole and driven');
+  assert.deepEqual(skeleton.chains.left_leg.bones, ['LeftLeg', 'LeftShin', 'LeftFoot', 'LeftToeBase']);
+  assert.deepEqual(FINGER_CHAINS.filter((id) => skeleton.chains[id]), FINGER_CHAINS, 'SOMA: fingers found');
 }
 // any prefix or namespace, or none, and fingers optional
 const renamed = (rig, rename) => ({ ...rig, bones: rig.bones.map((b) => ({ ...b, name: rename(b.name) })) });
@@ -86,6 +102,51 @@ for (const [name, rig] of [['Akai', rigs.Akai], ['stretched X Bot', stretched]])
   assert.ok(got.slide <= canon.slide + 0.005, `${name}: foot slide ${got.slide} against ${canon.slide}`);
   assert.ok(got.twist.deg < 5 && got.bend.deg < 15, `${name}: twist ${JSON.stringify(got.twist)}, bend ${JSON.stringify(got.bend)}`);
 }
+// posture, neutral to neutral: every rig stands as modelled, as Mixamo's own idles stand on it (the canonical as the
+// corpus stands), and leans from there as the canonical leans from its standing, each of the pelvis, spine and neck
+// within 2 deg, standing, walking and running. Standing, Sophie's and Akai's spines and necks are within 2 deg of the
+// idles their owner picked on Mixamo (each segment's lean forward, degrees, median over the clip, measured in Blender
+// from idle_sophie.fbx and idle_akai.fbx), and Mixamo's idle played from X Bot on them leans from standing within
+// 0.5 deg of X Bot's
+{
+  const OWNER_IDLES = { Sophie: [-6.7, -6.1, -6.9, -7.8, 9.8], Akai: [-0.3, 0.2, -14.2, -13.7, 23.6] };
+  const up = [0, 1, 0], sub = (a, b) => a.map((v, k) => v - b[k]), dot = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0);
+  const aheadOf = (J, ix, chains) => { const toe = ['left_leg', 'right_leg'].map((id) => sub(J[ix(chains[id].at(-1))], J[ix(chains[id].at(-2))])); return [toe[0][0] + toe[1][0], 0, toe[0][2] + toe[1][2]]; };
+  const leansAlong = (J, ix, chains, joints) => {
+    const ahead = aheadOf(J, ix, chains), P = joints.map((n) => J[ix(n)]);
+    return P.slice(0, -1).map((a, k) => { const d = sub(P[k + 1], a); return Math.atan2(dot(d, ahead) / Math.hypot(...ahead), dot(d, up)) * 180 / Math.PI; });
+  };
+  const leans = (J, ix, chains) => leansAlong(J, ix, chains, [chains.pelvis[0], chains.spine[0], chains.head[0], chains.head.at(-1)]);
+  const chainsOf = (s) => Object.fromEntries(['pelvis', 'spine', 'head', 'left_leg', 'right_leg'].map((id) => [id, s.chains[id].bones]));
+  const aya = chainsOf({ chains: Object.fromEntries(Object.entries(presets.get('aya').chains).map(([id, bones]) => [id, { bones: bones.map((b) => b.replace('{S}', id.startsWith('left') ? 'Left' : 'Right')) }])) });
+  const canonIx = (n) => model.skeleton.names.indexOf(n), worstOf = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k])));
+  for (const name of ['Sophie', 'Akai', 'Xbot', 'Quaternius', 'Quaternius2']) {
+    const skeleton = detectSkeleton(rigs[name], name), binding = bindRetarget(skeleton, model.skeleton), chains = chainsOf(skeleton), ix = (n) => binding.names.indexOf(n);
+    const standing = leans(binding.retargetPose.P, ix, chains), sourceStanding = leans(binding.source.retargetPose.P, (n) => binding.source.rest.names.indexOf(n), aya);
+    binding.reset();
+    const poses = played.poses.map((p) => binding.pose(p, { ground: tape.world.ground, contacts: p.contacts }));
+    for (const f of [30, 170, 320]) {
+      const source = leans(played.poses[f].joints, canonIx, aya), worst = worstOf(leans(poses[f].joints, ix, chains).map((v, k) => v - standing[k]), source.map((v, k) => v - sourceStanding[k]));
+      assert.ok(worst < 2, `${name} (${skeleton.preset}): pelvis, spine and neck lean from standing within ${worst.toFixed(1)} deg of the canonical's at frame ${f}`);
+    }
+    if (OWNER_IDLES[name]) {
+      const off = worstOf(leansAlong(binding.retargetPose.P, ix, chains, ['pelvis', 'spine', 'head'].flatMap((id) => chains[id])), OWNER_IDLES[name]);
+      assert.ok(off < 2, `${name}: stands within ${off.toFixed(1)} deg of the idle picked on Mixamo`);
+    }
+  }
+  const glb = readGlb(new Uint8Array(readFileSync(MODELS + 'Xbot.glb'))), rig = rigOfGlb(glb), idle = channelsOf(glb, glb.json.animations.find((a) => a.name === 'idle'));
+  const xbot = detectSkeleton(rigs.Xbot, 'xbot'), node = xbot.bones.map((b) => glb.json.nodes.findIndex((n) => n.name === b.name)), xbotChains = chainsOf(xbot);
+  const idlePoses = [0.5, 2, 4].map((t) => { const w = worldAt(rig, idle, t); return { joints: node.map((i) => [-w[i].at[0], w[i].at[1], w[i].at[2]]), rotations: node.map((i) => [w[i].r[1], -w[i].r[2], -w[i].r[3], w[i].r[0]]) }; });
+  for (const name of ['Sophie', 'Akai']) {
+    const skeleton = detectSkeleton(rigs[name], name), binding = bindRetarget(skeleton, { block: xbot }), chains = chainsOf(skeleton), ix = (n) => binding.names.indexOf(n);
+    const xbotIx = (n) => binding.source.rest.names.indexOf(n), standing = leans(binding.retargetPose.P, ix, chains), xbotStanding = leans(binding.source.retargetPose.P, xbotIx, xbotChains);
+    binding.reset();
+    for (const p of idlePoses) {
+      const worst = worstOf(leans(binding.pose(p, { ground: 0 }).joints, ix, chains).map((v, k) => v - standing[k]), leans(p.joints, xbotIx, xbotChains).map((v, k) => v - xbotStanding[k]));
+      assert.ok(worst < 0.5, `${name}: X Bot's idle leans from standing within ${worst.toFixed(2)} deg of X Bot's`);
+    }
+  }
+}
 // pose watch: the output node's ghost, placed and posed as the 3D Viewport draws it between two steps, lies on the
 // character's retargeted joints, and drawing it leaves the binding as it was
 {
@@ -106,12 +167,12 @@ for (const [name, rig] of [['Akai', rigs.Akai], ['stretched X Bot', stretched]])
   }
   assert.ok(worst < 1e-4, `the output's ghost lies ${(worst * 1000).toFixed(3)} mm off the character`);
 }
-// the commands: a Skeleton kept and given to a Character, a bone mapped and unmapped, a chain edited and its bones
-// mapped again, a preset refilled; each one step that undo takes back
+// the commands: a Skeleton kept and given to a Body, a bone mapped and unmapped, a chain edited and its bones mapped
+// again, a preset refilled; each one step that undo takes back
 const doc = createDoc(), ctx = { doc };
-doc.load({ characters: { runner: { model: 'xbot' } } });
-call(ctx, 'skeleton.add', { id: 'xbot', values: detectSkeleton(rigs.Xbot, 'xbot'), character: 'runner' });
-assert.equal(doc.get(['characters', 'runner', 'skeleton']), 'xbot');
+doc.load({ characters: { runner: { body: { id: 'xbot' } } } });
+call(ctx, 'skeleton.add', { id: 'xbot', values: detectSkeleton(rigs.Xbot, 'xbot'), body: 'xbot' });
+assert.equal(doc.get(['bodies', 'xbot', 'skeleton']), 'xbot');
 call(ctx, 'skeleton.map', { skeleton: 'xbot', bone: 'mixamorig:Spine1', to: 'Chest2' }); assert.equal(doc.get(['skeletons', 'xbot', 'map', 'mixamorig:Spine1']), 'Chest2');
 call(ctx, 'skeleton.map', { skeleton: 'xbot', bone: 'mixamorig:Spine1' }); assert.equal(doc.get(['skeletons', 'xbot', 'map', 'mixamorig:Spine1']), undefined);
 assert.throws(() => call(ctx, 'skeleton.map', { skeleton: 'xbot', bone: 'mixamorig:Spine1', to: 'Tail' }), /no canonical bone/);

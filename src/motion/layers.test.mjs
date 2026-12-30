@@ -1,6 +1,7 @@
 // node src/motion/layers.test.mjs: each pose-fix layer on known geometry (two-bone IK reaches exactly and stops at
 // full stretch, FABRIK meets its target, look-at limits hold, spring bones settle at any frame rate, feet meet uneven
 // ground, limbs clear of a wall), the presets, and the compiled program playing exactly what the interpreted stack plays
+import { palmBasisOf } from './grips.js';
 import assert from 'node:assert/strict';
 import { fixtureModel } from './fixtures/model.mjs';
 import { loadModel } from './model.js';
@@ -68,6 +69,11 @@ f = frameOf({ prior }); solving(f, () => layerOf('two-bone-ik', { space: 'world'
 assert.ok(distance(posed(f.x).joint[wrist], reachable) < 0.0011, 'projected, two-bone IK still reaches its target');
 assert.ok(prior().distance(f.x) < prior().distance(free.x), `and the pose more plausible: ${prior().distance(f.x).toFixed(3)} against ${prior().distance(free.x).toFixed(3)}`);
 
+// ---- the balance stage: a centre hardly off moves the body hardly, though a hand held is far short of its target
+f = frameOf({ prior }); const centre = body.centre(f.x), upright = Array.from(at[bone('head')]);
+methodFor({ stages: { balance: { method: 'centre', settings: { corrects: 'beyond' } } } }, 'balance').keep({ body, x: f.x, wanted: [centre[0] + 0.0101, centre[1], centre[2]], held: [{ bone: wrist, target: far, weight: 1, reach: 3 }], prior: prior() });
+assert.ok(distance(posed(f.x).joint[bone('head')], upright) < 0.002, 'the balance leaves reaching to the reach');
+
 // ---- FABRIK: a chain's end meets a target within its tolerance, every bone keeping its length
 const arm = [skeleton.parents[shoulder], shoulder, elbow, wrist], lengths = (j) => arm.slice(1).map((b, i) => distance(j[arm[i]], j[b]));
 f = frameOf(); layerOf('chain-ik', { space: 'world', target: Array.from(at[wrist], (v, k) => v + [0.15, 0.2, 0.1][k]), tolerance: 0.001, iterations: 20 })(f);
@@ -101,6 +107,25 @@ swings.forEach((s) => assert.ok(s.peak > 1 && s.peak <= 20 + 1e-6 && s.end < 0.0
 assert.ok(Math.abs(swings[0].peak - swings[2].peak) < 0.2 * swings[2].peak, 'about the same at 30 as at 240 frames a second');
 assert.ok(Number.isFinite(swing(4).end) && swing(4).end < 0.5, 'and stable at 4');
 
+// ---- hands: loose at rest, closed at a run; working through water a flipper, its fingers shut together, flattest as its palm
+// catches the water; loose again adrift, and air no matter
+{
+  const pool = { ground: () => -10, markup: () => [{ tags: ['water'], at: [0, 10, 0] }] }, dry = { ground: () => -10 }, bend = (hand) => turnedBy(hand.fingers.middle[0], hand.fingers.middle[2]), fan = (hand) => turnedBy(hand.fingers.index[0], hand.fingers.pinky[0]) * Math.sign(hand.fingers.pinky[0][0] - hand.fingers.index[0][0]);
+  const turnedBy = (a, b) => Math.acos(Math.min(1, a.reduce((d, v, k) => d + v * b[k], 0))) / DEG;
+  // (as the body goes at `velocity` for a second; `palm` the way the right palm faces as she stands)
+  const bent = (world, velocity) => {
+    const run = layerOf('hands'), state = {}, step = 1 / 60; let f;
+    for (let i = 0; i <= 60; i++) { const by = velocity.map((v) => v * i * step); f = frameOf({ state, dt: step, world, body: Object.assign(Object.create(body), { base: body.base + by[1], position: [body.position[0] + by[0], body.position[1] + by[1], body.position[2] + by[2]] }) }); run(f); }
+    return [bend(f.hands.Right), fan(f.hands.Right)];
+  };
+  const wrist = chainOf(skeleton, 'right_arm').at(-1), palm = Array.from(palmBasisOf(posed(stood.channels).turned[wrist], { palm: [0, -1, 0], fingers: [1, 0, 0] })[2]), along = (v) => palm.map((p) => p * v);
+  const [[rest, spread], [running], [pulling, shut], [back, slipped], [adrift, open]] = [[dry, [0, 0, 0]], [dry, [0, 0, 5]], [pool, along(1.5)], [pool, along(-1.5)], [pool, along(0.05)]].map(([world, v]) => bent(world, v));
+  const seen = `at rest ${rest.toFixed(0)}, running ${running.toFixed(0)}, pulling ${pulling.toFixed(0)}, coming back ${back.toFixed(0)} degrees`;
+  assert.ok(running > 1.5 * rest && pulling < 0.5 * rest && back > 1.3 * pulling && back < rest, `a middle finger bends ${seen}`);
+  assert.ok(spread > 5 && shut < 0 && slipped < 0 && open > 0.9 * spread, `fingers shut together as the hand works: ${[spread, shut, slipped, open].map((v) => v.toFixed(1))} degrees apart at rest, pulling, coming back, adrift`);
+  assert.ok(Math.abs(adrift - rest) < 1 && Math.abs(bent(dry, along(1))[0] - rest) < 1, 'adrift as at rest, and air no matter');
+}
+
 // ---- foot placement and slope warping: one foot on a step, or across a slope, both rest on their own ground as on flat
 // ground
 const [rightLeg, leftLeg] = ['right_leg', 'left_leg'].map((c) => chainOf(skeleton, c).at(-1)), side = stood.joints[rightLeg][0] > stood.joints[leftLeg][0] ? 1 : -1;
@@ -112,6 +137,11 @@ for (const [kind, ground] of [['foot-placement', (x) => (Math.sign(x - stood.pos
   const loose = feetOver([], standOn(ground)), placed = feetOver([{ kind }], standOn(ground));
   assert.ok(off(loose) > 0.05, `${kind}: uneven ground leaves a foot in the air without it (${loose.map((v) => v.toFixed(3))})`);
   assert.ok(off(placed) <= flat + 0.01, `${kind} rests both feet on their own ground as on flat ground (${placed.map((v) => v.toFixed(3))})`);
+}
+// a foot in the air keeps no floor more than a step from the body's: run off a cliff, it falls with the body
+{
+  const falls = [{ at: [0, 0], t: 0.3 }, { at: [0, 0], t: 0.3 }], at = (floor) => ({ floor, ground: () => floor, planted: [false, false], footfalls: falls }), over = settle('foot-placement', { floor: 'treads' }, { each: (i) => at(i < 60 ? 0 : -3) }, 70), flat = settle('foot-placement', { floor: 'treads' }, { each: () => at(-3) }, 70);
+  for (const foot of ['right_foot', 'left_foot'].map((c) => chainOf(skeleton, c).at(-1))) assert.ok(Math.abs(over.pose.joint[foot][1] - flat.pose.joint[foot][1]) < 0.02, `foot ${foot} where it falls, not at the cliff`);
 }
 f = settle('foot-placement', {}, {}, 5);
 assert.deepEqual(Array.from(f.x), Array.from(stood.channels), 'on flat ground it changes nothing');
@@ -286,6 +316,10 @@ assert.ok(fading[0] > 0.9 && fading.at(-1) === 0 && fading.every((v, i) => !i ||
   const inner = groupLayers([use('outer', { there: { value: [3, 1.6, 2] } })], { groups: nested });
   assert.deepEqual(inner.map((l) => [l.name, l.weight, l.calls.length]), [['outer/at/Look', 0.25, 2]], 'a group within a group plays its layers, weighted by both, called within both');
   assert.deepEqual(groupLayers([use('loop')], { groups: nested }).map((l) => l.name), ['loop/Look'], 'a group that plays itself plays nothing where it would loop');
+  const aim = { name: 'Aim', kind: 'smooth', weight: 1, enabled: true, mask: {}, settings: { inputs: { value: { input: 'View.dir' } } } };
+  const wiredIn = { aiming: { layers: [aim, { ...look, settings: { ...look.settings, input: 'Aim.value' } }] }, outer: { layers: [use('aiming')] } };
+  assert.deepEqual(groupLayers([use('outer')], { groups: wiredIn }).map((l) => l.settings.input ?? l.settings.inputs.value.input), ['View.dir', 'outer/aiming/Aim.value'],
+    "a group's wires to its own layers follow them in, its wires to the stack's stay");
   assert.equal(valueFor(number({ min: 0, max: 1 }), 3), 1, 'a number out of its range is clamped');
 
   const keyed = keyPose(keyPose(keysBody(['Head']), 0, { Head: [1, 0, 0, 0] }), 2, { Head: [Math.cos(0.4), 0, Math.sin(0.4), 0] });

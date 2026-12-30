@@ -12,6 +12,8 @@
 import { z } from 'zod';
 import { defineMethod } from '../stages.js';
 import { RADIUS, AUTO_STEP, STEP } from '../synth.js';
+import { avoided } from '../crowd.js';
+import { latticed } from '../contracts.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), flat = (v) => Math.hypot(v[0], v[1]), unit = (a) => [Math.sin(a), Math.cos(a)];
 // the way looked along: along a held line (a beam's) when the stick is within ALIGN of it either way, as games keep a balance
@@ -33,13 +35,13 @@ defineMethod('steer', {
 // along it; ROOM: m kept
 // before a wall; LAG: s the gait lags the asked speed by; WIDE: m to either side a wall reaches, past a post; KEEP: m
 // the hips slide along a face at, measured SHIN m over the floor along their way and SIDE rad either side of it, easing
-// there over EASE s; PROBE: m between edge samples; FAN: ways either side of the trajectory an edge is looked for along;
+// there over EASE s; PROBE: m between edge samples, STRIDE of them felt at once; FAN: ways either side of the trajectory an edge is looked for along;
 // STILL: m/s under which a slowed slide no longer faces its way; CALLOFF: rad off a move's way the stick calls it off at;
 // FACED: rad off the stick a pivot ends within; REVERSED: rad off the heading the
 // stick turns a pivot at; SPIN: the heading's spring a pivot turns on, rad/s, and its fastest turn; GAIN: 1/s the guard closes the room to its line at, drawing the body back in past it)
 // (HALT: m/s² a stop at a face straight ahead brakes at, under a jolt)
 const HALT = 9;
-const PUSHED = 0.5, AIM = 1.4, ROOM = 0.2, LAG = 0.3, WIDE = 0.35, KEEP = 0.4, SHIN = 0.5, SIDE = Math.PI / 3, EASE = 0.15, PROBE = 0.05, FAN = 4, STILL = 0.3, CALLOFF = 100 * Math.PI / 180, FACED = 0.25, REVERSED = 2.1, GAIN = 2, SPIN = { rate: 9, most: 7 }, QUICK = { rate: 12, most: 10 };
+const PUSHED = 0.5, AIM = 1.4, ROOM = 0.2, LAG = 0.3, WIDE = 0.35, KEEP = 0.4, SHIN = 0.5, SIDE = Math.PI / 3, EASE = 0.15, PROBE = 0.05, STRIDE = 4, FAN = 4, STILL = 0.3, CALLOFF = 100 * Math.PI / 180, FACED = 0.25, REVERSED = 2.1, GAIN = 2, SPIN = { rate: 9, most: 7 }, QUICK = { rate: 12, most: 10 };
 // (a stepped pivot: BRAKE m/s² the hips brake and set off along the top's line at most, JERK m/s³ that changes by,
 // CLOSE 1/s the hips' speed closes on the stick's at; a foot set STANCE m to its side of the hips and LEAD s of their
 // travel ahead, ROOM m off that (or TWIST rad turned from the heading) before it steps there, over STEP s (DROP s down
@@ -62,22 +64,36 @@ export const START = { speed: 0.4, asked: 1.2, off: 1 };
 const FEET = [[0, 1], [2, 3]], clamp = (v, most) => Math.max(-most, Math.min(most, v));
 const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 
-// how far along `w` the ground first falls away within `most` m: a sudden drop of over AUTO_STEP under the floor and the
-// ground just before it, so a slope or a stair walked down is no edge
-const drops = (ground, [x, z], floor, w, most) => {
-  let before = floor;
-  for (let d = PROBE; d <= most; d += PROBE) { const g = ground(x + w[0] * d, z + w[1] * d); if (g < Math.min(floor, before) - AUTO_STEP) return d; before = g; }
-  return Infinity;
-};
+// where the ground first falls away within `most` m along each of `ways`, at least the nearest `count` of them: a sudden
+// drop of over AUTO_STEP under the floor and the ground just before it, so a slope or a stair walked down is no edge.
+// Felt first a stride apart, on points of the World that every way and the next steps share, and sample by sample only
+// about a stride that drops; a gap narrower than a stride, which a foot spans, is no edge
+const SAMPLES = [0];
+function drops(ground, [x, z], floor, ways, most, count) {
+  while (SAMPLES.at(-1) <= most) SAMPLES.push(SAMPLES.at(-1) + PROBE);
+  const last = SAMPLES.findIndex((d) => d > most) - 1, hits = ways.map(() => null), before = ways.map(() => floor), sample = (k) => k * PROBE;
+  const near = (n) => hits.filter((h) => h && h.d <= sample(n)).length;
+  // (a drop met a stride before or after its shared point, from the last ground that stands)
+  const fine = (w, n) => {
+    const at = (k) => ground(x + w[0] * SAMPLES[k], z + w[1] * SAMPLES[k]);
+    let k = Math.max(0, n - 2 * STRIDE), was = k ? at(k) : floor;
+    while (k && was < floor - AUTO_STEP / 2) { k = Math.max(0, k - STRIDE); was = k ? at(k) : floor; }
+    while (++k <= Math.min(last, n + STRIDE)) { const g = at(k), d = SAMPLES[k]; if (g < Math.min(floor, was) - AUTO_STEP) return { d, w, at: [w[0] * d, w[1] * d] }; was = g; }
+    return null;
+  };
+  // (a stride past the reach, and two past the last one needed: a way almost along an edge meets it late)
+  for (let n = STRIDE; n < last + 2 * STRIDE && near(n - 3 * STRIDE) < count; n += STRIDE) ways.forEach((w, i) => {
+    if (hits[i]) return;
+    const g = ground(latticed(x + w[0] * sample(n), STRIDE), latticed(z + w[1] * sample(n), STRIDE));
+    if (g < Math.min(floor, before[i]) - AUTO_STEP / 2) hits[i] = fine(w, n); else before[i] = g;
+  });
+  return hits.filter(Boolean);
+}
 
 // the nearest edge within `reach` m along the ways within 90 degrees of `way`: the way off it and how far it is, square to
 // the line through its two nearest points found
 function edgeNear(ground, [x, z], floor, way, reach) {
-  const hits = [];
-  for (let k = -FAN; k <= FAN; k++) {
-    const w = unit(way + k * Math.PI / (2 * FAN)), d = drops(ground, [x, z], floor, w, reach);
-    if (d < Infinity) hits.push({ d, w, at: [w[0] * d, w[1] * d] });
-  }
+  const hits = drops(ground, [x, z], floor, Array.from({ length: 2 * FAN + 1 }, (_, k) => unit(way + (k - FAN) * Math.PI / (2 * FAN))), reach, 2);
   if (!hits.length) return null;
   const [a, b] = hits.sort((p, q) => p.d - q.d), outward = (p, q) => { const t = [q[0] - p[0], q[1] - p[1]], l = flat(t); if (!l) return a.w; const o = [t[1] / l, -t[0] / l]; return o[0] * a.at[0] + o[1] * a.at[1] < 0 ? [-o[0], -o[1]] : o; };
   if (!b) return { distance: a.d, off: a.w, true: a.w };
@@ -91,10 +107,10 @@ function edgeNear(ground, [x, z], floor, way, reach) {
 // four ways first, a drop on two opposite sides within half of it
 const WAYS = 8;
 function narrowTop(ground, at, floor, heading, most) {
-  const along = (a, far) => drops(ground, at, floor, unit(a), far);
-  const quick = [0, 1, 2, 3].map((k) => along(heading + k * Math.PI / 2, most / 2) < Infinity);
-  if (!((quick[0] && quick[2]) || (quick[1] && quick[3]))) return false;
-  return Math.min(...Array.from({ length: WAYS }, (_, k) => along(k * Math.PI / WAYS, most) + along(k * Math.PI / WAYS + Math.PI, most))) < most;
+  const along = (a, far) => (far > 0 && drops(ground, at, floor, [unit(a)], far, 1)[0]?.d) || Infinity, side = (k) => along(heading + k * Math.PI / 2, most / 2) < Infinity;
+  if (!((side(0) && side(2)) || (side(1) && side(3)))) return false;
+  for (let k = 0; k < WAYS; k++) { const a = k * Math.PI / WAYS, one = along(a, most); if (one < most && one + along(a + Math.PI, most - one) < most) return true; }
+  return false;
 }
 
 // whether a face a ray met along `u` is a stair's riser: no higher than STEP over the tread before it, walked up, no wall
@@ -125,6 +141,7 @@ defineMethod('steer', {
     tail: z.boolean().default(false).meta({ description: "A move that has landed on nothing higher than it took off from (a leap, a vault, a drop) gives way to the stick (or a route's plan) turned more than 100 degrees from where it goes, so its run-out never carries the body on against it" }),
     runout: z.boolean().default(false).meta({ description: "A move that has landed on what it leapt or dropped to, rising onto nothing, slides along a wall no rule takes or eases to a stop before it in its run-out, as the gait does, so a leap onto a roof never carries the body on into the building behind it" }),
     teeter: z.boolean().default(false).meta({ description: "The body's momentum toward an edge it barely stops short of, the stick not pointing off it, read out for a teeter layer" }),
+    crowd: z.boolean().default(true).meta({ description: 'Other Characters ahead anticipated: the time to collision with each, from both velocities, turns or slows the asked way before their paths cross (crowd.js)' }),
     brace: z.boolean().default(false).meta({ description: 'The body stopping against a wall at speed, the stick pushing into it, read out for a brace layer' }),
     turn: z.enum(['skid', 'stepped']).default('skid').meta({ description: 'How a narrow top reversed on is turned on', descriptions: {
       skid: 'The hips slide to a stop along its line as the heading spins, the feet as the gait has them',
@@ -133,7 +150,7 @@ defineMethod('steer', {
       gait: 'The gait turns on the spot, setting off as it turns',
       stepped: "Stepped round on the spot as a narrow top's stepped pivot is, the hips held, each planted foot held where it stands while the other steps; it sets off once it faces the stick" } }),
   }),
-  make: ({ look, walls, guard, off, pivot, calloff, cancel, tail, runout, turn, teeter, brace, spot }) => {
+  make: ({ look, walls, guard, off, pivot, calloff, cancel, tail, runout, turn, teeter, brace, spot, crowd }) => {
     // (a pivot under way, the line of the top it turns on, and a stepped one's speed along that line and its rate; held:
     // one on the spot, its hips held)
     let pivoting = false, line = null, pace = null, rate = 0, braced = null, held = false;
@@ -176,7 +193,8 @@ defineMethod('steer', {
         return move;
       },
       ask(h) {
-        const v = [...h.velocity], push = flat(v), way = Math.atan2(v[0], v[1]), out = { ...asked(h), velocity: v };
+        const others = crowd && flat(h.velocity) > PUSHED / 5 ? h.world?.characters?.(h.at) : null;
+        const v = others?.length ? avoided(h.velocity, { at: h.at, velocity: h.travel ?? [0, 0], radius: RADIUS }, others) : [...h.velocity], push = flat(v), way = Math.atan2(v[0], v[1]), out = { ...asked(h), velocity: v };
         // (looking along a stick turned away from the heading, the body takes no move there until it has turned to it)
         if (look === 'stick' && push > PUSHED && h.facing == null) Object.assign(out, { look: alongLine(h.line, way), away: Math.abs(wrap(way - h.heading)) > AIM });
         // (on a narrow top the gait steps itself, its own starts, stops and turns held off)

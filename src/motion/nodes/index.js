@@ -293,7 +293,7 @@ defineNode({
       item: text({ default: '', description: 'The Item a kept one is laid as where it stopped, for a pick to find and a node to take' }),
       turn: { type: 'unknown', description: 'One steered in flight: { name, yaw, pitch }, radians it turns by this step, its speed kept (an arrow guided by the view)' },
       look: { type: 'unknown', description: 'How one looks, as it was when fired: props laid along it by their two points, from its tail toward its tip (an arrow of pieces of the model); else its asset' }, asset: text({ default: 'cylinder' }), size: vector({ default: [0.02, 0.75, 0.02], description: 'Its prop\'s scale; its length the y' }), colour: text({ default: '#c9a36b' }) },
-    outputs: { props: props(), hit: event(), landed: point({ description: 'Where the last one hit' }),
+    outputs: { props: props(), hit: event(), landed: point({ description: 'Where the last one hit' }), from: point({ description: 'Where one leaves from now, as what holds it is drawn: for an aim to start from' }),
       flying: { type: 'unknown', description: 'Each one now, newest last: { name, at, velocity, age, stuck }: stuck once it stopped where it hit or lies, age its s since fired, or since it stopped; for a camera to follow' },
       struck: { type: 'unknown', description: 'What the last one hit this step, else null: { at, tags, data } as the World answers a ray, and the momentum it hit with (kg m/s)' },
       collected: event({ description: 'Kept ones taken this step, how many' }) },
@@ -359,7 +359,7 @@ defineNode({
       return { id: p.name, asset: i.asset, ...on, at: add(tip, d, -i.size[1] / 2), rotation: fromUp(d), scale: [...i.size], colour: i.colour, ...laid(p) };
     });
     const flying = s.flying.map((p) => ({ name: p.name, at: [...p.at], velocity: [...p.velocity], age: p.age, stuck: !!(p.stuck || p.resting) }));
-    return { props, flying, hit, landed: [...s.landed], struck, collected: collected || null };
+    return { props, flying, hit, landed: [...s.landed], from: [...i.from], struck, collected: collected || null };
   } },
 });
 

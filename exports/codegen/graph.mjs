@@ -11,8 +11,12 @@ export const parseModule = (file) => parseText(host().read(file));
 // packages a game build replaces with shims, as exports/runtime/build.mjs aliases them
 export const SHIMS = ['vue', 'zod'];
 
-// (a script imports Aya's helpers as 'aya'; a source is never run, its module generated with the runtime)
-const ALIASES = { aya: 'src/scripts/api.js' }, REPLACED = { 'src/scripts/compile.js': 'exports/runtime/shims/compile.js' };
+// (a script imports Aya's helpers as 'aya'; a source is never run, its module generated with the runtime; an engine's
+// native store kernels evaluate colliders' programs, not the web's host)
+const ALIASES = { aya: 'src/scripts/api.js' };
+const REPLACED = { 'src/scripts/compile.js': 'exports/runtime/shims/compile.js', 'src/geometry/cloth/sdf-host.js': 'exports/runtime/shims/sdf-host.js' };
+// (the SDF core's modules, generated with the runtime as its own are)
+const PACKAGES = ['@propolisa/sdf/'];
 
 // (a replaced module resolves to its replacement, whether or not the original is among the sources)
 export function resolveImport(from, spec) {
@@ -20,6 +24,7 @@ export function resolveImport(from, spec) {
   if (SHIMS.includes(spec)) return at(`exports/runtime/shims/${spec}.js`);
   if (ALIASES[spec]) return at(ALIASES[spec]);
   if (spec.startsWith('@/')) spec = at(`src/${spec.slice(2)}`);
+  else if (PACKAGES.some((p) => spec.startsWith(p))) spec = at(`node_modules/${spec}`);
   else if (spec.startsWith('.')) spec = path.resolve(path.dirname(from), spec);
   else return null;
   for (const f of [spec, spec + '.js', spec + '/index.js']) {

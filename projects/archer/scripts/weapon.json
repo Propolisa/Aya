@@ -1,0 +1,152 @@
+{
+  "id": "weapon",
+  "name": "weapon",
+  "contract": "node",
+  "interface": {
+    "category": "gameplay",
+    "label": "Weapon",
+    "inputs": [
+      {
+        "name": "stone",
+        "type": "bool",
+        "description": "A stone in her hand (Rocks holds): the stone is the weapon, else the bow"
+      },
+      {
+        "name": "bowFrom",
+        "type": "point",
+        "description": "Where an arrow leaves (Bow Drawn tip), read as the step before had it"
+      },
+      {
+        "name": "bowAlong",
+        "type": "vector",
+        "description": "The way an arrow leaves (Bow Drawn way), read as the step before had it"
+      },
+      {
+        "name": "bowPower",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far the bow is drawn, or was as it was loosed (Draw power)"
+      },
+      {
+        "name": "bowHeld",
+        "type": "bool",
+        "description": "The draw held (Draw held)"
+      },
+      {
+        "name": "bowRaised",
+        "type": "bool",
+        "description": "The bow raised (Draw raised)"
+      },
+      {
+        "name": "bowSlowest",
+        "type": "number",
+        "min": 0,
+        "default": 12,
+        "description": "m/s an arrow leaves at no power"
+      },
+      {
+        "name": "bowFastest",
+        "type": "number",
+        "min": 0,
+        "default": 55,
+        "description": "m/s an arrow leaves at full power"
+      },
+      {
+        "name": "bowSlack",
+        "type": "number",
+        "min": 0,
+        "max": 180,
+        "default": 10,
+        "description": "Degrees the spine turns to aim the bow before the feet do"
+      },
+      {
+        "name": "stoneFrom",
+        "type": "point",
+        "description": "Where a stone leaves: the throwing hand (Thrown from), read as the step before had it"
+      },
+      {
+        "name": "stonePower",
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "description": "How far the throw is wound, or was as it was thrown (Wind power)"
+      },
+      {
+        "name": "stoneHeld",
+        "type": "bool",
+        "description": "The wind-up held (Wind held)"
+      },
+      {
+        "name": "stoneRaised",
+        "type": "bool",
+        "description": "The throw raised (Wind raised)"
+      },
+      {
+        "name": "stoneSlowest",
+        "type": "number",
+        "min": 0,
+        "default": 5,
+        "description": "m/s a stone leaves at no power"
+      },
+      {
+        "name": "stoneFastest",
+        "type": "number",
+        "min": 0,
+        "default": 19,
+        "description": "m/s a stone leaves at full power"
+      },
+      {
+        "name": "stoneSlack",
+        "type": "number",
+        "min": 0,
+        "max": 180,
+        "default": 30,
+        "description": "Degrees the spine turns to aim a throw before the feet do"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "from",
+        "type": "point",
+        "description": "Where the shot leaves"
+      },
+      {
+        "name": "along",
+        "type": "vector",
+        "description": "The way it leaves: an arrow where it points, a stone on the arc (none)"
+      },
+      {
+        "name": "power",
+        "type": "number",
+        "description": "How hard it is let go"
+      },
+      {
+        "name": "held",
+        "type": "bool",
+        "description": "Drawn or wound and held: its arc traced"
+      },
+      {
+        "name": "raised",
+        "type": "bool",
+        "description": "Raised to aim: the body turns to it"
+      },
+      {
+        "name": "slowest",
+        "type": "number",
+        "description": "m/s at no power"
+      },
+      {
+        "name": "fastest",
+        "type": "number",
+        "description": "m/s at full power"
+      },
+      {
+        "name": "slack",
+        "type": "number",
+        "description": "Degrees the spine turns before the feet do"
+      }
+    ],
+    "state": {}
+  }
+}

@@ -111,16 +111,22 @@ export const clearMarkers = () => Object.assign(markerEdit, { selected: [], acti
 export const shownPath = () => clipEditor.path;
 
 // The markers the Clips played along a Timeline history passed, at the history's times: [{ marker, at, end }], a range
-// from where it started to where it ended (or the history's end)
+// from where it started to where it ended (or the history's end). Each frame is gone over once as it is kept: all again
+// only when the Clips or the frames already kept change.
 const historyCache = new WeakMap();
-export function historyMarkers(h, data, version) {
-  const was = historyCache.get(h); if (was?.version === version && was.end === h.end) return was.out;
-  const resolve = resolver(data), placed = new Map(), last = new Map(), open = new Map(), out = [];
-  const markersOf = (key) => placed.get(key) ?? placed.set(key, (() => {
-    const clip = key === PREVIEW ? shownClip.value : resolve(key);
-    return clip ? { list: markersIn(clip, resolve).filter((m) => !m.muted).map(playedBy(clip)), length: clipLength(clip, resolve) } : { list: [], length: 0 };
-  })()).get(key);
-  for (let s = h.first; s < h.end; s++) {
+export function historyMarkers(h, data) {
+  let c = historyCache.get(h);
+  if (c?.data !== data || c.clip !== shownClip.value || c.edits !== h.edits || c.end > h.end) {
+    const resolve = resolver(data), placed = new Map();
+    const markersOf = (key) => placed.get(key) ?? placed.set(key, (() => {
+      const clip = key === PREVIEW ? shownClip.value : resolve(key);
+      return clip ? { list: markersIn(clip, resolve).filter((m) => !m.muted).map(playedBy(clip)), length: clipLength(clip, resolve) } : { list: [], length: 0 };
+    })()).get(key);
+    c = { data, clip: shownClip.value, edits: h.edits, end: h.first, markersOf, last: new Map(), open: new Map(), out: [] };
+    historyCache.set(h, c);
+  }
+  const { markersOf, last, open, out } = c;
+  for (let s = Math.max(c.end, h.first); s < h.end; s++) {
     for (const p of playedAt(h, s)) {
       const { list, length } = markersOf(p.clip), id = p.key ?? p.clip, before = last.get(id); last.set(id, p.at);
       // (back in time only by looping round, the shorter way; a seek back passes nothing)
@@ -128,12 +134,16 @@ export function historyMarkers(h, data, version) {
       const t = h.time(s);
       for (const e of crossed(list, before, p.at, length)) {
         const k = `${id} ${e.marker.id}`;
-        if (e.start) { if (list.find((m) => m.marker === e.marker)?.end === undefined) out.push({ marker: e.marker, at: t }); else open.set(k, out.push({ marker: e.marker, at: t, end: t }) - 1); } else if (open.has(k)) { out[open.get(k)].end = t; open.delete(k); }
+        if (e.start) { const m = { marker: e.marker, at: t }; out.push(m); if (list.find((f) => f.marker === e.marker)?.end !== undefined) open.set(k, Object.assign(m, { end: t })); } else if (open.has(k)) { open.get(k).end = t; open.delete(k); }
       }
     }
   }
-  for (const i of open.values()) out[i].end = h.time(h.end - 1);
-  historyCache.set(h, { version, end: h.end, out });
+  c.end = h.end;
+  for (const m of open.values()) m.end = h.time(h.end - 1);
+  // (those the history has let go of dropped)
+  const from = h.time(h.first) - h.step(h.first);
+  let gone = 0; while (gone < out.length && (out[gone].end ?? out[gone].at) < from) gone++;
+  if (gone) out.splice(0, gone);
   return out;
 }
 

@@ -1,11 +1,13 @@
 // Where this project is kept, as this browser remembers it (IndexedDB, by project): its stores in order, the first that
 // opens holding the project and the rest syncing with it both ways (sync.js). By default the backend's (backend.js): the
 // dev server, or this browser's storage (OPFS) for a static Aya; browser storage for the session when the dev server
-// does not answer; a folder the browser no longer allows waits for storage.allow.
+// does not answer; a folder the browser no longer allows waits for storage.allow. A project named in the URL that this
+// browser keeps no stores for and the backend does not hold opens nothing, and says where it looked (storage.missing).
 import { reactive } from 'vue';
 import { pathOf, projectOf } from './store.js';
 import { localStore } from './local-store.js';
-import { backend } from './backend.js';
+import { backend, holds } from './backend.js';
+import { ayaFolder } from './aya-folder.js';
 import { localBackend } from './local-backend.js';
 import { ownSettings } from './copies.js';
 import { createSync } from './sync.js';
@@ -20,7 +22,7 @@ const SERVER = { id: 'server', kind: 'server', label: 'Dev Server' }, BROWSER = 
 
 // each store as the status bar and Preferences > Storage show it: { id, kind, label, role: 'project'|'sync',
 // state: 'synced'|'syncing'|'conflicts'|'permission'|'offline'|'error', error, synced, conflicts, problems }
-export const storage = reactive({ stores: [] });
+export const storage = reactive({ stores: [], missing: '' });
 let records = [], closed = new Map(), engine = null, primaryId = null, primary = null, hooks = {}, timer = null;
 const recordOf = (id) => records.find((r) => r.id === id) ?? (() => { throw new Error(`no store ${id}; storage.status lists them`); })();
 const labelOf = (id) => (id === primaryId ? 'the project' : recordOf(id).label);
@@ -81,9 +83,17 @@ function close() { clearInterval(timer); engine?.stop(); engine = null; primaryI
 // The project from the first store that opens, its others syncing with it; null while a folder waits for storage.allow.
 // received(path, block) hears of each datablock saved elsewhere, warn(message) of conflicts and unreadable files;
 // held() lists the project store's conflicts and resolve(path, keep) ends one (saving.js).
+// where the backend keeps projects, in words
+const keptIn = () => (backend().kind === 'devServer' ? "the dev server's projects" : ayaFolder.state === 'browser' ? "this browser's storage" : `the Aya folder ${ayaFolder.name}`);
 export async function openProject(on) {
   hooks = on; close();
-  records = (await recall(KEY).catch(() => null)) ?? [backend().kind === 'devServer' ? SERVER : BROWSER];
+  const known = await recall(KEY).catch(() => null);
+  // (a new project asks for a template, so only one named and nowhere is refused)
+  if (PROJECT && !known && !new URLSearchParams(location.search).has('template') && !await holds(backend(), PROJECT)) {
+    storage.missing = `No project "${PROJECT}" in ${keptIn()}. File > Open lists the projects there.`;
+    return null;
+  }
+  records = known ?? [backend().kind === 'devServer' ? SERVER : BROWSER];
   const tries = await Promise.all(records.map((r) => storeOf(r).then((store) => ({ r, store }), (error) => ({ r, error }))));
   closed = new Map(tries.filter((x) => x.error).map((x) => [x.r.id, x.error]));
   let first = tries.find((x) => x.store);
@@ -104,6 +114,10 @@ export const save = (path, block) => (engine ? engine.save(path, block) : Promis
 export const syncNow = () => engine?.sync();
 // the project store's recovery area (store.js), null while no store holds the project
 export const recoveryArea = () => primary?.recovery ?? null;
+// the project store's derived area (store.js), null while no store holds the project
+export const derivedArea = () => primary?.derived ?? null;
+// when each of a project collection's datablocks was last written ({ id: ms })
+export const projectTimes = async (collection) => (await primary?.times?.(collection)) ?? {};
 // the project store's revisions (revisions.js), null while no store holds the project
 const histories = new WeakMap();
 export const projectRevisions = () => primary && (histories.get(primary) ?? histories.set(primary, createRevisions(primary.revisions)).get(primary));

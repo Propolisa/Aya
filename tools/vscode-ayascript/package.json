@@ -1,0 +1,101 @@
+{
+  "name": "ayascript",
+  "displayName": "Ayascript",
+  "description": "Ayascript for Aya: highlighting, completion, hovers and errors as you type, and Run in Aya",
+  "publisher": "aya",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ayascript",
+        "aliases": [
+          "Ayascript",
+          "aya"
+        ],
+        "extensions": [
+          ".aya"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ayascript",
+        "scopeName": "source.ayascript",
+        "path": "./syntaxes/ayascript.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.expression.ayascript": "javascript"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "ayascript.run",
+        "title": "Run in Aya",
+        "category": "Ayascript",
+        "icon": "$(play)"
+      },
+      {
+        "command": "ayascript.drive",
+        "title": "Test Drive in Aya",
+        "category": "Ayascript",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "ayascript.vocabulary",
+        "title": "Refresh Vocabulary from Aya",
+        "category": "Ayascript"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "ayascript.run",
+          "when": "editorLangId == ayascript"
+        },
+        {
+          "command": "ayascript.drive",
+          "when": "editorLangId == ayascript"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "ayascript.run",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorLangId == ayascript"
+      },
+      {
+        "command": "ayascript.drive",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorLangId == ayascript"
+      }
+    ],
+    "configuration": {
+      "title": "Ayascript",
+      "properties": {
+        "ayascript.project": {
+          "type": "string",
+          "default": "default",
+          "description": "The Aya project a script runs in"
+        },
+        "ayascript.out": {
+          "type": "string",
+          "default": "",
+          "description": "A folder to save the videos a script returns in; the script's own folder when empty"
+        }
+      }
+    }
+  }
+}

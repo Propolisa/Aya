@@ -7,7 +7,7 @@
 import { computed, ref } from 'vue';
 import { ArrowDown, Box, ChevronDown, Link, Plus, X } from '@lucide/vue';
 import { panels, typeUIs, ui } from '@/ui/registry.js';
-import { types } from '@/core/doc.js';
+import { types, withBuiltIns } from '@/core/doc.js';
 import { conflictsAt, customOf, libraries, linkRevisions, unusedAt, upstreamOf } from '@/core/library.js';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { newCommandFor } from '@/core/builtins.js';
@@ -34,10 +34,10 @@ const path = computed(() => activePath(tab.value));
 const made = computed(() => newCommandFor(type.value));
 const browser = ref(null);
 
-// (a kind the active Character links: choosing one links it to the Character, as Blender's ID browser does)
-const choose = (collection, id) => (LINKED[collection] && activeId('characters')
-  ? run('data.set', { path: `${activePath('characters')}.${LINKED[collection]}`, value: id }).catch(() => {}) : (ui.active[collection] = id));
-const browse = () => openMenu(Object.values(state.value[tab.value] ?? {}).map(({ id, name }) => ({ label: name, checked: id === activeId(tab.value), run: () => choose(tab.value, id) })),
+// (a kind another links: choosing one links it there, as Blender's ID browser does)
+const choose = (collection, id) => { const [by, field] = LINKED[collection] ?? []; return by && activeId(by)
+  ? run('data.set', { path: `${activePath(by)}.${field}`, value: id }).catch(() => {}) : (ui.active[collection] = id); };
+const browse = () => openMenu(Object.values(withBuiltIns(tab.value, state.value[tab.value])).map(({ id, name }) => ({ label: name, checked: id === activeId(tab.value), run: () => choose(tab.value, id) })),
   browser.value, { title: type.value.name });
 const show = (context) => run('properties.context', { context }).catch(() => {});
 const remove = () => run('data.remove', { path: path.value }).catch(() => {});

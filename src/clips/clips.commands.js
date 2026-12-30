@@ -8,9 +8,10 @@ import { GLOBAL, globalBlock, valuesOf } from '../core/global.js';
 import { libraries, linked } from '../core/library.js';
 import { defineRefs, ref } from '../core/refs.js';
 import { GAME_SKELETON } from '../motion/bones.js';
-import { Clip, ClipBody, Strip, Track } from './clip.js';
+import { Clip, ClipBody, Data, Strip, Track } from './clip.js';
 import { bodyData } from './channels.js';
 import { encodeData } from './spectral.js';
+import { captureOf } from './captured.js';
 import { keysBody } from './formats.js';
 import { bakeClip, unbakeClip } from './program.js';
 import { resolver, valueAt, clipKeys, sourced, keptResolver, savedClips } from './library.js';
@@ -77,10 +78,12 @@ defineCommand({
 });
 defineCommand({
   name: 'clip.unbake', label: 'Unbake', effect: 'edit',
-  describe: 'Restore a baked Clip or strip\'s Clip to what it was baked from',
+  describe: 'Restore a baked Clip or strip\'s Clip to what it was baked from; a captured Clip to its captured channels, every edit and Keep as Components since dropped',
   input: z.object({ path: Path }),
   run: (ctx, { path }) => {
-    const { at, clip } = target(ctx, path); if (!clip.baked) throw new CommandError(`${path} is not baked`);
+    const { at, clip } = target(ctx, path);
+    if (clip.raw) { const { baked, ...rest } = clip, capture = captureOf(clip.raw, (d) => Data.parse(d)); keep(ctx, at, { ...rest, data: { ...clip.data, ...capture.data }, made: capture.made }); return path; }
+    if (!clip.baked) throw new CommandError(`${path} is not baked`);
     keep(ctx, at, unbakeClip(clip)); return path;
   },
 });
@@ -97,8 +100,18 @@ defineCommand({
 
 // what a take's Clip keeps of it: all but its frames, so it is found and read again from its footage
 export const recordOf = ({ frames, face, ...record }) => record;
-// a Take's frames as body data, the camera's confidence as each bone's coverage
-export const takeData = (take) => encodeData('body', bodyData(take.frames, GAME_SKELETON.names, take.fps));
+// a Take's frames as body data, every bone as captured, the camera's confidence as each bone's coverage
+export const takeData = (take) => bodyData(take.frames, GAME_SKELETON.names, take.fps);
+// and back: body data's frames ({ root, q, w? }), as the players read a take
+export function takeFrames({ parts, values, coverage }) {
+  const n = parts.length, stride = 3 + 4 * (n - 1);
+  return Array.from({ length: values.length / stride }, (_, f) => {
+    const v = values.slice(f * stride, (f + 1) * stride), w = coverage?.slice(f * n + 1, (f + 1) * n);
+    return { root: v.slice(0, 3), q: Array.from({ length: n - 1 }, (_, b) => v.slice(3 + 4 * b, 7 + 4 * b)), ...(w && { w }) };
+  });
+}
+// a take's captured channels waiting for its Clip, by the take's id
+export const takeStage = (take) => `take:${take}`;
 export const Key = z.string().regex(/^[\w-]+\/[\w.-]+$/, 'A key is <dataset>/<name>').meta({ description: 'Its key, <dataset>/<name>' });
 // a new Clip kept in Global (every project's), else (or `here`) in the project
 export function made(ctx, key, clip, here = false) {
@@ -122,8 +135,12 @@ defineCommand({
     const source = from && resolver(ctx.doc.data)(from);
     if (from && !Object.keys(source?.data ?? {}).length) throw new CommandError(sourced(from) ? `${from} is still being read: run clip.edit, which waits for it` : `no clip ${from} with data`);
     const copied = source && Object.fromEntries(Object.entries(source.data).map(([kind, d]) => [kind, encodeData(kind, d)]));
-    const data = { ...(keys && { body: keysBody() }), ...copied, ...(id && staged.get(id)), ...(t && { body: takeData(t) }) };
-    const path = made(ctx, key, ClipBody.parse({ data, ...(from && sourced(from) && { copyOf: from }), ...(t && { take: recordOf({ ...t, id: take }) }) }), here); staged.delete(id);
+    // (a capture's channels kept as captured, beside the data it plays, compressed once: a take's as staged when it was
+    // kept, else, for a take kept with its frames before, from them)
+    const fromTake = t && (staged.get(takeStage(take)) ?? (t.frames?.length ? { body: takeData(t) } : {}));
+    const raw = { ...(id && staged.get(id)), ...fromTake }, capture = Object.keys(raw).length ? captureOf(raw, (d) => Data.parse(d)) : null;
+    const data = { ...(keys && { body: keysBody() }), ...copied, ...capture?.data };
+    const path = made(ctx, key, ClipBody.parse({ data, ...(capture && { raw, made: capture.made }), ...(from && sourced(from) && { copyOf: from }), ...(t && { take: recordOf({ ...t, id: take }) }) }), here); staged.delete(id); if (take) staged.delete(takeStage(take));
     if (keys) chosen.open(path);
     return path;
   },

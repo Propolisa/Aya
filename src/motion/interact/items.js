@@ -9,7 +9,7 @@ import { defineSituation, within } from '../situations.js';
 import { liftOf, stoopOf } from './measure.js';
 import { springTo } from '../spring.js';
 import { GRIPS } from '../grips.js';
-import { boneNamed } from '../bones.js';
+import { partNamed } from '../bones.js';
 
 const Vec3 = z.tuple([z.number(), z.number(), z.number()]);
 export const Socket = z.object({
@@ -82,8 +82,8 @@ function handsOn(thing, type = thing.type) {
 }
 
 // the items near the body: those it moved where it left them, the rest where the level laid them
-function itemsNear(s, far) {
-  const laid = (s.world?.markup?.(s.at, far) ?? []).filter((m) => m.tags.includes('item') && m.centre && !s.things?.[m.name])
+function itemsNear(s, world, far) {
+  const laid = (world?.markup?.(s.at, far) ?? []).filter((m) => m.tags.includes('item') && m.centre && !s.things?.[m.name])
     .map((m) => ({ name: m.name, item: m.tags.find((t) => s.catalog?.[t]), at: m.centre, yaw: m.yaw ?? 0, pitch: m.pitch ?? 0 }));
   return [...laid, ...Object.entries(s.things ?? {}).map(([name, t]) => ({ name, ...t }))].filter((t) => t.item && !t.held && !t.taken)
     .map((t) => ({ ...t, type: s.catalog[t.item], distance: Math.hypot(t.at[0] - s.at[0], t.at[2] - s.at[2]) })).filter((t) => t.distance <= far);
@@ -91,9 +91,9 @@ function itemsNear(s, far) {
 
 defineSituation({
   kind: 'item', label: 'Item', describe: 'An item on the ground within the distance, the hands free',
-  find(s, rule) {
-    if (!s.world || s.seated || s.carrying) return null;
-    const near = itemsNear(s, rule.distance).filter((t) => within(t.at[1] - s.base, rule.height)).sort((a, b) => a.distance - b.distance)[0];
+  find(s, rule, world) {
+    if (!world || s.seated || s.carrying) return null;
+    const near = itemsNear(s, world, rule.distance).filter((t) => within(t.at[1] - s.base, rule.height)).sort((a, b) => a.distance - b.distance)[0];
     return near ? { thing: near, distance: near.distance } : null;
   },
   target: ({ thing }) => ({ name: thing.name, at: thing.at }),
@@ -122,7 +122,7 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 const mid = (...p) => p[0].map((_, k) => p.reduce((sum, q) => sum + q[k], 0) / p.length);
 // where a carried item's centre belongs: its near face in front of the shoulders, below them, turned with the torso
 function carryPoint(joints, model, { hold, size }) {
-  const [r, l] = ['RightShoulder', 'LeftShoulder'].map((n) => joints[boneNamed(model.skeleton, n)]), right = [r[0] - l[0], r[2] - l[2]], n = Math.hypot(...right) || 1;
+  const [r, l] = ['RightShoulder', 'LeftShoulder'].map((n) => joints[partNamed(model.skeleton, n)]), right = [r[0] - l[0], r[2] - l[2]], n = Math.hypot(...right) || 1;
   const ahead = [right[1] / n, -right[0] / n], c = mid(r, l);
   const out = hold.ahead + size[2] / 2;
   return { at: [c[0] + ahead[0] * out, c[1] - hold.below, c[2] + ahead[1] * out], yaw: Math.atan2(ahead[0], ahead[1]) };
@@ -137,7 +137,7 @@ export function moveItems(s, catalog, move, joints, model, dt, ease = 0.05) {
   // (a thing a node took is gone from the world: its pick goes on with empty hands; else it rides its hands)
   if (move?.action === 'pick' && move.t >= move.spot.grab && !s.things[move.found.thing.name]?.taken) {
     const { name, item, yaw, pitch } = move.found.thing, { parts, back } = handsOn({ ...move.found.thing, at: [0, 0, 0] }, catalog[item]);
-    const at = mid(...parts.map((n) => joints[boneNamed(model.skeleton, n)])).map((v, j) => v + back[j]), was = s.things[name]?.held && s.things[name].at;
+    const at = mid(...parts.map((n) => joints[partNamed(model.skeleton, n)])).map((v, j) => v + back[j]), was = s.things[name]?.held && s.things[name].at;
     s.things[name] = { item, at, yaw, pitch, held: true, speed: was ? at.map((v, i) => (v - was[i]) / dt) : [0, 0, 0], turning: 0 }; s.carrying = name;
   }
   const held = s.carrying && s.things[s.carrying];

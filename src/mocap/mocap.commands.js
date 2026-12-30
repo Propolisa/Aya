@@ -12,7 +12,7 @@ import '../motion/layers.js';
 const Vec3 = z.tuple([z.number(), z.number(), z.number()]), Quat = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 export const Take = defineType({
   name: 'Take', collection: 'takes', history: false,
-  describe: 'A motion capture take: a clip on the corpus skeleton solved from a camera or an uploaded video, with its source video, the settings it was solved with and its licence',
+  describe: 'A motion capture take: what a camera or an uploaded video was solved from and with, its source video, settings, licence and checks; its frames are its Clip\'s captured channels (mocap/<take>)',
   doc: 'The Mocap workspace records a take from the camera or reads one from a clip; each shows in the Data workspace as set "mocap", judged by the clip checks.',
   schema: z.object({
     source: z.enum(['camera', 'clip']).default('camera').meta({ description: 'Where it was captured' }),
@@ -21,8 +21,7 @@ export const Take = defineType({
     settings: z.record(z.string(), z.unknown()).default({}).meta({ description: 'The models and solve settings it was made with' }),
     read: z.record(z.string(), z.unknown()).nullable().default(null).meta({ description: 'What it was last read again with, and the preset' }),
     fps: z.number().positive().default(30),
-    frames: z.array(z.object({ root: Vec3, q: z.array(Quat), w: z.array(z.number().min(0).max(1)).optional() })).default([])
-      .meta({ description: 'Its frames on the corpus skeleton: the root (m), each bone\'s own turn (w, x, y, z) and, where the camera was unsure of a bone, each bone\'s weight as real data (0 to 1)' }),
+    count: z.number().int().min(0).default(0).meta({ description: 'How many frames it holds, in its Clip\'s captured channels' }),
     quality: z.record(z.string(), z.unknown()).default({}).meta({ description: 'Its clip checks\' report, foot slide, jitter and floating' }),
     camera: z.string().default('').meta({ description: "The main camera's id in the rig, where known" }),
     project: z.string().default('').meta({ description: "The project whose media folder holds its videos (the one open when it was kept, if none)" }),
@@ -36,8 +35,8 @@ export const Take = defineType({
   }),
 });
 
-defineTopic({ name: 'mocap', describe: 'Motion capture from one camera: live into a Mocap layer, or recorded and read from clips into takes',
-  doc: 'mocap.layer adds a Mocap layer to a Character from a preset (Wave and Gestures: the right arm by angles, its hand and fingers by positions), fed by the Mocap workspace\'s camera. mocap.take_keep keeps a take solved in the workspace as a Take datablock.' });
+defineTopic({ name: 'mocap', describe: 'Motion capture from cameras: live into a Mocap layer, or recorded and read from clips into takes',
+  doc: 'mocap.layer adds a Mocap layer to a Character from a preset (Wave and Gestures: the arms by angles, the hands and fingers by positions), fed by the Mocap workspace\'s camera. mocap.take_keep keeps a take solved in the workspace as a Take datablock.' });
 
 defineCommand({
   name: 'mocap.layer', label: 'Add Mocap Layer', effect: 'edit',

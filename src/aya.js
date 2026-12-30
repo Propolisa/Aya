@@ -30,6 +30,8 @@ export const reports = shallowRef([]);
 const LOG_SIZE = 1000;
 let reported = 0;
 const report = (entry) => { reports.value.push({ id: ++reported, ...entry }); reports.value.splice(0, reports.value.length - LOG_SIZE); triggerRef(reports); };
+// a command an event asked for that could not run there, passing the event on: logged quietly, as a view step
+export const passedOn = (name, input, error) => report({ name, input, time: Date.now(), effect: 'view', ok: true, passed: error });
 // what the interface does when an edit needs a local copy: ui/local-copy.js asks for one
 export const asks = { localCopy: null };
 // `area`: where it was asked, which shows its Adjust Last Operation panel; null for one no area asked (play's actions)

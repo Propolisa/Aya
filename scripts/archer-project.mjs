@@ -2,7 +2,7 @@
 // there by hand). The Clip is keyed by hand as pose mode keys one: each key a pose set on Default's model (the chest
 // opened, the hands placed by two-bone IK in the character's frame) and keyed on the upper body's bones with keyPose.
 // Its nodes aim the bow on the `aim` input and draw the string hand to the face with `draw`. The Character is Default
-// linked, with a graph of built-in nodes and the Clip after its layers, played with the shoulder camera. Usage: node --import ./scripts/node-vite.mjs scripts/archer-project.mjs
+// linked, its archery a Skillset of built-in nodes and the Clip filling its Upper Body Slot, played with the shoulder camera. Usage: node --import ./scripts/node-vite.mjs scripts/archer-project.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { nodeModelFile } from '../src/motion/runtimes/node.mjs';
 import { loadModel } from '../src/motion/model.js';
@@ -386,9 +386,9 @@ write('clips/throw', ClipBody.parse({
   tags: ['archer', 'throw'],
   influence: { blend: 'replace', weights },
   ...defineGraph({ inputs: { wind: number({ min: 0, max: 1, default: 0, description: 'How far the throw is wound up' }), aim: point({ default: [0, 1.45, 12], description: 'Where the stone is aimed' }),
-    pitch: number({ min: 0, max: 1, default: 0.5, description: "The aim's pitch, as the bend Clip takes it" }) }, outputs: { pose: pose({ description: 'The arm winding up and throwing' }), released: event({ description: 'The stone let go' }) } }),
+    pitch: number({ min: 0, max: 1, default: 0.5, description: "The aim's pitch, as the bend Clip takes it" }), fire: event({ description: 'Throws the wind-up, wound full; without it a falling wind-up lets down' }) }, outputs: { pose: pose({ description: 'The arm winding up and throwing' }), released: event({ description: 'The stone let go' }) } }),
   layers: aiming,
-  time: { input: 'wind', span: [0, 0.6], mode: 'charge', looses: 'released' },
+  time: { input: 'wind', span: [0, 0.6], mode: 'charge', looses: 'released', release: 'fire' },
 }));
 
 // Items picked up one handed: an arrow stuck where it hit, pinched near its nock, and a stone, held from above. Each
@@ -424,12 +424,12 @@ const nodes = [
   node('raycast', 'Sight', { from: wire('View.from'), dir: wire('View.dir') }),
   // (at the pace her spine turns to it, Watch's halflife, so the arms aiming along it never get ahead of her chest)
   node('smooth', 'Aim', { value: wire('Sight.at'), halflife: { value: WATCH } }),
-  // (stones lying about, picked up and thrown: holding one, the fire action winds up a throw instead of drawing)
-  { ...Layer.parse({ kind: 'rocks', name: 'Rocks' }), settings: { inputs: { pull: wire('Aiming.value'), reaches: wire('Face.reaches'), wound: wire('Wind.amount'), thrown: wire('Throw.released'), arc: wire('Throw Arc.points'), hit: wire('Throw Arc.hit'), at: wire('Throw Arc.at'), normal: wire('Throw Arc.normal') } } },
+  // (stones lying about, picked up and thrown as the bow is shot: holding one, aim winds up a throw and fire throws it)
+  { ...Layer.parse({ kind: 'rocks', name: 'Rocks' }), settings: { inputs: { pull: wire('Aiming.value'), fire: wire('Fire.pressed'), reaches: wire('Face.reaches'), wound: wire('Wind.amount'), thrown: wire('Throw.released'), arc: wire('Arc.points'), hit: wire('Arc.hit'), at: wire('Arc.at'), normal: wire('Arc.normal') } } },
   node('charge', 'Wind', { pull: wire('Rocks.wind'), time: { value: 0.5 }, fall: { value: 0.1 } }),
   // (an arrow taken from the quiver before the draw: the pull reaches Draw once it is in hand; arrows picked up are held,
   // then put back)
-  { ...Layer.parse({ kind: 'quiver', name: 'Quiver' }), settings: { inputs: { pull: wire('Rocks.pull'), fire: wire('Fire.pressed'), released: wire('Bow.released'), raised: wire('Draw.raised'), reaches: wire('Face.reaches'), faced: wire('Face.faced'),
+  { ...Layer.parse({ kind: 'quiver', name: 'Quiver' }), settings: { inputs: { pull: wire('Aiming.value'), down: wire('Rocks.down'), fire: wire('Fire.pressed'), released: wire('Bow.released'), raised: wire('Draw.raised'), reaches: wire('Face.reaches'), faced: wire('Face.faced'),
     keys: { value: { up: TAKE.up, gripped: TAKE.gripped, cleared: TAKE.cleared, let: STOW.in, stowed: STOW.end, stowing: STOW.start, enters: STOW.enters, mouth: MOUTH, pinch: PINCH, palm: PALM, nock: GRIP_AT } } } } },
   node('charge', 'Draw', { pull: wire('Quiver.pull') }),
   // (the bow arm raised from the press, lowered at once where she cannot aim, the arrow taken with it up, and lowered after the follow-through)
@@ -439,8 +439,10 @@ const nodes = [
   // (the follow-through after a loose, as quick as the hold lets go, eased out as the hand comes down)
   node('charge', 'Follow', { pull: wire('Quiver.following'), time: { value: 0.05 }, fall: { value: 0.25 } }),
   // (seated, the aim held within her reach, so the bow and spine never follow it round behind her)
-  node('face-toward', 'Face', { target: wire('Arc.aim'), on: wire('Draw.raised'), slack: { value: 10 }, offset: { value: SIDE } }),
-  node('face-toward', 'Face Throw', { target: wire('Aim.value'), on: wire('Wind.raised'), slack: { value: 30 }, offset: { value: SIDE } }),
+  // (the weapon in hand, the bow or a stone: what the shared Arc and Face read)
+  { ...Layer.parse({ kind: 'weapon', name: 'Weapon' }), settings: { inputs: { stone: wire('Rocks.holds'), bowFrom: wire('Bow Drawn.tip'), bowAlong: wire('Bow Drawn.way'), bowPower: wire('Draw.power'), bowHeld: wire('Draw.held'), bowRaised: wire('Draw.raised'), bowSlowest: { value: 12 }, bowFastest: { value: 55 }, bowSlack: { value: 10 },
+    stoneFrom: wire('Thrown.from'), stonePower: wire('Wind.power'), stoneHeld: wire('Wind.held'), stoneRaised: wire('Wind.raised'), stoneSlowest: { value: 5 }, stoneFastest: { value: 19 }, stoneSlack: { value: 30 } } } },
+  node('face-toward', 'Face', { target: wire('Arc.aim'), on: wire('Weapon.raised'), slack: wire('Weapon.slack'), offset: { value: SIDE } }),
   node('angles', 'Aim Angles', { target: wire('Arc.aim') }),
   node('map-range', 'Aim Pitch', { value: wire('Aim Angles.pitch'), fromMin: { value: -TILT }, fromMax: { value: TILT } }),
   // (her eyes on where she aims, drawn or not, as the camera turns or the pointer moves, the spine following a little,
@@ -451,11 +453,10 @@ const nodes = [
   { ...Layer.parse({ kind: 'tremor', name: 'Strain', input: 'Focus.strain' }), settings: { chains: ['left_arm', 'right_arm'], degrees: 0.35, hz: 9 } },
   // (each arc traced through the scene only while it is shown, drawing or winding up; its velocity, which the shot takes,
   // needs no trace)
-  node('ballistic', 'Arc', { from: wire('Bow Drawn.tip'), along: wire('Bow Drawn.way'), target: wire('Aim.value'), power: wire('Draw.power'), trace: wire('Draw.held') }),
-  layerOf('clip', { clip: 'throw', loop: false, inputs: { wind: wire('Rocks.throw'), aim: wire('Face.within'), pitch: wire('Aim Pitch.result') } }, 'Throw'),
-  node('ballistic', 'Throw Arc', { from: held('RightWrist'), target: wire('Sight.at'), power: wire('Wind.power'), trace: wire('Wind.held'), slowest: { value: 5 }, fastest: { value: 19 } }),
+  node('ballistic', 'Arc', { from: wire('Weapon.from'), along: wire('Weapon.along'), target: wire('Aim.value'), power: wire('Weapon.power'), trace: wire('Weapon.held'), slowest: wire('Weapon.slowest'), fastest: wire('Weapon.fastest') }),
+  layerOf('clip', { clip: 'throw', loop: false, inputs: { wind: wire('Rocks.throw'), fire: wire('Rocks.fire'), aim: wire('Face.within'), pitch: wire('Aim Pitch.result') } }, 'Throw'),
   // (a stone an arrow strikes is pushed by it: the arrow glances off, as off any stone)
-  node('projectiles', 'Thrown', { pushes: wire('Arrows.struck'), fire: wire('Throw.released'), from: held('RightWrist'), velocity: wire('Throw Arc.velocity'), keep: { value: true }, roll: { value: true }, kickers: { value: ['LeftToe', 'RightToe', 'LeftAnkle', 'RightAnkle'] }, lying: wire('Rocks.lying'), mass: { value: 0.6 }, item: { value: 'rock' }, asset: { value: 'sphere' }, size: { value: ROCK_SIZE }, colour: { value: '#8a8580' } }),
+  node('projectiles', 'Thrown', { pushes: wire('Arrows.struck'), fire: wire('Throw.released'), from: held('RightWrist'), velocity: wire('Arc.velocity'), keep: { value: true }, roll: { value: true }, kickers: { value: ['LeftToe', 'RightToe', 'LeftAnkle', 'RightAnkle'] }, lying: wire('Rocks.lying'), mass: { value: 0.6 }, item: { value: 'rock' }, asset: { value: 'sphere' }, size: { value: ROCK_SIZE }, colour: { value: '#8a8580' } }),
   // (the fingers round what the string hand holds: a stone, or the arrows picked up)
   { ...layerOf('hand-grip', { hand: 'Right', grip: 'hold', place: 'fingers', geometry: 'Rocks.stone' }, 'Hold Stone'), input: 'Rocks.holding' },
   { ...layerOf('hand-grip', { hand: 'Right', grip: 'hold', place: 'fingers', geometry: 'Quiver.bundle' }, 'Hold Arrows'), input: 'Quiver.holding' },
@@ -480,9 +481,13 @@ doc.set(['characters', 'linked'], undefined);
 doc.set(['characters', 'archer', 'name'], 'Archer');
 // (her arms kept out of her own body as out of walls: a seated hand off her thigh as she turns to look, a lowered one past it)
 const clear = (l) => (l.kind === 'limbs-clear' ? { ...l, settings: { ...l.settings, body: true } } : l);
-doc.set(['characters', 'archer', 'layers'], [...doc.get(['characters', 'archer', 'layers']).map(clear), ...nodes]);
+const slot = Layer.parse({ kind: 'slot', name: 'Upper Body', settings: { part: 'pose', mode: 'one' } });
+doc.set(['characters', 'archer', 'layers'], [...doc.get(['characters', 'archer', 'layers']).map(clear), slot]);
+doc.set(['characters', 'archer', 'skillsets'], ['archery']);
+// (its archery a Skillset any Character with the Slot can play, its aim and fire bound in maps of its own, kept by hand)
+doc.set(['skillsets', 'archery'], { id: 'archery', name: 'Archery', for: 'archer', fills: [{ slot: 'Upper Body', layers: nodes, outputs: {} }], rules: [], inputmaps: ['archery-keyboard', 'archery-gamepad', 'archery-touch'] });
 doc.set(['cameras', 'play'], presetLink(Camera, 'play', 'shoulder'));
 // (arrows stuck in a dummy are picked up too: up to head height)
 doc.set(['rules', 'pick', 'override', 'height'], [0, 1.8]);
 for (const [collection, blocks] of Object.entries(doc.stored)) for (const [id, block] of Object.entries(blocks)) write(`${collection}/${id}`, block);
-console.log(`characters/archer: ${nodes.length} nodes after Default's layers; ${Object.entries(doc.stored).map(([c, b]) => `${Object.keys(b).length} ${c}`).join(', ')}`);
+console.log(`skillsets/archery: ${nodes.length} nodes in the Upper Body Slot; ${Object.entries(doc.stored).map(([c, b]) => `${Object.keys(b).length} ${c}`).join(', ')}`);

@@ -6,15 +6,16 @@
 // Offsets carry no one's face shape, so they play on any face (face-cage.js).
 import { OneEuro, fromCamera } from '../mocap/solve.js';
 import { fromEngine } from '../motion/handedness.js';
-import { SHAPES, compressData } from './channels.js';
-import { encodeData } from './spectral.js';
+import { EXPRESSION_PARTS, SHAPES } from './channels.js';
 import { CANONICAL, EYES, FACE_POINTS, RIGID, meanOf, qrot } from './face-cage.js';
 import { turnBetween } from './turn.js';
+import { openingsOf, restOf, shutOf, stillOf } from './gnm-face.js';
 // (the One Euro settings for the head's turn and the expression: steady when still, quick when it moves)
 const TURN = [1.2, 0.4], EXPRESSION = [2, 1];
+// (GNM's fit is already steady, each frame's solve pulled toward the last: kept quick enough for speech, about 6 Hz)
+const GNM_EXPRESSION = [6, 1];
 // (how far a point moves, in eye widths, or a shape, 0 to 1, before it is kept frame by frame: above the Landmarker's
 // jitter, about a millimetre on a face)
-const STILL = 0.015;
 
 // ---- small vector and quaternion helpers (w, x, y, z)
 const sub = (a, b) => a.map((v, k) => v - b[k]);
@@ -22,6 +23,8 @@ const qmul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a
 const qconj = (q) => [q[0], -q[1], -q[2], -q[3]];
 const qlog = (q) => { const s = q[0] < 0 ? -1 : 1, n = Math.hypot(q[1], q[2], q[3]), a = 2 * Math.atan2(n, q[0] * s) / Math.max(n, 1e-12); return [q[1] * s * a, q[2] * s * a, q[3] * s * a]; };
 
+// (a sample whose face is MediaPipe's mesh, not another engine's points, as GNM's 729)
+const meshed = (s) => s.face?.image?.length === FACE_POINTS;
 // a sample's points in the character's frame (canonical axes), in units of the picture's height
 const pointsOf = ({ face, size }) => { const aspect = size ? size[0] / size[1] : 16 / 9; return face.image.map(([x, y, z]) => fromEngine(fromCamera([(x - 0.5) * aspect, y - 0.5, z * aspect]))); };
 
@@ -112,8 +115,11 @@ function faceRest() {
 // performer watches the screen, and is no expression (the strongest, as the many shapes scored a little at rest add up)
 const GAZE = /^(_neutral|eyeLook)/;
 const expression = (s) => Object.entries(s.face.shapes ?? {}).reduce((a, [n, v]) => Math.max(a, GAZE.test(n) ? 0 : v), 0);
-export function faceData(samples, fps = 30) {
-  const seen = samples.filter((s) => s.face?.image?.length >= FACE_POINTS); if (seen.length < 2) return null;
+// A take's face (samples as read) as a clip plays it, at fps: GNM's expression from the performer's rest (`known`, from
+// faceRestOf, else the take's own), else MediaPipe's
+export function faceData(samples, fps = 30, known = null) {
+  const gnm = samples.filter((s) => s.face?.gnm); if (gnm.length >= 2) return gnmFaceData(gnm, fps, known);
+  const seen = samples.filter(meshed); if (seen.length < 2) return null;
   const solved = seen.map((s) => ({ s, p: pointsOf(s) }));
   const ref = referenceOf(solved[0].p), rest = faceRest();
   for (const x of solved) Object.assign(x, headOf(x.p, ref), { score: expression(x.s) });
@@ -131,9 +137,49 @@ export function faceData(samples, fps = 30) {
   }
   const n = turns.length / 6, round = (v) => Math.round(v * 1e3) / 1e3;
   return {
-    face: encodeData('face', compressData('face', { fps, parts: Array.from({ length: FACE_POINTS }, (_, i) => `p${i}`), values: face.map(round) }, STILL)),
-    shapes: encodeData('shapes', compressData('shapes', { fps, parts: [...SHAPES], values: shapes.map(round) }, STILL)),
+    // (every point and shape as captured: Keep as Components compresses them when asked)
+    face: { fps, parts: Array.from({ length: FACE_POINTS }, (_, i) => `p${i}`), values: face.map(round) },
+    shapes: { fps, parts: [...SHAPES], values: shapes.map(round) },
     // (the head's turn added over whatever plays the neck and head: their own turn left to what plays under)
+    body: { fps, parts: ['Neck', 'Head'], values: Array.from({ length: n * 2 }, () => [1, 0, 0, 0]).flat(), coverage: new Array(n * 2).fill(0), delta: turns.map((v) => Math.round(v * 1e4) / 1e4) },
+  };
+}
+
+// A GNM face's channels: its expression from the performer's at rest (restOf), how shut each eye is from it (shutOf), and its neck's and head's own turns from facing the camera (the fit's
+// axes Aya's mirrored across x)
+const turnFromCamera = ([w, x, y, z]) => [w, x, -y, -z];
+// (where the eyes look in the head, pitch and yaw on Aya's axes, from the fit's turn of them)
+export const gazeFromCamera = (g = [0, 0, 0]) => [g[0], g[1]];
+// frames of channels One Euro filtered forward then back (frame by frame, flat), so a recorded face keeps its timing
+function bothWays(frames, times, settings) {
+  const end = times.at(-1), out = frames.map((f) => f.slice());
+  for (let c = 0; c < (frames[0]?.length ?? 0); c++) {
+    const ahead = new OneEuro(...settings), back = new OneEuro(...settings);
+    out.forEach((f, i) => (f[c] = ahead.filter(f[c], times[i])));
+    for (let i = out.length - 1; i >= 0; i--) out[i][c] = back.filter(out[i][c], end - times[i]);
+  }
+  return out.flat();
+}
+// each GNM sample's expression, eyes' openings and gaze
+const vectorOf = (s) => [...s.face.gnm.expression, ...openingsOf(s), ...gazeFromCamera(s.face.gnm.gaze)];
+// A performer's face at rest over all their takes (each a take's samples as read), from their still frames before and
+// after speaking: a person's rest, not one take's, as a take may hold one expression throughout
+export function faceRestOf(takes) {
+  const all = takes.map((t) => t.filter((s) => s.face?.gnm).map(vectorOf)), still = all.flatMap((v) => { const keep = stillOf(v); return v.filter((_, k) => keep[k]); });
+  return restOf(still.length ? still : all.flat());
+}
+function gnmFaceData(seen, fps, known) {
+  const vectors = new Map(seen.map((s) => [s, vectorOf(s)])), rest = known ?? restOf([...vectors.values()]), E = seen[0].face.gnm.expression.length;
+  const times = [], raw = [], rawTurns = [], played = (s) => { const v = vectors.get(s), from = v.map((x, i) => x - rest[i]); return [...from.slice(0, E), ...shutOf(v.slice(E, E + 4), rest.slice(E)), ...from.slice(E + 4)]; };
+  for (const { t, a, b, k } of resampled(seen, fps)) {
+    const mix = (u, v) => u + (v - u) * k, ga = a.face.gnm, gb = b.face.gnm, pb = played(b);
+    times.push(t); raw.push(played(a).map((v, i) => mix(v, pb[i])));
+    rawTurns.push(['neck', 'head'].flatMap((j) => { const u = qlog(turnFromCamera(ga.turns[j])), v = qlog(turnFromCamera(gb.turns[j])); return u.map((x, e) => mix(x, v[e])); }));
+  }
+  const expression = bothWays(raw, times, GNM_EXPRESSION), turns = bothWays(rawTurns, times, TURN);
+  const n = turns.length / 6, round = (v) => Math.round(v * 1e3) / 1e3;
+  return {
+    expression: { fps, parts: [...EXPRESSION_PARTS], values: expression.map(round) },
     body: { fps, parts: ['Neck', 'Head'], values: Array.from({ length: n * 2 }, () => [1, 0, 0, 0]).flat(), coverage: new Array(n * 2).fill(0), delta: turns.map((v) => Math.round(v * 1e4) / 1e4) },
   };
 }
@@ -146,7 +192,7 @@ export function liveFace() {
   const filters = { face: Array.from({ length: FACE_POINTS * 3 }, () => new OneEuro(...EXPRESSION)), shapes: SHAPES.map(() => new OneEuro(...EXPRESSION)) };
   const offsets = new Float32Array(FACE_POINTS * 3);
   return (sample) => {
-    if (!(sample.face?.image?.length >= FACE_POINTS)) return null;
+    if (!meshed(sample)) return null;
     const p = pointsOf(sample); ref ??= referenceOf(p);
     const { head, turn } = headOf(p, ref), score = expression(sample), r = qlog(turn);
     least = Math.min(least, score); rest.add(head, r, neutralness(score, least));

@@ -21,7 +21,7 @@ import './preset-library.js';
 import './styles.js';
 import { createCharacter } from './runtime.js';
 import { loadModel, writeModel, readModel } from './model.js';
-import { buildModel, readSource, builtHash, EXPORTS, SOURCE } from './build.mjs';
+import { buildModel, readSource, builtHash, EXPORTS, sourceOf } from './build.mjs';
 import { driftOf } from '../training/versions.js';
 import { recordCharacter, pipelineOf, worldPose } from './runtimes/pipeline.js';
 import { levelWorld } from '../engines/babylon/index.js';
@@ -43,21 +43,21 @@ const kept = data.gyms?.[gymId] ?? (() => { throw new Error(`no gyms["${gymId}"]
 const gym = Gym.schema.parse(kept.scenarios.length ? kept : { ...kept, ...generate(kept) });
 const scenarios = gym.scenarios.filter((s) => !only || new RegExp(only).test(s.id));
 
-// a pipeline's model: the one built for it from this pipeline and source (SOURCE, EXPORTS); built and kept with
+// a pipeline's model: the one built for it from this pipeline and its export (sourceOf); built and kept with
 // --rebuild, else a missing or mismatched one is an error, so a run never plays a model other than the one asked for.
 // One built by an older version of the build is said and played as it is (src/training/versions.js). MODEL: a model
 // file played as it is. Also what it plays, for the summary line
 async function modelOf(pipeline, tier) {
   if (process.env.MODEL) { const bytes = new Uint8Array(readFileSync(process.env.MODEL)); return { model: loadModel(bytes, { tier }), played: `model ${process.env.MODEL} (${readModel(bytes).header.built ?? 'unhashed'})` }; }
-  const source = readSource(), built = builtHash(pipeline, source), file = join(EXPORTS, `model-${pipeline.id}.bin`), header = existsSync(file) && readModel(new Uint8Array(readFileSync(file))).header;
+  const from = sourceOf(pipeline), source = readSource(from), built = builtHash(pipeline, source), file = join(EXPORTS, `model-${pipeline.id}.bin`), header = existsSync(file) && readModel(new Uint8Array(readFileSync(file))).header;
   const drift = header && driftOf({ model: header.stage ?? 0 }).filter((d) => d.stage === 'model');
   if (drift?.length) console.log(`the model of pipelines["${pipeline.id}"] was built by an older build (${drift[0].level}: ${drift[0].reasons.join('; ')}); ${rebuild ? 'rebuilding' : 'played as it is (--rebuild to rebuild)'}`);
-  if (header?.built !== built && !rebuild) throw new Error(`${file} ${header ? `was built from another pipeline or source than ${SOURCE}` : 'is missing'}: --rebuild builds it, MODEL plays a model file as it is`);
+  if (header?.built !== built && !rebuild) throw new Error(`${file} ${header ? `was built from another pipeline or source than ${from}` : 'is missing'}: --rebuild builds it, MODEL plays a model file as it is`);
   if (header?.built !== built || (drift?.length && rebuild)) {
-    console.log(`building the model of pipelines["${pipeline.id}"] from ${SOURCE}`);
+    console.log(`building the model of pipelines["${pipeline.id}"] from ${from}`);
     const model = await buildModel(pipeline, source, { built }); writeFileSync(file, writeModel(model.header, model.arrays));
   }
-  return { model: loadModel(new Uint8Array(readFileSync(file)), { tier }), played: `${file} (${built}) from ${SOURCE}` };
+  return { model: loadModel(new Uint8Array(readFileSync(file)), { tier }), played: `${file} (${built}) from ${from}` };
 }
 
 // (character:id@pipeline plays a Character on another pipeline)
@@ -66,10 +66,10 @@ if (!block) throw new Error(`no ${kind}s["${id}"] in ${project}`);
 const pipeline = kind === 'pipeline' ? { ...block, id } : pipelineOf(data, block.pipeline), { model, played: playing } = await modelOf(pipeline, kind === 'character' ? block.detail : undefined);
 const world = await levelWorld(gym.level);
 
-// the gym played on the block drawn as `as` (a model key, or its own): its tracks and run, and drawn as a model, how
-// far that model's limb ends miss where the motion holds them
+// the gym played on the block drawn as `as` (a model's built-in Body, or its own): its tracks and run, and drawn as a
+// model, how far that model's limb ends miss where the motion holds them
 function played(as) {
-  const drawn = as ? { ...block, model: as, skeleton: as } : block, label = as ? `${runtime} as ${as}` : runtime, tracks = {}, reach = { foot: 0, hand: 0 };
+  const drawn = as ? { ...block, body: { ...block.body, id: as } } : block, label = as ? `${runtime} as ${as}` : runtime, tracks = {}, reach = { foot: 0, hand: 0 };
   const setup = kind === 'character' ? characterSetup(drawn, data, model) : { pipeline, layers: pipeline.layers ?? [] }, binding = as && bindingOf(as);
   for (const [k, s] of scenarios.entries()) {
     const tape = tapeOf(s), character = createCharacter(model, { ...setup, position: [s.start[0], s.start[2]], heading: s.heading }), poses = [];

@@ -121,7 +121,7 @@ const TIMINGS = {
 const LOSE = 0.3;
 // (a strike's contact held, then its recoil, s)
 const STRIKE = { hold: 0.18, recoil: 0.22 };
-const timed = (timing, f) => (timing === 'blend' || !f.move ? 1 : TIMINGS[timing](f.move, f.found ?? {}));
+const timed = (timing, f) => (timing === 'blend' || !f.playing ? 1 : TIMINGS[timing](f.playing, f.found ?? {}));
 
 defineLayer({
   kind: 'reach', category: 'constraint', stage: 'pose', solves: true, describe: 'A hand or foot to a target, its limb bending as the covariance allows',
@@ -241,13 +241,12 @@ defineLayer({
   settings: z.object({
     margin: z.number().min(0).max(0.2).default(0.03).meta({ description: 'm the centre of mass is kept inside the support\'s edge' }),
     steps: z.number().int().min(1).max(8).default(3).meta({ description: 'Solver steps a frame' }),
-    mass: z.number().min(1).max(300).default(70).meta({ description: 'The body\'s mass, kg, against a load it carries' }),
     ease: z.number().min(0).max(1).default(0).meta({ description: 'Seconds a shift takes to move half way to a new one as the support or the load changes (a foot planted, a load taken up or set down), on a critically damped spring; 0: at once' }),
   }),
-  make: ({ margin, steps, mass, ease }) => (f) => {
+  make: ({ margin, steps, ease }) => (f) => {
     if (!f.weight || !f.support.length) return;
     const com = f.body.centre(f.x), [x, z] = overSupport(f.support.map((p) => [p[0], p[2]]), [com[0], com[2]], margin);
-    const [cx, cz] = eased(f, 'load', counter(com, f.load, mass), ease), [sx, sz] = eased(f, 'support', [x - com[0], z - com[2]], ease);
+    const [cx, cz] = eased(f, 'load', counter(com, f.load, f.mass), ease), [sx, sz] = eased(f, 'support', [x - com[0], z - com[2]], ease);
     // (the balance stage keeps the motion's centre, leaned against the load)
     if (f.load && f.centre?.at) f.centre.at = [f.centre.at[0] + cx * f.weight, f.centre.at[1], f.centre.at[2] + cz * f.weight];
     const want = [com[0] + sx + cx, com[2] + sz + cz];

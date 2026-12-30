@@ -1,5 +1,5 @@
 <script setup>
-// Whether the face cage is drawn on one side of the Face Cage editor: the editor or the result
+// Whether the face cage is drawn on one side of the Face editor: the editor or the result
 import { Hexagon } from '@lucide/vue';
 import { run } from '@/aya.js';
 import { vTip } from '@/ui/panels/tooltip.js';

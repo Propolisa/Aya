@@ -26,7 +26,8 @@ export function staticStore(base, files) {
       }
       return new Map([...scanned].map(([path, block]) => [path, entryOf(block)]));
     },
+    times: async () => ({}),
     write: readOnly, remove: readOnly,
-    recovery: area('.recovery'), revisions: area('.revisions'),
+    recovery: area('.recovery'), revisions: area('.revisions'), derived: area('.derived'),
   };
 }

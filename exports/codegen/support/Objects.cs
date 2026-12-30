@@ -1,4 +1,4 @@
-// Objects: ordered properties, a prototype, accessors; arrays, functions, typed arrays, Map, Set, WeakMap, errors
+// Objects: ordered properties, a prototype, accessors; arrays, functions, typed arrays, Map, Set, WeakMap, WeakSet, errors
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -409,7 +409,7 @@ namespace Aya.Js
 
   public sealed class JsWeakMap : JsObject
   {
-    public static JsObject WeakMapPrototype = new();
+    public static JsObject WeakMapPrototype = new(), WeakSetPrototype = new();
     public readonly ConditionalWeakTable<object, Box> T = new();
     public sealed class Box { public V V; }
     public JsWeakMap() : base(WeakMapPrototype) { }
@@ -431,12 +431,50 @@ namespace Aya.Js
     public override int GetHashCode() => o is string s ? s.GetHashCode() : o is Tag ? n.GetHashCode() : RuntimeHelpers.GetHashCode(o);
   }
 
+  // A promise: settled at once by a host's loads, its reactions (then, catch, finally) run as JS runs them, after the
+  // code that made them, when the host drains them (Drain, between frames) or code awaits what they settle
   public sealed class JsPromise : JsObject
   {
     public static JsObject PromisePrototype = new();
-    public readonly V Value; public readonly bool Rejected;
+    static readonly Queue<Action> reactions = new();
+    public V Value { get; private set; }
+    public bool Rejected { get; private set; }
+    public bool Pending { get; private set; }
     public Exception Cause;
+    List<Action> waiting;
     public JsPromise(V value, bool rejected = false) : base(PromisePrototype) { Value = value; Rejected = rejected; }
+    JsPromise() : base(PromisePrototype) { Pending = true; }
+
+    void Settle(V value, bool rejected, Exception cause = null)
+    {
+      if (!Pending) return;
+      if (!rejected && value.O is JsPromise inner) { inner.Then(() => Settle(inner.Value, inner.Rejected, inner.Cause)); return; }
+      (Value, Rejected, Cause, Pending) = (value, rejected, cause, false);
+      foreach (var w in waiting ?? new()) reactions.Enqueue(w);
+      waiting = null;
+    }
+    void Then(Action react) { if (Pending) (waiting ??= new()).Add(react); else reactions.Enqueue(react); }
+
+    // the promise a reaction to this one settles: `react` given this one settled, answering its value or throwing
+    public JsPromise React(Func<JsPromise, V> react)
+    {
+      var next = new JsPromise();
+      Then(() =>
+      {
+        try { next.Settle(react(this), false); }
+        catch (JsThrow t) { next.Settle(t.Value, true, t); }
+      });
+      return next;
+    }
+
+    // every reaction due, and those they make
+    public static void Drain() { while (reactions.Count > 0) reactions.Dequeue()(); }
+    // (awaited: reactions run until it settles)
+    public void Wait()
+    {
+      while (Pending && reactions.Count > 0) reactions.Dequeue()();
+      if (Pending) throw new Unsupported("an await of a promise nothing settles");
+    }
   }
 
   public sealed class JsRegExp : JsObject

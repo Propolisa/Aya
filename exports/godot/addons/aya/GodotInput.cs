@@ -1,5 +1,6 @@
 // The input devices: Godot's events and pads read as Aya's control paths (src/input/controls.js), keyboard/KeyW by the
 // key's place, gamepad/buttonSouth by the standard mapping, sticks [x, y] with up positive, handed to a press log.
+#nullable enable
 using System.Collections.Generic;
 using Godot;
 
@@ -40,12 +41,12 @@ namespace Aya
         };
 
         // the standard mapping's buttons in Godot's (SDL's) names; triggers are axes in Godot
-        static readonly (JoyButton Button, string Control)[] Buttons =
+        static readonly (JoyButton Button, string Path)[] Buttons =
         {
-            (JoyButton.A, "buttonSouth"), (JoyButton.B, "buttonEast"), (JoyButton.X, "buttonWest"), (JoyButton.Y, "buttonNorth"),
-            (JoyButton.LeftShoulder, "leftShoulder"), (JoyButton.RightShoulder, "rightShoulder"), (JoyButton.Back, "select"), (JoyButton.Start, "start"),
-            (JoyButton.LeftStick, "leftStickPress"), (JoyButton.RightStick, "rightStickPress"), (JoyButton.DpadUp, "dpadUp"), (JoyButton.DpadDown, "dpadDown"),
-            (JoyButton.DpadLeft, "dpadLeft"), (JoyButton.DpadRight, "dpadRight"), (JoyButton.Guide, "home"),
+            (JoyButton.A, "gamepad/buttonSouth"), (JoyButton.B, "gamepad/buttonEast"), (JoyButton.X, "gamepad/buttonWest"), (JoyButton.Y, "gamepad/buttonNorth"),
+            (JoyButton.LeftShoulder, "gamepad/leftShoulder"), (JoyButton.RightShoulder, "gamepad/rightShoulder"), (JoyButton.Back, "gamepad/select"), (JoyButton.Start, "gamepad/start"),
+            (JoyButton.LeftStick, "gamepad/leftStickPress"), (JoyButton.RightStick, "gamepad/rightStickPress"), (JoyButton.DpadUp, "gamepad/dpadUp"), (JoyButton.DpadDown, "gamepad/dpadDown"),
+            (JoyButton.DpadLeft, "gamepad/dpadLeft"), (JoyButton.DpadRight, "gamepad/dpadRight"), (JoyButton.Guide, "gamepad/home"),
         };
 
         // keyboard and mouse, from an event as it comes
@@ -71,7 +72,7 @@ namespace Aya
         // a pad as it is now, read once a frame
         public static void ReadPad(IPressLog log, int pad)
         {
-            foreach (var (button, control) in Buttons) log.Set($"gamepad/{control}", Input.IsJoyButtonPressed(pad, button) ? 1 : 0);
+            foreach (var (button, path) in Buttons) log.Set(path, Input.IsJoyButtonPressed(pad, button) ? 1 : 0);
             log.Set("gamepad/leftTrigger", Input.GetJoyAxis(pad, JoyAxis.TriggerLeft));
             log.Set("gamepad/rightTrigger", Input.GetJoyAxis(pad, JoyAxis.TriggerRight));
             log.Set("gamepad/leftStick", Input.GetJoyAxis(pad, JoyAxis.LeftX), -Input.GetJoyAxis(pad, JoyAxis.LeftY));

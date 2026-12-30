@@ -24,6 +24,7 @@ import { moveKind } from '../../motion/methods/analysis.js';
 import { REFERENCE } from '../../corpus/reference.js';
 import { sha, hashBytes, compileKey } from './keys.js';
 import { event } from '../events.js';
+import { restood } from './restood.js';
 
 const { corpus, SETS } = await import('../../corpus/corpus.js');
 const { align, readClip } = await import('../../corpus/clip.js');
@@ -227,7 +228,7 @@ export async function train({ sets = SETS, out = 'fast', workers = host().cores,
     });
 
     // ---- nothing changed: the exports already hold these results
-    const pins = await readPins(), inputs = sha(clips.map((c) => analyseKey[c.name] ?? `-${c.name}`), versions(), tolerance, state.tauTrain, pins.map(({ value, ...pin }) => JSON.stringify(pin)));
+    const pins = await readPins(), inputs = sha(clips.map((c) => `${analyseKey[c.name] ?? `-${c.name}`} ${c.style}`), versions(), tolerance, state.tauTrain, pins.map(({ value, ...pin }) => JSON.stringify(pin)));
     const outFiles = QUALITIES.map((q) => `${out}-${q}.bin`);
     if (last?.inputs === inputs && (await Promise.all(outFiles.map((f) => exports.stat(f)))).every(Boolean)) {
       say('done', { ok: true, ms: Date.now() - t0, export: out, unchanged: true });
@@ -287,19 +288,25 @@ async function readPins() {
   const { exports = [], cycles = [] } = PINNED;
   const kept = await Promise.all(exports.map(async (pin) => {
     const files = await Promise.all(QUALITIES.map((q) => checked(pin.from[q], pin.sha256[q], `the exports but for ${pin.trains.join(', ')}`)));
-    return files.every(Boolean) && { ...pin, value: Object.fromEntries(QUALITIES.map((q, i) => [q, () => unzipped(files[i])])) };
+    return files.every(Boolean) && { ...pin, value: Object.fromEntries(QUALITIES.map((q, i) => [q, () => restood(unzipped(files[i]), state.skeleton)])) };
   }));
-  const sets = await Promise.all(cycles.map(async (pin) => { const bytes = await checked(pin.from, pin.sha256, `the ${pin.sets.join(', ')} cycles`); return bytes && { ...pin, value: unzipped(bytes) }; }));
+  const sets = await Promise.all(cycles.map(async (pin) => { const bytes = await checked(pin.from, pin.sha256, `the ${pin.sets.join(', ')} cycles`); if (!bytes) return bytes; const value = unzipped(bytes); return { ...pin, value: Object.fromEntries(QUALITIES.map((q) => [q, restood(value[q], state.skeleton)])) }; }));
   return [...sets, ...kept].filter(Boolean);
 }
+// a kept export with another's gait in some clip styles in place of its own, both on one skeleton and phase
+export function withGait(kept, from, styles = []) {
+  const clips = from.clips.filter((c) => styles.includes(c.style)), names = new Set(clips.map((c) => c.name)), ours = (p) => names.has(p.clip), parts = from.parts.filter(ours), used = new Set(parts.map((p) => p.clip));
+  return { ...kept, parts: [...kept.parts.filter((p) => !ours(p)), ...parts], clips: [...kept.clips.filter((c) => !names.has(c.name) || !used.has(c.name)), ...clips.filter((c) => used.has(c.name))] };
+}
 // an export as its pins have it: each pinned set's gait parts (and their clips) taken from its pin, and a kept export
-// in place of the rest, its moves of the kinds it trains this training's, with its still stands (and their clips)
+// in place of the rest, its moves of the kinds it trains this training's, with its still stands and its gait in the styles
+// the pin `runs` (and their clips)
 function pinned(value, quality, pins) {
   for (const pin of pins) {
     if (pin.trains) {
       const kept = pin.value[quality](), trains = (e) => pin.trains.includes(moveKind(e)), names = new Set(kept.clips.map((c) => c.name));
       const events = value.events.filter(trains), parts = pin.stands ? value.parts.filter((p) => p.still) : [], used = new Set([...events, ...parts].map((x) => x.clip));
-      value = { ...kept, events: [...kept.events.filter((e) => !trains(e)), ...events], parts: [...kept.parts, ...parts], clips: [...kept.clips, ...value.clips.filter((c) => !names.has(c.name) && used.has(c.name))] };
+      value = withGait({ ...kept, events: [...kept.events.filter((e) => !trains(e)), ...events], parts: [...kept.parts, ...parts], clips: [...kept.clips, ...value.clips.filter((c) => !names.has(c.name) && used.has(c.name))] }, value, pin.runs);
       continue;
     }
     const kept = pin.value[quality], sets = new Set(pin.sets), setOf = new Map(value.clips.map((c) => [c.name, c.set]));

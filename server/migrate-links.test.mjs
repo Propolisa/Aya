@@ -20,8 +20,8 @@ const read = () => { const doc = createDoc(); return { doc, problems: doc.load(r
 // the project as the old seeding left it: full copies of default, its pipeline, rules, styles and items
 const copy = (c, id) => types.get(c).schema.parse({ ...presets.block(c, id), id, name: id });
 for (const c of SEEDED) for (const id of presets.ids(c)) if (c !== 'characters' || id === 'default') writeBlock(project, c, id, copy(c, id));
-// set since: the detected skeleton and the level of detail; an older copy's arm settings lack one added since; a rule of its own
-writeBlock(project, 'characters', 'default', { ...copy('characters', 'default'), skeleton: 'xbot', detail: 'medium' });
+// set since: its Body and the level of detail; an older copy's arm settings lack one added since; a rule of its own
+writeBlock(project, 'characters', 'default', { ...copy('characters', 'default'), body: { id: 'akai', outfit: '', inputs: {} }, detail: 'medium' });
 const balance = copy('rules', 'balance'), { mix, ...older } = balance.layers[1].settings;
 writeBlock(project, 'rules', 'balance', { ...balance, layers: balance.layers.with(1, { ...balance.layers[1], settings: older }) });
 writeBlock(project, 'rules', 'my-ledge', { action: 'mantle', situation: 'ledge' });
@@ -30,11 +30,11 @@ const { doc: before } = read(), file = (c, id) => join(project, c, `${id}.json`)
 try {
   const migrated = migrateLinks({ project, now });
   assert.equal(migrated.linked, 1 + 1 + presets.ids('rules').length + presets.ids('styles').length + presets.ids('items').length, 'each seeded datablock linked');
-  assert.deepEqual(migrated.overrides, ['characters["default"].skeleton', 'characters["default"].detail'], 'only what was set is overridden');
+  assert.deepEqual(migrated.overrides, ['characters["default"].body.id', 'characters["default"].detail'], 'only what was set is overridden');
   assert.match(migrated.summary, /^linked 34 datablocks to their presets \(1 character, 2 items, 1 pipeline, 28 rules, 2 styles\), keeping 2 changed fields as overrides \(/);
   assert.equal(readFileSync(`${file('characters', 'default')}.20261124-100000.bak`, 'utf8'), original, 'each file backed up first, as it was');
   const { link: { base, ...link }, ...stored } = JSON.parse(readFileSync(file('characters', 'default'), 'utf8'));
-  assert.deepEqual({ ...stored, link }, { id: 'default', link: { library: 'presets', id: 'default' }, override: { skeleton: 'xbot', detail: 'medium' } }, 'a link and a sparse override, never a copy');
+  assert.deepEqual({ ...stored, link }, { id: 'default', link: { library: 'presets', id: 'default' }, override: { 'body.id': 'akai', detail: 'medium' } }, 'a link and a sparse override, never a copy');
   assert.equal(base.layers.length, presets.block('characters', 'default').layers.length, 'with the preset it took in');
   assert.deepEqual(JSON.parse(readFileSync(file('rules', 'balance'), 'utf8')).override, {}, 'a setting added since reads as its kind\'s default');
   assert.equal(JSON.parse(readFileSync(file('rules', 'my-ledge'), 'utf8')).link, undefined, 'a datablock no preset has stays the project\'s own');
@@ -57,7 +57,7 @@ try {
   take('characters["default"]'); take('pipelines["default"]');
   const character = updated.get(['characters', 'default']);
   assert.equal(character.layers.find((l) => l.name === 'Sprint Lean').weight, 0.6, 'the preset\'s new weight reaches it');
-  assert.deepEqual([character.skeleton, character.detail], ['xbot', 'medium'], 'what the project set stays');
+  assert.deepEqual([character.body.id, character.detail], ['akai', 'medium'], 'what the project set stays');
   assert.equal(updated.get(['pipelines', 'default', 'stages', 'flight', 'settings', 'absorb']), 0.25, 'and its pipeline\'s');
   defineLibrary(presets);
 } finally { rmSync(scratch, { recursive: true, force: true }); }

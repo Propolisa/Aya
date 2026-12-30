@@ -15,9 +15,10 @@ import { clipAtPointer } from './hits.js';
 import { libraries } from '@/core/library.js';
 import { layout, regionState, showEditor } from '@/ui/screen/screen.js';
 import { clipEditor, rows, shownClip } from './editor.js';
-import { rereadItem, takesOf } from '@/mocap/takes.js';
+import { rereadItems, takesOf } from '@/mocap/takes.js';
 import { shapeOf } from './graph.js';
 import { isPose } from './poses.js';
+import { isGameClip } from './game-clips.commands.js';
 import { clipKeys, keptResolver, resolver } from './library.js';
 import { compileClip } from './program.js';
 import { preview } from './preview.js';
@@ -72,11 +73,11 @@ defineMenu({ id: 'CLIP_MT_view', label: 'View', items: () => [
 // the Clip shown: kept as another format, its edits folded in, or restored to what it was before
 const shownPath = () => clipEditor.path || undefined;
 defineMenu({ id: 'CLIP_MT_clip', label: 'Clip', items: () => [
-  'clip.record', '-',
+  'clip.record', { command: 'clip.game_clip', checked: isGameClip() }, '-',
   { menu: 'CLIP_MT_loop' }, { menu: 'CLIP_MT_auto_keying' }, '-',
   ...['samples', 'components', 'keys'].map((to) => ({ command: 'clip.convert', input: { path: shownPath(), to }, label: to === 'keys' && keyedBody.value ? 'Reduce Keys' : `Convert to ${to[0].toUpperCase()}${to.slice(1)}` })),
   { command: 'clip.fold_edits', input: { path: shownPath() } }, '-', { command: 'clip.unbake', input: { path: shownPath() } }, 'clip.warp_apply_shown', '-',
-  rereadItem(shownTake()), '-', 'clip.revert', 'clip.close',
+  ...rereadItems(shownTake(), shownRecorded()), '-', 'clip.revert', 'clip.close',
 ] });
 // (the take the Clip shown is, else the selected strip's, else its newest strip's that is one)
 function shownTake() {
@@ -84,6 +85,11 @@ function shownTake() {
   const keys = [clipEditor.path.match(/^clips\["(.+)"\]$/)?.[1], tracks[track]?.strips[strip]?.clip, ...tracks.flatMap((t) => t.strips ?? []).map((s) => s.clip).reverse()];
   const takes = takesOf(state.value), resolve = resolver(state.value);
   return keys.map((k) => k && (resolve(k)?.take?.id ?? k.split('/')[1])).find((id) => takes[id]);
+}
+// (a recorded or mocap Clip shown that keeps no take, by its id)
+function shownRecorded() {
+  const key = clipEditor.path.match(/^clips\["((?:recorded|mocap)\/[\w-]+)"\]$/)?.[1];
+  return key && !resolver(state.value)(key)?.take ? key.split('/')[1] : undefined;
 }
 const stripItems = () => [
   { command: 'clip.enter', input: { path: selected() } }, 'clip.leave', { command: 'clip.fold', input: { path: selected() } }, '-',

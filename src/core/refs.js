@@ -2,7 +2,7 @@
 // collection or an entry of a registry, newId(collection) is a new datablock's id, and settingsOf(field) is the
 // settings object of the entry another field names. Forms draw them as pickers and prefill them; call() checks them.
 import { z } from 'zod';
-import { metaOf, unwrap } from './doc.js';
+import { metaOf, unwrap, withBuiltIns } from './doc.js';
 import { freeName } from './paths.js';
 
 const registries = new Map();
@@ -16,7 +16,7 @@ export const newId = (collection, base, description = 'Its id, unique in the pro
 export const settingsOf = (field, description = 'Its settings; those left out take their defaults') =>
   z.record(z.string(), z.unknown()).default({}).meta({ settingsOf: field, description });
 
-const blocksOf = (data, kind) => Object.values(data?.[kind] ?? {}).map((b) => ({ id: b.id, name: b.name ?? b.id, block: b }));
+const blocksOf = (data, kind) => Object.values(withBuiltIns(kind, data?.[kind])).map((b) => ({ id: b.id, name: b.name ?? b.id, block: b }));
 // null when a registry is not known yet (still loading)
 export const entriesOf = (kind, data) => (registries.has(kind) ? registries.get(kind)(data) : blocksOf(data, kind));
 export const entryOf = (kind, id, data) => entriesOf(kind, data)?.find((e) => e.id === id);

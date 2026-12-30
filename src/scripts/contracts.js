@@ -5,6 +5,7 @@ import { STAGES } from '../motion/stack.js';
 import { situations, defineSituation } from '../motion/rules.js';
 import { checks, defineCheck } from '../checks/registry.js';
 import { defineNode, forgetNode, nodeKinds } from '../motion/nodes.js';
+import { defineCustomType, socketTypes } from '../motion/interface.js';
 
 // an error while a script runs, as run.js reports it
 let fail = () => {};
@@ -70,6 +71,11 @@ export const contracts = {
     unregister: (s) => forgetNode(s.id),
   },
   module: { label: 'Module', exports: {}, registered: () => null, register: () => {}, unregister: () => {} },
+  type: {
+    label: 'Socket Type', exports: {}, registered: (s) => socketTypes.get(s.id),
+    register: (s) => defineCustomType({ type: s.id, label: s.name, ...s.socketType, script: s.id }),
+    unregister: (s) => socketTypes.delete(s.id),
+  },
   layer: {
     label: 'Layer', exports: MAKE, stages: () => Object.keys(STAGES),
     made: returnsFunction('a function run(f), called each frame'),

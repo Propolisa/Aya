@@ -14,12 +14,18 @@
     <Compile Include="../gen/*.cs" />
     <Compile Include="../gen/passes/*.cs" />
   </ItemGroup>
-  <!-- and the Unity glue (exports/unity) against Unity's own assemblies, where copied from an editor's Data/Managed/UnityEngine -->
+  <!-- and the Unity glue (exports/unity) against the assemblies of the editor the Unity build uses (exports/unity/record.mjs):
+       UNITY, else Unity Hub's install of the project's version, else one in .tools/unity/editor -->
   <PropertyGroup>
-    <Unity>$(MSBuildThisFileDirectory)../../../.tools/unity/assemblies/</Unity>
+    <UnityVersion>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../unity/ProjectSettings/ProjectVersion.txt')), '(?s).*m_EditorVersion: (\S+).*', '$1'))</UnityVersion>
+    <UnityEditor Condition="'$(UNITY)' != ''">$([System.IO.Path]::GetDirectoryName('$(UNITY)'))/</UnityEditor>
+    <UnityEditor Condition="'$(UnityEditor)' == '' And Exists('C:/Program Files/Unity/Hub/Editor/$(UnityVersion)/Editor/')">C:/Program Files/Unity/Hub/Editor/$(UnityVersion)/Editor/</UnityEditor>
+    <UnityEditor Condition="'$(UnityEditor)' == ''">$(MSBuildThisFileDirectory)../../../.tools/unity/editor/Editor/</UnityEditor>
+    <Unity>$(UnityEditor)Data/Managed/UnityEngine/</Unity>
   </PropertyGroup>
   <ItemGroup Condition="Exists('$(Unity)UnityEngine.CoreModule.dll')">
-    <Compile Include="../../unity/Assets/Aya/**/*.cs" Exclude="../../unity/Assets/Aya/Runtime/**" />
+    <Compile Include="../../unity/Assets/Aya/**/*.cs" Exclude="../../unity/Assets/Aya/Runtime/**;../../unity/Assets/Aya/Store/**;../../unity/Assets/Aya/Editor/StoreCheck.cs" />
+    <Compile Include="../../unity/Assets/Aya/Store/*.cs" Exclude="../../unity/Assets/Aya/Store/StoreBench.cs" />
     <Compile Include="../../unity/check/*.cs" />
     <Reference Include="$(Unity)*.dll" />
   </ItemGroup>

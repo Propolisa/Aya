@@ -14,6 +14,7 @@ import { seedShapes, spreadShapes } from './passes/shapes-seed.mjs';
 import { makeShapeFlow } from './passes/shapes-flow.mjs';
 import { seedMaps, makeMapFlow } from './passes/map-values.mjs';
 import { narrowings } from './passes/narrowing.mjs';
+import { moduleParams, typeModuleParams, fixModuleParams } from './passes/module-params.mjs';
 import { arrayItems, fieldItems } from './passes/array-items.mjs';
 import { recordClass, twins } from './passes/shapes-emit.mjs';
 import { recordMethods } from './passes/methods.mjs';
@@ -21,6 +22,9 @@ import { vectorLocals } from './passes/vector-arrays.mjs';
 import { localCalls } from './passes/local-calls.mjs';
 import { callSiteTypes, pickedFields } from './passes/call-site-types.mjs';
 import { guardOf } from './passes/guarded-entry.mjs';
+import { assignedFirst } from './passes/assigned-first.mjs';
+import { recordLists, ITEM_METHODS } from './passes/record-lists.mjs';
+import { parents } from './ast.mjs';
 import { ModuleEmitter, valueForm, Names, topNames, patternParam, Frame, sanitize, fnValueName, str, indent, csType } from './emit.mjs';
 
 const classOf = (file) => 'M_' + rel(file).replace(/^src\//, '').replace(/^node_modules\//, 'nm_').replace(/\.(m?js|json)$/, '').replace(/[^A-Za-z0-9]/g, '_');
@@ -76,6 +80,12 @@ function loadModule(file) {
     mod.knownFns.push(b.known);
   }
   for (const sc of mod.an.scopes) for (const b of sc.bindings.values()) if ((b.kind === 'let' || b.kind === 'const') && (b.picked || b.of || (b.init && !b.destructured)) && !b.fn && !isFn(b.init)) { b.type = '?'; mod.candidates.push(b); }
+  for (const b of assignedFirst(mod, parents(mod.ast.program))) { b.type = '?'; mod.candidates.push(b); }
+  // (an iterating callback's item, the record its receiver's items are when it is a record list)
+  for (const { method, receiver, callback } of mod.loops.values()) {
+    const p = callback.params[0];
+    if (ITEM_METHODS.has(method) && p?.type === 'Identifier' && !p._b.writes.length && !mod.candidates.includes(p._b)) { p._b.itemsOf = receiver; p._b.type = '?'; mod.candidates.push(p._b); }
+  }
   return mod;
 }
 
@@ -121,7 +131,9 @@ export function buildProject(entry, { lines = true } = {}) {
   typer.setParamType(typeParams([...mods.values()], typer.fnOf));
   subarrayLocals([...mods.values()], typer.paramType);
   for (const m of mods.values()) if (m.an) { localCalls(m); m.localParams = localParams(m); }
-  const shapes = seedShapes([...mods.values()], (b) => (b.kind === 'import' ? project.resolveImport(b)?.b : b)), flow = makeShapeFlow([...mods.values()], shapes, typer);
+  const resolve = (b) => (b.kind === 'import' ? project.resolveImport(b)?.b : b);
+  const params = moduleParams([...mods.values()], resolve, mods.get(entry)?.file);
+  const shapes = seedShapes([...mods.values()], resolve), flow = makeShapeFlow([...mods.values()], shapes, typer, resolve);
   typer.setShapes(shapes);
   project.shapes = shapes;
   const maps = seedMaps([...mods.values()]), mapFlow = makeMapFlow([...mods.values()], maps, typer);
@@ -134,10 +146,13 @@ export function buildProject(entry, { lines = true } = {}) {
       if (mapFlow.round()) changed = true;
       if (!changed && mapFlow.finish()) changed = true;
       if (!changed && spreadShapes([...mods.values()], typer, flow.addsKeys)) { typer.setShapes(shapes); changed = true; }
-      if (!changed && narrowings([...mods.values()], shapes, typer)) changed = true;
+      if (!changed && narrowings([...mods.values()], shapes, typer, resolve)) changed = true;
       if (!changed && arrayItems([...mods.values()], typer)) changed = true;
       if (!changed && fieldItems([...mods.values()], shapes, typer)) changed = true;
+      if (!changed && recordLists([...mods.values()], typer, resolve)) changed = true;
+      if (typeModuleParams(params, typer)) changed = true;
     }
+    fixModuleParams(params);
     for (const m of mods.values()) for (const b of [...m.candidates, ...m.localParams]) if (b.type === '?') b.type = 'V';
     for (const m of mods.values()) for (const f of [...m.directFns, ...m.knownFns]) if (f.ret === '?') f.ret = 'V';
   };
@@ -151,7 +166,9 @@ export function buildProject(entry, { lines = true } = {}) {
   flow.finish();
   twins(shapes);
   recordMethods([...mods.values()], shapes, typer);
-  project.withForm = callSiteTypes([...mods.values()], typer).within;
+  project.withForm = callSiteTypes([...mods.values()], typer, resolve).within;
+  // (a record cleared by a computed key, where an overload shows it: its record fields dynamic code writes may hold null)
+  for (const sh of shapes) if (sh.cleared && !sh.demoted) for (const fd of sh.fields.values()) if (fd.dynamic && typer.shapeOf(fd.type)) fd.type = typer.meet(fd.type, 'null');
   for (const m of mods.values()) (m.shapeNotes ??= []).push(...disagreed(m.localParams, typer.typeOf));
   return { project, mods, order, external };
 }
@@ -229,7 +246,7 @@ export function emitModule(mod, project) {
       members.push(project.withForm(f, typed, () => method(f, typed.ret, '', typed.types)));
       em.sites.length = listed;
     }
-    const callArgs = node.params.map((p, i) => (p.type === 'RestElement' ? `R.Rest(a, ${i})` : N_KINDS.has(f.paramTypes[i]) ? `${f.paramTypes[i]}.Of(R.Arg(a, ${i}))` : `R.Arg(a, ${i})`)).join(', ');
+    const callArgs = node.params.map((p, i) => (p.type === 'RestElement' ? `R.Rest(a, ${i})` : N_KINDS.has(f.paramTypes[i]) ? `${f.paramTypes[i]}.Of(R.Arg(a, ${i}))` : project.typer.shapeOf(f.paramTypes[i]) ? `R.As<${csType(f.paramTypes[i])}>(R.Arg(a, ${i}), ${str(f.name)})` : `R.Arg(a, ${i})`)).join(', ');
     const value = em.V({ c: `${f.cs}(${callArgs})`, t: f.ret });
     const bare = f.cs.replace(/^@/, '');
     members.push(`static V _${bare}_fn;\npublic static V ${fnValueName(f.cs)} => _${bare}_fn.O != null ? _${bare}_fn : (_${bare}_fn = new V(R.Fn(${str(f.name)}, (V s, V[] a) => ${value})));`);
@@ -283,7 +300,20 @@ export function generateFiles(entry, { progress = () => {}, lines = true } = {})
     }
     progress(k + 1, order.length, mod.rel);
   });
+  for (const mod of mods.values()) if (mod.ast && isKernelModule(mod)) files[`${mod.cls}_Native`] = nativeKernels(mod);
   return { files, report };
+}
+
+// A kernel module (in the flat kernel dialect) carries its kernels as native C# beside it, <name>.cs.js, made by the
+// kernel compiler's C# target with its WGSL; an engine's CPU runs those (support/Store.cs, support/Draw.cs)
+const isKernelModule = (mod) => host().exists(mod.file.replace(/\.js$/, '.cs.js'));
+function nativeKernels(mod) {
+  const text = host().read(mod.file.replace(/\.js$/, '.cs.js'));
+  const decl = parseText(text).program.body.find((n) => n.type === 'ExportNamedDeclaration').declaration.declarations[0];
+  // (the sources it was made from, which an engine's GPU kernels must share (exports/store/build.mjs): StoreKernels'
+  // in StoreSources; what adds to another's kernels, as the colliders' SDF interpreter, names none)
+  const sources = /Sources ([0-9a-f]+)/.exec(text)?.[1], holder = /class (\w+)Kernels/.exec(decl.init.value)[1];
+  return sources ? `${decl.init.value}\nnamespace Avbd { public static class ${holder}Sources { public const string Hash = "${sources}"; } }\n` : `${decl.init.value}\n`;
 }
 
 // the function a node is in, or null at the module's top

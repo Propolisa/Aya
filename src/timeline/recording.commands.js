@@ -7,6 +7,7 @@ import { closeRecording, openRecording, playBack, simulate, timeline } from './l
 import { GLOBAL, globalBlock, wholeGlobal } from '@/core/global.js';
 import { globalRecording } from '@/motions/review.commands.js';
 import './recording.js';
+import { renderStep } from './render.js';
 
 // (the project's, or one Global keeps for it: a review's Recording the project no longer links, or one a script made)
 const Id = z.string().meta({ description: "The Recording: the project's, or one Global keeps for the project" });
@@ -45,4 +46,15 @@ defineCommand({
   doc: 'From the state it started in when that was kept (this session, or a runtime whose state saves), else from its start\'s place as a tape file plays. The live history goes on from here.',
   input: z.object({ recording: Id }),
   run: async (ctx, { recording }) => { const r = await recordingOf(ctx, recording); try { simulate(r); } catch (e) { throw new CommandError(e.message); } },
+});
+
+defineCommand({
+  name: 'timeline.render_frame', label: 'Render Frame', effect: 'view', poll: () => timeline.ready,
+  describe: 'Step the Timeline some frames on and render the 3D Viewport as it draws that frame, as Blender renders an animation a frame at a time',
+  doc: 'Each step is drawn once and read off the canvas, however long it takes, so the same history renders the same pictures every run; the cloth simulates each step played forward. Returns { time, image } (a data URL), or { time, end } past the last frame.',
+  input: z.object({
+    frames: z.number().int().min(0).default(1).meta({ description: 'Frames to step on first; 0 renders the frame shown' }),
+    type: z.enum(['image/jpeg', 'image/png']).default('image/jpeg'),
+  }),
+  run: (_, { frames, type }) => renderStep(frames, type).catch((e) => { throw new CommandError(e.message); }),
 });

@@ -10,7 +10,7 @@ export const COST_STACKS = {
   none: [],
   ...Object.fromEntries(Object.entries(PRESETS).map(([id, p]) => [id, p.layers])),
   'reach and balance': [{ kind: 'reach', settings: { part: 'RightWrist' } }, { kind: 'balance' }],
-  'every fix': ['two-bone-ik', 'chain-ik', 'foot-placement', 'look-at', 'stride-warp', 'orientation-warp', 'slope-warp', 'spring-bones', 'pose', 'lean', 'copy-bone', 'transform-bone'].map((kind) => ({ kind })),
+  'every fix': ['two-bone-ik', 'chain-ik', 'foot-placement', 'look-at', 'stride-warp', 'orientation-warp', 'slope-warp', 'spring-bones', 'hands', 'pose', 'lean', 'copy-bone', 'transform-bone'].map((kind) => ({ kind })),
 };
 
 // microseconds a frame over every named tape at `rate` frames a second, after one tape to warm up

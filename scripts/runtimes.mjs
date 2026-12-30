@@ -2,7 +2,7 @@
 // framework, the default (a Character of the project: the one the 3D Viewport plays by default), or one named. Each plays a scenario of scenarios.mjs and returns its track and what
 // it must do, as that runtime names its moves (the Gym's course does the same, gyms/course.js).
 //   --runtime new (the default) or character:<id>; --project <name>: a named project's Characters;
-//   --model <key>: the Characters drawn as another model (src/models/index.js), --models: each model in turn
+//   --model <key>: the Characters drawn as a model's built-in Body (src/models/index.js), --models: each model in turn
 import { realBrowser, playground } from './browser.mjs';
 import { scenarioOfTape } from '../src/motion/gyms/course.js';
 import { tapeOf } from '../src/motion/gym.js';
@@ -50,7 +50,7 @@ const describe = ({ project, name, model, skeleton }) => `project ${project}, Ch
 
 async function playOn(page, runtime, name, [tape, want], model) {
   const scenario = scenarioOfTape(name, name, tape, want);
-  const as = model ? { model, skeleton: model } : {};
+  const as = model ? { body: { id: model } } : {};
   const [track] = await page.evaluate(([id, t, a]) => globalThis.aya.gymTracks('character', id, { world: 'town' }, [t], a), [runtime.slice(10), tapeOf(scenario), as]);
   return { track, want: scenario.want };
 }

@@ -1,20 +1,23 @@
 // What the generated C# cannot make plain, by src file, function and line: constructs it cannot generate, shapes it
 // could not keep (shape), operations on untyped values (dynamic) and objects it makes (alloc), the last marked when
 // their function runs per frame.
-// analysis.json keeps the list. A run that finds a site of the shipped runtime (src/) more than the list has fails,
+// analysis.json keeps the list, without lines, so an edit that moves a file's lines leaves it as it was. A run that finds a site of the shipped runtime (src/) more than the list has fails,
 // naming the line and the reason; otherwise it writes the list it found. Sites in exports/ (test levels, scenarios) are
 // listed for information only. node exports/codegen/analysis.mjs [--accept[=file,...]] (--accept takes growth; naming
 // files takes theirs alone and keeps the list's other files as they were, so one change is accepted beside another's work)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOT } from './host.node.mjs';
+import { ROOT, overlaidHost } from './host.node.mjs';
+import { useHost } from './host.js';
+import { scriptModules, scriptsOf } from './scripts.js';
+import { EXAMPLES, trackedData } from './tracked.mjs';
 import { buildProject, emitModule } from './project.mjs';
 import { parents } from './ast.mjs';
 import { framePath } from './frame-path.mjs';
 
 const LIST = resolve(ROOT, 'exports/codegen/analysis.json');
-const FIELDS = ['fn', 'kind', 'reason', 'count', 'frame', 'lines'];
+const FIELDS = ['fn', 'kind', 'reason', 'count', 'frame', 'lines'], STORED = FIELDS.slice(0, -1);
 const isFunction = (n) => /Function|ObjectMethod|ClassMethod/.test(n.type);
 
 // ---- naming a function so a site keeps its key when lines move
@@ -67,7 +70,11 @@ const keyOf = (s) => `${s.file}|${s.fn}|${s.kind}|${s.reason}`;
 // every site, grouped by file, function, kind and reason, with its lines and whether its function runs per frame
 // (a function counts as per frame by its label, so two callbacks of one name count alike whether measured or not)
 export async function analyse() {
-  const ranges = await framePath(), before = readList();
+  const ranges = await framePath();
+  // (the program with the examples' Scripts, as packages made from them carry, over what scripts/ holds on disk)
+  const scripts = [];
+  for (const name of EXAMPLES) scripts.push(...scriptsOf(name, await trackedData(name)));
+  useHost(overlaidHost(scriptModules(scripts)));
   const { project, mods, order } = buildProject();
   const found = [];
   for (const f of order) {
@@ -75,7 +82,7 @@ export async function analyse() {
     if (mod.ast) for (const s of sitesOf(mod, project)) found.push({ ...s, file: mod.rel, fnKey: `${mod.rel} > ${s.fn}` });
   }
   const measuredFrame = (s) => s.fnNode.type !== 'Program' && ranIn(ranges.get(s.file), s.fnNode);
-  const frame = new Set(ranges ? found.filter(measuredFrame).map((s) => s.fnKey) : before?.frame ?? []);
+  const frame = new Set(found.filter(measuredFrame).map((s) => s.fnKey));
   const groups = new Map();
   for (const s of found) {
     const site = { file: s.file, fn: s.fn, kind: s.kind, reason: s.reason };
@@ -85,26 +92,26 @@ export async function analyse() {
     groups.set(keyOf(site), g);
   }
   const sites = [...groups.values()].sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
-  return { measured: Boolean(ranges), frame: [...frame].sort(), sites };
+  return { sites };
 }
 
-// ---- the list on disk: sites grouped by file, one site a line as [fn, kind, reason, count, frame, lines]
+// ---- the list on disk: sites grouped by file, one site a line as [fn, kind, reason, count, frame]
 
 export function readList() {
   if (!existsSync(LIST)) return null;
   const saved = JSON.parse(readFileSync(LIST, 'utf8'));
   const sites = Object.entries(saved.files).flatMap(([file, rows]) => rows.map((row) => ({ file, ...Object.fromEntries(FIELDS.map((k, i) => [k, row[i]])) })));
-  return { frame: saved.frame, sites };
+  return { sites };
 }
 
-function listText({ frame, sites }) {
+function listText({ sites }) {
   const files = new Map();
   for (const s of sites) {
     if (!files.has(s.file)) files.set(s.file, []);
-    files.get(s.file).push(JSON.stringify(FIELDS.map((k) => s[k])));
+    files.get(s.file).push(JSON.stringify(STORED.map((k) => s[k])));
   }
   const body = [...files].map(([file, rows]) => `  ${JSON.stringify(file)}: [\n    ${rows.join(',\n    ')}\n  ]`).join(',\n');
-  return `{\n "frame": ${JSON.stringify(frame)},\n "files": {\n${body}\n }\n}\n`;
+  return `{\n "files": {\n${body}\n }\n}\n`;
 }
 
 // ---- the ratchet
@@ -128,7 +135,7 @@ const describe = (s) => `${s.file}:${s.lines.join(',')} ${s.fn}: ${s.kind} ${s.r
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const before = readList(), now = await analyse();
   const more = grown(before, now), t = totals(now);
-  console.log(`analysis: ${t.construct} constructs, ${t.shape} shape notes, ${t.dynamic} dynamic, ${t.alloc} allocations (${t.frameAlloc} per frame)${now.measured ? '' : ' (frame path from analysis.json)'}`);
+  console.log(`analysis: ${t.construct} constructs, ${t.shape} shape notes, ${t.dynamic} dynamic, ${t.alloc} allocations (${t.frameAlloc} per frame)`);
   const accept = process.argv.find((a) => a.startsWith('--accept')), named = accept?.split('=')[1]?.split(',').map((p) => p.replace(/\\/g, '/'));
   if (more.length && !accept) {
     console.log(`${more.length} sites grew:\n${more.map(describe).join('\n')}`);

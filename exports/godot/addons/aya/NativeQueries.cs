@@ -1,6 +1,9 @@
 // The World's scene queries made natively (native/, the aya_world GDExtension): one batched call with plain records.
-// Absent when the library is missing or Godot has not loaded it, and GodotWorld then makes them in C#.
+// Absent when the library is missing or Godot has not loaded it, which it reports as an error, and GodotWorld then makes them
+// in C#; AYA_NATIVE=0 leaves them off on purpose.
+#nullable enable
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Godot;
 
@@ -43,12 +46,21 @@ namespace Aya
         static delegate* unmanaged<ulong, Query*, int, Met*, int*, int> Load()
         {
             if (System.Environment.GetEnvironmentVariable("AYA_NATIVE") == "0") return null;
-            var target = OS.HasFeature("template_release") ? "template_release" : "template_debug";
-            var file = OperatingSystem.IsWindows() ? $"aya_world.windows.{target}.x86_64.dll" : OperatingSystem.IsMacOS()
+            // (an export ships the release library alone, which its debug builds load too)
+            string FileOf(string target) => OperatingSystem.IsWindows() ? $"aya_world.windows.{target}.x86_64.dll" : OperatingSystem.IsMacOS()
                 ? $"libaya_world.macos.{target}.framework/libaya_world.macos.{target}" : $"libaya_world.linux.{target}.x86_64.so";
-            if (!NativeLibrary.TryLoad(ProjectSettings.GlobalizePath($"res://addons/aya/bin/{file}"), out var lib) && !NativeLibrary.TryLoad(file, out lib)) return null;
-            if (!NativeLibrary.TryGetExport(lib, "aya_world_ready", out var ready) || ((delegate* unmanaged<int>)ready)() == 0) return null;
-            return NativeLibrary.TryGetExport(lib, "aya_world_query", out var run) ? (delegate* unmanaged<ulong, Query*, int, Met*, int*, int>)run : null;
+            nint lib = 0;
+            var file = new[] { OS.HasFeature("template_release") ? "template_release" : "template_debug", "template_release" }.Select(FileOf)
+                .FirstOrDefault((f) => NativeLibrary.TryLoad(ProjectSettings.GlobalizePath($"res://addons/aya/bin/{f}"), out lib) || NativeLibrary.TryLoad(f, out lib));
+            if (file == null) return Absent($"no {FileOf("template_release")}");
+            if (!NativeLibrary.TryGetExport(lib, "aya_world_ready", out var ready) || ((delegate* unmanaged<int>)ready)() == 0) return Absent($"{file} is not loaded by Godot (aya_world.gdextension)");
+            return NativeLibrary.TryGetExport(lib, "aya_world_query", out var run) ? (delegate* unmanaged<ulong, Query*, int, Met*, int*, int>)run : Absent($"{file} has no aya_world_query");
+        }
+
+        static delegate* unmanaged<ulong, Query*, int, Met*, int*, int> Absent(string why)
+        {
+            GD.PushError($"Aya: the World's scene queries run in C#, slower: {why}");
+            return null;
         }
 
         // one query's records, into `found`; how many

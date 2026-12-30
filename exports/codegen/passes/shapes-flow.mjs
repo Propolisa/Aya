@@ -2,12 +2,16 @@
 // calls of known local functions through types.mjs, where a value holding two shapes, or a shape and anything else, is
 // V. Here each field's type is the meet of every value a literal or a copy gives it and every write through a value of
 // the shape (a slice of the same field of an unknown value gives the field's own type): a number, a boolean, a typed array, another shape, a Map holding one (map-values.mjs), or V. Run with types.mjs to a fixed point.
-// Gives up on (demotes to a plain object, listed with the reason) a write with a computed key and a delete. A key that
+// A write of undefined or null by a computed key (`frame[key] = undefined`, clearing what another write gave) is a
+// clear of what dynamic code gave: each record field written through a value of no known type may hold null (undefined
+// is held as null); a clear of any other field is refused as it runs, as dynamic code's writes are. Gives up on (demotes to a
+// plain object, listed with the reason) any other write with a computed key and a delete. A key that
 // a write adds is a field of its own (shapes-late.mjs), else a property added to the record, read and written through
 // the value model, listed where it is written. A value that holds more than one shape is listed where it is declared.
 // A statement `Object.assign(o, { k: v, ... })` of plain keys is a write of each key in turn (emit.mjs reads every
 // value first, as Object.assign does).
 import { walk } from '../ast.mjs';
+import { possible } from './narrowing.mjs';
 import { lateFields } from './shapes-late.mjs';
 
 const ARITH = new Set(['-=', '*=', '/=', '%=', '**=', '|=', '&=', '^=', '<<=', '>>=', '>>>=']);
@@ -16,6 +20,10 @@ const LOGICAL = new Set(['??=', '||=', '&&=']);
 const FIELD_TYPES = new Set(['d', 'b', 'F64', 'F32', 'I32', 'N3[]', 'N4[]']);
 
 const isMember = (n) => n?.type === 'MemberExpression' && n.object.type !== 'Super';
+// (undefined or null: what a clear writes)
+export const isClear = (n) => n?.type === 'NullLiteral' || (n?.type === 'Identifier' && n.name === 'undefined' && !n._b) || (n?.type === 'UnaryExpression' && n.operator === 'void');
+// a record a clear goes into (project.mjs makes the fields dynamic code writes nullable); whether it was not cleared before
+export const clearShape = (s) => !!s && !s.demoted && !s.cleared && (s.cleared = true);
 
 const isPlainKey = (p) => p.type === 'ObjectProperty' && !p.computed && (p.key.type === 'Identifier' || p.key.type === 'StringLiteral') && (p.key.name ?? p.key.value) !== '__proto__';
 // a statement `Object.assign(o, { k: v, ... })` of plain keys as the assignments `o.k = v` it makes, else null
@@ -32,7 +40,7 @@ export function fieldWrites(call, statement) {
 function writesOf(mod) {
   const writes = [], add = (w) => writes.push({ ...w, mod });
   const intoPattern = (p) => walk(p, (n) => { if (isMember(n)) { add({ member: n, value: () => 'V' }); return false; } });
-  const assigns = (n) => add({ member: n.left, value: (typeOf, current, meet) => assigned(n, typeOf, current, meet) });
+  const assigns = (n) => add({ member: n.left, clears: n.operator === '=' && isClear(n.right), value: (typeOf, current, meet) => assigned(n, typeOf, current, meet) });
   walk(mod.ast.program, (n) => {
     if (n.type === 'ExpressionStatement') for (const e of n.expression.type === 'SequenceExpression' ? n.expression.expressions : [n.expression]) if (e.type === 'CallExpression') fieldWrites(e, true)?.forEach(assigns);
     if (n.type === 'AssignmentExpression' && isMember(n.left)) assigns(n);
@@ -63,7 +71,8 @@ const keyOf = (member) => (member.computed ? null : member.property.name);
 // (a field given only null so far may yet hold a record or null)
 const asField = (t, typer) => (t === '?' || t === 'null' || FIELD_TYPES.has(t) || typer.objectType(t) || typer.nullableRecord(t) ? t : 'V');
 
-export function makeShapeFlow(mods, shapes, typer) {
+export function makeShapeFlow(mods, shapes, typer, resolve) {
+  const possibleOf = possible(mods, resolve);
   const writes = mods.filter((m) => m.an).flatMap(writesOf);
   const copies = mods.filter((m) => m.an).flatMap((m) => { const out = []; walk(m.ast.program, (n) => { if (n._copy) out.push(n); }); return out; });
   const { typeOf, shapeOf } = typer;
@@ -97,6 +106,8 @@ export function makeShapeFlow(mods, shapes, typer) {
   // one round: field types from what is given, demotions from writes; whether anything changed
   function round() {
     let changed = false;
+    // (a value of no known type that can only be some records is written into those alone)
+    const records = possibleOf(typer), mayHold = (o, s) => o.type !== 'Identifier' || !records(o)?.size || records(o).has(s.type);
     // (a literal's spread no longer the record it was made from: its keys are not known)
     for (const s of shapes) for (const site of s.sites) if (site._spreads?.some((t, i) => t && typeOf(site.properties[i].argument) !== t)) changed = demote(s, 'a spread whose record is not known', site) || changed;
     for (const w of writes) {
@@ -104,6 +115,7 @@ export function makeShapeFlow(mods, shapes, typer) {
       if (!s || s.demoted) continue;
       const k = keyOf(w.member);
       if (w.deletes) changed = demote(s, 'a delete of its key', w.member) || changed;
+      else if (k === null && w.clears) changed = clearShape(s) || changed;
       else if (k === null) changed = demote(s, 'a write with a computed key', w.member) || changed;
     }
     for (const s of shapes) {
@@ -114,9 +126,10 @@ export function makeShapeFlow(mods, shapes, typer) {
         if (f && given.has(f.key) && s.fields.get(f.key) === f) given.get(f.key).push(w.value(typeOf, f.type, typer.meet));
         // (a typed value written through a value of no known type may be written into this record: a value from dynamic
         // code is checked as it is taken in)
-        else if (!w.deletes && typeOf(w.member.object) === 'V' && given.has(keyOf(w.member))) {
+        else if (!w.deletes && typeOf(w.member.object) === 'V' && given.has(keyOf(w.member)) && mayHold(w.member.object, s)) {
           const t = w.value(typeOf, s.fields.get(keyOf(w.member)).type, typer.meet);
           if (t !== 'V' && t !== '?') given.get(keyOf(w.member)).push(t);
+          s.fields.get(keyOf(w.member)).dynamic = true;
         }
       }
       for (const [k, f] of s.fields) {

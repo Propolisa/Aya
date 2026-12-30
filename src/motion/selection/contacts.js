@@ -65,11 +65,13 @@ function placed(m, fit, warp, now, found) {
   return { mark, world, base, landing: fit.ground(fx + ux * onto, fz + uz * onto), along: [ux, uz] };
 }
 
+// (where a move's hips end as recorded, read once: its frames unpack slowly, and every candidate is asked each frame by a ledge)
+const ends = new WeakMap(), endOf = (model, m) => ends.get(m) ?? ends.set(m, posesOf(model, m).at(-1).at[0]).get(m);
 // how far under what the move lands on the ground is where its recorded run-out ends (its hips at its last frame), once
 // warped: over 0 when the run-out leaves the top past its far side or off its sides; null when the warp plans no face
 export function runOutOf(m, { fit, warp, now, found }) {
   if (!found || !warp.marks) return null;
-  const { world, landing } = placed(m, fit, warp, now, found), [x, z] = world(posesOf(fit.model, m).at(-1).at[0]);
+  const { world, landing } = placed(m, fit, warp, now, found), [x, z] = world(endOf(fit.model, m));
   return landing - fit.ground(x, z);
 }
 

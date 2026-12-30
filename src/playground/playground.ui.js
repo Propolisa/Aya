@@ -16,6 +16,7 @@ import { PANELS, WORLDS } from './panels.js';
 import { CAMERAS, stageState, valueOf } from '../viewport/view.js';
 import { timeline } from '@/timeline/live.js';
 import { viewMode } from './camera.js';
+import { free } from './free-view.js';
 import { state } from '@/aya.js';
 import { playing } from './character.js';
 import { panelSlot } from './slots.js';
@@ -24,6 +25,9 @@ import './navigation-keys.js';
 import { defineCard } from '@/ui/panels/cards.js';
 import FaceCageView from './FaceCageView.vue';
 import FaceCageHeader from './FaceCageHeader.vue';
+import FacePanel from './FacePanel.vue';
+import FaceIdentity from './FaceIdentity.vue';
+import { faceCage } from './face-cage.js';
 import WatchCard from '@/motion/WatchCard.vue';
 import { current } from '@/motion/watch.js';
 
@@ -31,13 +35,15 @@ import { current } from '@/motion/watch.js';
 defineEditor({ id: 'view3d', name: '3D Viewport', icon: Box, main: defineAsyncComponent(() => import('@/views/View3D.vue')), header: View3DHeader,
   toolbar: { size: 40, min: 40 }, sidebar: { size: 300 }, single: (settings) => (settings.shows ?? 'play') === 'play', keymaps: ['3D View', '3D View Navigation'], menus: ['VIEW3D_MT_view', 'VIEW3D_MT_select_pose', 'VIEW3D_MT_play', 'VIEW3D_MT_scene'], instanceMenus: ['VIEW3D_MT_view', 'VIEW3D_MT_select_pose'] });
 
-// (the Face Cage editor: a view of its own on the followed Character's face, opened by face.edit)
-defineEditor({ id: 'face_cage', name: 'Face Cage', icon: ScanFace, group: 'Data', main: FaceCageView, header: FaceCageHeader, single: true, keymaps: ['Face Cage'] });
+// (the Face editor: a view of its own on the followed Character's face, opened by face.edit)
+defineEditor({ id: 'face_cage', name: 'Face', icon: ScanFace, group: 'Data', main: FaceCageView, header: FaceCageHeader, sidebar: { size: 240 }, menus: ['FACE_MT_view', 'FACE_MT_select', 'FACE_MT_cage'], single: true, keymaps: ['Face Cage', '3D View Navigation'] });
+definePanel({ id: 'FACE_PT_face', editor: 'face_cage', region: 'sidebar', category: 'Face', label: 'Face', component: FacePanel });
+definePanel({ id: 'FACE_PT_identity', editor: 'face_cage', region: 'sidebar', category: 'Identity', label: 'Identity', component: FaceIdentity });
 
 definePanel({ id: 'VIEW3D_PT_tools', editor: 'view3d', region: 'toolbar', label: 'Tools', hideHeader: true, component: ToolShelf });
 // (Play's own panels, whose rows the stage binds, show in the area that shows Play)
 for (const p of PANELS) {
-  definePanel({ id: `VIEW3D_PT_${p.title.toLowerCase().replaceAll(' ', '_')}`, editor: 'view3d', region: 'sidebar', category: p.category, label: p.title, closed: p.closed, poll: (ctx) => showsIn(ctx.area) === 'play' && (!p.poll || p.poll(ctx)), component: panelSlot(p.title) });
+  definePanel({ id: `VIEW3D_PT_${p.title.toLowerCase().replaceAll(' ', '_')}`, editor: 'view3d', region: 'sidebar', category: p.category, label: p.title, closed: p.closed, order: p.order, poll: (ctx) => showsIn(ctx.area) === 'play' && (!p.poll || p.poll(ctx)), component: panelSlot(p.title) });
 }
 definePanel({ id: 'VIEW3D_PT_pose_composition', editor: 'view3d', region: 'sidebar', category: 'Joint', label: 'Pose Composition', component: PoseCompositionPanel });
 defineCard({ id: 'scenario', label: 'Scenario', body: WatchCard, category: 'Gym', poll: () => !!current() });
@@ -70,13 +76,14 @@ defineMenu({ id: 'VIEW3D_MT_view_viewpoint', label: 'Viewpoint', items: () => [
 ] });
 defineMenu({ id: 'VIEW3D_MT_view_cameras', label: 'Cameras', items: () => [
   ...CAMERAS.map(({ mode, label }) => ({ command: 'view3d.camera_set', input: { mode }, label, checked: viewMode() === mode })), '-',
-  'view3d.camera_cycle', '-',
+  'view3d.camera_cycle', { command: 'view3d.view_lock', checked: free.lock }, '-',
   { menu: 'VIEW3D_MT_camera_presets' }, { menu: 'VIEW3D_MT_camera_players' },
 ] });
 
 defineMenu({ id: 'VIEW3D_MT_play', label: 'Play', items: () => [
   { command: 'screen.animation_play', label: timeline.replaying || (!timeline.recording && stageState.playing && !timeline.scrubbing) ? 'Pause' : 'Play' }, '-',
-  { menu: 'VIEW3D_MT_play_scenarios' },
+  { menu: 'VIEW3D_MT_play_scenarios' }, '-',
+  { command: 'character.crowd', label: 'Add Crowd...' }, 'character.crowd_clear',
 ] });
 
 // The gyms' scenarios, each watched on what plays here (gym.watch), a gym's all at once, and the playlists
@@ -91,8 +98,25 @@ const choices = (command, key, options) => options.map(([id, label]) => ({ comma
 defineMenu({ id: 'VIEW3D_MT_scene', label: 'Scene', items: () => [{ menu: 'VIEW3D_MT_scene_world' }] });
 defineMenu({ id: 'VIEW3D_MT_scene_world', label: 'World', items: () => choices('scene.world_set', 'world', WORLDS) });
 
-// The Face Cage editor's points, as Blender's Edit Mode selects and moves a mesh's
+// The Face editor's menus: every one of its commands with its key, the header keeping the few used most
+defineMenu({ id: 'FACE_MT_view', label: 'View', items: () => [
+  { command: 'screen.region_toggle', input: { region: 'sidebar' }, label: 'Sidebar', checked: shownRegion('sidebar') }, '-', 'view3d.view_selected', '-',
+  { command: 'face.result', checked: faceCage.result }, { command: 'face.wireframe', checked: faceCage.wire },
+  { command: 'face.cage_shown', input: { side: 'editor' }, label: 'Cage', checked: faceCage.cage.editor }, { command: 'face.cage_shown', input: { side: 'result' }, label: 'Cage on As Played', checked: faceCage.cage.result }, '-',
+  { menu: 'SCREEN_MT_area' },
+] });
+defineMenu({ id: 'FACE_MT_select', label: 'Select', items: () => [
+  { command: 'face.select_all', input: { action: 'select' }, label: 'All' }, { command: 'face.select_all', input: { action: 'deselect' }, label: 'None' }, '-', 'ui.select_box', 'ui.select_circle',
+] });
+defineMenu({ id: 'FACE_MT_cage', label: 'Cage', items: () => [
+  'face.fit', '-', 'face.grab', 'face.scale', '-',
+  { command: 'face.mirror', checked: faceCage.mirror }, 'face.symmetrize', { command: 'face.proportional', checked: faceCage.proportional }, '-',
+  { command: 'face.pinning', label: 'Pin by Click', checked: faceCage.pinning }, 'face.unpin', '-', 'face.mesh',
+] });
+
+// The Face editor's points, as Blender's Edit Mode selects and moves a mesh's
 defineKeymap('Face Cage', [
+  ['LEFTMOUSE click', 'face.pin_click'],
   ['LEFTMOUSE click', 'ui.select_pick'],
   ['shift LEFTMOUSE click', 'ui.select_pick', { mode: 'toggle' }],
   ['LEFTMOUSE drag', 'face.tweak'],
@@ -102,6 +126,7 @@ defineKeymap('Face Cage', [
   ['B', 'ui.select_box'],
   ['C', 'ui.select_circle'],
   ['ctrl RIGHTMOUSE drag', 'ui.select_lasso'],
+  ['RIGHTMOUSE drag', 'view3d.move'],
   ['G', 'face.grab'],
   ['S', 'face.scale'],
   ['A', 'face.select_all', { action: 'select' }],
@@ -110,6 +135,8 @@ defineKeymap('Face Cage', [
   ['O', 'face.proportional'],
   ['shift O', 'face.falloff'],
   ['shift Z', 'face.wireframe'],
+  ['ctrl LEFTMOUSE click', 'face.pin'],
+  ['alt P', 'face.unpin'],
 ]);
 
 // (the select tools' left drags in pose mode, each first while its tool is active, as Blender's)
@@ -131,16 +158,18 @@ defineKeymap('3D View', [
   ['LEFT_BRACKET', 'pose.select_relation', { relation: 'parent' }], ['RIGHT_BRACKET', 'pose.select_relation', { relation: 'child' }],
   ['shift LEFT_BRACKET', 'pose.select_relation', { relation: 'extend_parent' }], ['shift RIGHT_BRACKET', 'pose.select_relation', { relation: 'extend_child' }],
   ['shift ctrl M', 'pose.select_relation', { relation: 'mirror' }], ['L', 'pose.select_relation', { relation: 'linked' }],
+  // (the Colliders workspace's picked shape: src/geometry/collider-tool.commands.js)
+  ['G', 'collider.transform', { mode: 'grab' }], ['R', 'collider.transform', { mode: 'rotate' }], ['S', 'collider.transform', { mode: 'scale' }],
   ['R', 'pose.rotate'], ['G', 'pose.translate'], ['S', 'pose.resize'], ['LEFTMOUSE drag', 'pose.tweak'], ['alt R', 'pose.rot_clear'], ['alt G', 'pose.loc_clear'],
   ['I', 'clip.key_insert'], ['alt I', 'clip.key_delete'], ['shift I', 'pose.ik_add'], ['ctrl alt I', 'pose.ik_clear'],
   ['RIGHTMOUSE', 'pose.context_menu'],
   ['ctrl C', 'pose.copy'], ['ctrl V', 'pose.paste'], ['shift ctrl V', 'pose.paste', { flipped: true }],
   ['ctrl E', 'pose.push'], ['alt E', 'pose.relax'], ['shift E', 'pose.breakdown'], ['shift alt E', 'pose.blend_to_neighbor'],
   ['UP_ARROW', 'clip.key_jump', { next: true }], ['DOWN_ARROW', 'clip.key_jump', { next: false }],
-  // (Weight Paint's keys, each only while it is on: src/clips/influence-paint.js)
+  // (Weight Paint's keys, each only while it is on: src/viewport/weight-paint.js)
   ['alt W', 'clip.influence_paint'],
-  ['LEFTMOUSE', 'clip.influence_stroke'], ['ctrl LEFTMOUSE', 'clip.influence_stroke', { tool: 'subtract' }], ['shift LEFTMOUSE', 'clip.influence_stroke', { tool: 'blur' }],
-  ['F', 'clip.influence_brush_size', { of: 'radius' }], ['shift F', 'clip.influence_brush_size', { of: 'strength' }],
+  ['LEFTMOUSE', 'paint.weight_paint'], ['ctrl LEFTMOUSE', 'paint.weight_paint', { tool: 'subtract' }], ['shift LEFTMOUSE', 'paint.weight_paint', { tool: 'blur' }],
+  ['F', 'wm.radial_control', { of: 'radius' }], ['shift F', 'wm.radial_control', { of: 'strength' }],
   ['G', 'clip.curve_transform', { mode: 'grab' }], ['S', 'clip.curve_transform', { mode: 'scale' }], ['R', 'clip.curve_transform', { mode: 'rotate' }],
   ['LEFTMOUSE drag', 'clip.curve_tweak'],
   ...TOOL_SETTING_KEYS,

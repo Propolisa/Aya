@@ -11,7 +11,12 @@
         "type": "number",
         "min": 0,
         "max": 1,
-        "description": "How far the fire action is pulled"
+        "description": "How far aim is held: winds up the throw while a stone is held"
+      },
+      {
+        "name": "fire",
+        "type": "event",
+        "description": "Fire pressed: throws once wound"
       },
       {
         "name": "reaches",
@@ -35,7 +40,7 @@
         "of": {
           "type": "point"
         },
-        "description": "The arc the stone would fly let go now (Throw Arc's points)"
+        "description": "The arc the stone would fly let go now (Arc's points)"
       },
       {
         "name": "hit",
@@ -55,9 +60,9 @@
     ],
     "outputs": [
       {
-        "name": "pull",
-        "type": "number",
-        "description": "The pull, while no stone is held: what draws the bow"
+        "name": "down",
+        "type": "bool",
+        "description": "The bow held down: a stone in hand, or one just thrown with aim still held until aim is let go"
       },
       {
         "name": "wind",
@@ -65,9 +70,19 @@
         "description": "The pull, while a stone is held: what winds up the throw"
       },
       {
+        "name": "fire",
+        "type": "event",
+        "description": "Fire, once the throw is wound: throws it (the Throw Clip's release)"
+      },
+      {
         "name": "throw",
         "type": "number",
         "description": "Where the Throw Clip stands: the wind-up, held at the carry while a stone is in hand"
+      },
+      {
+        "name": "holds",
+        "type": "bool",
+        "description": "A stone in her hand: the stone is the weapon"
       },
       {
         "name": "holding",
@@ -96,7 +111,8 @@
     "state": {
       "lying": null,
       "holding": false,
-      "grip": 0
+      "grip": 0,
+      "lowered": false
     }
   }
 }

@@ -2,6 +2,7 @@
 // "tags" metadata, or a glTF node's extras.tags (a list or a comma list); what a ray's hit carries besides is its "data"
 // metadata. Query parameters are made once and reused. Godot's queries are made natively when the aya_world library is
 // loaded (NativeQueries), else in C#; either hands back the same floats, placed in doubles here.
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -109,8 +110,20 @@ namespace Aya
             return met;
         }
 
-        static Met[] Listed(Godot.Collections.Array<Godot.Collections.Dictionary> found) =>
-            found.Select((f) => Described(f["collider"].AsGodotObject(), f["collider_id"].AsUInt64())).ToArray();
+        // (each answer freed as it is read, not left to the finalizer)
+        static Met[] Listed(Godot.Collections.Array<Godot.Collections.Dictionary> found)
+        {
+            using ((Godot.Collections.Array)found)
+            {
+                var met = new Met[found.Count];
+                for (var i = 0; i < met.Length; i++)
+                {
+                    using var f = found[i];
+                    met[i] = Described(f["collider"].AsGodotObject(), f["collider_id"].AsUInt64());
+                }
+                return met;
+            }
+        }
 
         // (asked again for four times as many while the answer fills what was asked)
         protected override Met[] Column(double x, double z) => Column(x, z, 64);
@@ -169,7 +182,7 @@ namespace Aya
                 }
                 rayQuery.Exclude = [];
             }
-            return hit.Count > 0 ? Described(hit["collider"].AsGodotObject(), hit["collider_id"].AsUInt64(), hit["position"].AsVector3(), hit["normal"].AsVector3()) : null;
+            using (hit) return hit.Count > 0 ? Described(hit["collider"].AsGodotObject(), hit["collider_id"].AsUInt64(), hit["position"].AsVector3(), hit["normal"].AsVector3()) : null;
         }
 
         protected override Met? DownFrom(double x, double z, bool groundOnly) => native

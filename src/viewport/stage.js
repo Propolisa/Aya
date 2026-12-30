@@ -5,21 +5,45 @@ import { makeWorld, KIND } from './world.js';
 import { LOW_LATENCY } from '@/ui/canvas.js';
 import { padListeners } from '@/input/devices.js';
 import { FOV } from '@/motion/camera.js';
+import { pref } from '@/store/device.js';
+import { toast } from '@/ui/toast.js';
+import { buildsAhead } from './programs.js';
 
 const $ = (id) => document.getElementById(id), HEAD = 1.6; // (m: the head over the feet)
 
 // What the stage holds, for the modules that drive it (and scripts in the page, as window.ayaViewport): the scene, its
 // camera, world, body and timing once it runs, loadLevel to change scene; what they set on it: the gym level to lay,
-// the frame pacing, a follow camera of their own, the shadow quality and whether the Free view is on.
-export const viewport = { scene: null, camera: null, world: null, body: null, timing: null, loadLevel: null, level: null, pacing: null, follow: null, shadows: 'medium', free: false };
+// the frame pacing, a follow camera of their own, the shadow quality, whether the Free view is on, and what holds the
+// next frame (holds: each a function true while it does, as a frame being filmed or a script running in Every Frame sync).
+export const viewport = { scene: null, camera: null, world: null, body: null, timing: null, loadLevel: null, level: null, pacing: null, follow: null, shadows: 'medium', free: false, holds: new Set() };
 globalThis.ayaViewport = viewport;
+
+// The engine on `canvas`: WebGPU's when Preferences > System picked it as the page loaded and the browser has it, else
+// WebGL 2's, saying so once
+const BACKEND = pref('aya:backend', 'webgl2');
+let toldFallback = false;
+async function webGpuOn(canvas) {
+  try {
+    if (!(await BABYLON.WebGPUEngine.IsSupportedAsync)) return null;
+    // (where the adapter has them: subgroups, for the cloth's collider walks run one together, and float textures that can be filtered, for an SDF editor project's sky)
+    const engine = new BABYLON.WebGPUEngine(canvas, { antialias: true, setMaximumLimits: true, deviceDescriptor: { requiredFeatures: ['subgroups', 'float32-filterable'] } });
+    await engine.initAsync();
+    return buildsAhead(engine);
+  } catch { return null; }
+}
+async function engineOn(canvas) {
+  const gpu = BACKEND === 'webgpu' && (await webGpuOn(canvas));
+  if (gpu) return gpu;
+  if (BACKEND === 'webgpu' && !toldFallback) { toldFallback = true; toast('WebGPU is not available here: drawing with WebGL 2'); }
+  return new BABYLON.Engine(canvas, true, LOW_LATENCY);
+}
 
 // A stage on `canvas`: its engine and scene, a world of `kind` (a level's `level`), a camera orbiting the world's start,
 // and a frame loop paced as Play's, each frame calling stage.step(dt) before it draws and stage.drawn(now) after:
 // { engine, scene, camera, world, body, timing, mark, step, drawn, dispose() }
-export function makeStage(canvas, { kind = KIND, level = viewport.level } = {}) {
+export async function makeStage(canvas, { kind = KIND, level = viewport.level } = {}) {
   const V = BABYLON.Vector3;
-  const engine = new BABYLON.Engine(canvas, true, LOW_LATENCY), scene = new BABYLON.Scene(engine);
+  const engine = await engineOn(canvas), scene = new BABYLON.Scene(engine);
   canvas.addEventListener('wheel', (e) => e.preventDefault(), { passive: false }); // (the wheel zooms the view, never scrolls the page)
   const world = makeWorld(scene, 1, kind, level), camera = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.35, 5, new V(world.start[0], 0.9, world.start[2]), scene);
   camera.layerMask = 1; camera.attachControl(canvas, true); camera.lowerRadiusLimit = 0.5; camera.minZ = 0.1; // (the spring arm, below, may bring it this close)
@@ -50,8 +74,9 @@ export function makeStage(canvas, { kind = KIND, level = viewport.level } = {}) 
     pace.seen = pace.lates = pace.work = 0; pace.from = now;
   };
   let last = performance.now();
+  const held = () => { for (const holds of viewport.holds) if (holds()) return true; return false; };
   engine.runRenderLoop(() => {
-    if (!paced(performance.now())) return;
+    if (held() || !paced(performance.now())) return;
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); timing.frames.push([now, now - last]); last = now;
     stage.world.follow(stage.body.position);
     stage.step(dt, now); scene.render(); mark('render', now); judge(now, performance.now() - now);
@@ -64,8 +89,8 @@ export function makeStage(canvas, { kind = KIND, level = viewport.level } = {}) 
 
 // Play's stage, on the view's canvas and wired to its controls: the views, fullscreen, the world chosen, the frame's
 // statistics, and the camera following the body
-export function startStage() {
-  const V = BABYLON.Vector3, stage = Object.assign(makeStage($('view')), { view: 'follow', looked: -Infinity }), { engine, scene, camera, timing } = stage;
+export async function startStage() {
+  const V = BABYLON.Vector3, stage = Object.assign(await makeStage($('view')), { view: 'follow', looked: -Infinity }), { engine, scene, camera, timing } = stage;
   Object.assign(viewport, { scene, camera, body: stage.body, world: stage.world, timing });
   // (the mouse captured by a press on the view (input/devices.js) turns the camera; a Character's framing keeps its pitch)
   const LOOK = 0.003, cam = camera;

@@ -60,7 +60,8 @@ export const categoryOf = (l) => (l?.category in CATEGORIES ? l.category : 'scri
 export const Pipeline = defineType({
   name: 'Pipeline', collection: 'pipelines',
   describe: 'A method and its settings for each stage of the motion pipeline; the Gym compares two pipelines on the same tapes',
-  schema: z.object({ stages: z.record(z.string(), z.object({ method: z.string(), settings: z.record(z.string(), z.unknown()).default({}), muted: z.boolean().optional() })).default({}) }),
+  schema: z.object({ stages: z.record(z.string(), z.object({ method: z.string(), settings: z.record(z.string(), z.unknown()).default({}), muted: z.boolean().optional() })).default({}),
+    export: z.string().optional().meta({ description: 'The training export its model is built from (data/exports/<export>.bin); the medium one when none' }) }),
   settle: (block) => ({ ...block, stages: Object.fromEntries(Object.entries(block.stages ?? {}).map(([stage, pick]) => [stage, settledPick(stage, pick)])) }),
 });
 // a stage's pick with its method's defaults filled, as it was when its method is unknown

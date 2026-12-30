@@ -15,31 +15,43 @@ const runtime = (what) => z.unknown().meta({ description: what });
 // (a runtime value, a pose or an event, is wired only: no field edits it)
 const wiredOnly = { field: false };
 
-// ---- the type registry: each type its schema from a socket's options, and the value it has when none is given
+// ---- the type registry: each type its schema from a socket's options, and the value it has when none is given, its name
+// in words and its icon (a lucide icon's name)
 export const socketTypes = new Map();
 export const defineSocketType = (t) => (socketTypes.set(t.type, t), t);
 const typeOf = (s) => socketTypes.get(s.type) ?? socketTypes.get('unknown');
 export const schemaOf = (s) => typeOf(s).schema(s);
 export const defaultOf = (s) => s.default ?? typeOf(s).empty(s);
 
-defineSocketType({ type: 'number', schema: ({ min = -Infinity, max = Infinity }) => z.number().min(min).max(max), empty: ({ min = 0 }) => Math.max(0, min) });
-defineSocketType({ type: 'bool', schema: () => z.boolean(), empty: () => false });
-defineSocketType({ type: 'enum', schema: ({ values }) => z.enum(values), empty: ({ values }) => values[0] });
-defineSocketType({ type: 'vector', schema: () => Vec3, empty: () => [0, 0, 0] });
-defineSocketType({ type: 'point', schema: () => Vec3, empty: () => [0, 0, 0] });
-defineSocketType({ type: 'rotation', schema: () => Quat, empty: () => [1, 0, 0, 0] });
-defineSocketType({ type: 'tracks', schema: () => runtime('Channel tracks'), empty: () => null, ...wiredOnly });
-defineSocketType({ type: 'pose', schema: () => runtime('A pose'), empty: () => null, ...wiredOnly });
-defineSocketType({ type: 'curve', schema: () => runtime('A curve'), empty: () => null, ...wiredOnly });
-defineSocketType({ type: 'event', schema: () => runtime('An event'), empty: () => null, ...wiredOnly });
-defineSocketType({ type: 'text', schema: () => z.string(), empty: () => '' });
-defineSocketType({ type: 'props', schema: () => runtime('Props: { asset, at, rotation, scale, bone, points, colour } each, placed in the scene'), empty: () => [], ...wiredOnly });
-defineSocketType({ type: 'asset', schema: ({ kind }) => z.string().meta({ asset: kind, description: `A ${kind} file` }), empty: () => '' });
-defineSocketType({ type: 'block', schema: ({ of }) => z.string().meta({ ref: of, description: `A datablock of ${of}` }), empty: () => '' });
-defineSocketType({ type: 'list', schema: ({ of }) => z.array(schemaOf(of)), empty: () => [] });
+defineSocketType({ type: 'number', label: 'Number', icon: 'hash', schema: ({ min = -Infinity, max = Infinity }) => z.number().min(min).max(max), empty: ({ min = 0 }) => Math.max(0, min) });
+defineSocketType({ type: 'bool', label: 'Flag', icon: 'toggle-left', schema: () => z.boolean(), empty: () => false });
+defineSocketType({ type: 'enum', label: 'Choice', icon: 'list', schema: ({ values }) => z.enum(values), empty: ({ values }) => values[0] });
+defineSocketType({ type: 'vector', label: 'Vector', icon: 'move-up-right', schema: () => Vec3, empty: () => [0, 0, 0] });
+defineSocketType({ type: 'point', label: 'Point', icon: 'locate-fixed', schema: () => Vec3, empty: () => [0, 0, 0] });
+defineSocketType({ type: 'rotation', label: 'Rotation', icon: 'rotate-3d', schema: () => Quat, empty: () => [1, 0, 0, 0] });
+defineSocketType({ type: 'tracks', label: 'Tracks', icon: 'audio-waveform', schema: () => runtime('Channel tracks'), empty: () => null, ...wiredOnly });
+defineSocketType({ type: 'pose', label: 'Pose', icon: 'person-standing', schema: () => runtime('A pose'), empty: () => null, ...wiredOnly });
+defineSocketType({ type: 'curve', label: 'Curve', icon: 'spline', schema: () => runtime('A curve'), empty: () => null, ...wiredOnly });
+defineSocketType({ type: 'event', label: 'Event', icon: 'zap', schema: () => runtime('An event'), empty: () => null, ...wiredOnly });
+defineSocketType({ type: 'text', label: 'Text', icon: 'type', schema: () => z.string(), empty: () => '' });
+defineSocketType({ type: 'props', label: 'Props', icon: 'package', schema: () => runtime('Props: { asset, at, rotation, scale, bone, points, colour } each, placed in the scene'), empty: () => [], ...wiredOnly });
+defineSocketType({ type: 'asset', label: 'Asset', icon: 'file', schema: ({ kind }) => z.string().meta({ asset: kind, description: `A ${kind} file` }), empty: () => '' });
+defineSocketType({ type: 'block', label: 'Datablock', icon: 'box', schema: ({ of }) => z.string().meta({ ref: of, description: `A datablock of ${of}` }), empty: () => '' });
+defineSocketType({ type: 'list', label: 'List', icon: 'list-ordered', schema: ({ of }) => z.array(schemaOf(of)), empty: () => [] });
 // (keyed: an F-curve, edited as a lane of the Graph Editor while its node is active)
-defineSocketType({ type: 'warp', schema: () => WarpCurve, empty: () => ({ keys: [] }), keyed: true, ...wiredOnly });
-defineSocketType({ type: 'unknown', schema: () => z.unknown(), empty: () => null, ...wiredOnly });
+defineSocketType({ type: 'warp', label: 'Time Warp', icon: 'clock-arrow-up', schema: () => WarpCurve, empty: () => ({ keys: [] }), keyed: true, ...wiredOnly });
+defineSocketType({ type: 'unknown', label: 'Unknown', icon: 'circle-question-mark', schema: () => z.unknown(), empty: () => null, ...wiredOnly });
+
+// a project's own type: a label, icon and colour, made of a base type (a Trajectory a curve) or named fields of others (a
+// Hit { at: point, strength: number }), its schema and empty value derived from them; wired where its base would be
+export function defineCustomType({ type, label = type[0].toUpperCase() + type.slice(1), icon = 'shapes', colour, base, fields = [], ...rest }) {
+  const of = (s) => ({ ...s, type: base, default: undefined });
+  return defineSocketType(base
+    ? { ...rest, type, label, icon, colour, base, custom: true, field: typeOf({ type: base }).field, schema: (s) => schemaOf(of(s)), empty: (s) => defaultOf(of(s)) }
+    : { ...rest, type, label, icon, colour, fields, custom: true, schema: () => z.object(Object.fromEntries(fields.map((f) => [f.name, schemaOf(f).default(defaultOf(f))]))), empty: () => Object.fromEntries(fields.map((f) => [f.name, defaultOf(f)])) });
+}
+// the built-in type a type stands on: its own, its base's, or none for one made of fields
+export const rootOf = (type) => { const t = socketTypes.get(type); return t?.base ? rootOf(t.base) : t?.fields ? null : type; };
 
 // ---- the code form: a socket's type and options, its default and description among them
 const socket = (type) => (options = {}) => ({ type, ...options });

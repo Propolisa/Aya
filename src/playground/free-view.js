@@ -5,11 +5,13 @@ import { reactive } from 'vue';
 import { prefs } from '@/ui/preferences/preferences.js';
 import { viewport } from '../viewport/stage.js';
 
-export const free = reactive({ on: false });
+// lock: the view moves with the character, as Blender's View Lock to Object, so its angle and distance hold
+export const free = reactive({ on: false, lock: false });
 const view = () => document.getElementById('view');
-const heightOf = (cam) => cam.getScene().getEngine().getRenderingCanvas()?.clientHeight || 1;
+// (the height of the canvas a camera shows on, which a stage drawn through views names as its input's)
+export const heightOf = (cam) => cam.getScene().getEngine().getInputElement()?.clientHeight || 1;
 
-// (rad a pixel turns, as Blender's turntable; the zoom a wheel step makes; s a glide takes)
+// (rad a pixel turns, as Blender's turntable; the zoom a wheel step makes; s a glide takes; how near and far a view zooms, m, unless its camera's metadata says nearer)
 const TURN = 0.007, STEP = 1.1, GLIDE = 0.6, NEAREST = 0.3, FARTHEST = 200;
 
 export function orbit(cam, alpha, beta) {
@@ -26,7 +28,7 @@ export function panBy(cam, dx, dy) {
   cam.target.addInPlace(right.scale(-dx * metres)).addInPlace(up.scale(dy * metres));
 }
 // zooms in by `steps` (out when negative)
-export const zoom = (cam, steps) => (cam.radius = Math.min(FARTHEST, Math.max(NEAREST, cam.radius / STEP ** (steps * prefs.zoom))));
+export const zoom = (cam, steps) => (cam.radius = Math.min(FARTHEST, Math.max(cam.metadata?.nearest ?? NEAREST, cam.radius / STEP ** (steps * prefs.zoom))));
 
 // The camera's place as the glide starts; glided() eases from it to the place set this frame until GLIDE s have passed.
 let glide = null;
@@ -45,6 +47,7 @@ export function glided(dt, cam) {
 // The camera's own inputs give way to these while Free is on, its drift stopped.
 export function enterFree(cam) {
   free.on = viewport.free = true; glide = null;
+  if (document.pointerLockElement) document.exitPointerLock();
   Object.assign(cam, { inertialAlphaOffset: 0, inertialBetaOffset: 0, inertialRadiusOffset: 0, inertialPanningX: 0, inertialPanningY: 0, lowerRadiusLimit: null, upperRadiusLimit: null });
   cam.detachControl();
 }

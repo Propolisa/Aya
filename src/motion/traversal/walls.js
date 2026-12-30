@@ -18,22 +18,22 @@ const STRIDE = 0.26, STRIDES = 3, LIFT = 0.45, RISE = [1.5, 3.2], G = 9.81;
 const LEGS = { 1: ['right_leg', 'left_leg'], [-1]: ['left_leg', 'right_leg'] };
 
 // the upright face `side` of the body (1 right, -1 left) `ahead` m on along the way, within `far` m
-function faceBeside(s, side, far, ahead = 0) {
+function faceBeside(s, world, side, far, ahead = 0) {
   const h = s.look ?? s.heading, from = [s.at[0] + Math.sin(h) * ahead, (s.base ?? 0) + HIPS, s.at[2] + Math.cos(h) * ahead], x = side * CANONICAL_RIGHT;
-  const hit = s.world.ray(from, [Math.cos(h) * x, 0, -Math.sin(h) * x], far);
+  const hit = world.ray(from, [Math.cos(h) * x, 0, -Math.sin(h) * x], far);
   return hit && Math.abs(hit.normal[1]) < UPRIGHT ? { ...hit, gap: Math.hypot(hit.at[0] - from[0], hit.at[2] - from[2]) } : null;
 }
 
 // the wall beside the body on the rule's side: its side, where it was met, its normal, how high its top stands over the
 // ground, the way along it the body runs, how far it runs on ahead and the angle the way meets it at
-export function wallBeside(s, r) {
-  if (!s.world?.ray) return null;
+export function wallBeside(s, world, r) {
+  if (!world?.ray) return null;
   const h = s.look ?? s.heading, forward = [Math.sin(h), Math.cos(h)];
   for (const side of r.side === 'right' ? [1] : r.side === 'left' ? [-1] : [1, -1]) {
-    const hit = faceBeside(s, side, r.distance); if (!hit) continue;
+    const hit = faceBeside(s, world, side, r.distance); if (!hit) continue;
     const n = hit.normal, angle = Math.asin(Math.min(1, Math.abs(forward[0] * n[0] + forward[1] * n[2]))) * 180 / Math.PI;
-    const height = s.world.ground(hit.at[0] - n[0] * 0.05, hit.at[2] - n[2] * 0.05) - (s.base ?? 0);
-    let length = 0; while (length < r.width[1] && faceBeside(s, side, hit.gap + SLACK, length + STEP)) length += STEP;
+    const height = world.ground(hit.at[0] - n[0] * 0.05, hit.at[2] - n[2] * 0.05) - (s.base ?? 0);
+    let length = 0; while (length < r.width[1] && faceBeside(s, world, side, hit.gap + SLACK, length + STEP)) length += STEP;
     // (the way along the wall the body runs: its tangent on the side of the heading)
     const tangent = [-n[2], n[0]], sign = tangent[0] * forward[0] + tangent[1] * forward[1] < 0 ? -1 : 1, way = [tangent[0] * sign, tangent[1] * sign];
     if (angle <= ANGLE && within(height, r.height) && length >= r.width[0]) return { side, at: hit.at, normal: n, way, gap: hit.gap, height, length, angle };
@@ -58,10 +58,10 @@ function plantsOf(s, w, rise, speed) {
 defineSituation({
   kind: 'wall', label: 'Wall beside', hangs: true, action: 'wall-run',
   describe: 'An upright wall beside the way on the rule\'s side within the distance, its top in the height range and running on ahead for the width range, met at 30 degrees or less in the speed range: run along it on a gravity-true arc for three strides at most',
-  find(s, r) {
+  find(s, r, world) {
     const was = s.holding?.[r.id];
     if (was) { const t = was.t + (s.dt ?? 0); return t < was.ends ? { ...was, ...along(was, t) } : null; }
-    const w = !s.move && wallBeside(s, r); if (!w) return null;
+    const w = !s.move && wallBeside(s, world, r); if (!w) return null;
     const speed = s.speed ?? 0, rise = Math.min(RISE[1], Math.max(RISE[0], LIFT * speed)), ends = Math.min(2 * rise / G, STRIDES * STRIDE);
     const run = { ...w, rise, ends, base: s.base ?? 0, plants: plantsOf(s, w, rise, speed) };
     return { ...run, ...along(run, 0) };
@@ -81,10 +81,10 @@ export const kickOf = (speed) => Math.min(KICK.most, KICK.share * speed) ** 2 / 
 defineSituation({
   kind: 'kick', label: 'Wall to kick off', aims: true, action: 'wall-kick',
   describe: "A face ahead whose top is in the height range, too high for the rule's climb but within it once a kick off the wall lifts the body by its approach's arc, with room on top: run at, kicked off with a foot and climbed",
-  find(s, r) {
+  find(s, r, world) {
     const f = s.ledge; if (!f || !within(f.height, r.height) || s.climbable(r.action, f.height)) return null;
     const kick = kickOf(s.speed ?? 0), near = f.edge?.() ?? f.exact(), h = s.look ?? s.heading;
-    if (!s.climbable(r.action, f.height - kick) || !roomOn(s, f, r)) return null;
+    if (!s.climbable(r.action, f.height - kick) || !roomOn(s, world, f, r)) return null;
     const target = [s.at[0] + Math.sin(h) * (near - KICK.off), (s.base ?? 0) + KICK.foot, s.at[2] + Math.cos(h) * (near - KICK.off)];
     return { ...f, kick, target, part: 'RightAnkle' };
   },

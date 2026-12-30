@@ -1,8 +1,8 @@
 // A command run from the interface (a key, a menu, F3), as Blender invokes an operator: the command's own
-// `invoke(ctx, input, event)` when it has one (a gesture, a modal drag; false passes the event on), its props dialog when
+// `invoke(ctx, input, event)` when it has one (a gesture, a modal drag; false, or a CommandError for an event, passes the event on), its props dialog when
 // its input still needs values, it reads something to show or asks for its dialog, its question first when it asks one, else run() as is.
-import { commands } from '@/core/commands.js';
-import { ctx, run } from '@/aya.js';
+import { commands, CommandError } from '@/core/commands.js';
+import { ctx, run, passedOn } from '@/aya.js';
 import { openProps } from '../dialog.js';
 import { openMenu } from '../menu.js';
 import { pref, setPref } from '@/store/device.js';
@@ -17,7 +17,8 @@ export const needsInput = (c, input) => !c.input.safeParse(input).success;
 export function invoke(name, input = {}, event = null) {
   if (!available(name)) return false;
   const c = commands.get(name);
-  if (c.invoke) return c.invoke(ctx, input, event) !== false;
+  // (from a key or the pointer, a command refused where it was asked, as a box drag over nothing, passes the event on)
+  if (c.invoke) { try { return c.invoke(ctx, input, event) !== false; } catch (e) { if (!event || !(e instanceof CommandError)) throw e; passedOn(name, input, e.message); return false; } }
   if (needsInput(c, input) || c.effect === 'read' || c.dialog) openProps(name, input, event);
   else if (c.confirm?.(ctx, input) && !dismissed(name)) confirmFirst(name, input);
   else run(name, input).catch(() => {});

@@ -15,9 +15,10 @@ import { PREFERENCES, UNTOUCHED, resetPreferences } from '@/store/device.js';
 import { saving } from '@/aya.js';
 import { newProject } from '@/store/projects.js';
 import { Navigation } from './navigation.js';
+import { QUALITIES, setQuality } from '@/clips/captured.js';
 
 defineCommand({
-  name: 'screen.userpref_show', label: 'Preferences', describe: 'Show the Preferences editor at a section: Interface, Keymap, Input, Assistant, Save & Load or Storage', effect: 'view',
+  name: 'screen.userpref_show', label: 'Preferences', describe: 'Show the Preferences editor at a section: Interface, Keymap, Input, Assistant, Save & Load, Storage or System', effect: 'view',
   doc: 'It opens over the whole screen until Back to Previous, as Blender\'s Preferences set to open in a maximized area. An area already showing the Preferences editor switches section instead.',
   input: z.object({ section: z.enum(SECTIONS.map((s) => s.id)).optional().meta({ description: SECTIONS.map((s) => `${s.id}: ${s.describe}`).join('; ') }) }),
   run: (_, { section }) => { if (section) showSection(section); if (!inView('preferences')) showTemporary('preferences'); },
@@ -45,8 +46,17 @@ defineCommand({ name: 'preferences.zoom_set', label: 'Zoom Sensitivity', describ
 
 export const Shadows = z.enum(['off', 'low', 'medium', 'high']).default('medium').meta({ title: 'Shadows', description: 'How the 3D views draw shadows: cascaded shadow maps over what the camera sees, finer and farther the higher', descriptions: {
   off: 'No shadows: the fastest', low: 'Two cascades out to 40 m with hard edges', medium: 'Three cascades out to 70 m with soft edges', high: 'Four larger cascades out to 90 m with soft edges' } });
+export const MotionQuality = z.enum(QUALITIES).default('default').meta({ title: 'Motion Quality', description: "How captured Clips play, each quality made from the captured channels: Draft on this device when first played (Default meanwhile), Default as the take is kept, Full the channels themselves", descriptions: {
+  draft: 'The fewest components: the lightest to play', default: 'As kept in the project: indistinguishable from the capture', full: 'Every channel as captured, uncompressed' } });
+defineCommand({ name: 'preferences.motion_quality_set', label: 'Motion Quality', describe: 'Play captured Clips at Draft, Default or Full quality, on this device', effect: 'view',
+  input: z.object({ quality: MotionQuality }), run: (_, { quality }) => setQuality(quality) });
 defineCommand({ name: 'preferences.shadows_set', label: 'Shadows', describe: 'Draw shadows off, or at low, medium or high quality: lower is faster', effect: 'view',
   input: z.object({ shadows: Shadows }), run: (_, { shadows }) => { prefs.shadows = shadows; } });
+
+export const Backend = z.enum(['webgl2', 'webgpu']).default('webgl2').meta({ title: 'Backend', description: 'What the 3D views draw with, and cloth and hair run on when on the GPU. Applies when Aya is loaded again', descriptions: {
+  webgl2: 'WebGL 2: every browser', webgpu: 'WebGPU where the browser has it, else WebGL 2' } });
+defineCommand({ name: 'preferences.backend_set', label: 'Backend', describe: 'Draw the 3D views with WebGL 2 or WebGPU, from the next load', effect: 'view',
+  input: z.object({ backend: Backend }), run: (_, { backend }) => { prefs.backend = backend; } });
 
 export const Semantic = z.boolean().default(true).meta({ title: 'Semantic Search', description: 'A clip search also finds clips by meaning, below the exact matches (dev server tool, research model, never exported)' });
 defineCommand({ name: 'preferences.semantic_set', label: 'Semantic Search', describe: 'Turn finding clips by meaning in the clip search on or off', effect: 'view',

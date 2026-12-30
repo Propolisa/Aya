@@ -14,7 +14,7 @@ import ClipReview from './ClipReview.vue';
 import ThresholdExplorer from './ThresholdExplorer.vue';
 import { PRESET_VIEWS } from './views.js';
 import { data } from './data.js';
-import { rereadItem } from '@/mocap/takes.js';
+import { rereadOf } from '@/mocap/takes.js';
 
 defineEditor({ id: 'clip_table', name: 'Clip Table', icon: Sheet, group: 'Data', main: ClipTable, header: DataHeader, footer: BulkBar, single: true,
   keymaps: ['Data', 'File Select'], menus: ['DATA_MT_view', 'DATA_MT_select', 'DATA_MT_clip'] });
@@ -52,7 +52,5 @@ const DECIDE = [['trim', 'Trim to Clean Stretch'], ['repair', 'Repair Short Prob
 defineMenu({ id: 'DATA_MT_clip', label: 'Clip', items: () => [
   ...DECIDE.map(([action, label]) => ({ command: 'data.decide', input: { action }, label })), '-',
   'data.accept', 'data.tag', '-', { menu: 'MOTIONS_MT_rate' }, { command: 'review.comment', label: 'Open Review Thread...' }, '-',
-  rereadItem(openTake()),
+  ...rereadOf(data.clip?.key ?? ''),
 ] });
-// (the take the clip open is, if it is one)
-const openTake = () => (data.clip?.key.startsWith('mocap/') ? data.clip.key.slice('mocap/'.length) : undefined);

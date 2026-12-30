@@ -4,36 +4,5 @@
     "library": "presets",
     "id": "xbox"
   },
-  "override": {
-    "bindings": {
-      "added": [
-        {
-          "after": "view",
-          "item": {
-            "name": "aim",
-            "action": "aim",
-            "controls": [
-              "gamepad/leftTrigger"
-            ]
-          }
-        },
-        {
-          "after": "view",
-          "item": {
-            "name": "fire",
-            "action": "fire",
-            "controls": [
-              "gamepad/rightTrigger"
-            ],
-            "trigger": {
-              "kind": "held",
-              "settings": {
-                "threshold": 0.5
-              }
-            }
-          }
-        }
-      ]
-    }
-  }
+  "override": {}
 }

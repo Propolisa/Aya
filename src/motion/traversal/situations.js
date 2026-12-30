@@ -23,30 +23,30 @@ function first(from, to, past) {
 // a point `d` m ahead of the body along the way it looks, at height y
 const ahead = (s, d, y = 0) => { const h = s.look ?? s.heading; return [s.at[0] + Math.sin(h) * d, y, s.at[2] + Math.cos(h) * d]; };
 // whether markup within `r` m of the point `d` ahead forbids the rule
-const forbidden = (s, rule, d, y, r = 0.3) => (s.world?.markup?.(ahead(s, d, y), r) ?? []).some(({ tags }) => tags.includes('no-parkour') || tags.includes(`no-${rule.id}`));
+const forbidden = (s, world, rule, d, y, r = 0.3) => (world?.markup?.(ahead(s, d, y), r) ?? []).some(({ tags }) => tags.includes('no-parkour') || tags.includes(`no-${rule.id}`));
 
 // how deep the top of a face is, from its near face at `near`: where the ground falls back under the top by more than a step
 const depthOf = (s, near, top) => (first(near, near + DEEP, (d) => s.rise(d) < top - STEP) ?? near + DEEP) - near;
 // whether a face's top has room to stand on: as deep and as wide as the least of the rule's width range, along the way
 // and across it (a thin rail met at a slant is deep along the way only); unmeasured, it has
-export const roomOn = (s, face, r) => !s.rise || depthOf(s, face.edge?.() ?? face.exact(), face.height) >= r.width[0] && (!s.world || wideOn(s, face, r.width[0] / 2));
+export const roomOn = (s, world, face, r) => !s.rise || depthOf(s, face.edge?.() ?? face.exact(), face.height) >= r.width[0] && (!world || wideOn(s, world, face, r.width[0] / 2));
 // the ground `R` m past a face's edge, and `R` m either side of it across the way
-function acrossOn(s, face, R) {
+function acrossOn(s, world, face, R) {
   const h = s.look ?? s.heading, [x, , z] = ahead(s, (face.edge?.() ?? face.exact()) + R);
-  return { top: s.world.ground(x, z), sides: [1, -1].map((k) => s.world.ground(x + Math.cos(h) * R * k, z - Math.sin(h) * R * k)) };
+  return { top: world.ground(x, z), sides: [1, -1].map((k) => world.ground(x + Math.cos(h) * R * k, z - Math.sin(h) * R * k)) };
 }
 // whether the top `R` m past a face's edge is level within a step `R` m either side across the way
-const wideOn = (s, face, R) => { const { top, sides } = acrossOn(s, face, R); return sides.every((g) => g > top - STEP); };
+const wideOn = (s, world, face, R) => { const { top, sides } = acrossOn(s, world, face, R); return sides.every((g) => g > top - STEP); };
 // whether that top is level across the way within LEVEL: a flight of stairs met from its side rises one way and falls the other
-const levelOn = (s, face, R) => { const { top, sides } = acrossOn(s, face, R); return sides.every((g) => Math.abs(g - top) <= LEVEL); };
+const levelOn = (s, world, face, R) => { const { top, sides } = acrossOn(s, world, face, R); return sides.every((g) => Math.abs(g - top) <= LEVEL); };
 
 defineSituation({
   kind: 'obstacle', label: 'Obstacle', aims: true,
   describe: 'A face ahead whose top is in the height range and whose depth is in the width range, with level ground beyond to land on: vaulted over',
-  find(s, r) {
+  find(s, r, world) {
     const f = s.ledge; if (!f || !within(f.height, r.height)) return null;
     const near = f.edge?.() ?? f.exact(), depth = depthOf(s, near, f.height), beyond = s.rise(near + depth + LAND);
-    if (!within(depth, r.width) || Math.abs(beyond) > STEP || forbidden(s, r, near, f.height)) return null;
+    if (!within(depth, r.width) || Math.abs(beyond) > STEP || forbidden(s, world, r, near, f.height)) return null;
     return { distance: f.distance, near, height: beyond, obstacle: f.height, depth, over: depth + LAND, exact: () => near };
   },
   fits: (face, r, s) => within(face.height, r.height) && within(depthOf(s, face.edge?.() ?? face.exact(), face.height), r.width),
@@ -55,19 +55,19 @@ defineSituation({
 });
 
 // a step's top as its edge has it (just past the riser: a ramp rising on beyond is walked), and whether it is deep enough
-const stepOf = (s, r) => { const f = s.ledge, near = f && (f.edge?.() ?? f.exact()), top = f && s.rise(near + TREAD), depth = f && depthOf(s, near, top); return f && within(top, r.height) && depth >= r.width[0] && (!s.world || levelOn(s, f, r.width[0] / 2)) ? { ...f, height: top, depth } : null; };
+const stepOf = (s, r, world) => { const f = s.ledge, near = f && (f.edge?.() ?? f.exact()), top = f && s.rise(near + TREAD), depth = f && depthOf(s, near, top); return f && within(top, r.height) && depth >= r.width[0] && (!world || levelOn(s, world, f, r.width[0] / 2)) ? { ...f, height: top, depth } : null; };
 defineSituation({
   kind: 'step', label: 'Step up', aims: true,
   describe: 'A face ahead whose top is in the height range and deep enough to stand on (no shallower than the least of the width range): stepped up onto, as a walker takes a high step',
-  find: (s, r) => { const step = stepOf(s, r); return step && !forbidden(s, r, step.distance, step.height) ? step : null; },
-  fits: (face, r, s) => !!stepOf({ ...s, ledge: face }, r),
+  find: (s, r, world) => { const step = stepOf(s, r, world); return step && !forbidden(s, world, r, step.distance, step.height) ? step : null; },
+  fits: (face, r, s, world) => !!stepOf({ ...s, ledge: face }, r, world),
   cost: (m, s, step) => Math.abs(m.rise - step.height) + 0.2 * Math.abs(m.entry - s.speed),
 });
 
 defineSituation({
   kind: 'drop', label: 'Drop', aims: true,
   describe: 'An edge ahead within the distance where the ground falls by the height range at once (a flight of stairs is walked down), with room to land below, walked toward: dropped off',
-  find(s, r) {
+  find(s, r, world) {
     // (a guarded edge is left only on purpose: by a jump press)
     const edge = s.askedSpeed > ASKED && (!s.guarded || s.asked === 'jump') ? first(SAMPLE, r.distance, (d) => s.rise(d - SAMPLE) - s.rise(d) > Math.max(EDGE, r.height[0] - STEP)) : null;
     if (edge === null) return null;
@@ -75,7 +75,7 @@ defineSituation({
     // else just below the edge)
     const carried = Math.max(s.speed ?? 0, s.askedSpeed ?? 0) * Math.sqrt(2 * Math.max(0, -s.rise(edge + LAND / 2)) / G);
     const lands = (over) => { const below = s.rise(edge + over), room = s.rise(edge + over + LAND / 2) - below; return within(-below, r.height) && Math.abs(room) <= STEP ? { distance: edge, height: below, over, exact: () => edge } : null; };
-    return forbidden(s, r, edge, 0) ? null : (carried > LAND / 2 && lands(carried)) || lands(LAND / 2);
+    return forbidden(s, world, r, edge, 0) ? null : (carried > LAND / 2 && lands(carried)) || lands(LAND / 2);
   },
   fits: () => false,
   cost: (m, s, d) => Math.abs(m.rise - d.height) + 0.2 * Math.abs(m.entry - s.speed),
@@ -104,24 +104,24 @@ function gapAlong(s, r, h) {
   return { h, lip, face, far };
 }
 // the way onto the centre line of the top a landing `d` m along `h` stands on: the middle of its width across the way
-function centred(s, h, d, top) {
-  const [x, z] = [s.at[0] + Math.sin(h) * d, s.at[2] + Math.cos(h) * d], [ax, az] = [Math.cos(h), -Math.sin(h)], under = s.world.ground(s.at[0], s.at[2]);
-  const on = (k) => Math.abs(s.world.ground(x + ax * k, z + az * k) - under - top) <= STEP;
+function centred(s, world, h, d, top) {
+  const [x, z] = [s.at[0] + Math.sin(h) * d, s.at[2] + Math.cos(h) * d], [ax, az] = [Math.cos(h), -Math.sin(h)], under = world.ground(s.at[0], s.at[2]);
+  const on = (k) => Math.abs(world.ground(x + ax * k, z + az * k) - under - top) <= STEP;
   const right = first(0, SIDE, (k) => !on(k)) ?? SIDE, left = first(0, SIDE, (k) => !on(-k)) ?? SIDE, mid = (right - left) / 2;
   return Math.atan2(x + ax * mid - s.at[0], z + az * mid - s.at[2]);
 }
 defineSituation({
   kind: 'gap', label: 'Gap', aims: true,
   describe: "A lip ahead where the ground falls by the height range's least, then footing again across a gap in the width range, run toward: jumped across, aimed within a cone of the stick's way onto the centre line of the top it lands on",
-  find(s, r) {
+  find(s, r, world) {
     if (Math.max(s.askedSpeed ?? 0, s.speed ?? 0) <= ASKED || s.guarded) return null;
     const look = s.look ?? s.heading, lip = lipAlong(s, r, look);
     if (lip === null) return null;
     // (the lip is the one the stick runs at: a way off it that leaves the top elsewhere, off a narrow top's side, is no leap)
     let g = null;
     for (let k = 0; k <= CONE / AIM && !g; k++) for (const h of k ? [look + k * AIM, look - k * AIM] : [look]) if (!g) { const at = gapAlong(s, r, h); if (at && Math.abs(at.lip - lip) <= LAND) g = at; }
-    if (!g || forbidden(s, r, g.lip, 0)) return null;
-    return { distance: g.lip, height: g.far, width: g.face - g.lip, over: g.face - g.lip + LAND, takeoff: TAKEOFF, exact: () => g.lip, ...(s.world?.ground && { aim: centred(s, g.h, g.face + LAND / 2, g.far) }) };
+    if (!g || forbidden(s, world, r, g.lip, 0)) return null;
+    return { distance: g.lip, height: g.far, width: g.face - g.lip, over: g.face - g.lip + LAND, takeoff: TAKEOFF, exact: () => g.lip, ...(world?.ground && { aim: centred(s, world, g.h, g.face + LAND / 2, g.far) }) };
   },
   fits: () => false,
   // (a leap that carries the body across, taking off TAKEOFF before the lip and landing LAND past the far face, running on;
@@ -138,10 +138,10 @@ defineSituation({
   cost: (m, s, h) => Math.abs(m.rise - h.height),
 });
 
-// (coming down through the air: a move's flight or a fall, the ground the hips' height range below where it lands)
+// (coming down through the air: a move's flight or a fall, from as far up as the height range)
 defineSituation({
-  kind: 'landing', label: 'Landing', from: 'air', describe: 'Coming down through the air, a leap or a fall, its hips the height range over the ground where it lands: the landing it ends in, joined in its own flight where it has as far left to fall',
-  find: (s, r) => (s.falling && within(s.falling.height, r.height) ? { distance: 0, height: s.falling.height, left: s.falling.left, exact: () => 0 } : null),
+  kind: 'landing', label: 'Landing', from: 'air', describe: 'Coming down through the air, a leap or a fall, from a drop within the height range: the landing it ends in, joined in its own flight where it has as far left to fall',
+  find: (s, r) => (s.falling && within(s.falling.drop, r.height) ? { distance: 0, height: s.falling.height, left: s.falling.left, exact: () => 0 } : null),
   fits: () => false,
   // (only a landing that falls from its top for as long as the body has left to fall: one with less waits for it to come
   // lower)

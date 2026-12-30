@@ -7,14 +7,23 @@ import { babylonClock } from '@/engines/babylon/index.js';
 import { TIME_PRESETS, createStepper, timeOf } from '@/motion/time.js';
 import { scene } from '../viewport/view.js';
 import { viewport } from '../viewport/stage.js';
+import { switchingStores } from '../geometry/cloth/solver.js';
 
-// the Time's Pacing kept where the stage's loop reads it, from when the 3D Viewport starts
+// the Time's Pacing kept where the stage's loop reads it, from when the 3D Viewport starts; with Every Frame sync a
+// frame also waits until what it steps is ready (the cloth moving to its device)
 let pacing = null;
-export const startTime = () => { pacing ??= watchEffect(() => { viewport.pacing = timeOf(state.value).pacing; }); };
+const everyFrame = () => timeOf(state.value).sync === 'every_frame';
+export const startTime = () => {
+  if (pacing) return;
+  pacing = watchEffect(() => { viewport.pacing = timeOf(state.value).pacing; });
+  viewport.holds.add(() => everyFrame() && switchingStores());
+};
 
 let clock = null;
 // the scene's Clock (contracts.js), its pacing as the stage's loop reports it
-export const playClock = () => (clock?.of === scene() ? clock : (clock = { of: scene(), ...babylonClock(scene(), () => viewport.timing?.pace) }));
+// (with Every Frame sync, each frame covers 1/rate s however long it took)
+export const playClock = () => (clock?.of === scene() ? clock : (clock = synced({ of: scene(), ...babylonClock(scene(), () => viewport.timing?.pace) })));
+const synced = (c) => { const real = c.elapsed; return Object.assign(c, { elapsed: () => (everyFrame() ? 1 / timeOf(state.value).rate : real()) }); };
 
 // a Time's name as a person knows it: its preset's, when it links one
 export const timeName = (time) => TIME_PRESETS[time.link?.id]?.name ?? time.name;
@@ -42,6 +51,8 @@ const steppers = new WeakMap();
 // gym scenario) in real time at `speed`, else the time elapsed stepped as the Time says, asked what the devices ask;
 // either at the share of the Time's scale its motion asked at its last step (its timeScale);
 // `counted`: the Stats overlay counts its steps (the first player's)
+// a player's steps started afresh, none part-way, as a tape plays from its start
+export const restartSteps = (player) => steppers.delete(player);
 export function playSteps(player, elapsed, asked, speed = 1, counted = true) {
   const time = timeOf(state.value), stepper = steppers.get(player) ?? steppers.set(player, createStepper()).get(player);
   const factor = player.timeScale ?? 1;

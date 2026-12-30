@@ -63,13 +63,13 @@ run('layer.remove', { path: stack, index: 1 });
 assert.deepEqual(kinds(), ['Style', 'Reach', 'Balance', 'Push Out']);
 
 // ---- the linked Default's stack: Add Layer, remove and move are the link's own changes by name; the preset stays as it is
-const owner = { id: 'default', link: { library: 'presets', id: 'default' }, override: { skeleton: 'xbot' } };
+const owner = { id: 'default', link: { library: 'presets', id: 'default' }, override: { 'body.id': 'akai' } };
 // (a link as stored, without the library values it took in)
 const unbased = ({ link: { base, ...link }, ...block }) => ({ ...block, link });
 const linkedDoc = createDoc(), lrun = (name, input) => call({ doc: linkedDoc, selection: [] }, name, input);
 assert.deepEqual(linkedDoc.load({ characters: { default: structuredClone(owner) } }), []);
-lrun('data.set', { path: 'characters["default"].skeleton', value: 'xbot' });
-assert.deepEqual(unbased(linkedDoc.stored.characters.default), owner, "the owner's Default, a skeleton override alone, stays as it is");
+lrun('data.set', { path: 'characters["default"].body.id', value: 'akai' });
+assert.deepEqual(unbased(linkedDoc.stored.characters.default), owner, "the owner's Default, a Body override alone, stays as it is");
 const dstack = 'characters["default"].layers', dnames = () => linkedDoc.get(parsePath(dstack)).map((l) => l.name), at = (name) => dnames().indexOf(name);
 const presetNames = dnames();
 lrun('layer.add', { path: dstack, kind: 'look-at' });
@@ -78,7 +78,7 @@ assert.deepEqual(linkedDoc.stored.characters.default.override.layers.added.map((
 lrun('layer.remove', { path: dstack, index: at('Look At') });
 assert.deepEqual([dnames(), unbased(linkedDoc.stored.characters.default)], [presetNames, owner], 'and taking it out leaves the link as it was');
 lrun('data.set', { path: `${dstack}[${at('Teeter')}].weight`, value: 0.5 });
-assert.deepEqual(linkedDoc.stored.characters.default.override, { skeleton: 'xbot', 'layers["Teeter"].weight': 0.5 }, 'a value is an override');
+assert.deepEqual(linkedDoc.stored.characters.default.override, { 'body.id': 'akai', 'layers["Teeter"].weight': 0.5 }, 'a value is an override');
 lrun('data.make_local_copy', { path: 'characters["default"]', then: { command: 'layer.add', input: { path: dstack, kind: 'look-at' } } });
 assert.deepEqual(linkedDoc.get(parsePath('characters["default-copy"].layers')).map((l) => l.name), [...presetNames, 'Look At'], 'the copy takes the edit');
 assert.equal(linkedDoc.get(parsePath('characters["default-copy"].layers')).find((l) => l.name === 'Teeter').weight, 0.5, 'with its overrides');
@@ -121,7 +121,7 @@ assert.deepEqual(missingScripts(archerDoc.data), [], 'until taken, the link read
 arun('data.reconcile', { path: 'characters["archer"]' });
 assert.ok(archerDoc.get(['scripts', 'follow', 'id']) === 'follow' && missingScripts(archerDoc.data).length === 0, 'taking it links the script');
 arun('data.remove', { path: 'scripts["follow"]' });
-assert.deepEqual(missingScripts(archerDoc.data), ['characters["archer"] plays script follow, which the project does not have']);
+assert.deepEqual([missingScripts(archerDoc.data), archerDoc.get(['scripts', 'follow', 'indirect'])], [[], true], 'removed, it is read from the library again, as Blender reads indirectly linked data');
 defineLibrary(presets);
 
 // ---- masks: groups and a hierarchy pick

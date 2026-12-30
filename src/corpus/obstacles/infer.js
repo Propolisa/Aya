@@ -63,8 +63,8 @@ export function contactsOf(body) {
 }
 
 // a contact judged: load bearing when the body is not in free fall and the support it needs runs along the line from
-// the contact to the centre of mass (pushed or pulled), or the body pivots about it; a hand only when the feet alone
-// cannot hold the body (the centre of mass off them, or none down). Its surface: a top under a push from below, a wall
+// the contact to the centre of mass (pushed or pulled), or the body pivots about it; a hand beside a foot under the body
+// only when it does both, and surely: idle hands line up by chance too, but with no foot down something holds the body up. Its surface: a top under a push from below, a wall
 // under a sideways push with the body beside it, an edge under a hand pulled on from below
 function judged(body, c) {
   const frames = Array.from({ length: c.to - c.from }, (_, k) => c.from + k);
@@ -74,7 +74,7 @@ function judged(body, c) {
   const sideways = Math.hypot(F[0], F[2]) / (len(F) || 1), beside = Math.hypot(r[0], r[2]);
   let surface = c.hangs ? 'edge' : sideways > WALL.side && beside > WALL.beside && r[1] < 0.6 ? 'wall' : 'top';
   let bears = lift > FREE && (Math.abs(along) > 0.5 || pivots);
-  if (!c.foot && bears) bears = Math.abs(along) > 0.6 && (pivots || !footUnder(body, c));
+  if (!c.foot && bears) bears = footUnder(body, c) ? pivots && Math.abs(along) > 0.6 : Math.abs(along) > 0.5;
   if (c.foot && surface === 'top' && r[1] < 0.3) surface = 'wall';
   // (a foot bears on a top under the hips, on a wall with the trunk upright: one still in the air of a roll bears nothing)
   if (c.foot && bears) bears = surface === 'wall' ? upOf(body, c.from + Math.floor((c.to - c.from) / 2))[1] > UPRIGHT : hipsAbove(body, c) > STOOD;
@@ -84,10 +84,14 @@ function judged(body, c) {
 // how far the hips stand above a contact, at its middle
 const hipsAbove = (body, c) => body.joints[c.from + Math.floor((c.to - c.from) / 2)][body.at('Hips')][1] - c.at[1];
 
-// whether a foot is down under the centre of mass while a hand is still (standing with a hand resting is no hand support)
+// whether the feet are down under the centre of mass while a hand is still, one or the ground between two however wide they stand
+// (standing with a hand resting is no hand support)
 function footUnder(body, c) {
   const i = c.from + Math.floor((c.to - c.from) / 2), g = body.com[i];
-  return body.feet.some((f) => f.toe[i][1] - SOLE.toe < g[1] - 0.5 && Math.hypot(f.toe[i][0] - g[0], f.toe[i][2] - g[2]) < 0.35 && Math.abs(f.toe[i][1] - f.toe[Math.max(0, i - 1)][1]) * body.fps < STILL.foot);
+  const down = body.feet.filter((f) => f.toe[i][1] - SOLE.toe < g[1] - 0.5 && Math.abs(f.toe[i][1] - f.toe[Math.max(0, i - 1)][1]) * body.fps < STILL.foot).map((f) => [f.toe[i][0] - g[0], f.toe[i][2] - g[2]]);
+  if (!down.length) return false;
+  const [a, b = a] = down, d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, -(a[0] * d[0] + a[1] * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
+  return Math.hypot(a[0] + t * d[0], a[1] + t * d[1]) < 0.35;
 }
 
 // spans no contact bears load for FLIGHT s or more, each with its take-off and landing contacts, its rise and fall,

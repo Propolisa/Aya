@@ -44,9 +44,9 @@ export const nameOption = (schema, option) => metaOf(schema).names?.[option] ?? 
 export function numberSpec(schema) {
   const s = unwrap(schema), meta = metaOf(schema), int = !!s.isInt;
   const min = s.minValue > -BIG ? s.minValue : -Infinity, max = s.maxValue < BIG ? s.maxValue : Infinity;
-  const slider = Number.isFinite(min) && Number.isFinite(max);
+  const log = meta.scale === 'log', slider = !log && Number.isFinite(min) && Number.isFinite(max);
   const step = meta.step ?? (int ? 1 : slider ? (max - min) / 100 : 0.1);
-  return { int, min, max, slider, step, precision: meta.precision ?? (int ? 0 : 3), ...(meta.unit && { unit: meta.unit }) };
+  return { int, min, max, slider, step, precision: meta.precision ?? (int ? 0 : 3), ...(log && { log }), ...(meta.unit && { unit: meta.unit }) };
 }
 export const clampTo = ({ int, min, max }, value) => Math.min(max, Math.max(min, int ? Math.round(value) : value));
 

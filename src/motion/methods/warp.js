@@ -28,7 +28,7 @@ const lift = (move, m, t) => (move.ledge ? (move.ledge.height - m.rise) * smooth
 // (PACE: s a recording's pace is its mean speed over, its steps smoothed out)
 // (ALIGNED: the least s left an aimed move closes its offset from its line over, so a late one never jerks)
 const GRID = 1 / 60, FOOT_ROOM = 0.1, ON_TOP = 0.25, PACE = 0.25, ALIGNED = 0.25, PASS = 0.1;
-const bodies = new WeakMap(), marks = new WeakMap();
+const bodies = new WeakMap(), marks = new WeakMap(), joints = new WeakMap();
 // ---- a move's clearance: the floor its feet stand on once landed (the middle height of its toes planted on top, else
 // its toes' lowest over its last STAND s), the top a move up rises onto (that floor), the nearest a face can stand with
 // nothing passing under that top (the frontmost knee, ankle, toe, wrist or head more than UNDER m below it, LIMB, HAND or
@@ -78,11 +78,11 @@ function apexOf(hips, from, to) {
 // thick) and hands (PALM) more than `slack` m under the top pass over it, the least lift at every moment spread smoothly
 // over RAMP s either side (an obstacle vaulted from its face to its far side, or the top a drop leaves behind its edge)
 const PALM = 0.04, RAMP = 0.2, BEHIND = 1;
-export function obstacleLift(mark, m, { face, height, from = 0, to, extra, slack = -Infinity }) {
-  const n = mark.legAt.length, need = new Float64Array(n), lift = new Float64Array(n), span = Math.max(mark.land - m.lead, GRID);
+export function obstacleLift(model, mark, m, { face, height, from = 0, to, extra, slack = -Infinity }) {
+  const { legAt, handAt } = jointsOf(model, m), n = legAt.length, need = new Float64Array(n), lift = new Float64Array(n), span = Math.max(mark.land - m.lead, GRID);
   for (let i = 0; i < n; i++) {
     const t = i * GRID, shift = t < m.lead ? 0 : extra * (1 - bumpLeft((t - m.lead) / span)) - face, over = ([y, z]) => z + shift > from - LIMB && z + shift < to + LIMB && y < height - slack;
-    need[i] = Math.max(0, ...mark.legAt[i].filter(over).map(([y]) => height + LIMB - y), ...mark.handAt[i].filter(over).map(([y]) => height + PALM - y));
+    need[i] = Math.max(0, ...legAt[i].filter(over).map(([y]) => height + LIMB - y), ...handAt[i].filter(over).map(([y]) => height + PALM - y));
   }
   const reach = Math.round(RAMP / GRID);
   for (let i = 0; i < n; i++) for (let j = Math.max(0, i - reach); j <= Math.min(n - 1, i + reach); j++) lift[i] = Math.max(lift[i], need[j] * smooth(1 - Math.abs(i - j) / reach));
@@ -92,15 +92,92 @@ const sampled = (list, t) => list[Math.max(0, Math.min(list.length - 1, Math.rou
 // how far before the face a move took off, as its marks show
 export const takeoffGap = (model, m, take = 0.3) => { const mark = marksOf(model, m); return faceOf(mark, m, take) - mark.takeoff; };
 // every move's marks made ahead of their first use, as engines stream data in before it is needed: each call makes
-// marks until `until()` says its time is up, and answers whether any are left
-export const marksAhead = (model) => { const moves = model.moves ?? []; let i = 0; return (until) => { while (i < moves.length && !until()) marksOf(model, moves[i++]); return i < moves.length; }; };
+// marks until `until()` says its time is up, and answers whether any are left (a move's joints wait for their first use)
+export const marksAhead = (model) => {
+  const moves = model.moves ?? [], n = +moves.length;
+  let i = 0;
+  return (until) => {
+    while (i < n && !until()) marksOf(model, moves[i++]);
+    return i < n;
+  };
+};
+// a move's marks from its tables (GRID s apart) and the values its samples gave, the tables read as functions of its
+// clock
+const tableOf = (v, n) => (t) => { const u = Math.max(0, Math.min(n - 1, t / GRID)), i = Math.min(n - 2, Math.floor(u)); return v[i] + (v[i + 1] - v[i]) * (u - i); };
+function marked(m, tables, v) {
+  const n = tables.travel.length, at = tableOf(tables.travel, n), mean = (t) => (at(t + PACE / 2) - at(t - PACE / 2)) / PACE, veer = tableOf(tables.heading, n);
+  return { passes: v.passes, grip: v.grip, left: v.left, takeoff: v.takeoff, foot: v.foot, land: v.land, touch: v.touch, entry: v.entry, turn: v.turn, floor: v.floor, clear: v.clear, cross: v.cross, apex: v.apex,
+    falls: v.falls, grips: v.grips, at, eased: tableOf(tables.eased, n), pace: (t) => mean(Math.max(PACE / 2, Math.min(m.duration - PACE / 2, t))), forward: tableOf(tables.speed, n),
+    hips: tableOf(tables.hips, n), side: tableOf(tables.side, n), veer: (t) => veer(t) - v.turn * t / m.duration, rose: hipShare(tables.hips, v.cross), tables };
+}
+
+// ---- a model's marks made ahead, as a package carries them (marks.bin): Float64s, the moves' count, then each move's
+// block's length and its block: n, its values (NaN for none), each foot's fall [1, t, z, from] or [0, 0, 0, 0], each
+// wrist's grips (a count, then [from, to] each), and its six tables. Its joints are made on first use.
+const or = (v) => v ?? NaN, orNull = (v) => (Number.isNaN(v) ? null : v);
+const blockOf = (d) => {
+  const t = d.tables;
+  return [t.travel.length, d.passes, or(d.grip), or(d.left), d.takeoff, d.foot, d.land, d.touch, d.entry, d.turn, d.floor, or(d.clear), d.cross, or(d.apex),
+    ...d.falls.flatMap((f) => (f ? [1, f.t, f.z, f.from] : [0, 0, 0, 0])), ...d.grips.flatMap((g) => [g.length, ...g.flat()]), ...t.travel, ...t.eased, ...t.speed, ...t.side, ...t.heading, ...t.hips];
+};
+function unblock(model, m, b) {
+  const n = b[0]; let k = 14;
+  const falls = PAIRS.map(() => { const f = b[k] ? { t: b[k + 1], z: b[k + 2], from: b[k + 3] } : null; k += 4; return f; });
+  const grips = WRISTS.map(() => { const c = b[k++], runs = []; for (let r = 0; r < c; r++, k += 2) runs.push([b[k], b[k + 1]]); return runs; });
+  const table = () => b.slice(k, (k += n));
+  const tables = { travel: table(), eased: table(), speed: table(), side: table(), heading: table(), hips: table() };
+  const values = { passes: b[1], grip: orNull(b[2]), left: orNull(b[3]), takeoff: b[4], foot: b[5], land: b[6], touch: b[7], entry: b[8], turn: b[9], floor: b[10], clear: orNull(b[11]), cross: b[12], apex: orNull(b[13]), falls, grips };
+  return marked(m, tables, values);
+}
+// (every SENTINEL-th move's marks made again as a package's are taken: any differing, from a model or code they were not
+// made by, and none is used)
+const SENTINEL = 64, ROUNDING = 1e-6, baked = new WeakMap();
+export function bakeMarks(model) {
+  const blocks = (model.moves ?? []).map((m) => blockOf(marksOf(model, m)));
+  return new Uint8Array(Float64Array.from([blocks.length, ...blocks.flatMap((b) => [b.length, ...b])]).buffer);
+}
+// a package's marks taken for its model where they are its own: null, else why they were not
+export function useMarks(model, bytes) {
+  const moves = model.moves ?? [], b = new Float64Array(bytes.slice().buffer), at = new Map();
+  if (b[0] !== moves.length) return `made for ${b[0]} moves, the model has ${moves.length}`;
+  for (let i = 0, k = 1; i < moves.length; i++, k += b[k] + 1) {
+    if (k >= b.length) return 'cut short';
+    at.set(moves[i], b.subarray(k + 1, k + 1 + b[k]));
+  }
+  // (engines round a sine or a power's last digits differently: only more than rounding is another model's)
+  const same = (x, y) => x.length === y.length && x.every((v, i) => Object.is(v, y[i]) || Math.abs(v - y[i]) < ROUNDING);
+  for (let i = 0; i < moves.length; i += SENTINEL) if (!same(blockOf(marksMade(model, moves[i])), at.get(moves[i]))) return `move ${i}'s differ from its marks made now: another model or code made them`;
+  baked.set(model, at);
+  return null;
+}
+// a move's legs' and wrists' [y, z] at each sample, as marksMade makes them: a baked move's on first use, from its
+// baked travel
+export function jointsOf(model, m) {
+  if (joints.has(m)) return joints.get(m);
+  const travel = marksOf(model, m).tables.travel, x = new Float64Array(model.channels), legs = legsOf(model.skeleton), wrists = wristsOf(model.skeleton), legAt = [], handAt = [];
+  for (let i = 0; i < travel.length; i++) {
+    m.sample(Math.min(i * GRID, m.duration), x);
+    const at = bodyOf(model).fk(x, [0, 0, travel[i]]).at;
+    legAt.push(legs.map((k) => [at[k][1], at[k][2]])); handAt.push(wrists.map((k) => [at[k][1], at[k][2]]));
+  }
+  joints.set(m, { legAt, handAt });
+  return joints.get(m);
+}
+const wristsOf = (skeleton) => WRISTS.map((c) => chainOf(skeleton, c).at(-1)).filter((j) => j !== undefined);
+const bodyOf = (model) => bodies.get(model) ?? bodies.set(model, Object.assign(new ModelBody(model.skeleton), { heading: 0, base: 0 })).get(model);
 export function marksOf(model, m) {
   if (marks.has(m)) return marks.get(m);
-  const body = bodies.get(model) ?? bodies.set(model, Object.assign(new ModelBody(model.skeleton), { heading: 0, base: 0 })).get(model);
+  const block = baked.get(model)?.get(m), made = block ? unblock(model, m, block) : marksMade(model, m);
+  marks.set(m, made);
+  return made;
+}
+// a move's marks made from its samples
+function marksMade(model, m) {
+  const body = bodyOf(model);
   const C = model.channels, x = new Float64Array(C), n = Math.ceil(m.duration / GRID) + 1, travel = new Float64Array(n), eased = new Float64Array(n), speed = new Float64Array(n), side = new Float64Array(n), heading = new Float64Array(n);
   const ankles = CONTACT_POINTS.map((p) => model.skeleton.names.indexOf(p.replace('Toe', 'Ankle'))), legs = legsOf(model.skeleton), toes = TOES.map((c) => legs.indexOf(chainOf(model.skeleton, c).at(-1)));
   const toePoints = CONTACT_POINTS.flatMap((p, k) => (/Toe$/.test(p) ? [[k, model.skeleton.names.indexOf(p)]] : [])), planted = [];
-  const hips = new Float64Array(n), legAt = [], wrists = WRISTS.map((c) => chainOf(model.skeleton, c).at(-1)).filter((j) => j !== undefined), handAt = [], headAt = [], head = chainOf(model.skeleton, 'head').at(-1);
+  const hips = new Float64Array(n), legAt = [], wrists = wristsOf(model.skeleton), handAt = [], headAt = [], head = chainOf(model.skeleton, 'head').at(-1);
   let landed = null, turn = 0;
   const feet = PAIRS.map(() => ({ y: new Float64Array(n), z: new Float64Array(n), down: new Uint8Array(n) }));
   for (let i = 0; i < n; i++) {
@@ -114,8 +191,7 @@ export function marksOf(model, m) {
     const p = CONTACT_POINTS.findIndex((_, k) => x[contactOf(C, k)] >= 0.5 && at[ankles[k]][1] >= m.rise - ON_TOP);
     if (p >= 0) landed = { t, foot: at[ankles[p]][2] };
   }
-  const table = (v) => (t) => { const u = Math.max(0, Math.min(n - 1, t / GRID)), i = Math.min(n - 2, Math.floor(u)); return v[i] + (v[i + 1] - v[i]) * (u - i); };
-  const at = table(travel), mean = (t) => (at(t + PACE / 2) - at(t - PACE / 2)) / PACE, pace = (t) => mean(Math.max(PACE / 2, Math.min(m.duration - PACE / 2, t)));
+  const at = tableOf(travel, n), mean = (t) => (at(t + PACE / 2) - at(t - PACE / 2)) / PACE, pace = (t) => mean(Math.max(PACE / 2, Math.min(m.duration - PACE / 2, t)));
   const land = landed?.t ?? m.lead + m.flight, floor = planted.length ? planted.sort((a, b) => a - b)[planted.length >> 1] : Math.min(...legAt.slice(-Math.ceil(STAND / GRID)).flatMap((p) => toes.map((k) => p[k][0]))), top = topOf(m, floor);
   const under = (points, margin) => points.filter(([y]) => y < top - UNDER).map(([, z]) => z + margin);
   // (a move ending in a hang on a wall, or starting in one: its hands, on the lip there, stand for its face, and for its
@@ -145,9 +221,9 @@ export function marksOf(model, m) {
     if (now && ahead && now !== ahead) passes++;
     if (now) ahead = now;
   }
-  const made = { passes, grip, at, eased: table(eased), left, pace, forward: table(speed), hips: table(hips), side: table(side), veer: (t) => table(heading)(t) - turn * t / m.duration, takeoff: at(m.lead), foot: landed?.foot ?? Infinity, land, touch, entry: pace(0), turn, floor: m.rise > DOWN ? floor : m.rise, clear: Number.isFinite(clear) ? clear : null, cross, rose: hipShare(hips, cross), apex: m.rise > -DOWN ? apexOf(hips, m.lead, land) : null, legAt, handAt, falls, grips: m.rise > UP ? gripsOf(handAt, floor, m.lead / 2) : WRISTS.map(() => []) };
-  marks.set(m, made);
-  return made;
+  const values = { passes, grip, left, takeoff: at(m.lead), foot: landed?.foot ?? Infinity, land, touch, entry: pace(0), turn, floor: m.rise > DOWN ? floor : m.rise, clear: Number.isFinite(clear) ? clear : null, cross, apex: m.rise > -DOWN ? apexOf(hips, m.lead, land) : null, falls, grips: m.rise > UP ? gripsOf(handAt, floor, m.lead / 2) : WRISTS.map(() => []) };
+  joints.set(m, { legAt, handAt });
+  return marked(m, { travel, eased, speed, side, heading, hips }, values);
 }
 // each wrist's grips on a move's top, [from, to] s, as its marks show them (handAt: [y, z] a wrist, every GRID s; a
 // hold, once taken, kept while it moves under twice HELD, so one noisy frame never splits it)
@@ -282,7 +358,7 @@ defineMethod('warp', {
         const mark = marksOf(fit.model, m), face = faceAt(mark, m, ledge), past = mark.at(mark.land) - face;
         // (a move ending in a hang lands nowhere: it ends where its hands take the lip)
         const extra = endsHanging(m) ? 0 : Math.max(past, over, ledge?.over ?? -Infinity) - past, top = obstacle === 'cleared' && (ledge?.obstacle ? { height: ledge.obstacle, to: ledge.depth } : m.rise < -DOWN && ledge ? { height: 0, from: -BEHIND, to: 0, slack: UNDER } : null);
-        const cleared = top && obstacleLift(mark, m, { face, extra, ...top }), onto = landing === 'top' && ledge && mark.falls.some(Boolean) ? carried(mark, face, fit.depth(fit.faceAt(ledge.exact))) : null;
+        const cleared = top && obstacleLift(fit.model, mark, m, { face, extra, ...top }), onto = landing === 'top' && ledge && mark.falls.some(Boolean) ? carried(mark, face, fit.depth(fit.faceAt(ledge.exact))) : null;
         return { cleared, onto, face: ledge && fit.faceAt(ledge.exact), over: ledge?.over ?? null, approach: ledge && !startsHanging(m) ? Math.min(speed, pace[1] * stretch * Math.max(mark.entry, 0.3)) : null, phase: ledge && stride && !startsHanging(m) ? fit.phaseOf(m) : null, rate: 1, stretch: 1, push: 0, airborne: ballistic(mark, m, ledge), sinks: sinks(m, ledge) };
       },
       step(fit, m, move, dt) {

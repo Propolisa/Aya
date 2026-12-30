@@ -37,7 +37,7 @@ function sampled({ times, values, n, path, cubic }, t) {
 }
 
 // the rig: its skinned bones by name and parent, and each node's rest
-function rigOf(glb) {
+export function rigOf(glb) {
   const { json } = glb, parent = new Map();
   json.nodes.forEach((n, i) => (n.children ?? []).forEach((c) => parent.set(c, i)));
   const joints = json.skins[0].joints, bones = joints.map((i) => ({ name: json.nodes[i].name, parent: joints.indexOf(parent.get(i) ?? -1) }));
@@ -47,7 +47,7 @@ function rigOf(glb) {
   return { bones, joints, parent, order, rest };
 }
 // every node in the world at time t of an animation (its channels by node), parents first
-function worldAt(rig, channels, t) {
+export function worldAt(rig, channels, t) {
   const world = [];
   for (const i of rig.order) {
     const local = { ...rig.rest[i] };
@@ -57,7 +57,7 @@ function worldAt(rig, channels, t) {
   }
   return world;
 }
-const channelsOf = (glb, animation) => {
+export const channelsOf = (glb, animation) => {
   const by = new Map();
   for (const c of animation.channels) {
     const s = animation.samplers[c.sampler], path = c.target.path;

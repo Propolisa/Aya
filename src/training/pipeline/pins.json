@@ -19,7 +19,8 @@
         "step"
       ],
       "reason": "The live export (as of 2026-11-26) with only the moves of the kinds this training trains (landing rolls, hangs, climb-ups, and mantles and steps, a rise a mantle only when a hand bore on the top) and its still stands, as 100STYLE's Neutral idle: retrained content drifts near the gyms' thresholds (repacking the live export alone flips 3 control scenarios), so the swap adds these and keeps the rest as live",
-      "stands": true
+      "stands": true,
+      "runs": ["CMU run", "ACCAD run", "CMU walk", "ACCAD walk"]
     }
   ],
   "cycles": [

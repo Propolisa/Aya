@@ -34,7 +34,7 @@ function receiverOf(x, r) {
 function overEachKind(x, r, kinds, shape) {
   return kinds.flatMap((kind) => {
     const block = x.block(), a = kind.match ? x.local(kind.local) : r, n = block('n'), i = block('i'), item = kind.item(a, i);
-    const call = (v = item) => `${x.cb}(${argsOf(x.given, [v, `new V(${i})`, r])})`;
+    const call = (v = item) => `${x.cb}(${argsOf(x.given, [x.as?.(v) ?? v, `new V(${i})`, r])})`;
     const { before = [], each, after } = shape({ kind, a, n, i, item, call });
     const open = kind.match ? [kind.match(r, a), '{'] : ['{'];
     return [...open, `  int ${n} = ${a}.Length;`, ...indent(before), `  for (int ${i} = 0; ${i} < ${n}; ${i}++)`, ...indent(each, '    '), ...indent(after), '}'];
@@ -52,7 +52,7 @@ function looped(x, answer, shape, extra = () => []) {
 function forEach(x) {
   const entries = (r, type, held, args) => {
     const m = x.local(type === 'JsMap' ? 'map' : 'set'), e = x.block()('entry');
-    return [`if (${r}.O is ${type} ${m})`, '{', `  foreach (var ${e} in B.LiveEntries(${held(m)})) ${x.cb}(${argsOf(x.given, args(e))});`, '  return default;', '}'];
+    return [`if (${r}.O is ${type} ${m})`, '{', `  foreach (var ${e} in B.LiveEntries(${held(m)})) ${x.cb}(${argsOf(x.given, args(e).map((a, k) => (k ? a : x.as?.(a) ?? a)))});`, '  return default;', '}'];
   };
   const mapAndSet = (r) => [
     ...entries(r, 'JsMap', (m) => m, (e) => [`${e}.v`, `${e}.k`, r]),

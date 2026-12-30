@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { followCamera, cameraPreset } from './camera.js';
 import { framing, middleOf, splitViewports } from '../playground/views.js';
-import { separate, worldAmong } from '../playground/bodies.js';
+import { crowd, resisted, avoided } from './crowd.js';
 
 // a World of axis-aligned boxes ({ lo, hi }) on the ground at height 0, rays meeting a box's faces from outside or in
 function boxWorld(boxes) {
@@ -98,11 +98,16 @@ const post = boxWorld([{ lo: [-0.05, 0, -1.55], hi: [0.05, 3, -1.45] }]);
   assert.deepEqual(splitViewports(2, 'vertical'), [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]);
   assert.deepEqual(splitViewports(2, 'horizontal'), [[0, 0.5, 1, 0.5], [0, 0, 1, 0.5]]);
   assert.deepEqual(splitViewports(2, 'shared'), [[0, 0, 1, 1], [0, 0, 1, 1]]);
-  const among = worldAmong(boxWorld([]), 'mine', () => [{ at: [2, 0, 0] }]), hit = among.ray([0, 0.5, 0], [1, 0, 0], 5);
-  assert.ok(Math.abs(hit.at[0] - 1.7) < 1e-9 && hit.normal[0] < 0, 'another body met as a capsule');
+  // (another Character, standing at x 2, as crowd.js meets it)
+  const upright = (x) => [[[x, 0, 0], [x, 1.8, 0], 0.3]], cast = crowd();
+  cast.keep('them', { at: [2, 0, 0], velocity: [0, 0], capsules: upright(2) });
+  const among = cast.among(boxWorld([]), 'mine'), hit = among.ray([0, 0.5, 0], [1, 0, 0], 5);
+  assert.ok(Math.abs(hit.at[0] - 1.7) < 2e-3 && hit.normal[0] < 0 && hit.tags.includes('character'), 'another Character met as its parts');
   assert.equal(among.ray([0, 2.5, 0], [1, 0, 0], 5), null, 'over its head');
-  const bodies = [0, 0.2].map((x) => ({ at: [x, 0, 0], character: { nudge() {} } }));
-  for (let i = 0; i < 120; i++) separate(bodies, 1 / 60);
-  assert.ok(bodies[1].at[0] - bodies[0].at[0] > 0.59 && Math.abs(bodies[0].at[0] + bodies[1].at[0] - 0.2) < 1e-9, 'eased apart, each half');
+  assert.equal(among.characters([0, 0, 0]).length, 1, 'the others near, never itself');
+  const [into, back] = resisted([0.05, 0], upright(1.6), among.characters([1.6, 0, 0]), 1 / 60);
+  assert.ok(into < 0 && Math.abs(back) < 1e-9, 'a step into another taken out, its overlap eased off');
+  const [side] = avoided([1.4, 0], { at: [0, 0], velocity: [1.4, 0], radius: 0.3 }, [{ at: [3, 0, 0.1], velocity: [-1.4, 0], radius: 0.3 }]);
+  assert.ok(side < 1.4, 'a head-on meeting anticipated: slowed before it');
 }
 console.log('camera: ok');

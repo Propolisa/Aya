@@ -8,10 +8,13 @@ import { router, tuning } from './route.js';
 import { TRAVERSAL } from './kinds.js';
 import { STEP } from '../synth.js';
 import { edgesOf, chainTo } from '../selection/chains.js';
+import { crowdCost } from '../crowd.js';
 
 // (m/s: the pace a goal is walked to, and freerun to)
 const PACE = { walk: 1.4, freerun: 3.5 };
 const KINDS = ['vault', 'onto', 'climb', 'down', 'gap'];
+// (m: the others a plan costs the ground about)
+const CROWD = 12;
 
 // a datablock's markup tags as the traversal reads them (traversal.js markup): no-parkour, no-<kind> denies a kind, a kind allows it
 export const markupOf = (tags = []) => {
@@ -63,7 +66,9 @@ export function routing(character, model, world) {
       if (intent.goal) { going = true; routes ??= router(traversalMap(mapWorld(here), coverageOfModel(model)), tuning()); }
       if (!going) return character.update(dt, { intent, world: here });
       const now = character.inspect(), freerun = (intent.style?.freerun ?? 0) > 0.5;
-      const plan = routes.update({ move: intent.velocity ?? [0, 0], goal: intent.goal, freerun }, { position: now.position }, dt, { walk: PACE.walk, fastest: PACE.freerun, busy: !!now.move });
+      // (the others about it, costing the ground they crowd when it plans again: crowd.js)
+      const crowd = crowdCost(here.characters?.(now.position, CROWD) ?? []);
+      const plan = routes.update({ move: intent.velocity ?? [0, 0], goal: intent.goal, freerun, crowd }, { position: now.position }, dt, { walk: PACE.walk, fastest: PACE.freerun, busy: !!now.move });
       if (!plan) { going = false; return character.update(dt, { intent, world: here }); }
       // (facing along the plan where it gives no facing of its own, so the body keeps to its line)
       const facing = plan.facing ?? (Math.hypot(...plan.move) > 0.1 ? Math.atan2(...plan.move) : null);

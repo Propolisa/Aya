@@ -9,13 +9,14 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { projectRoot, readProject } from '../server/blocks.js';
 import { setupOf } from './recordings.mjs';
+import { ownBody, skeletonOf } from '../src/models/body.js';
 import { realBrowser, ayaUrl } from './browser.mjs';
 
 const [PROJECT, SPEC, OUT = '.', NUMBERS] = process.argv.slice(2), DT = 1 / 30, SHOTS = 12;
 const spec = JSON.parse(readFileSync(SPEC, 'utf8')), data = readProject(projectRoot(PROJECT));
 mkdirSync(OUT, { recursive: true });
 const setup = await setupOf({ version: 'play', data }, `character:${spec.character}`, spec.level ?? 'park'), { world } = setup;
-const skeleton = data.skeletons[setup.block.skeleton], foot = /^((foot|ball)_[lr]|DEF-(foot|toe)\.[LR])$/;
+const skeleton = setup.doc.skeletons[skeletonOf(ownBody(setup.block, setup.doc), setup.doc)], foot = /^((foot|ball)_[lr]|DEF-(foot|toe)\.[LR])$/;
 
 function played(group) {
   const where = [0, 0, 0], character = setup.make(where, 0), frames = [], steps = [...(group.start ?? []).map((s) => [...s, true]), ...group.steps];

@@ -8,7 +8,7 @@ import { keyOf } from '@/motions/clips.js';
 import { picked } from '@/motions/selection.js';
 import { run } from '@/aya.js';
 import { reviews } from '@/motions/review.js';
-import { filters, filtered, groupedOf, commented, loading, load, showSet, overview, OVERVIEW } from '@/motions/library.js';
+import { filters, filtered, sorted, groupedOf, commented, loading, load, showSet, overview, OVERVIEW } from '@/motions/library.js';
 import { startJob } from '@/ui/screen/jobs.js';
 import { meaning, results } from '@/semantic/results.js';
 import SemanticCard from '@/semantic/SemanticCard.vue';
@@ -38,7 +38,7 @@ onMounted(() => load().finally(startJob('Loading motion sets')));
       </section>
     </template>
     <div v-else-if="isAssetSet(filters.set)" class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-2">
-      <AssetCard v-for="a in filtered" :key="a.key" :asset="a" :selected="picked.has(a.key)" :playing="libraryPreview.key === a.key" :data-key="a.key" @open="libraryPreview.key = a.key" />
+      <AssetCard v-for="a in sorted" :key="a.key" :asset="a" :selected="picked.has(a.key)" :playing="libraryPreview.key === a.key" :data-key="a.key" @open="libraryPreview.key = a.key" />
     </div>
     <template v-for="[name, items] in (filters.set === OVERVIEW || isAssetSet(filters.set) ? [] : groups)" :key="name">
       <h2 v-if="name" class="mt-3 mb-1.5 text-ui font-semibold capitalize text-muted-foreground">{{ name }} ({{ items.length }})</h2>

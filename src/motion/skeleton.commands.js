@@ -8,7 +8,7 @@ import { setPath } from '../core/builtins.js';
 import { Skeleton, Chain, presets, detectSkeleton, rigFromGltf, reportOf, reportLine, fitPreset, mapOf, CHAINS, IK } from './skeleton.js';
 
 defineTopic({ name: 'skeletons', describe: 'A character\'s Skeleton binds its model to Aya\'s canonical skeleton, as Unreal\'s IK Rig and IK Retargeter',
-  doc: `skeleton.detect reads a model's bones and picks the preset that fits (${[...presets.values()].map((p) => p.label).join(', ')}); a Character playing a model with no Skeleton detects one as it loads. Chains: ${CHAINS.join(', ')}. Each bone in a chain takes its canonical bone's turn from the retarget pose (T or A, with offsets per chain); chains with IK place their goal where the motion's is (${Object.entries(IK).map(([k, v]) => `${k}: ${v}`).join('; ')}). Bones in no chain are reported unmapped: tips keep their rest, the rest follow their parent; fingers take the neutral hand.` });
+  doc: `skeleton.detect reads a model's bones and picks the preset that fits (${[...presets.values()].map((p) => p.label).join(', ')}); a Body whose model has no Skeleton detects one as it loads. Chains: ${CHAINS.join(', ')}. Each bone in a chain takes its canonical bone's turn from the retarget pose (T or A, with offsets per chain); chains with IK place their goal where the motion's is (${Object.entries(IK).map(([k, v]) => `${k}: ${v}`).join('; ')}). Bones in no chain are reported unmapped: tips keep their rest, the rest follow their parent; fingers take the neutral hand.` });
 
 const Id = z.string().regex(/^[\w-]+$/).meta({ description: 'A Skeleton\'s id, as in skeletons["<id>"]' });
 const SkeletonRef = ref('skeletons', 'The Skeleton');
@@ -17,30 +17,30 @@ const boneOf = (skeleton, name) => { if (!skeleton.bones.some((b) => b.name === 
 
 // a model's rig, from its glTF binary (the models the rig serves, by key)
 async function rigOf(model) {
-  const { MODELS } = await import('@/models/index.js');
+  const { MODELS, fileOf } = await import('@/models/index.js');
   if (!MODELS[model]) throw new CommandError(`no model ${model}; there are ${Object.keys(MODELS).join(', ')}`);
-  const res = await fetch(`models/${MODELS[model].file}`);
+  const res = await fetch(fileOf(model));
   if (!res.ok) throw new CommandError(`the model ${model} did not load: ${res.status}`);
   return rigFromGltf(new Uint8Array(await res.arrayBuffer()));
 }
 
 defineCommand({
   name: 'skeleton.detect', label: 'Detect Skeleton', effect: 'edit',
-  describe: 'Read a model\'s bones and make its Skeleton from the preset that fits; optionally give it to a Character',
+  describe: 'Read a model\'s bones and make its Skeleton from the preset that fits; optionally give it to a Body',
   doc: 'The Skeleton is kept as skeletons["<id>"] (the model\'s key when no id is given), replacing one of that id; its report lists what is left unmapped.',
-  input: z.object({ model: z.string().meta({ description: 'The model\'s key, as a Character names it (xbot)' }), id: Id.optional(),
-    character: ref('characters', 'A Character to bind by it').optional() }),
-  run: async (ctx, { model, id = model, character }) => call(ctx, 'skeleton.add', { id, values: detectSkeleton(await rigOf(model), model), character }),
+  input: z.object({ model: z.string().meta({ description: 'The model\'s key, as a Body names it (xbot)' }), id: Id.optional(),
+    body: ref('bodies', 'A Body to bind by it').optional() }),
+  run: async (ctx, { model, id = model, body }) => call(ctx, 'skeleton.add', { id, values: detectSkeleton(await rigOf(model), model), body }),
 });
 
 defineCommand({
   name: 'skeleton.add', label: 'Add Skeleton', effect: 'edit',
-  describe: 'Keep a Skeleton (its values, as skeleton.detect makes them) as skeletons["<id>"], replacing one of that id; optionally give it to a Character',
-  input: z.object({ id: Id, values: z.record(z.string(), z.unknown()), character: ref('characters', 'A Character to bind by it').optional() }),
-  run: (ctx, { id, values, character }) => {
+  describe: 'Keep a Skeleton (its values, as skeleton.detect makes them) as skeletons["<id>"], replacing one of that id; optionally give it to a Body',
+  input: z.object({ id: Id, values: z.record(z.string(), z.unknown()), body: ref('bodies', 'A Body to bind by it').optional() }),
+  run: (ctx, { id, values, body }) => {
     const skeleton = Skeleton.schema.parse({ ...values, id, name: id });
     ctx.doc.set(['skeletons', id], skeleton);
-    if (character) setPath(ctx, { path: `characters["${character}"].skeleton`, value: id });
+    if (body) setPath(ctx, { path: `bodies["${body}"].skeleton`, value: id });
     return reportLine(reportOf(skeleton));
   },
 });

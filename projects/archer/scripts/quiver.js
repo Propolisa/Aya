@@ -61,7 +61,8 @@ function playTo(state, end, dt, brakes = true) {
   if ((end - state.at) * way <= 0) Object.assign(state, { at: end, rate: 0 });
 }
 
-export function step(ctx, { pull, fire, released, raised, reaches, faced, count, keys }, state) {
+export function step(ctx, { pull: aim, down, fire, released, raised, reaches, faced, count, keys }, state) {
+  const pull = down ? 0 : aim;
   const { dt } = ctx.time, { up, gripped, cleared, stowing, let: letGo, stowed, enters, mouth, pinch, palm, nock } = keys;
   const refused = pull > LET_GO && !reaches, pressing = pull > LET_GO && !refused, moving = Math.hypot(...ctx.character.velocity) > STILL;
   state.left ??= count;

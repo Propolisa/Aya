@@ -6,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import FacetFilter from '@/components/FacetFilter.vue';
 import { LABEL } from '@/motions/clips.js';
 import { view } from '@/motions/player.js';
-import { filters, facets, filtered, motions, active, reset, SORTS, GROUPS, OVERVIEW } from '@/motions/library.js';
+import { filters, facets, filtered, motions, active, reset, sortsFor, GROUPS, OVERVIEW } from '@/motions/library.js';
 import { ASSET_LABEL, isAssetSet } from '@/motions/assets.js';
 import { prefs } from '@/ui/preferences/preferences.js';
 import { available } from '@/semantic/search.js';
@@ -18,6 +18,8 @@ const ask = (now = false) => searchMeaning(byMeaning() ? filters.q : '', now);
 watch([() => filters.q, byMeaning], () => ask());
 // (the corpus's own sets: sorted, rated, judged and drawn on a stick or a character; the project's and Global's are not)
 const corpus = () => filters.set !== OVERVIEW && !isAssetSet(filters.set);
+const sorts = () => sortsFor(isAssetSet(filters.set));
+const sortShown = () => sorts()[filters.sort] ?? Object.values(sorts())[0];
 const SEGMENT = 'h-row rounded-none px-2 text-ui first:rounded-l-widget last:rounded-r-widget data-[state=off]:bg-widget data-[state=on]:bg-select data-[state=on]:text-text-hi';
 </script>
 
@@ -30,12 +32,12 @@ const SEGMENT = 'h-row rounded-none px-2 text-ui first:rounded-l-widget last:rou
       <input v-model="filters.q" type="search" aria-label="Search clips" class="min-w-0 flex-1 bg-transparent text-ui outline-none placeholder:text-muted-foreground" placeholder="Search"
         @keydown.enter="ask(true)" @keydown.esc="filters.q ? (filters.q = '') : $event.target.blur()">
     </label>
-    <Popover v-if="corpus()">
+    <Popover v-if="filters.set !== OVERVIEW">
       <PopoverTrigger as-child>
-        <button type="button" class="flex h-row items-center gap-1 rounded-widget bg-widget px-2 hover:bg-widget-hover" title="Sort and group the clips"><ArrowDownUp class="size-3" />{{ SORTS[filters.sort] }}<span v-if="filters.group !== 'none'" class="text-muted-foreground">by {{ GROUPS[filters.group] }}</span></button>
+        <button type="button" class="flex h-row items-center gap-1 rounded-widget bg-widget px-2 hover:bg-widget-hover" title="Sort and group the clips"><ArrowDownUp class="size-3" />{{ sortShown() }}<span v-if="corpus() && filters.group !== 'none'" class="text-muted-foreground">by {{ GROUPS[filters.group] }}</span></button>
       </PopoverTrigger>
       <PopoverContent class="flex w-56 flex-col gap-1.5 p-2 text-ui" align="start">
-        <template v-for="[key, label, options] in [['sort', 'Sort', SORTS], ['group', 'Group', GROUPS]]" :key="key">
+        <template v-for="[key, label, options] in [['sort', 'Sort', sorts()], ...(corpus() ? [['group', 'Group', GROUPS]] : [])]" :key="key">
           <span class="text-muted-foreground">{{ label }}</span>
           <ToggleGroup :model-value="filters[key]" type="single" class="gap-px" @update:model-value="(v) => v && (filters[key] = v)">
             <ToggleGroupItem v-for="(text, value) in options" :key="value" :value="value" :class="SEGMENT">{{ text }}</ToggleGroupItem>
@@ -44,6 +46,7 @@ const SEGMENT = 'h-row rounded-none px-2 text-ui first:rounded-l-widget last:rou
       </PopoverContent>
     </Popover>
     <FacetFilter v-if="facets.category.length > 1" v-model="filters.category" :title="corpus() ? 'Category' : 'Covers'" :options="facets.category" />
+    <FacetFilter v-if="!corpus() && facets.tags.length" v-model="filters.tags" title="Tags" :options="facets.tags" />
     <FacetFilter v-if="corpus() && facets.verdict.length" v-model="filters.verdict" title="Verdict" :options="facets.verdict" />
     <FacetFilter v-if="corpus()" v-model="filters.review" title="Review" :options="facets.review" />
     <button v-if="active" type="button" class="h-row rounded-widget px-2 hover:bg-widget" title="Clear the search and every filter" @click="reset">Clear Filters</button>

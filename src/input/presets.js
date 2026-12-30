@@ -69,17 +69,19 @@ export const INPUT_PRESETS = {
 export const DEFAULT_PRESETS = { keyboard: 'keyboard-mouse', gamepad: 'xbox', touch: 'touch' };
 const presets = new Map();
 // the Play maps for kinds of device in contexts: the project's for each kind, with that kind's default preset where the
-// project has no Play map for it
+// project has no Play map of its own for it (a Skillset's maps stack on the Play map, never stand for it)
+const skillsetMaps = (data) => new Set(Object.values(data.skillsets ?? {}).flatMap((s) => s.inputmaps ?? []));
+const ownPlay = (data, kind) => { const skill = skillsetMaps(data); return Object.values(data.inputmaps ?? {}).filter((m) => m.device === kind && m.context === 'play' && !skill.has(m.id)); };
 export function playMaps(data, kinds, contexts = ['play']) {
   const own = Object.values(data.inputmaps ?? {});
   return [...new Set(kinds)].flatMap((kind) => {
     const mine = own.filter((m) => m.device === kind && contexts.includes(m.context));
-    const preset = contexts.includes('play') && !own.some((m) => m.device === kind && m.context === 'play') ? [presetMap(DEFAULT_PRESETS[kind])] : [];
+    const preset = contexts.includes('play') && !ownPlay(data, kind).length ? [presetMap(DEFAULT_PRESETS[kind])] : [];
     return [...mine, ...preset];
   });
 }
 
 export const presetMap = (id) => presets.get(id) ?? presets.set(id, InputMap.schema.parse({ id, ...INPUT_PRESETS[id] })).get(id);
 // the map a kind of device plays with: the project's Play map for it, else its default preset
-export const playMapId = (data, device) => Object.values(data.inputmaps ?? {}).find((m) => m.device === device && m.context === 'play')?.id ?? device;
+export const playMapId = (data, device) => ownPlay(data, device)[0]?.id ?? device;
 export const playMap = (data, device) => data.inputmaps?.[playMapId(data, device)] ?? presetMap(DEFAULT_PRESETS[device]);

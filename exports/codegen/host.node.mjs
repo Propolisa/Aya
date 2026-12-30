@@ -6,5 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { useHost } from './host.js';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-useHost({ root: ROOT, path: { dirname, resolve, relative }, read: (file) => readFileSync(file, 'utf8'), exists: existsSync,
-  hash: (text) => createHash('sha1').update(text).digest('hex') });
+export const diskHost = { root: ROOT, path: { dirname, resolve, relative }, read: (file) => readFileSync(file, 'utf8'), exists: existsSync,
+  hash: (text) => createHash('sha1').update(text).digest('hex') };
+useHost(diskHost);
+// the files on disk with others laid over them, by path from the repository's root
+export const overlaidHost = (files) => {
+  const over = new Map(Object.entries(files).map(([path, text]) => [resolve(ROOT, path), text]));
+  return { ...diskHost, read: (file) => over.get(resolve(file)) ?? diskHost.read(file), exists: (file) => over.has(resolve(file)) || existsSync(file) };
+};

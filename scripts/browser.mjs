@@ -7,9 +7,10 @@
 // headless: a fallback with no window at all, given the GPU (else it would draw in software and stall).
 import { createRequire } from 'module';
 import { execFile } from 'child_process';
-import { existsSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir, uptime } from 'os';
 import { fileURLToPath } from 'url';
-import { basename } from 'path';
+import { basename, join } from 'path';
 const require = createRequire(import.meta.url), tool = (p) => fileURLToPath(new URL(`../.tools/${p}`, import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH = tool('playwright');
 const { chromium } = require('playwright');
@@ -36,14 +37,74 @@ export async function svgPicture(browser, markup, file) {
   await page.locator('#svg-picture').screenshot({ path: file }); await page.close();
 }
 
+// (the window drawn by the integrated GPU: a discrete one behind it holds a window off the desktop in view for up to
+// 30 s a frame; the adapter is pinned for this launch only, found once a boot as Chrome lists it)
+const ADAPTER = join(tmpdir(), 'aya-check-adapter.json'), BOOT = Math.round((Date.now() / 1000 - uptime()) / 60);
+async function onIntel() {
+  if (process.platform !== 'win32') return [];
+  let known = existsSync(ADAPTER) && JSON.parse(readFileSync(ADAPTER, 'utf8'));
+  if (known?.boot !== BOOT) {
+    const browser = await chromium.launch({ ...CHROME, headless: true }), page = await browser.newPage();
+    await page.goto('chrome://gpu'); await page.waitForTimeout(1000);
+    const text = await page.evaluate(() => { const all = (n) => (n.shadowRoot ? all(n.shadowRoot) : '') + [...n.childNodes].map((c) => (c.nodeType === 3 ? c.textContent : all(c))).join(' '); return all(document.body); });
+    await browser.close();
+    const [, high, low] = text.match(/VENDOR= 0x8086[^\n]*?LUID=\{(\d+),(\d+)\}/) ?? [];
+    known = { boot: BOOT, luid: low && `${high},${low}` };
+    writeFileSync(ADAPTER, JSON.stringify(known));
+  }
+  return known.luid ? [`--use-adapter-luid=${known.luid}`] : [];
+}
+
 // a browser, a context (Playwright's newContext options) and its page, the window on its desktop (Aya's
-// self-signed HTTPS accepted; `args`: more of Chromium's switches (a fake camera))
+// self-signed HTTPS accepted; `args`: more of Chromium's switches (a fake camera); `intel` false leaves the GPU to Chrome)
 // (headed, the owner's own Chrome where it is installed, with a fresh profile: what they play on; AYA_BROWSER=chromium
-// for Playwright's)
+// for Playwright's; headless: Playwright's unless `chrome`)
 const CHROME = process.env.AYA_BROWSER !== 'chromium' && existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? { channel: 'chrome' } : {};
-export async function realBrowser({ headless = false, size = [920, 680], args = [], ...options } = {}) {
-  const browser = await chromium.launch(headless ? { args: [...GPU, ...args] } : { ...CHROME, headless: false, args: [`--window-size=${size[0]},${size[1]}`, `--window-position=${AWAY},${AWAY}`, ...AWAKE, ...args] });
-  const context = await browser.newContext({ ignoreHTTPSErrors: true, ...options }), page = await context.newPage();
+// (`shaders`: a profile kept for its compiled shaders alone, all else cleared, as a first draw of the cloth's programs
+// compiles for 30 s on a fresh one; a check started while another holds it takes the next free one)
+// (WebGL's programs and WebGPU's pipelines are kept in the profile's own GPUCache and Dawn caches)
+const SHADERS = join(tmpdir(), 'aya-check-profile'), COMPILED = new Set(['ShaderCache', 'GrShaderCache', 'GPUPersistentCache', 'GPUCache', 'DawnWebGPUCache', 'DawnGraphiteCache']);
+const clearAllBut = (dir) => {
+  for (const name of readdirSync(dir)) {
+    if (name === 'Default') clearAllBut(join(dir, name));
+    else if (!COMPILED.has(name)) rmSync(join(dir, name), { recursive: true, force: true });
+  }
+};
+function shaderProfile(n = 0) {
+  const dir = n ? `${SHADERS}-${n}` : SHADERS;
+  mkdirSync(dir, { recursive: true });
+  try {
+    clearAllBut(dir);
+  } catch (e) {
+    if (e.code !== 'EBUSY' && e.code !== 'EPERM') throw e;
+    return shaderProfile(n + 1);
+  }
+  return dir;
+}
+// (no check takes the mouse: pointer lock is for a person at play, and holds the owner's pointer from their other windows)
+async function mouseFree(context) { await context.addInitScript(() => { Element.prototype.requestPointerLock = undefined; }); return context; }
+// (one browser kept open between checks, `node scripts/kept-browser.mjs`: a check opens a tab of its own in it and closes that
+// alone, so the page's files, compiled shaders and pipelines are there already; AYA_FRESH=1 for a browser of its own)
+export const KEPT = 'http://127.0.0.1:9377';
+async function keptTab({ viewport, ...options }) {
+  if (process.env.AYA_FRESH || Object.keys(options).length) return null;
+  const browser = await chromium.connectOverCDP(KEPT, { timeout: 1500 }).catch(() => null); if (!browser) return null;
+  // (a tab bears the check's process in its name; one whose check was cut off is closed)
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }, context = browser.contexts()[0];
+  for (const p of context.pages()) { const [, pid] = String(await Promise.race([p.evaluate(() => window.name).catch(() => ''), new Promise((r) => setTimeout(r, 800, ''))])).match(/^check (\d+)$/) ?? []; if (pid && !alive(+pid)) await p.close().catch(() => {}); }
+  const page = await context.newPage(); await page.addInitScript((pid) => { Element.prototype.requestPointerLock = undefined; window.name = `check ${pid}`; }, process.pid); await page.bringToFront(); if (viewport) await page.setViewportSize(viewport);
+  const done = async () => { await page.close().catch(() => {}); await browser.close(); }; return { browser: { close: done }, context, page };
+}
+export async function realBrowser({ headless = false, size = [920, 680], args = [], chrome = false, shaders = false, intel = true, ...options } = {}) {
+  const tab = !headless && !args.length && !intel ? await keptTab(options) : null; if (tab) return tab;
+  const headed = { ...CHROME, headless: false, args: [`--window-size=${size[0]},${size[1]}`, `--window-position=${AWAY},${AWAY}`, ...AWAKE, ...(intel ? await onIntel() : []), ...args] };
+  if (shaders) {
+    const context = await mouseFree(await chromium.launchPersistentContext(shaderProfile(), { ...headed, ignoreHTTPSErrors: true, ...options })), page = context.pages()[0] ?? await context.newPage();
+    if (await toDesktop(page)) await onScreen(page, size);
+    return { browser: context, context, page };
+  }
+  const browser = await chromium.launch(headless ? { ...(chrome && CHROME), args: [...GPU, ...args] } : headed);
+  const context = await mouseFree(await browser.newContext({ ignoreHTTPSErrors: true, ...options })), page = await context.newPage();
   if (process.env.AYA_SHOW_INPUT) await context.addInitScript(showInput);
   if (!headless && await toDesktop(page)) await onScreen(page, size);
   return { browser, context, page };

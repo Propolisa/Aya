@@ -19,17 +19,20 @@ import { curvesHere } from './paths.js';
 import { pointer } from '@/ui/input/events.js';
 import { toast } from '@/ui/toast.js';
 import { keyedAhead } from './keying.js';
+import { atQuality } from './captured.js';
 
 const ClipPath = z.string().optional().meta({ description: "The Clip's data path; the Clip editor's Clip when left out" });
 defineCommand({
   name: 'clip.compress', label: 'Keep as Components', effect: 'edit',
-  describe: "Keep a Clip's recorded data as its principal components over time, each a cosine series, so it can be edited as curves",
-  input: z.object({ path: ClipPath }),
-  run: (ctx, { path }) => {
-    const at = [...parsePath(path ?? chosen.clip()), 'data'], data = at[0] === 'clips' ? valueAt(ctx.doc.data, at) : null;
+  describe: "Keep a Clip's recorded data as its principal components over time, each a cosine series, so it can be edited as curves. A captured Clip is kept so at the quality given whatever the Motion Quality preference, its capture kept beside it: Unbake makes it again from that",
+  input: z.object({ path: ClipPath, quality: z.enum(['draft', 'default']).default('default').meta({ description: "A captured Clip's quality: Draft, the fewest components; Default, indistinguishable from the capture" }) }),
+  run: (ctx, { path, quality }) => {
+    const clipAt = parsePath(path ?? chosen.clip()), at = [...clipAt, 'data'], data = at[0] === 'clips' ? valueAt(ctx.doc.data, at) : null;
     if (!data) throw new CommandError('no Clip given or shown');
-    const kept = Object.fromEntries(Object.entries(data).map(([kind, d]) => [kind, encodeData(kind, d)]));
+    const raw = valueAt(ctx.doc.data, [...clipAt, 'raw']) ?? {};
+    const kept = Object.fromEntries(Object.entries(data).map(([kind, d]) => [kind, raw[kind] ? atQuality(kind, raw[kind], quality) : encodeData(kind, d)]));
     setIn(ctx, at, kept);
+    if (Object.keys(raw).length) setIn(ctx, [...clipAt, 'made'], undefined);
     return Object.keys(kept).filter((k) => kept[k].spectral);
   },
 });
@@ -88,8 +91,9 @@ defineCommand({
 export function rebaked(ctx, path, kinds, change, keep = true) {
   const at = parsePath(path ?? chosen.clip()), value = at[0] === 'clips' && valueAt(ctx.doc.data, at); if (!value) throw new CommandError('no Clip given or shown');
   const clip = ClipBody.parse(value), data = Object.fromEntries(Object.entries(clip.data).map(([kind, d]) => [kind, (!kinds.length || kinds.includes(kind)) && formatOf(d) ? change(d, kind) : d]));
-  const { baked, ...rest } = clip;
-  setIn(ctx, at, { ...rest, data, ...(keep ? { baked: clip } : baked && { baked }) });
+  // (a capture's channels stay out of the snapshot: they are kept once, and Unbake goes back to them)
+  const { baked, ...rest } = clip, { raw, made, ...before } = clip;
+  setIn(ctx, at, { ...rest, data, ...(keep ? { baked: before } : baked && { baked }) });
   return Object.fromEntries(Object.entries(data).map(([kind, d]) => [kind, formatOf(d)?.id]));
 }
 // A kind of a Clip's data as keys to edit it: kept otherwise, it is keyed on the spot at the shared Tolerance in the

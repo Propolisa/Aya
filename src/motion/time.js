@@ -19,6 +19,10 @@ const PRESS = {
   last: 'A press acts on the last step of its frame',
   every: 'Each step of its frame is asked the press, as a held button is: it may act more than once',
 };
+const SYNC = {
+  realtime: 'Motion keeps real time: a frame slow to draw plays more of it',
+  every_frame: "Each frame drawn plays 1/Fixed Rate s of motion however long it takes to draw, as Blender's Play Every Frame: the same steps every run, for renders, test drives and A/B tests",
+};
 const PACING = {
   adaptive: 'A frame drawn every 1, 2 or 4 refreshes, never under the least rate: slower while frames come late, faster again once there is room',
   cap: 'A frame drawn every few refreshes, as many as keep nearest the cap: an even rate',
@@ -38,7 +42,8 @@ export const Pacing = z.object({
 export const TimeSettings = z.object({
   mode: z.enum(Object.keys(MODES)).default('substeps').meta({ title: 'Stepping', description: "How a frame's time becomes the steps motion is updated by", descriptions: MODES }),
   step: z.number().min(0.004).max(0.25).default(0.05).meta({ title: 'Max Step', description: 'The longest step, s, with Variable and Substeps stepping', step: 0.005, precision: 3 }),
-  rate: z.number().int().min(10).max(480).default(60).meta({ title: 'Fixed Rate (Hz)', description: 'Steps a second, with Fixed stepping' }),
+  rate: z.number().int().min(10).max(480).default(60).meta({ title: 'Fixed Rate (Hz)', description: 'Steps a second, with Fixed stepping; frames a second of motion, with Every Frame sync' }),
+  sync: z.enum(Object.keys(SYNC)).default('realtime').meta({ title: 'Playback Sync', description: 'How much motion a frame drawn plays', descriptions: SYNC }),
   substeps: z.number().int().min(1).max(16).default(4).meta({ title: 'Max Substeps', description: 'Most steps one frame plays, with Substeps and Fixed stepping' }),
   behind: z.enum(Object.keys(BEHIND)).default('drop').meta({ title: 'When Behind', description: 'What happens to time a frame cannot play within Max Substeps', descriptions: BEHIND }),
   longest: z.number().min(0.02).max(2).default(0.25).meta({ title: 'Longest Frame', description: 'The most real time one frame counts, s: a longer one (a tab in the background, a breakpoint) is cut to it, and catching up owes no more', step: 0.01, precision: 2 }),
@@ -51,7 +56,7 @@ export const TimeSettings = z.object({
 export const Time = defineType({
   name: 'Time', collection: 'times', schema: TimeSettings,
   describe: 'How motion is stepped against real time and how often frames are drawn; Play uses the project\'s Time, else the Default preset',
-  doc: 'mode: variable (one step a frame, at most step s), substeps (a long frame in equal steps of at most step s, up to substeps; the default) or fixed (steps of 1/rate s, as many as are owed, up to substeps, drawn between the last two when interpolate is on). behind: drop or catch_up, for time past the substep limit. longest: the most real time a frame counts. scale: motion seconds a real second. press: the step of a frame a press acts on (first, last, every). pacing: adaptive (every 1, 2 or 4 refreshes by lateness), cap (an even rate near cap Hz) or uncapped. time.preset_apply links a preset: Default, Smooth, Low-end Mobile, Deterministic Replay, Engine Delta.',
+  doc: 'mode: variable (one step a frame, at most step s), substeps (a long frame in equal steps of at most step s, up to substeps; the default) or fixed (steps of 1/rate s, as many as are owed, up to substeps, drawn between the last two when interpolate is on). behind: drop or catch_up, for time past the substep limit. longest: the most real time a frame counts. scale: motion seconds a real second. press: the step of a frame a press acts on (first, last, every). sync: realtime, or every_frame (each frame drawn plays 1/rate s however long it takes). pacing: adaptive (every 1, 2 or 4 refreshes by lateness), cap (an even rate near cap Hz) or uncapped. time.preset_apply links a preset: Default, Smooth, Low-end Mobile, Deterministic Replay, Engine Delta.',
 });
 
 // The Time presets, linked from the presets library: what each is for, and the settings it changes from the defaults
@@ -92,7 +97,10 @@ const kept = (owed, s) => (s.behind === 'catch_up' ? Math.min(owed, s.longest) :
  * ctx.time.scale), so slow motion changes only how much motion time a real second owes, never a step's length. */
 export function createStepper() {
   let owed = 0, held = null;
-  const due = (elapsed, s, factor) => { const real = Math.min(elapsed, s.longest), scale = s.scale * factor; owed += real * scale; return (elapsed - real) * scale; };
+  const due = (elapsed, s, factor) => {
+    const frame = s.sync === 'every_frame' ? 1 / s.rate : elapsed, real = Math.min(frame, s.longest), scale = s.scale * factor;
+    owed += real * scale; return (frame - real) * scale;
+  };
   const alphaOf = (s, next) => (s.interpolate && next ? Math.min(1, owed / next) : 1);
   return {
     frame(elapsed, s, intent = {}, factor = 1) {

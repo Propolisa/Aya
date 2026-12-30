@@ -26,3 +26,8 @@ export const vectors = (xs) => {
   const at = [xs[0], xs[1], xs[2]], own = [...at, 1];
   return [spin([xs[0], xs[1], xs[2]]), spin(at), spin(xs), spin([xs[0]]), turned(xs, at), turned([xs[0], xs[1]], xs), own];
 };
+
+// a helper answering rows (arrays of numbers) is no vector: its rows stay arrays, read row by row
+const rows = (q) => [[q[0], q[1], q[2]], [q[1], q[2], q[3]], [q[2], q[3], q[0]]];
+const trace = (m) => m[0][0] + m[1][1] + m[2][2];
+export const rowsRead = (xs) => { const q = [xs[0], xs[1], xs[2], xs[3]], m = rows(q); return [trace(m), trace(rows(xs)), m[1][2], rows(q).length]; };

@@ -14,6 +14,7 @@ import { newFromProject, newProject, openProject, refreshProjects } from './proj
 const attempt = async (step) => { try { return await step(); } catch (e) { throw new CommandError(e.message); } };
 // a title as a folder's name: letters, digits, _ and -
 const folderOf = (title) => title.trim().toLowerCase().replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || 'untitled';
+export const Simulation = Settings.schema.pick({ device: true });
 export const About = Settings.schema.pick({ title: true, author: true, version: true, licence: true, copyright: true, website: true, description: true });
 
 defineCommand({ name: 'wm.read_homefile', label: 'New', describe: 'Start a new project from a template: a Character from a preset, in a fresh project', effect: 'view',
@@ -56,6 +57,11 @@ defineCommand({ name: 'wm.project_set', label: 'Project Properties', describe: '
   doc: 'Kept with the project in settings["project"], as Blender\'s extension manifest keeps an extension\'s name, maintainer, version and licence. The title is the name the top bar shows; its folder stays as it is.',
   // (each field optional and without its default, so setting one leaves the others as they are)
   input: z.object({ values: changesTo(About).meta({ description: 'The fields to set, e.g. { "title": "Parkour Tests", "licence": "CC-BY-4.0" }' }) }),
+  run: (ctx, { values }) => { ctx.doc.set(['settings', 'project'], Settings.schema.parse({ id: 'project', name: 'project', ...ctx.doc.get(['settings', 'project']), ...values })); } });
+
+defineCommand({ name: 'scene.simulation_set', label: 'Simulation', describe: 'Set what cloth and hair are simulated on: Auto, GPU or CPU', effect: 'edit',
+  doc: 'Kept with the project in settings["project"]. A switch carries on from the state the simulation is in.',
+  input: z.object({ values: changesTo(Simulation).meta({ description: 'e.g. { "device": "cpu" }' }) }),
   run: (ctx, { values }) => { ctx.doc.set(['settings', 'project'], Settings.schema.parse({ id: 'project', name: 'project', ...ctx.doc.get(['settings', 'project']), ...values })); } });
 
 refreshProjects();

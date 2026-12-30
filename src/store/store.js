@@ -7,9 +7,12 @@
 //   write(path, block) one datablock saved
 //   remove(path)       one deleted (none there is no error)
 //   watch(changed)     optional: calls changed() when something may have changed outside; returns its stop
+//   times(collection)  when each of a collection's datablocks was last written, as files keep it: { id: ms } ({} unknown)
 //   polled             true when changes from outside are only found by scanning again
 //   recovery           its recovery area (recovery.js): files kept beside the project in .recovery, never datablocks
 //   revisions          its revisions area (revisions.js), .revisions, as the recovery area: { list, read, write, remove }
+//   derived            its derived area, .derived, as the recovery area: what is made from the project and kept to skip
+//                      making it again (a Wearable fitted to a Body), each file named by the hash of what it is made from
 // A file that cannot be read scans as { problem, hash }, never left out, so it is not taken for deleted.
 
 const NAME = /^[\w-]+$/, SEGMENT = /^[\w-][\w.-]*$/;

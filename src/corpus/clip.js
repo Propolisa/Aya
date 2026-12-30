@@ -1,6 +1,6 @@
 // One clip's analysis, run by training's Node workers (src/training/pipeline):
 // its bone rotations summed for the corpus mean, then its cycles and events measured against that mean.
-import { FPS, SCANS, readBvh, skeletonOf, localRotations, STRENGTH, PERIODS, REPEAT_LOSS, tracks, autocorrelation, periodOf, harmonicFit, runCycle, controlLabel, facingYaw, offHeading, eventsOf } from './analysis.js';
+import { FPS, SCANS, BRIEF, briefly, STROLL, strolling, readBvh, skeletonOf, localRotations, STRENGTH, PERIODS, REPEAT_LOSS, tracks, autocorrelation, periodOf, harmonicFit, runCycle, controlLabel, facingYaw, offHeading, eventsOf, strokes, qconj, qexp, qmul } from './analysis.js';
 import { targetSkeleton, retarget, PARC_FORMAT, RETARGETED } from './retarget.js';
 import { LICENCES } from './licences.js';
 import { weightsOf, spanWeight } from './weights.js';
@@ -58,7 +58,7 @@ function scanCycles(X, scan, weight, earlier, moves) {
     if (!free(s / FPS)) continue;
     const ac = autocorrelation(X, s, win, weight), { period, strength } = periodOf(ac, scan.periods), w = { start: s / FPS, length: scan.window, period, strength, ac: Array.from(ac.subarray(0, Math.min(ac.length, Math.round(2.6 * FPS))), (x) => Math.round(x * 1000) / 1000) };
     if (strength > STRENGTH) {
-      const refine = (T) => { let best = null; for (let f = 0.95; f <= 1.0501; f += 0.01) { const fit = harmonicFit(X, s, win, T * f, weight); if (!best || fit.explained > best.fit.explained) best = { fit, period: T * f }; } return best; };
+      const refine = (T) => { let best = null; for (let f = 0.95; f <= 1.0501; f += 0.01) { const fit = harmonicFit(X, s, win, T * f, weight, null, scan.bandwidth); if (!best || fit.explained > best.fit.explained) best = { fit, period: T * f }; } return best; };
       let best = refine(period);
       for (const d of [5, 4, 3, 2]) { if (period / d < PERIODS[0]) continue; const short = refine(period / d); if (short.fit.explained >= best.fit.explained - REPEAT_LOSS) { best = short; break; } }
       Object.assign(w, { period: best.period, explained: best.fit.explained, fit: best.fit });
@@ -79,20 +79,71 @@ function scanCycles(X, scan, weight, earlier, moves) {
   // a run's cycle, and its parts (PART windows each, on the run's own clock so they share its phase): the parts keep what
   // a run's average loses, such as a dash's top-speed strides between its start and stop, for navigation to choose from
   const cycles = runs.filter((r) => r.windows.length >= scan.runs).map((r) => {
-    const held = r.windows[0].still && { still: true };
-    const cycle = { start: r.windows[0].start, end: r.windows.at(-1).start + scan.window, period: r.period, windows: r.windows.length, ...held,
+    const held = r.windows[0].still && { still: true }, brief = scan === BRIEF && { brief: true };
+    const cycle = { start: r.windows[0].start, end: r.windows.at(-1).start + scan.window, period: r.period, windows: r.windows.length, ...held, ...brief,
       strength: r.windows.reduce((a, w) => a + w.strength, 0) / r.windows.length, explained: r.windows.reduce((a, w) => a + w.explained, 0) / r.windows.length,
       ...runCycle(r.windows.map((w) => w.fit), weight), control: controlLabel(X, r.windows[0].start, r.windows.at(-1).start + scan.window) };
     const measured = (from, to) => { const weight = spanWeight(X.weights, X.bones, Math.round(from * FPS), Math.min(X.length, Math.round(to * FPS))); return weight && { weight }; };
     Object.assign(cycle, measured(cycle.start, cycle.end));
     cycle.parts = [];
-    for (let i = 0; i + PART <= r.windows.length; i += PART) {
+    for (let i = 0; i + Math.min(PART, scan.runs) <= r.windows.length; i += PART) {
       const ws = r.windows.slice(i, i + PART), { mean, re, im } = runCycle(ws.map((w) => w.fit), weight, cycle.ref);
       cycle.parts.push({ start: ws[0].start, period: ws.reduce((a, w) => a + w.period, 0) / ws.length, mean, re, im, control: controlLabel(X, ws[0].start, ws.at(-1).start + scan.window), ...measured(ws[0].start, ws.at(-1).start + scan.window), ...held });
     }
     return cycle;
   });
   return { windows, cycles };
+}
+
+// Cycles stroke by stroke, for a source whose cycles change tempo from one to the next. A stroke with the next is a
+// cycle on their mean period when the two repeat: a harmonic fit on their own phase explains STROKE.explained of them (a
+// fit on one stroke alone explains anything) and the hips turn no more than STROKE.turns rad over either. Fitted on the
+// phase, a quick stroke and a slow one are the same moments; fitted under the source's bandwidth, no harmonic carries
+// its frames' noise. What repeats no stroke (a turn, a lunge, a reach) is cut in pieces.
+const STROKE = { explained: 0.6, turns: 1 };
+function strokeCycles(X, weight, bandwidth) {
+  const { spans: cut, angles } = strokes(X, weight), cycles = [], taken = [];
+  // (each its own one part, for navigation to choose from, as a run's parts are)
+  const cycle = (a, e, period, fit, windows) => {
+    const w = spanWeight(X.weights, X.bones, a, e), run = runCycle([fit], weight), control = controlLabel(X, a / FPS, e / FPS), measured = w && { weight: w };
+    return { start: a / FPS, end: e / FPS, period, windows, strength: fit.explained, explained: fit.explained, ...run, control, ...measured, parts: [{ start: a / FPS, period, mean: run.mean, re: run.re, im: run.im, control, ...measured }] };
+  };
+  for (let i = 0; i + 1 < cut.length; i++) {
+    const [a, b] = cut[i], [c, e] = cut[i + 1];
+    if (c !== b || turned(X, a, b) > STROKE.turns || turned(X, b, e) > STROKE.turns) continue;
+    const fit = harmonicFit(X, a, e - a, (e - a) / 2 / FPS, weight, angles, bandwidth);
+    if (fit.explained < STROKE.explained) continue;
+    cycles.push(cycle(a, e, (e - a) / 2 / FPS, fit, 2)); if (taken.at(-1)?.[1] > a) taken.at(-1)[1] = e; else taken.push([a, e]);
+  }
+  let from = 0;
+  for (const [a, e] of [...taken, [X.length, X.length]]) { for (const [b, n] of pieces(X, from, a, weight)) cycles.push(cycle(b, b + n, n / FPS, harmonicFit(eased(X, b, n), b, n, n / FPS, weight, null, bandwidth, false), 1)); from = e; }
+  return cycles.sort((a, b) => a.start - b.start);
+}
+// The motion from frame `from` to `to` cut in pieces [start, frames], each PIECE.least to PIECE.most s long and played
+// through as recorded but its last PIECE.ease s, eased into the frames before its start so it goes on round: of the
+// lengths that fit, the one that ends nearest where it starts, the hips turning back no faster than PIECE.turns rad/s
+const PIECE = { least: 0.9, most: 2.2, ease: 0.5, turns: 2 };
+function pieces(X, from, to, weight) {
+  const ease = Math.round(PIECE.ease * FPS), least = Math.round(PIECE.least * FPS), most = Math.round(PIECE.most * FPS), live = weight.flatMap((w, c) => (c >= 4 && w ? [c] : [])), out = [];
+  const apart = (a, b) => live.reduce((d, c) => d + ((X[b][c] - X[a][c]) * weight[c]) ** 2, 0);
+  for (let a = from + ease; a + least <= to;) {
+    let best = null;
+    for (let n = least; n <= most && a + n <= to; n++) if (turned(X, a - (ease >> 1), a + n - (ease >> 1)) / PIECE.ease <= PIECE.turns) { const d = apart(a - (ease >> 1), a + n - (ease >> 1)) / n; if (!best || d < best.d) best = { n, d }; }
+    if (best) out.push([a, best.n]);
+    a += best ? best.n : ease;
+  }
+  return out;
+}
+// the frames with a piece's end eased into those before its start
+function eased(X, a, n) {
+  const ease = Math.round(PIECE.ease * FPS), out = Object.assign(X.slice(), { weights: X.weights, bones: X.bones });
+  for (let k = 0; k < ease; k++) { const t = (k + 0.5) / ease, w = t * t * (3 - 2 * t), i = a + n - ease + k; out[i] = Float64Array.from(X[i], (x, c) => x + (X[i - n][c] - x) * w); }
+  return out;
+}
+// how far the hips turn, rad, off the heading, from frame a to b
+function turned(X, a, b) {
+  const hips = (i) => qexp([X[i][4], X[i][5], X[i][6]]), q = qmul(qconj(hips(a)), hips(Math.min(b, X.length - 1)));
+  return 2 * Math.acos(Math.min(1, Math.abs(q[0])));
 }
 
 // (a flight inside a run is the run's own stride, unless it lasts BOUND s or more: a hop, leap or jump in stride)
@@ -110,10 +161,12 @@ export function rotationSums(frames, skel) {
 export function analyseClip(frames, name, skeleton, meanQ, weight, { preview = true, labels = null } = {}) {
   const X = tracks(frames, skeleton, meanQ), windows = [], cycles = [];
   if (labels) X.labels = labels;
-  const moves = eventsOf(X);
-  for (const scan of SCANS) { const found = scanCycles(X, scan, weight, cycles, moves); windows.push(...found.windows); cycles.push(...found.cycles); }
+  // (a swimmer's strokes, never planted: no moves, cycles stroke by stroke)
+  const moves = frames.strokes ? [] : eventsOf(X);
+  if (frames.strokes) cycles.push(...strokeCycles(X, weight, frames.strokes));
+  else for (const scan of briefly(X.length) ? [...SCANS, BRIEF] : strolling(X.length) ? [...SCANS, STROLL] : SCANS) { const found = scanCycles(X, scan, weight, cycles, moves); windows.push(...found.windows); cycles.push(...found.cycles); }
   cycles.sort((a, b) => a.start - b.start); for (const c of cycles) c.grade = gradeOf(X, c.start, c.end);
   const shown = preview && (windows.find((w) => w.fit) ?? null);
-  return { type: 'clip', unmeasured: X.unmeasured, name, frames: X.length, skate: X.skate, events: moves.filter((e) => e.label || e.stop || e.start || (!(e.turn || e.seat || e.reach || e.lift || e.stop) && e.flight >= BOUND) || !cycles.some((c) => !c.still && e.takeoff >= c.start && e.takeoff <= c.end)), windows: windows.map(({ fit, ...w }) => w), cycles,
+  return { type: 'clip', unmeasured: X.unmeasured, name, frames: X.length, skate: X.skate, events: moves.filter((e) => e.label || e.stop || e.start || (!(e.turn || e.seat || e.reach || e.lift || e.stop) && e.flight >= BOUND) || !cycles.some((c) => !c.still && !c.brief && e.takeoff >= c.start && e.takeoff <= c.end)), windows: windows.map(({ fit, ...w }) => w), cycles,
     preview: shown && { start: shown.start, period: shown.period, fit: shown.fit, tracks: Array.from({ length: Math.round(shown.length * FPS) }, (_, i) => Array.from(X[Math.round(shown.start * FPS) + i])) } };
 }

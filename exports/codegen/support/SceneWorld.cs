@@ -4,6 +4,7 @@
 // doubles (Solids.cs); an engine gathers its colliders near a point, reads their shapes and meets any other shape by
 // its own ray. What is around a point is read once while the scene holds still, as a character controller gathers its
 // surroundings once a step.
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;

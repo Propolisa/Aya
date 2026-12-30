@@ -17,7 +17,7 @@ const keptTheme = pref('aya:theme', 'blender'), oldScheme = ['dark', 'light'].in
 // (a touch device, a phone or tablet, starts on the lighter shadows, as its GPU has less to give)
 const TOUCH = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 export const prefs = reactive({ theme: oldScheme ? 'blender' : keptTheme, scheme: oldScheme || pref('aya:scheme', 'dark'), scale: +pref('aya:ui-scale', 1) || 1, density: +pref('aya:density', 1) || 1, saving: repaired(SaveSettings, prefJson('aya:saving')),
-  zoom: +pref('aya:zoom', 1) || 1, semantic: pref('aya:semantic', 'on') !== 'off', shadows: pref('aya:shadows', TOUCH ? 'low' : 'medium'),
+  zoom: +pref('aya:zoom', 1) || 1, backend: pref('aya:backend', 'webgl2'), semantic: pref('aya:semantic', 'on') !== 'off', shadows: pref('aya:shadows', TOUCH ? 'low' : 'medium'),
   background: pref('aya:background', 'animated'), sounds: pref('aya:sounds', 'on') !== 'off', volume: Math.min(1, Math.max(0, +pref('aya:sound-volume', 0.5))),
   ...repaired(Navigation, prefJson('aya:navigation')) });
 // (the 3D views' navigation, kept as one: navigation.js)
@@ -43,7 +43,7 @@ if (page) watchEffect(() => {
 });
 watch(() => NAVIGATION_PREFS.map((k) => prefs[k]), (values) => setPref('aya:navigation', Object.fromEntries(NAVIGATION_PREFS.map((k, i) => [k, values[i]]))));
 watch(prefs, ({ theme, scale, saving, zoom, semantic }) => {
-  setPref('aya:theme', theme); setPref('aya:scheme', prefs.scheme); setPref('aya:ui-scale', scale); setPref('aya:density', prefs.density); setPref('aya:saving', saving); setPref('aya:zoom', zoom); setPref('aya:shadows', prefs.shadows); setPref('aya:background', prefs.background); setPref('aya:sounds', prefs.sounds ? 'on' : 'off'); setPref('aya:sound-volume', prefs.volume); setPref('aya:semantic', semantic ? 'on' : 'off');
+  setPref('aya:theme', theme); setPref('aya:scheme', prefs.scheme); setPref('aya:ui-scale', scale); setPref('aya:density', prefs.density); setPref('aya:saving', saving); setPref('aya:zoom', zoom); setPref('aya:backend', prefs.backend); setPref('aya:shadows', prefs.shadows); setPref('aya:background', prefs.background); setPref('aya:sounds', prefs.sounds ? 'on' : 'off'); setPref('aya:sound-volume', prefs.volume); setPref('aya:semantic', semantic ? 'on' : 'off');
 });
 
 // Help > Reset to Factory Defaults asking first
@@ -56,6 +56,7 @@ export const SECTIONS = [
   { id: 'assistant', label: 'Assistant', describe: 'The model the assistant runs, as aya.config.yaml sets it' },
   { id: 'save', label: 'Save & Load', describe: 'When edits are saved, and recovery snapshots of unsaved ones' },
   { id: 'storage', label: 'Storage', describe: 'Where the project is kept and what it syncs with' },
+  { id: 'system', label: 'System', describe: 'What the 3D views draw with' },
 ];
 const shown = layoutOf('preferences', 'main');
 export const section = computed(() => (SECTIONS.some((s) => s.id === shown.tab) ? shown.tab : SECTIONS[0].id));

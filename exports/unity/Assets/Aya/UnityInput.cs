@@ -2,6 +2,7 @@
 // keyboard/KeyW by the key's place, gamepad/buttonSouth as the Input System names it, sticks [x, y] with up positive,
 // handed to a press log once a frame.
 #nullable enable
+using System;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -33,21 +34,32 @@ namespace Aya
             return code is null ? null : $"keyboard/{code}";
         }
 
+        // (each key's path made once)
+        static readonly Dictionary<Key, string?> Paths = new();
+        static string? PathOf(Key key) => Paths.TryGetValue(key, out var path) ? path : Paths[key] = KeyPath(key);
+        static readonly (Func<Mouse, ButtonControl> Of, string Path)[] Buttons =
+        {
+            ((m) => m.leftButton, "mouse/left"), ((m) => m.middleButton, "mouse/middle"), ((m) => m.rightButton, "mouse/right"),
+            ((m) => m.backButton, "mouse/back"), ((m) => m.forwardButton, "mouse/forward"),
+        };
+
         // keyboard and mouse: what changed this frame
         public static void ReadKeys(IPressLog log)
         {
             if (Keyboard.current is Keyboard keyboard)
                 foreach (var key in keyboard.allKeys)
-                    if (KeyPath(key.keyCode) is string path)
-                    {
-                        if (key.wasPressedThisFrame) log.Down(path, false);
-                        else if (key.wasReleasedThisFrame) log.Up(path);
-                    }
+                {
+                    if (!key.wasPressedThisFrame && !key.wasReleasedThisFrame) continue;
+                    if (PathOf(key.keyCode) is not string path) continue;
+                    if (key.wasPressedThisFrame) log.Down(path, false);
+                    else log.Up(path);
+                }
             if (Mouse.current is not Mouse mouse) return;
-            foreach (var (button, name) in new[] { (mouse.leftButton, "left"), (mouse.middleButton, "middle"), (mouse.rightButton, "right"), (mouse.backButton, "back"), (mouse.forwardButton, "forward") })
+            foreach (var (of, path) in Buttons)
             {
-                if (button.wasPressedThisFrame) log.Down($"mouse/{name}", false);
-                else if (button.wasReleasedThisFrame) log.Up($"mouse/{name}");
+                var button = of(mouse);
+                if (button.wasPressedThisFrame) log.Down(path, false);
+                else if (button.wasReleasedThisFrame) log.Up(path);
             }
             var scroll = mouse.scroll.ReadValue().y;
             if (scroll != 0) log.Set("mouse/wheel", scroll > 0 ? 1 : -1);
@@ -55,21 +67,31 @@ namespace Aya
             if (delta != default) log.Move("mouse/delta", delta.x, delta.y);
         }
 
-        // a pad as it is now
-        public static void ReadPad(IPressLog log, Gamepad pad)
+        static readonly (Func<Gamepad, ButtonControl> Of, string Path)[] PadButtons =
         {
-            foreach (var (button, control) in new (ButtonControl Button, string Control)[]
+            ((p) => p.buttonSouth, "gamepad/buttonSouth"), ((p) => p.buttonEast, "gamepad/buttonEast"), ((p) => p.buttonWest, "gamepad/buttonWest"),
+            ((p) => p.buttonNorth, "gamepad/buttonNorth"), ((p) => p.leftShoulder, "gamepad/leftShoulder"), ((p) => p.rightShoulder, "gamepad/rightShoulder"),
+            ((p) => p.selectButton, "gamepad/select"), ((p) => p.startButton, "gamepad/start"), ((p) => p.leftStickButton, "gamepad/leftStickPress"),
+            ((p) => p.rightStickButton, "gamepad/rightStickPress"), ((p) => p.dpad.up, "gamepad/dpadUp"), ((p) => p.dpad.down, "gamepad/dpadDown"),
+            ((p) => p.dpad.left, "gamepad/dpadLeft"), ((p) => p.dpad.right, "gamepad/dpadRight"),
+        };
+
+        // a pad as it is now; whether a button went down this frame
+        public static bool ReadPad(IPressLog log, Gamepad pad)
+        {
+            var pressed = false;
+            foreach (var (of, path) in PadButtons)
             {
-                (pad.buttonSouth, "buttonSouth"), (pad.buttonEast, "buttonEast"), (pad.buttonWest, "buttonWest"), (pad.buttonNorth, "buttonNorth"),
-                (pad.leftShoulder, "leftShoulder"), (pad.rightShoulder, "rightShoulder"), (pad.selectButton, "select"), (pad.startButton, "start"),
-                (pad.leftStickButton, "leftStickPress"), (pad.rightStickButton, "rightStickPress"), (pad.dpad.up, "dpadUp"), (pad.dpad.down, "dpadDown"),
-                (pad.dpad.left, "dpadLeft"), (pad.dpad.right, "dpadRight"),
-            }) log.Set($"gamepad/{control}", button.isPressed ? 1 : 0);
+                var button = of(pad);
+                log.Set(path, button.isPressed ? 1 : 0);
+                pressed |= button.wasPressedThisFrame;
+            }
             log.Set("gamepad/leftTrigger", pad.leftTrigger.ReadValue());
             log.Set("gamepad/rightTrigger", pad.rightTrigger.ReadValue());
             var (left, right) = (pad.leftStick.ReadValue(), pad.rightStick.ReadValue());
             log.Set("gamepad/leftStick", left.x, left.y);
             log.Set("gamepad/rightStick", right.x, right.y);
+            return pressed;
         }
     }
 }

@@ -34,12 +34,13 @@ const ensure = (id) => (screen.layouts[id] ??= (stored.defaults[id] === defaultO
 const onPhone = () => !!globalThis.matchMedia?.('(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)').matches;
 
 export function startScreen() {
-  const params = new URLSearchParams(location.search), asked = params.get('workspace'), phone = onPhone() && !asked;
+  const params = new URLSearchParams(location.search), asked = params.get('workspace'), phone = onPhone();
   ui.workspace = [asked, phone ? 'play' : stored.workspace].find((id) => workspaces.has(id)) ?? workspaces.keys().next().value;
   if (asked) { params.delete('workspace'); history.replaceState(null, '', `?${params}`.replace(/\?$/, location.pathname)); }
   ensure(ui.workspace);
-  // a phone opens playing: Play's 3D Viewport maximized, its regions hidden; Back to Previous shows the rest
-  const view = phone && leaves(layout.value.tree).find((id) => layout.value.areas[id]?.editor === 'view3d');
+  // a phone opens playing: Play's 3D Viewport maximized, its regions hidden, however Play was asked for; Back to Previous
+  // shows the rest
+  const view = phone && ui.workspace === 'play' && leaves(layout.value.tree).find((id) => layout.value.areas[id]?.editor === 'view3d');
   if (view) layout.value.maximized = { area: view, full: true };
   let timer;
   watch([() => screen.layouts, () => ui.workspace], () => {

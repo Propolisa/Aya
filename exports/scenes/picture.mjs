@@ -63,7 +63,7 @@ const DRAWS = {
 function godot(path, [from, to], file, shaded) {
   const v = (p) => toEngine(p).join(',');
   execFileSync(GODOT, ['--path', at('../godot/'), '--resolution', SIZE.join('x'), '--position', '-32000,-32000', 'res://harness/picture.tscn', '--',
-    `--glb=${path}`, `--out=${file}`, `--from=${v(from)}`, `--to=${v(to)}`, shaded ? '--shaded' : `--sun=${v(SUN)}`], { env: GODOT_ENV, stdio: 'ignore', timeout: 120000 });
+    `--glb=${path}`, `--out=${file}`, `--from=${v(from)}`, `--to=${v(to)}`, shaded ? '--shaded' : `--sun=${v(SUN)}`], { env: GODOT_ENV, stdio: 'ignore', timeout: 120000, windowsHide: true });
 }
 
 // pictures side by side with their names

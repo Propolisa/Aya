@@ -40,6 +40,21 @@ export function step(ctx, { struck }, state) {
 }
 ```
 
+## The model's pieces and gear
+
+A node can change what the Character's model shows as it plays. `ctx.pieces` lists the model's mesh pieces, and
+`ctx.hide` hides some this step, by id. `ctx.wear(id).show(n)` shows only the first n items of a Wearable the Body
+wears, such as the arrows left in a quiver made with Extract Wearable:
+
+```js
+export function step(ctx, { arrows }) {
+  ctx.wear('quiver').show(arrows);
+  return {};
+}
+```
+
+These play the same in every engine a project is exported to.
+
 ## In your own editor
 
 Scripts are plain files in the project's `scripts/` folder, with types for VS Code and other editors. Edit them there

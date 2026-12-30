@@ -26,7 +26,7 @@ export function copyNodes(graph, keys, data) {
   const groups = picked.filter((n) => n.group && data.groups?.[n.group]).map((n) => n.group);
   return {
     from: graph.id,
-    layers: picked.filter((n) => n.kind === 'layer').sort((a, b) => a.index - b.index).map((n) => graph.character.layers[n.index]),
+    layers: picked.filter((n) => n.kind === 'layer').sort((a, b) => a.index - b.index).map((n) => n.own ?? graph.character.layers[n.index]),
     rules: rules.map((id) => ({ id, at: at(`rule:${id}`) })),
     behaviours: behaviours.map((id) => ({ id, at: at(`behaviour:${id}`), members: members[id] })),
     blocks: {

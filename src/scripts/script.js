@@ -16,6 +16,7 @@ export const CONTRACTS = {
   check: 'A quality check: a value over time for the Gym and the graphs',
   situation: 'A rule situation: what calls for an action and how well a move fits it',
   module: 'A plain module: helpers other scripts import',
+  type: 'A socket type: what its sockets carry, made of a base type or named fields, with its own label, icon and colour; no source',
 };
 
 // (inputs as scripts declared them before the interface: their types as sockets)
@@ -34,6 +35,13 @@ export const Script = defineType({
     interface: z.object({ ...Interface, label: z.string().optional().meta({ description: 'Its name in menus and on its node' }),
       category: z.enum(Object.keys(CATEGORIES)).optional().meta({ description: 'What it does, its Add menu submenu and header colour', descriptions: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.describe])) }), state: z.unknown().default({}).meta({ description: 'The plain data a new instance starts from' }) }).default({ inputs: [], outputs: [], state: {} })
       .meta({ description: 'Its inputs, outputs and state: inputs are the settings of what it registers, set by drivers and links' }),
+    socketType: z.object({
+      label: z.string().optional().meta({ description: 'Its name in words, as tooltips read it; its id when empty' }),
+      icon: z.string().default('shapes').meta({ description: "A lucide icon's name (crosshair, swords), drawn on its sockets zoomed in" }),
+      colour: z.string().optional().meta({ description: "Its sockets' and wires' colour, a CSS colour; its base's when empty" }),
+      base: z.string().optional().meta({ description: 'The type it is one of (a Trajectory a curve): it takes its values and is wired where that is' }),
+      fields: z.array(z.object({ name: z.string(), type: z.string().default('number') }).catchall(z.unknown())).default([]).meta({ description: 'What it is made of when it has no base, each field a type of its own' }),
+    }).optional().meta({ description: 'A socket type\'s: what it is and what it is made of' }),
     sources: z.record(z.string(), z.string()).default({}).meta({ description: 'Its source in each language, by file extension (js), kept as files beside it' }),
     inputs: z.array(Legacy).optional().meta({ description: 'Inputs as declared before the interface, read into it' }),
     source: z.string().optional().meta({ description: 'Its JavaScript as kept before sources, read as sources.js' }),

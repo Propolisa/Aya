@@ -7,9 +7,10 @@ import { startMotionCurves } from '../clips/paths.js';
 import { startComposition } from './composition.js';
 import { startPoseMode } from '../clips/pose-mode.js';
 import { startPoseSelect } from '../clips/pose-select.js';
-import { startInfluencePaint } from '../clips/influence-paint.js';
+import '../clips/influence-paint.js';
+import { startWeightPaint } from '../viewport/weight-paint.js';
 import { startBackgroundImages } from './background-images.js';
 
 export function startCapabilities(view) {
-  for (const start of [startOverlays, startNodeOverlays, startOnionSkins, startMotionCurves, startComposition, startPoseMode, startPoseSelect, startInfluencePaint, startBackgroundImages]) start(view);
+  for (const start of [startOverlays, startNodeOverlays, startOnionSkins, startMotionCurves, startComposition, startPoseMode, startPoseSelect, startWeightPaint, startBackgroundImages]) start(view);
 }

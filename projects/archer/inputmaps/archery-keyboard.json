@@ -1,0 +1,25 @@
+{
+  "id": "archery-keyboard",
+  "name": "Archery Keyboard",
+  "device": "keyboard",
+  "context": "play",
+  "priority": 0,
+  "bindings": [
+    {
+      "name": "aim",
+      "action": "aim",
+      "controls": [
+        "mouse/right",
+        "keyboard/KeyF"
+      ]
+    },
+    {
+      "name": "fire",
+      "action": "fire",
+      "controls": [
+        "mouse/left",
+        "keyboard/KeyR"
+      ]
+    }
+  ]
+}

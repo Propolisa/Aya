@@ -10,13 +10,13 @@ import { ui } from '@/ui/registry.js';
 import { layoutOf } from '@/ui/panels/panel-state.js';
 import { view } from '@/motions/player.js';
 import { Settings } from '@/store/saving.js';
-import { defaultCharacter, playCharacter, playing, keepRuntime } from './character.js';
-import { drawnModel, pickModel, picked } from './view-model.js';
+import { defaultCharacter, playCharacter, playing, keepRuntime, addCrowd, clearCrowd, sendCrowd, resetCast } from './character.js';
+import { pickBody, picked, viewedBody } from './view-model.js';
 
 defineCommand({
   name: 'character.play', label: 'Play Character', effect: 'view',
   describe: 'Play a Character in the 3D Viewport; left out, the project default (the one kept, else its first)',
-  doc: "The choice is kept for the project, and plays again when the 3D Viewport opens; until one is chosen, the project's first Character plays (Default, made from its preset, in a new project). The keys, gamepad and touch stick drive it. Its edits apply while it plays; a new pipeline, detail or model reloads it.",
+  doc: "The choice is kept for the project, and plays again when the 3D Viewport opens; until one is chosen, the project's first Character plays (Default, made from its preset, in a new project). The keys, gamepad and touch stick drive it. Its edits apply while it plays; a new pipeline, detail or Body model reloads it.",
   input: z.object({ character: ref('characters', 'The Character; the project default when left out').optional() }),
   run: async ({ doc }, { character }) => {
     character ??= defaultCharacter() ?? undefined;
@@ -24,25 +24,25 @@ defineCommand({
     const block = doc.get(['characters', character]); if (!block) throw new CommandError(`no characters["${character}"]`);
     keepRuntime(character);
     ui.active.characters = character; layoutOf('properties', 'main').tab = 'characters';
-    if (drawnModel(block) !== 'skeleton') view.character = drawnModel(block);
+    const model = viewedBody(block)?.model; if (model) view.character = model;
     try { await playCharacter(character); } catch (e) { throw new CommandError(`${character} cannot play: ${e.message}`); }
     return playing.status;
   },
 });
 
 defineCommand({
-  name: 'character.view_model', label: 'View As Model', effect: 'view',
-  describe: 'Draw the Characters in the 3D Viewport as a model, a choice of the view kept in this browser; empty: the project\'s default view model',
-  doc: "The Scene panel's gallery picks it. It never edits a Character: a Character's own model is its default, used when neither this choice nor the project's default view model (character.save_view_model) names one.",
-  input: z.object({ model: z.string().default('').meta({ description: 'A model key (src/models/index.js MODELS), or skeleton for the bones alone' }) }),
-  run: (_, { model }) => pickModel(model),
+  name: 'character.view_body', label: 'View As Body', effect: 'view',
+  describe: 'Draw the Characters in the 3D Viewport as a Body, a choice of the view kept in this browser; empty: the project\'s default view Body',
+  doc: "The Scene panel's gallery picks it. It never edits a Character: a Character's own Body is its default, used when neither this choice nor the project's default view Body (character.save_view_body) names one.",
+  input: z.object({ body: z.string().default('').meta({ ref: 'bodies', description: 'The Body: each model is a built-in Body of its key, skeleton the bones alone' }) }),
+  run: (_, { body }) => pickBody(body),
 });
 
 defineCommand({
-  name: 'character.save_view_model', label: 'Save as Default', effect: 'edit',
-  describe: "Save the model the 3D Viewport draws Characters as as the project's default view model (settings[\"project\"].model)",
-  input: z.object({ model: z.string().optional().meta({ description: 'The model; the one viewed now when left out' }) }),
-  run: ({ doc }, { model = picked.value }) => doc.set(['settings', 'project'], Settings.schema.parse({ id: 'project', name: 'project', ...doc.get(['settings', 'project']), model })),
+  name: 'character.save_view_body', label: 'Save as Default', effect: 'edit',
+  describe: "Save the Body the 3D Viewport draws Characters as as the project's default view Body (settings[\"project\"].body)",
+  input: z.object({ body: z.string().optional().meta({ ref: 'bodies', description: 'The Body; the one viewed now when left out' }) }),
+  run: ({ doc }, { body = picked.value }) => doc.set(['settings', 'project'], Settings.schema.parse({ id: 'project', name: 'project', ...doc.get(['settings', 'project']), body })),
 });
 
 defineCommand({
@@ -65,7 +65,22 @@ defineCommand({
   doc: 'The Go To tool runs it with the point clicked in the 3D Viewport.',
   input: z.object({ at: z.tuple([z.number(), z.number()]).meta({ description: 'The place, world x and z, m' }) }),
   poll: () => !!playing.character,
-  run: (_, { at }) => { playing.goal = at; },
+  run: (_, { at }) => { playing.goal = at; sendCrowd(at); },
+});
+
+defineCommand({
+  name: 'character.crowd', label: 'Add Crowd', effect: 'view',
+  describe: "Add copies of the playing Character behind it that no player drives, as a game's extras: Go To sends them too, each to a place of its own about where it is sent, and they keep out of each other's way (motion/crowd.js)",
+  input: z.object({ count: z.number().int().min(1).max(60).default(10).meta({ description: 'How many to add' }) }),
+  poll: () => !!playing.character,
+  run: (_, { count }) => addCrowd(count),
+});
+
+defineCommand({
+  name: 'character.crowd_clear', label: 'Clear Crowd', effect: 'view',
+  describe: 'Take away the copies Add Crowd made',
+  poll: () => playing.crowd > 0,
+  run: () => clearCrowd(),
 });
 
 defineCommand({
@@ -79,6 +94,14 @@ defineCommand({
     if (i < 0) return call(ctx, 'layer.add', { path, kind: 'reach', settings: { space: 'world', target: at } });
     setPath(ctx, { path: `${path}[${i}].settings`, value: { ...layers[i].settings, space: 'world', target: at } });
   },
+});
+
+defineCommand({
+  name: 'character.reset', label: 'Reset', effect: 'view',
+  describe: "Put every playing Character back at the world's start, standing as loaded, its motion, retarget and cloth started afresh",
+  input: z.object({}),
+  poll: () => !!playing.character,
+  run: () => resetCast(),
 });
 
 defineCommand({

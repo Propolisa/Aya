@@ -4,7 +4,7 @@
 // keymap preset's (navigation-keys.js).
 import { prefs } from '@/ui/preferences/preferences.js';
 import { viewHere } from '../viewport/instances.js';
-import { free, orbit, panBy } from './free-view.js';
+import { free, heightOf, orbit, panBy } from './free-view.js';
 import { setView } from './camera.js';
 
 // (the tilt kept off the poles; s a smooth view takes; the share of the view's height a pan step moves)
@@ -78,7 +78,7 @@ export const orbitDrag = (cam, alpha, beta) => { leaveAuto(cam); orbit(cam, alph
 
 // A step across the screen, PAN of its height
 export function panStep(cam, type) {
-  const px = PAN * (cam.getScene().getEngine().getRenderingCanvas()?.clientHeight || 1);
+  const px = PAN * heightOf(cam);
   const [dx, dy] = { left: [px, 0], right: [-px, 0], up: [0, px], down: [0, -px] }[type];
   panBy(cam, dx, dy);
 }

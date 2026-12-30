@@ -40,7 +40,7 @@ const RECORDERS = {
   godot(files, name, out) {
     buildGodot();
     execFileSync(GODOT, ['--path', at('../godot/'), '--fixed-fps', '30', '--resolution', SIZE.join('x'), '--position', '-32000,-32000', 'res://harness/record.tscn', '--',
-      `--glb=${files.level}`, `--model=${files.model}`, ...(files.rig ? [`--rig=${files.rig}`] : []), `--package=${files.pkg}`, `--scenario=${name}`, `--out=${out}`], { env: GODOT_ENV, stdio: 'ignore', timeout: 600000 });
+      `--glb=${files.level}`, `--model=${files.model}`, ...(files.rig ? [`--rig=${files.rig}`] : []), `--package=${files.pkg}`, `--scenario=${name}`, `--out=${out}`], { env: GODOT_ENV, stdio: 'ignore', timeout: 600000, windowsHide: true });
   },
   // (Unity's player, exports/unity, loaded only when asked for)
   unity: async (files, name, out) => (await import('../unity/record.mjs')).recordUnity(files, name, out, SIZE),

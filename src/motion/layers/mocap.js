@@ -2,11 +2,11 @@
 import { z } from 'zod';
 import { defineLayer } from '../stages.js';
 import { solveTo } from '../layers.js';
-import { chainOf, boneNamed } from '../bones.js';
+import { chainOf, partNamed } from '../bones.js';
 import { CANONICAL_RIGHT, fromEngine } from '../handedness.js';
 import { fromCharacter, fromTo, inBone, qmul, rotate, scaled, toCharacter, twoBoneIk } from '../kinematics.js';
 import { feed, applied, touched } from '../../mocap/feed.js';
-import { PARTS, MODES, MODE_LABELS, MODE_TIPS, PRESETS, GESTURE_TIP, ROOTS, bonesOf } from '../../mocap/match.js';
+import { PARTS, MODES, MODE_LABELS, MODE_TIPS, PRESETS, GESTURE_TIP, ROOTS, bonesOf, drivenOf, weightsOf } from '../../mocap/match.js';
 import { personFrames, personTargets, characterTargets, fieldOf, follow, heldOn, wristOf, endFrom, pointing, HEAD_HEIGHT } from '../../mocap/contacts.js';
 import { sure, anatomical, rootOf, rootFilterOf, pointFilter, torsoOf, hipsOf, palmOf, handWay, headWay, inBasis, fromBasis, basis, add, sub, scale, unit, mid, smooth, touching, fingerWays, chestOf, landmarksOf, cross,
   LANDMARKS, PALMS_TOUCH, LIMBS, SIDES, FINGERS, HAND } from '../../mocap/solve.js';
@@ -95,6 +95,7 @@ defineLayer({
       follow: z.object(Object.fromEntries(Object.keys(PARTS).map((part) => [part, z.number().min(0).max(1).default(1)]))).prefault({}),
       root: z.enum(Object.keys(ROOTS)).default('place') }).prefault({})
       .meta({ widget: 'mocap-match', description: `How each part of the body follows the person's, as the figure shows it: ${MODES.map((m) => `${MODE_LABELS[m]}: ${MODE_TIPS[m]}`).join('; ')}. ${GESTURE_TIP}` }),
+    weights: z.record(z.string(), z.number().min(0).max(1)).default({}).meta({ title: 'Paint Capture', description: 'How much each bone and region of the face follows the camera, painted on the Character or set a part at a time by Body Match; its part\'s Body Match share where none is set' }),
     smoothing: z.number().min(0.05).max(10).default(1.5).meta({ description: "The One Euro filter's cutoff at rest, Hz: lower steadies a still pose more" }),
     response: z.number().min(0).max(100).default(10).meta({ description: "The One Euro filter's speed coefficient: higher follows quick moves with less lag" }),
     ease: z.number().min(0).max(0.5).default(0.05).meta({ description: 'Seconds the pose takes to follow a new camera frame most of the way, so 30 frames a second play smoothly at any rate' }),
@@ -105,21 +106,25 @@ defineLayer({
       descriptions: { yours: 'Yours: the body stays as your pose holds it, your knees and feet free to lift', character: "The Character's: its balance keeps its centre of mass over the feet its motion planted, holding them there" } }),
   }),
   make: (s, { skeleton }, { bones } = {}) => {
-    const right = CANONICAL_RIGHT, ix = (n) => boneNamed(skeleton, n), spine = chainOf(skeleton, 'spine');
+    const right = CANONICAL_RIGHT, ix = (n) => partNamed(skeleton, n), spine = chainOf(skeleton, 'spine');
     const limbs = LIMBS.map(([a, b]) => [a, ix(a), ix(b)]).filter(([, a, b]) => a >= 0 && b >= 0);
     const length = (b) => Math.hypot(...skeleton.rest[b]);
     // (a wrist's fingers and palm in its own frame as the retarget pose has them: along the forearm, palm down; the head's
     // ahead and up as the mean pose has them)
     const ways = [...SIDES.map((side) => { const b = ix(`${side}Wrist`); return b >= 0 && length(b) > 0 && { name: `${side}Wrist`, b, along: skeleton.rest[b].map((v) => v / length(b)), palm: [0, -1, 0] }; }),
       (() => { const b = ix('Head'); return b >= 0 && { name: 'Head', b, along: inBone(skeleton, b, [0, 0, 1]), palm: inBone(skeleton, b, [0, 1, 0]) }; })()].filter(Boolean);
-    // (each canonical bone's mode, from the part of the person it follows)
-    const modeOf = Object.fromEntries(Object.keys(PARTS).flatMap((part) => bonesOf(part).map((b) => [b, s.match[part]])));
+    // (each canonical bone's mode, from the part of the person it follows: a part painted out is off, one painted in on)
+    const driven = drivenOf(s.match, s.weights);
+    const modeOf = Object.fromEntries(Object.keys(PARTS).flatMap((part) => bonesOf(part).map((b) => [b, driven[part]])));
     const on = (bone) => (modeOf[bone] ?? 'off') !== 'off' && (!bones || bones.includes(bone));
     const fingered = SIDES.filter((side) => on(`${side}Wrist`));
     // how far each part follows the camera (0 its animation, 1 the person's): scales how sure of its joints the layer is,
     // so every blend the layer makes by that eases the part in; a finger is its hand's
     const partOf = Object.fromEntries(Object.keys(PARTS).flatMap((part) => bonesOf(part).map((b) => [b, part])));
-    const followOf = (name) => s.match.follow?.[partOf[name] ?? `${name.startsWith('Left') ? 'left' : 'right'}_hand`] ?? 1;
+    const handOf = (name) => `${name.startsWith('Left') ? 'Left' : 'Right'}Wrist`;
+    // (each bone's weight, a finger its wrist's)
+    const painted = weightsOf(s.match, s.weights);
+    const followOf = (name) => painted[partOf[name] ? name : handOf(name)] ?? 1;
     const followed = (t) => { if (t) for (const name of Object.keys(t.seen)) t.seen[name] *= followOf(name); return t; };
     const placed = SIDES.flatMap((side) => [[`${side}Shoulder`, `${side}Elbow`, `${side}Wrist`], [`${side}Hip`, `${side}Knee`, `${side}Ankle`]])
       .filter((chain) => modeOf[chain[0]] === 'positions' && on(chain[0])).map((chain) => chain.map(ix)).filter((c) => c.every((b) => b >= 0));
@@ -268,7 +273,7 @@ defineLayer({
       const wanted = hips && basis(fromBasis(t.spine[0], hips), fromBasis(t.spine[1], hips));
       if (torso && wanted && spine.length && on(skeleton.names[spine[0]])) {
         orient(q, world(now, torso[1], heading), world(nowB, torso[0], heading), world(want, wanted[1], heading), world(V1, wanted[0], heading));
-        for (const b of spine) pose.turn(f.x, b, scaled(Q1, q, w / spine.length));
+        for (const b of spine) pose.turn(f.x, b, scaled(Q1, q, w * (painted[skeleton.names[b]] ?? 1) / spine.length));
         ({ torso, hips } = framesOf(pose, heading));
       }
       if (!torso || !hips) return;

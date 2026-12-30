@@ -56,7 +56,7 @@ export function anatomical(sample) {
     hands[side] = hand.world.map(fromCamera); inFrame[side] = hand.image.map(([x, y]) => +(x >= 0 && x <= 1 && y >= 0 && y <= 1));
     if (toBody) placed[side] = deep(hand.image.map(toBody), hands[side], body[`${side}Wrist`]);
   }
-  return { body: sample.body ? body : null, seen, hands, inFrame, placed, image, face: sample.body && sample.face ? faceOf(sample.face, image, body) : null };
+  return { body: sample.body ? body : null, seen, hands, inFrame, placed, image, face: sample.body && sample.face && !sample.face.gnm ? faceOf(sample.face, image, body) : null };
 }
 // a hand placed from the picture given depth: the picture's plane is the body's, so a hand in front of the face would lie
 // on it. Each point's depth is the Pose Landmarker's wrist's, and the point's own from the wrist by the Hand Landmarker
@@ -65,7 +65,7 @@ const deep = (points, world, wrist) => (wrist ? points.map((p, i) => [p[0], p[1]
 const BODY_FIT = ['Nose', 'LeftEye', 'RightEye', 'MouthLeft', 'MouthRight', 'LeftEar', 'RightEar', 'LeftShoulder', 'RightShoulder', 'LeftHip', 'RightHip'];
 // the face's points in the body's space: the picture taken to it by the affine map that best takes the Pose Landmarker's
 // face points there (least squares), so a face point lies where the body's face is (`mesh` all of MediaPipe's); and the
-// same points in the picture. A face is MediaPipe's 478 unless it names its layout
+// same points in the picture. A face is MediaPipe's 478 unless it names its layout; GNM's is left out, its fit placing it
 const FACE_FIT = ['Nose', 'LeftEye', 'RightEye', 'MouthLeft', 'MouthRight', 'LeftEar', 'RightEar'];
 function faceOf({ image: points, layout = 'mp_face478' }, image, body) {
   const toBody = affine(FACE_FIT.map((n) => image[n]), FACE_FIT.map((n) => body[n])), map = FACE_POINTS[layout], at = through(points, Object.values(map));

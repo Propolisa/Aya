@@ -29,28 +29,39 @@ const spring = (halflife) => (point, velocity, target, dt) => {
 // latent point following on the spring; where the gait there is slower or faster than the paced speed (its atoms
 // sparse, or the ask past the data), it plays faster or slower by up to `warp`, stride for stride, so the feet keep
 // their place and the body keeps the paced speed
+const PACED = {
+  halflife: Halflife, rise: z.number().positive().default(4).meta({ description: 'Fastest speeding up, m/s²' }), brake: z.number().positive().default(5).meta({ description: 'Fastest braking, m/s²' }),
+  warp: z.number().min(0).max(0.5).default(0.35).meta({ description: 'The most the gait plays faster or slower to keep the paced speed' }),
+  curve: Curve, turn: Turn,
+  responsiveness: z.number().min(0.25).max(4).default(1).meta({ description: "How quickly starts, stops and turns answer the stick, from heavy (0.6) to arcade (2): speeding up, braking and the heading's turn scale by it, the latent point's half-life by its inverse (1: a runner's own)" }),
+  starts: Starts,
+};
+const paced = ({ halflife: own, rise: up, brake: down, warp, curve, turn, responsiveness: r, starts }) => {
+  const [halflife, rise, brake] = [own / r, up * r, down * r];
+  return {
+    warp, brake, curve, turn, respond: r, starts,
+    pace(control, ask, dt) {
+      const dx = ask[0] - control[0], dy = ask[1] - control[1], gap = Math.hypot(dx, dy);
+      const most = (Math.hypot(...ask) < Math.hypot(control[0], control[1]) ? brake : rise) * dt;
+      if (gap <= most) asked(control, ask); else { control[0] += dx * most / gap; control[1] += dy * most / gap; }
+    },
+    step: spring(halflife),
+  };
+};
 defineMethod('travel', {
   name: 'paced', describe: "The asked speed reached at a runner's rates, speeding up and braking, the point following on a spring",
-  settings: z.object({
-    halflife: Halflife, rise: z.number().positive().default(4).meta({ description: 'Fastest speeding up, m/s²' }), brake: z.number().positive().default(5).meta({ description: 'Fastest braking, m/s²' }),
-    warp: z.number().min(0).max(0.5).default(0.35).meta({ description: 'The most the gait plays faster or slower to keep the paced speed' }),
-    curve: Curve, turn: Turn,
-    responsiveness: z.number().min(0.25).max(4).default(1).meta({ description: "How quickly starts, stops and turns answer the stick, from heavy (0.6) to arcade (2): speeding up, braking and the heading's turn scale by it, the latent point's half-life by its inverse (1: a runner's own)" }),
-    starts: Starts,
-  }),
-  make: ({ halflife: own, rise: up, brake: down, warp, curve, turn, responsiveness: r, starts }) => {
-    const [halflife, rise, brake] = [own / r, up * r, down * r];
-    return {
-      warp, brake, curve, turn, respond: r, starts,
-      pace(control, ask, dt) {
-        const dx = ask[0] - control[0], dy = ask[1] - control[1], gap = Math.hypot(dx, dy);
-        const most = (Math.hypot(...ask) < Math.hypot(control[0], control[1]) ? brake : rise) * dt;
-        if (gap <= most) asked(control, ask); else { control[0] += dx * most / gap; control[1] += dy * most / gap; }
-      },
-      step: spring(halflife),
-    };
-  },
+  settings: z.object(PACED), make: paced,
 });
+
+// in water nothing carries a body but its strokes: the pose of each moment pushes the water (water.js) and the body goes as
+// that sends it, its limbs feathered to steer. The tempo still answers the speed asked, a quick stroke pushing harder; out
+// of the water it travels paced
+defineMethod('travel', {
+  name: 'swum', describe: "In water, the body moved and turned only by its own strokes on the water; elsewhere as paced",
+  settings: z.object({ ...PACED, power: z.number().min(1).max(3).default(1).meta({ description: "How hard the limbs push the water: as if they swept this much faster, as fins do (1: a person's). The model is built for it: what each stroke can do is worked out with it" }) }),
+  make: ({ power, ...settings }) => ({ ...paced(settings), swims: true, power }),
+});
+
 
 defineMethod('travel', {
   name: 'spring', describe: 'A critically damped spring straight to the ask: neither the point nor its velocity ever jumps',

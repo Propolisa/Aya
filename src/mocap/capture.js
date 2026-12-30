@@ -13,6 +13,7 @@ import { startOf } from './sync.js';
 import { greyOf, W, H } from './scene.js';
 import { cropOf, setHeight } from './resolution.js';
 import { CHOICES, DEFAULTS, unavailable, isWholeBody } from './engines.js';
+import { remoteWorker, whereOf } from './backend.js';
 import { withPoints } from './rtmpose.js';
 import { headBox } from './crops.js';
 
@@ -63,11 +64,19 @@ export function tasksNow({ fingers = capture.fingers, face = capture.face } = {}
     pose: { engine: 'mediapipe', load: { task: 'pose', model: capture.model } },
     ...(whole && { body: { engine: 'rtmpose', load: { task: 'pose', model: body.model } } }),
     ...(fingers && !hands.wholebody && { hands: hands.engine === 'rtmpose' ? rtm('hands', hands.model) : { engine: 'mediapipe', load: { task: 'hands', hands: capture.hands } } }),
-    ...(face && !faceChoice.wholebody && { face: faceChoice.engine === 'rtmpose' ? rtm('face', faceChoice.model) : { engine: 'mediapipe', load: { task: 'face' } } }),
+    ...(face && !faceChoice.wholebody && { face: faceChoice.engine === 'gnm' ? { engine: 'gnm', load: { task: 'face', model: faceChoice.model }, where: whereOf(faceChoice) }
+      : faceChoice.engine === 'rtmpose' ? rtm('face', faceChoice.model) : { engine: 'mediapipe', load: { task: 'face' } } }),
   };
 }
-// a task's worker for an engine: MediaPipe's landmarker or RTMPose's, spoken to alike
-export const engineWorker = (engine, onmessage) => (engine === 'rtmpose' ? rtmposeWorker(onmessage) : landmarker(onmessage));
+// a task's worker for an engine, spoken to alike wherever it runs (docs/mocap-engines.md): on the capture backend, or in
+// the browser as MediaPipe's landmarker, RTMPose's worker or GNM's
+export const engineWorker = (engine, onmessage, where = 'browser') => (where === 'backend' ? remoteWorker(engine, onmessage)
+  : engine === 'rtmpose' ? rtmposeWorker(onmessage) : engine === 'gnm' ? gnmWorker(onmessage) : landmarker(onmessage));
+function gnmWorker(onmessage) {
+  const w = new Worker(new URL('./gnm/gnm.worker.js', import.meta.url), { type: 'module' }), handle = { onmessage };
+  w.onmessage = (e) => handle.onmessage(e);
+  return Object.assign(handle, { postMessage: (message, transfer) => w.postMessage(message, transfer), terminate: () => w.terminate() });
+}
 // RTMPose's worker, made again on the CPU when WebGPU fails in it (frames in the old one answered skipped); live, the
 // parts then go back to MediaPipe
 function rtmposeWorker(onmessage) {
@@ -81,9 +90,9 @@ function rtmposeWorker(onmessage) {
 // each task's worker, made or loaded again when what it runs changes, the rest closed
 function workersFor() {
   const tasks = tasksNow();
-  for (const [task, w] of Object.entries(workers)) if (!tasks[task] || w.engine !== tasks[task].engine) { w.terminate(); delete workers[task]; }
-  for (const [task, { engine, load }] of Object.entries(tasks)) {
-    const w = (workers[task] ??= Object.assign(engineWorker(engine, (e) => heard(task, e.data)), { engine, loaded: '' })), want = JSON.stringify({ ...load, prefer: capture.prefer });
+  for (const [task, w] of Object.entries(workers)) if (!tasks[task] || w.engine !== tasks[task].engine || w.where !== (tasks[task].where ?? 'browser')) { w.terminate(); delete workers[task]; }
+  for (const [task, { engine, load, where = 'browser' }] of Object.entries(tasks)) {
+    const w = (workers[task] ??= Object.assign(engineWorker(engine, (e) => heard(task, e.data), where), { engine, where, loaded: '' })), want = JSON.stringify({ ...load, prefer: capture.prefer });
     if (w.loaded !== want) { w.loaded = want; w.ready = new Promise((r) => { w.isReady = r; }); capture.status = 'Loading the pose models'; w.postMessage({ kind: 'load', ...load, prefer: capture.prefer }); }
   }
   return Object.keys(tasks);
@@ -371,23 +380,28 @@ export async function stopRecording() {
   return { video, samples, source: 'camera', camera: capture.camera, missing: r.missing ?? [], ...(sides && { sides, rig: r.beside.rig, rigs: r.beside.rigs.filter((x) => x.rig).map(({ captured, rig }) => ({ time: (captured - r.started) / 1000, rig })) }) };
 }
 
+// (how far each video being read is, the main one's and every camera's beside it: the progress told is their mean)
+const shares = new Map();
 // every frame of a video file decoded in order into `read(time, frame)`, each read before the next, until it ends (or
 // `until` s) or the capture leaves the clip: no frame is skipped, however long reading takes. `el` shows each frame
 async function everyFrame(el, file, read, until = Infinity) {
-  const { Input, BlobSource, WEBM, MATROSKA, MP4, QTFF, VideoSampleSink } = await import('mediabunny');
+  const { Input, BlobSource, WEBM, MATROSKA, MP4, QTFF, VideoSampleSink, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: [WEBM, MATROSKA, MP4, QTFF] }), track = await input.getPrimaryVideoTrack();
   if (!track) throw new Error(`${file.name ?? 'The video'} has no video track that can be read`);
   const total = Math.min(until, await track.computeDuration()), url = el && URL.createObjectURL(file);
   if (el) { el.srcObject = null; el.src = url; el.muted = true; el.pause(); }
   try {
-    for await (const sample of new VideoSampleSink(track).samples(0, until)) {
-      const time = sample.timestamp, frame = sample.toVideoFrame(); sample.close();
+    // (a video kept turned, as a phone held upright keeps it, read the way it is shown: its frames turned upright)
+    const turned = track.rotation !== 0, frames = turned ? new CanvasSink(track, { poolSize: 1 }).canvases(0, until) : new VideoSampleSink(track).samples(0, until);
+    for await (const sample of frames) {
+      const time = sample.timestamp, frame = turned ? new VideoFrame(sample.canvas, { timestamp: Math.round(time * 1e6) }) : sample.toVideoFrame();
+      if (!turned) sample.close();
       try {
         if (capture.source !== 'clip') break;
         if (el?.readyState) el.currentTime = time;
         await read(time, frame);
       } finally { frame.close(); }
-      capture.progress = Math.min(1, time / (total || Infinity));
+      shares.set(file, Math.min(1, time / (total || Infinity))); capture.progress = [...shares.values()].reduce((a, b) => a + b, 0) / shares.size;
     }
   } finally { input.dispose?.(); if (url) URL.revokeObjectURL(url); }
 }
@@ -397,7 +411,7 @@ const WARM = 1;
 async function warmedThenRead(el, file, read, warmed, until) {
   await everyFrame(el, file, read, WARM);
   if (capture.source !== 'clip') return;
-  warmed(); capture.progress = 0;
+  warmed();
   await everyFrame(el, file, read, until);
 }
 // the rig a take placed a moment by: its first, or the latest it changed to by then
@@ -407,7 +421,7 @@ const rigAt = ({ rig, rigs }, time) => rigs?.filter((r) => r.time <= time).at(-1
 // one's start is unknown }), read meanwhile, each sample then placed by them in turn as live; `starts` those found,
 // `cancelled` where the capture left the clip before its end
 export async function readClip(el, file, { beside = null, until = Infinity } = {}) {
-  stopCapture(); video = el; capture.source = 'clip'; capture.progress = 0;
+  stopCapture(); video = el; capture.source = 'clip'; capture.progress = 0; shares.clear();
   // (each read tracks afresh, whatever was read before)
   for (const w of Object.values(workers)) w.loaded = '';
   workersFor(); kept = null; unplaced = !!beside;
@@ -418,10 +432,10 @@ export async function readClip(el, file, { beside = null, until = Infinity } = {
   const greys = beside ? [] : null, pictures = beside && new OffscreenCanvas(W, H);
   const look = (list, time, frame) => { if (list && time >= (list.at(-1)?.time ?? -Infinity) + LOOK) list.push({ time, grey: greyOf(frame, pictures) }); };
   try { await warmedThenRead(el, file, (time, frame) => { look(greys, time, frame); return readFrame(frame, time); }, () => { kept = []; greys?.splice(0); }, until); } catch (e) { capture.source = null; sides?.catch(() => {}); throw e; }
-  let samples = kept ?? [], starts = null;
+  let samples = kept ?? [], starts = null, views = [];
   kept = null; unplaced = false;
   if (sides) {
-    const read = await sides, views = read.map(({ samples: recent }) => ({ recent })), mains = [], all = samples; samples = [];
+    const read = await sides, recents = read.map(({ samples: recent }) => ({ recent })), mains = [], all = samples; samples = []; views = read.map((r) => r.samples);
     // (a camera whose start is not known put on the main one's clock, found from what both see)
     const cams = rigAt(beside, 0).cameras;
     starts = read.map((r, k) => (beside.unsynced?.[k] && cams[0] && cams[k + 1] ? shifted(r, startOf(all, r.samples, [cams[0], cams[k + 1]])) : null));
@@ -430,12 +444,12 @@ export async function readClip(el, file, { beside = null, until = Infinity } = {
     if (found.length) beside = { ...beside, rigs: found };
     // (each laid on the Character as it is placed, so the read is seen whole)
     for (const s of all) {
-      const at = placed(s, views, rigAt(beside, s.time), mains), sample = { ...at, hands: at.hands.filter((h) => h.world) };
+      const at = placed(s, recents, rigAt(beside, s.time), mains), sample = { ...at, hands: at.hands.filter((h) => h.world) };
       if (!sample.body && !sample.face) continue;
       samples.push(sample); latest.value = sample; await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
     }
   }
-  const take = { video: file, samples, source: 'clip', name: file.name?.replace(/\.\w+$/, '') ?? 'clip', cancelled: capture.source !== 'clip', ...(beside?.rigs?.length && { rigs: beside.rigs }), ...(starts && { starts }) };
+  const take = { video: file, samples, views, source: 'clip', name: file.name?.replace(/\.\w+$/, '') ?? 'clip', cancelled: capture.source !== 'clip', ...(beside?.rigs?.length && { rigs: beside.rigs }), ...(starts && { starts }) };
   capture.source = null; capture.progress = 1;
   return take;
 }
@@ -450,7 +464,7 @@ export function readSides(list, until) {
 // a camera beside the main one read again from its recorded video, as it is read live: its samples by time on the main
 // camera's video's clock (`start`: s its recording began after the main one's), and its pictures every LOOK s
 async function readSide(file, start, until) {
-  capture.source = 'clip'; capture.progress = 0;
+  capture.source = 'clip';
   // (its worker loaded before the first frame, so none is lost to a load)
   let samples = [], answer = null, isReady;
   const greys = [], pictures = new OffscreenCanvas(W, H);

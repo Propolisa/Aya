@@ -1,7 +1,7 @@
 // Godot as the equivalence tests ask it: one headless Godot kept running between runs (harness/EquivalenceServer.cs),
 // started once, built and started again only when its C# changed. The runtime's World is asked in the game API's axes and
 // Godot answers in its own (canonical) ones, so queries and answers cross through handedness.js's canonicalWorld.
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
 import { connect } from 'node:net';
 import { existsSync, readFileSync, writeFileSync, statSync, readdirSync, mkdirSync, openSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,19 @@ import { assertFresh } from '../codegen/stale.mjs';
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), PROJECT = at('../godot/'), STATE = at('../../data/exports/equivalence/godot.json');
 const TOOLS = at('../../.tools/');
 export const GODOT = join(TOOLS, 'godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe'), DOTNET = join(TOOLS, 'dotnet10');
+const MOVER = join(TOOLS, 'virtualdesktop/VirtualDesktop.exe');
+// a process's window moved to Desktop 2, its children's too (the console exe runs Godot as a child, which opens the
+// window), tried each second for ten seconds so a window opened late is moved as well
+export function toDesktop2(pid) {
+  const move = (p) => execFile(MOVER, ['/GetDesktop:1', `/MoveWindow:${p}`], () => {});
+  let tries = 0;
+  const attempt = () => {
+    move(pid);
+    execFile('powershell', ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter "ParentProcessId=${pid}").ProcessId`], (_, out) => String(out ?? '').split(/\s+/).filter(Boolean).forEach(move));
+    if (++tries < 10) setTimeout(attempt, 1000);
+  };
+  setTimeout(attempt, 300);
+}
 // (a snapshot run, exports/codegen/snapshot.mjs, keeps a server of its own on another port)
 const PORT = Number(process.env.AYA_GODOT_PORT ?? 6767), WAIT = 60000;
 
@@ -19,10 +32,11 @@ const PORT = Number(process.env.AYA_GODOT_PORT ?? 6767), WAIT = 60000;
 const sources = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['.godot', 'bin', 'obj', 'demo'].includes(e.name) ? [] : sources(join(dir, e.name))) : e.name.endsWith('.cs') ? [join(dir, e.name)] : []));
 const changed = () => Math.max(...[...sources(PROJECT), ...sources(at('../codegen/support/')), ...sources(at('../codegen/gen/'))].map((f) => statSync(f).mtimeMs));
 
-function send(port, lines) {
+export function send(port, lines) {
   return new Promise((done, fail) => {
     const socket = connect(port, '127.0.0.1'), answers = []; let buffer = '';
     socket.on('error', fail);
+    socket.on('close', () => fail(new Error(`port ${port} closed before it answered`)));
     socket.on('data', (d) => {
       buffer += d; let k;
       while ((k = buffer.indexOf('\n')) >= 0) { answers.push(JSON.parse(buffer.slice(0, k))); buffer = buffer.slice(k + 1); if (answers.length === lines.length) { socket.end(); done(answers); } }

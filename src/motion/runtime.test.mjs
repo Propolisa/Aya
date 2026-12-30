@@ -1,7 +1,9 @@
 // node src/motion/runtime.test.mjs: the runtime plays the named tapes the same every time, from a saved state as from
 // the start, never jumps further between frames than the data itself does, and its layers do what they say
 import assert from 'node:assert/strict';
-import { fixtureModel } from './fixtures/model.mjs';
+import { fixtureModel, source } from './fixtures/model.mjs';
+import { cycleRecord } from './learned/records.js';
+import './methods/analysis.js';
 import { loadModel } from './model.js';
 import { createCharacter } from './runtime.js';
 import { TAPES, play } from './tapes.js';
@@ -46,6 +48,8 @@ for (let j = 0; j < model.cycles.count; j++) {
   const c = model.cycles.coeffs.subarray(j * model.cycles.stride, (j + 1) * model.cycles.stride), period = Math.exp(c[0]);
   data = Math.max(data, accel(Array.from({ length: Math.ceil(period / dt) + 2 }, (_, i) => synthesis.evaluate(model, c, 2 * Math.PI * i * dt / period, new Float64Array(C)))));
 }
+// (the corpus's cycles too, their toes as recorded, which the model rests)
+for (const cy of methodFor({}, 'analysis')(source).cycles) { const c = Float64Array.from(cycleRecord(cy, model.terms)); data = Math.max(data, accel(Array.from({ length: Math.ceil(cy.period / dt) + 2 }, (_, i) => synthesis.evaluate(model, c, 2 * Math.PI * i * dt / cy.period, new Float64Array(C))))); }
 for (const m of model.moves) data = Math.max(data, accel(Array.from({ length: Math.floor(m.duration / dt) }, (_, i) => m.sample(i * dt, new Float64Array(C)))));
 for (const [variant, pipeline] of mine(Object.entries(PIPELINES))) for (const [name, t] of Object.entries(TAPES)) { const worst = accel(play(character(pipeline), t).map((f) => f.state.channels)); assert.ok(worst <= data, `${variant} ${name}: ${worst.toFixed(0)} rad/s² against the data's ${data.toFixed(0)}`); }
 
@@ -133,4 +137,15 @@ const crossfaded = PIPELINES.matched, plain = play(createCharacter(model, { pipe
 const styled = play(createCharacter(model, { pipeline: crossfaded, layers: [{ kind: 'style', settings: { style }, bones: ['Chest', 'Chest2', 'Neck', 'Head'] }] }), walking).at(-1).state.channels;
 const moved = (b) => [0, 1, 2].some((k) => Math.abs(styled[4 + 3 * model.skeleton.names.indexOf(b) + k] - plain[4 + 3 * model.skeleton.names.indexOf(b) + k]) > 1e-9);
 assert.ok(moved('Chest') && !moved('RightKnee'), 'the style moves the spine, not the legs');
+// modes: it goes on as another while its conditions hold and comes back, neither its pose nor its height jumping, and plays on from a save the same; set going in the air, it falls from there
+{
+  const modes = [{ name: 'Fast', model, setup: {}, when: [{ if: 'speed', is: 'above', value: 2 }], until: [{ if: 'speed', is: 'below', value: 1 }], enters: 0.4, leaves: 0.4 }], made = () => createCharacter(model, { modes }), world = { ground: () => 0 }, ask = (i) => ({ intent: { velocity: [0, i < 90 ? 3 : 0] }, world });
+  const played = (c, from, to) => Array.from({ length: to - from }, (_, i) => c.update(dt, ask(from + i))), all = played(made(), 0, 240), names = all.map((f) => f.root.mode), on = names.indexOf('Fast'), off = names.indexOf('', on);
+  assert.ok(on > 0 && off > 90 && names.slice(off).every((n) => n === ''), 'over once it is fast, back once it is slow, and no more');
+  const step = (i) => Math.max(...all[i].pose.map((v, k) => Math.abs(v - all[i - 1].pose[k]))), usual = Math.max(...all.map((_, i) => (i && Math.min(Math.abs(i - on), Math.abs(i - off)) > 20 ? step(i) : 0)));
+  for (const i of [on, on + 1, off, off + 1]) assert.ok(step(i) < 1.5 * usual && Math.abs(all[i].root.delta[1]) < 0.03, `no jump at frame ${i}`);
+  const first = made(), resumed = made(); played(first, 0, on + 5); resumed.load(JSON.parse(JSON.stringify(first.save())));
+  played(resumed, on + 5, 200).forEach((f, i) => assert.ok(f.pose.every((v, k) => Math.abs(v - all[on + 5 + i].pose[k]) < 1e-5), `plays on from a save the same at ${i}`));
+  const dropped = made(); dropped.enter({ at: [0, 4, 0], heading: 0, velocity: [0, 1, 0] }); const fell = played(dropped, 200, 212).reduce((y, f) => y + f.root.delta[1], 0); assert.ok(Math.abs(fell - (0.2 - 9.81 * 0.02)) < 0.05, `falls freely (${fell})`);
+}
 console.log(`runtime: all passed (joint acceleration within the data's ${data.toFixed(0)} rad/s²)`);

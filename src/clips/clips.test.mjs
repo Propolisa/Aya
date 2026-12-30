@@ -9,7 +9,8 @@ import { createDoc } from '../core/doc.js';
 import { call } from '../core/commands.js';
 import { openGlobal, globalBlock, saveGlobal, unsavedGlobal } from '../core/global.js';
 import '../core/builtins.js';
-import './clips.commands.js';
+import { staged, takeData, takeFrames, takeStage } from './clips.commands.js';
+import { GAME_SKELETON } from '../motion/bones.js';
 import './influence.commands.js';
 import { layerKinds } from '../motion/stages.js';
 import '../motion/layers/clip.js';
@@ -22,7 +23,9 @@ import { fieldEdited, jointsOf, solverFor } from './curve-edit.js';
 import { ikLimbs, ikSynced, targetAt, targetMoved, withIk, withoutIk } from './clip-ik.js';
 import { qmul, qconj, qlog } from '../corpus/analysis.js';
 import { compressData, SHAPES } from './channels.js';
-import { CANONICAL, MIRROR, bindCage, cageFrame, deformCage, mirrored, placed as placeCage, qrot } from './face-cage.js';
+import { weightOf } from './influence.js';
+import { atQuality } from './captured.js';
+import { CANONICAL, FACE_POINTS, MIRROR, bindCage, cageFrame, deformCage, mirrored, placed as placeCage, qrot } from './face-cage.js';
 
 const PARTS = ['root', 'Hips', 'Head', 'RightShoulder'], FPS = 30;
 const yaw = (a) => [Math.cos(a / 2), 0, Math.sin(a / 2), 0];
@@ -102,6 +105,15 @@ assert.deepEqual(doc.get(['clips', 'mine/look', 'influence']), { weights: { Head
 call(ctx, 'clip.influence_clear', { path: 'clips["mine/look"]' });
 assert.deepEqual(doc.get(['clips', 'mine/look', 'influence']).weights, {});
 doc.undo(); assert.equal(doc.get(['clips', 'mine/look', 'influence']).weights.Head, 0.25, 'undone');
+{ // (a take's frames kept once, in its Clip's captured channels, read back as they were)
+  const names = GAME_SKELETON.names, frames = Array.from({ length: 3 }, (_, f) => ({ root: [f, 0, 0], q: names.map(() => [1, 0, 0, 0]), w: names.map((_, b) => (b === 2 ? 0.5 : 1)) }));
+  const body = takeData({ frames, fps: 30 });
+  assert.deepEqual(takeFrames(body), frames, 'frames back from the body as kept');
+  doc.set(['takes', 't1'], { id: 't1', count: 3 }); staged.set(takeStage('t1'), { body });
+  call(ctx, 'clip.new', { key: 'mocap/t1', take: 't1', here: true });
+  const kept = doc.get(['clips', 'mocap/t1']);
+  assert.deepEqual(kept.raw.body.values, body.values, 'the take\'s frames as its captured channels'); assert.ok(!('frames' in kept.take) && !staged.has(takeStage('t1')), 'and nowhere else');
+}
 call(ctx, 'clip.new', { key: 'mine/both' });
 assert.equal(call(ctx, 'clip.strip_add', { path: 'clips["mine/both"]', clip: 'mine/wave' }), 'clips["mine/both"].tracks[0].strips[0]');
 call(ctx, 'clip.strip_add', { path: 'clips["mine/both"]', clip: 'mine/look', track: 0 });
@@ -159,11 +171,16 @@ near(angleOf(pose(ClipBody.parse({ tracks: [{ strips: [{ clip: { ...partial, inf
   const data = faceData(samples, 30), last = (d, part, size = 3) => { const i = d.parts.indexOf(part), stride = d.parts.length * size; return Array.from(valuesOf(size === 3 ? 'face' : 'shapes', d).slice(-stride).slice(i * size, i * size + size)); };
   const turned = [data.body.delta.slice(-6, -3), data.body.delta.slice(-3)].map((v) => Math.hypot(...v));
   near(turned[0] + turned[1], 0.4, 0.06, 'the head turn, split over the neck and head');
-  assert.ok(data.face.rest.parts.length > 250, `the still points dropped (${data.face.parts.length} move)`);
+  assert.equal(data.face.parts.length, FACE_POINTS, 'every point kept as captured'); assert.ok(!data.face.rest && !data.face.spectral, 'nothing compressed unasked');
+  assert.ok(atQuality('face', data.face).rest.parts.length > 250, 'the copy it plays keeps still points once');
   const chin = last(data.face, 'p152');
   near(chin[1], -0.3 * jaw(152), 0.03, 'the chin drops by the jaw opening, in the canonical frame'); near(chin[0], 0, 0.03, 'and does not slide sideways');
   near(last(data.shapes, 'jawOpen', 1)[0], 1, 0.15, 'jaw open as the Landmarker scored it');
-  assert.ok(data.shapes.rest.parts.includes('eyeBlinkLeft'), 'unused shapes kept once');
+  assert.equal(data.shapes.parts.length, SHAPES.length, 'every shape kept as captured');
+  { // (a region of the face weighed in the influence: its points and shapes, not the rest)
+    const mouthOut = { weights: { 'Face.mouth': 0, 'Face.jaw': 0 } };
+    assert.ok(weightOf(mouthOut, 'p13', 'face') < 0.1 && weightOf(mouthOut, 'p10', 'face') > 0.95, 'the lips left out, the forehead kept');
+    assert.equal(weightOf(mouthOut, 'jawOpen', 'shapes'), 0); assert.equal(weightOf(mouthOut, 'browInnerUp', 'shapes'), 1); }
   // (the face plays as a Clip: its shapes replace, its head turn adds)
   const p = compileClip(ClipBody.parse({ data }), () => null), acc = p.evaluate(1), s = p.poseOver(acc, 'shapes', new Float64Array(SHAPES.length).fill(0.3));
   near(s[p.layout.kinds.get('shapes').index.get('jawOpen')], 1, 0.15, 'jawOpen played'); near(s[p.layout.kinds.get('shapes').index.get('eyeBlinkLeft')], 0, 1e-6, 'a still shape plays its value');
@@ -273,3 +290,28 @@ near(angleOf(pose(ClipBody.parse({ tracks: [{ strips: [{ clip: { ...partial, inf
   at(cleared.data.body, 'LeftWrist').forEach((v, e) => near(v, reach[e], 1e-6, `cleared, the pose stays [${e}]`));
 }
 console.log('clips ok');
+
+{ // (a capture's qualities: computed caches of its raw channels, an edit leaving its data authored)
+  const { captureOf, derived, playedData, sigOf } = await import('./captured.js');
+  const n = 60, raw = { shapes: { fps: 30, parts: ['jawOpen', 'eyeBlinkLeft'], values: Array.from({ length: n }, (_, f) => [Math.sin(f / 9) * 0.5 + 0.5, f > 30 ? 1 : 0]).flat() } };
+  const c = captureOf(raw), clip = { raw, ...c };
+  assert.ok(derived(clip, 'shapes'), 'its data made from its capture');
+  assert.equal(playedData(clip, 'full').shapes, raw.shapes, 'Full plays the capture itself');
+  assert.equal(playedData(clip, 'draft').shapes, clip.data.shapes, 'a quality not made yet plays the next finer one');
+  const edited = { ...clip, data: { shapes: { ...clip.data.shapes, fps: 24 } } };
+  assert.ok(!derived(edited, 'shapes') && playedData(edited, 'full').shapes === edited.data.shapes, 'an edit leaves it authored, played as it is');
+  const moved = { ...clip, raw: { shapes: { ...raw.shapes, values: raw.shapes.values.map((v) => v * 0.9) } } };
+  assert.ok(!derived(moved, 'shapes') && sigOf(moved.raw.shapes) !== sigOf(raw.shapes), 'a changed capture no longer matches its data');
+  await new Promise((done) => setTimeout(done, 50));
+  assert.notEqual(playedData(clip, 'draft').shapes, clip.data.shapes, 'asking for it made it, for the plays after');
+// a skin's authored normals: kept at rest, turned as its surface turns, left where nothing moves
+{
+  const { normalsFollowing } = await import('./face-cage.js');
+  const rest = Float32Array.from([0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0, 0, 10, 0, 0, 9, 1, 0]), indices = [0, 1, 2, 3, 4, 5], authored = Float32Array.from(Array(6).fill([0, 0.6, 0.8]).flat());
+  const follow = normalsFollowing(rest, indices, authored, [0, 1, 2]), close = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  assert.ok(close(follow(rest, authored.slice()), authored), 'authored normals kept at rest');
+  const a = 0.7, turn = ([x, y, z]) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)], turned = Float32Array.from([0, 3, 6].flatMap((i) => turn(rest.slice(i, i + 3))).concat(Array.from(rest.slice(9)))), n = follow(turned, authored.slice());
+  assert.ok(close(n.slice(0, 3), turn([0, 0.6, 0.8])) && close(n.slice(9), authored.slice(9)), 'normals turned with their surface');
+}
+  console.log('captured ok');
+}

@@ -18,5 +18,5 @@ export function cleaned(frames, { keep, repair = [], weights = [] }, names = nul
     const before = frames[a - 1], after = frames[b + 1]; if (!before || !after) continue;
     for (let i = a; i <= b; i++) { const t = (i - a + 1) / (b - a + 2); out[i] = { ...frames[i], root: before.root.map((v, k) => v + (after.root[k] - v) * t), q: before.q.map((q, j) => slerp(q, after.q[j], t)) }; }
   }
-  return Object.assign(out.slice(keep[0], keep[1]), { unmeasured: frames.unmeasured }, w && { weights: w.slice(keep[0] * B, keep[1] * B) });
+  return Object.assign(out.slice(keep[0], keep[1]), { unmeasured: frames.unmeasured }, frames.strokes && { strokes: frames.strokes }, w && { weights: w.slice(keep[0] * B, keep[1] * B) });
 }

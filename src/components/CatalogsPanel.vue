@@ -23,6 +23,9 @@ const HEADING = 'mt-2 mb-0.5 px-1.5 text-ui-sm text-muted-foreground';
       </button>
     </template>
     <div :class="HEADING">Mocap</div>
+    <button type="button" :class="[ROW, filters.set === 'takes' ? 'bg-select text-text-hi' : 'hover:bg-widget']" @click="run('motions.show', { set: 'takes' })">
+      <span class="min-w-0 flex-1 truncate">Your Takes</span><span class="text-ui-sm tabular-nums opacity-70">{{ assetsIn('takes').length || '' }}</span>
+    </button>
     <button type="button" :class="[ROW, !filters.set ? 'bg-select text-text-hi' : 'hover:bg-widget']" @click="run('motions.show', { set: 'all' })">
       <span class="min-w-0 flex-1 truncate">All sets</span><span class="text-ui-sm tabular-nums opacity-70">{{ allCount || '' }}</span>
     </button>

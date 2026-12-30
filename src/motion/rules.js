@@ -27,8 +27,8 @@ const INPUTS = {
 
 defineSituation({
   kind: 'ledge', label: 'Ledge', aims: true, describe: 'A face ahead whose top is in the height range with room to stand on (as deep and as wide as the least of the width range), climbable by the action, near enough to take off for',
-  find: (s, r) => (s.ledge && within(s.ledge.height, r.height) && s.climbable(r.action, s.ledge.height) && roomOn(s, s.ledge, r) ? s.ledge : null),
-  fits: (face, r, s) => within(face.height, r.height) && (s.climbable?.(r.action, face.height) ?? true) && roomOn(s, face, r),
+  find: (s, r, world) => (s.ledge && within(s.ledge.height, r.height) && s.climbable(r.action, s.ledge.height) && roomOn(s, world, s.ledge, r) ? s.ledge : null),
+  fits: (face, r, s, world) => within(face.height, r.height) && (s.climbable?.(r.action, face.height) ?? true) && roomOn(s, world, face, r),
   cost: (m, s) => Math.abs((s.topOf?.(m) ?? m.rise) - s.ledge.height) + 0.2 * Math.abs(m.entry - s.speed),
 });
 
@@ -81,11 +81,11 @@ export function compileRule(rule, id = rule.id) {
   const chosen = (s) => rule.input !== 'button' || s.offer == null || s.offer === id;
   const compiled = {
     id, block: rule, action, pins: rule.moves ?? [], holds: !action, hold: rule.hold, keeps, button: rule.input === 'button' ? rule.button : null, aims: !!kind.aims, commit: rule.commit, hangs: !!kind.hangs, doing: kind.action, from: kind.from ?? null,
-    fits: (face, s = {}) => styled(s) && (kind.fits ? kind.fits(face, rule, s) : within(face.height, rule.height)),
+    fits: (face, s = {}) => styled(s) && (kind.fits ? kind.fits(face, rule, s, s.world) : within(face.height, rule.height)),
     when: (s) => {
       // (an aiming rule, a traversal, never plays from a seat: the body stands up first)
       if ((kind.aims && s.seated && kind.from !== s.seated.action) || (kept(s) && s.asked === rule.button)) return false;
-      const f = kept(s) || (INPUTS[rule.input].asked(s, rule) && styled(s) && chosen(s) && within(s.speed ?? 0, rule.speed ?? [0, Infinity])) ? kind.find(s, rule) : null; if (!f) return false;
+      const f = kept(s) || (INPUTS[rule.input].asked(s, rule) && styled(s) && chosen(s) && within(s.speed ?? 0, rule.speed ?? [0, Infinity])) ? kind.find(s, rule, s.world) : null; if (!f) return false;
       found.set(s, f);
       return !kind.aims || (f.distance <= (s.reach ?? Infinity) && (!s.takeoff || f.distance <= Math.max(NEAR, s.takeoff(compiled, f))));
     },
@@ -95,10 +95,10 @@ export function compileRule(rule, id = rule.id) {
     spot: (m, s) => { const at = kind.spot?.(found.get(s), m, s, rule) ?? null; return at?.from && rule.approach !== 'straight' ? { ...at, approach: rule.approach } : at; },
     floor: (s) => kind.floor?.(found.get(s), rule) ?? null,
     guide: (s) => kind.guide?.(found.get(s), rule) ?? null,
-    // what its button offers here, pressed or not: its name and what its situation found to use
-    offer(s) {
+    // what its button offers here, pressed or not, asked of `world`: its name and what its situation found to use
+    offer(s, world) {
       if (!compiled.button || compiled.holds || !kind.target || !styled(s) || (kind.aims && s.seated)) return null;
-      const f = kind.find(s, rule);
+      const f = kind.find(s, rule, world);
       return f && { rule: id, label: rule.label || id, button: compiled.button, target: kind.target(f), distance: f.distance ?? 0 };
     },
   };

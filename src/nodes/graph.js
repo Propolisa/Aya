@@ -10,9 +10,12 @@ import { learns } from '../motion/model.js';
 import '../motion/traversal/parkour.js';
 import { formatPath, getAt, parsePath } from '../core/paths.js';
 import { OWN, behaviourOf, behavioursIn, orderOf } from './behaviours.js';
-import { SECTIONS, layout } from './layout.js';
+import { SECTIONS, layout, homeOf } from './layout.js';
 import { SOCKETS, carried } from './types.js';
 import { addMachineInputs, buildMachineGraph, machineLinkEdit, machineDeleteEdit } from './machine.js';
+import { drawnBody } from '../models/body.js';
+import { geometryKinds } from '../geometry/registry.js';
+import { skillsetsOf, fillsOf } from '../motion/skillsets.js';
 
 export { SOCKETS } from './types.js';
 
@@ -42,13 +45,23 @@ const GAIT = { label: 'Gait Rules', describe: 'Every character\'s own: a start, 
 function layerNode(layer, index, path, key, groups = {}) {
   const part = stageOf(layer), kind = layerKinds.get(layer.kind), value = !!kind?.node, types = value ? [] : CHAINS[part].types, own = `/${layer.name ?? layer.kind}`;
   const group = layer.kind === 'group' ? layer.settings?.group : undefined, last = group && groups[group]?.layers.at(-1);
-  const bindings = bindingsOf(layer), declared = valuesOf(kind, 'inputs'), bound = bindings.filter((b) => !declared.some((s) => s.id === b.id)).map((b) => socket([b.id, 'value']));
+  const face = kind?.node?.interface ?? groups[group], bindings = bindingsOf(layer), declared = valuesOf(face, 'inputs'), bound = bindings.filter((b) => !declared.some((s) => s.id === b.id)).map((b) => socket([b.id, 'value']));
   return { key, kind: 'layer', layerKind: layer.kind, clips: clipsOfLayer(layer), part, value, role: kind?.node?.role, tint: `category-${categoryOf(kind)}`, index, bindings, label: layer.name || kindLabel(layer.kind), describe: kind?.describe ?? `No layer kind ${layer.kind}`,
     group, enter: group ?? (layer.kind === 'state-machine' ? `machine:${layer.name}` : undefined), path: `${path}.layers[${index}]`, muted: !layer.enabled, runtimeKey: own,
-    watch: last ? `${own}/${last.name}` : group ? null : own, inputs: [...types.map(socket), ...declared, ...bound], outputs: [...types.map(socket), ...valuesOf(kind, 'outputs')] };
+    watch: last ? `${own}/${last.name}` : group ? null : own, inputs: [...types.map(socket), ...declared, ...bound], outputs: [...types.map(socket), ...valuesOf(face, 'outputs')] };
 }
-// a node kind's own sockets (motion/nodes.js), carrying values
-const valuesOf = (kind, side) => (kind?.node?.interface[side] ?? []).map((s) => ({ ...socket([s.name, carried(s.type)]), describe: s.description }));
+// a Skillset's layer filling a Slot, as a node where it runs, before the Slot (`at`, the Slot's place): its data in the
+// Skillset, its wires named within it ("archery/Aim")
+function fillNode(fill, layer, i, at, groups) {
+  const name = fill.fill.layers[i].name, node = layerNode(layer, i, `${formatPath(['skillsets', fill.id])}.fills[${fill.at}]`, `layer:${layer.name}`, groups);
+  return { ...node, label: name, wire: layer.name, own: fill.fill.layers[i], skillset: fill.id, skillsetLabel: fill.set.name ?? fill.id, slot: fill.fill.slot, index: at - 1 + (i + 1) / (fill.layers.length + 1) };
+}
+// a layer's place in the order the stack runs each step: the coefficient part, then the pose part
+const stepOf = (n) => (n?.kind === 'layer' ? (n.part === 'coefficients' ? 0 : 1e6) + n.index : NaN);
+// a value wire from a layer running at or after the one it feeds: read as the step before left it
+const readsLastStep = (nodes, l) => !!l.value && stepOf(nodes.get(l.from.node)) >= stepOf(nodes.get(l.to.node));
+// an interface's sockets (a node kind's, motion/nodes.js, or a Group's), carrying values, each its type named
+const valuesOf = (face, side) => (face?.[side] ?? []).map((s) => ({ ...socket([s.name, carried(s.type)]), data: s.type, describe: s.description }));
 // a layer's input bindings, whatever its kind: each setting given `input` ("<layer name>.<output>"), by its own name (the
 // settings' own: input), and the weight's
 function bindingsOf(layer) {
@@ -63,7 +76,7 @@ function bindingsOf(layer) {
 // the wires into the nodes' inputs, each from the output its binding names; an output a layer's kind does not declare
 // shows as it is used, a Clip's an event its markers fire
 function linkValues(nodes, link) {
-  const byName = new Map([...nodes.values()].filter((n) => n.kind === 'layer').map((n) => [n.label, n]));
+  const byName = new Map([...nodes.values()].filter((n) => n.kind === 'layer').map((n) => [n.wire ?? n.label, n]));
   for (const to of nodes.values()) for (const b of to.bindings ?? []) {
     const at = b.input.lastIndexOf('.'), from = at > 0 ? byName.get(b.input.slice(0, at)) : null, out = b.input.slice(at + 1);
     if (!from || from === to) continue;
@@ -95,13 +108,17 @@ export function buildGraph(id, data) {
   ['travel', 'synthesis', ...(learned ? ['warp', 'select'] : []), 'transition', 'ground', 'flight', 'balance'].forEach(frame);
   if (learned) add(stageNode(stages.get('parkour'), { path: data.parkour?.[character.parkour] && formatPath(['parkour', character.parkour]) }));
   if (learned) add({ key: 'gait', kind: 'gait', ...GAIT, outputs: [socket('move')] });
-  add({ key: 'output', kind: 'output', label: 'Output', describe: 'What the runtime answers each frame: the pose, the root\'s move and the events', watch: 'output', inputs: [socket('pose'), socket('events')] });
+  add({ key: 'output', kind: 'output', label: 'Output', describe: 'What the runtime answers each frame: the pose, the root\'s move and the events; the pose is drawn on its Body', watch: 'output', inputs: [socket('pose'), socket('events')], outputs: [socket('pose')] });
+  const body = drawnBody(character, data);
+  if (body) add(bodyNode(body, character));
 
-  // the layer stack in the order it applies, each layer a node of its part's chain
-  const order = [...partOf(character.layers, 'coefficients'), ...partOf(character.layers, 'pose')];
+  // the layer stack in the order it applies, each layer a node of its part's chain; a Slot's Skillsets' layers before it
+  const order = [...partOf(character.layers, 'coefficients'), ...partOf(character.layers, 'pose')], sets = skillsetsOf(character, data);
   for (const index of order) {
     const layer = character.layers[index], key = nodes.has(`layer:${layer.name}`) ? `layer:${layer.name}#${index}` : `layer:${layer.name}`;
-    add(layerNode(layer, index, path, key, data.groups));
+    const fills = layer.kind === 'slot' ? fillsOf(layer.name, sets) : [];
+    fills.forEach((f) => f.layers.forEach((m, i) => add(fillNode(f, m, i, index, data.groups))));
+    add({ ...layerNode(layer, index, path, key, data.groups), ...(layer.kind === 'slot' && { slot: layer.name, fills: fills.map((f) => f.set.name ?? f.id) }) });
   }
   const lists = ruleLists(character, data);
   lists.forEach(add);
@@ -126,13 +143,57 @@ export function buildGraph(id, data) {
   link('stage:ground', 'pose', 'stage:flight', 'pose', fixed);
   link('stage:ground', 'contacts', 'stage:flight', 'contacts', fixed);
   link('stage:balance', 'pose', 'output', 'pose', fixed);
+  link('output', 'pose', 'body', 'pose', fixed);
 
   addMachineInputs(nodes, link, character, data);
   linkValues(nodes, link);
   addDrivers(nodes, links, character, path, data);
-  const shown = links.filter((l) => nodes.has(l.from.node) && nodes.has(l.to.node));
-  const graph = { id, path, character, pipeline: character.pipeline, nodes, links: shown, chains: CHAINS, slots: followed.map((l) => onRules(l)) };
+  const shown = links.filter((l) => nodes.has(l.from.node) && nodes.has(l.to.node)).map((l) => (readsLastStep(nodes, l) ? { ...l, last: true } : l));
+  const graph = { id, path, character, pipeline: character.pipeline, nodes, links: shown, chains: CHAINS, slots: followed.map((l) => onRules(l)), skillsets: data.skillsets ?? {} };
   return withView({ ...graph, frames: framesOf(graph) });
+}
+
+// ---- the Body a Character is drawn as, after its Output: the pose the one wire into it from the motion, its declared
+// inputs wired from the layers' outputs its body.inputs names; nothing it works out goes back into the motion. Tab enters
+// it: the pose retargeted onto its model and skinned, then its geometry entries in stack order, each lying on those its
+// `on` names by a surface wire. Its data is the Body's (an override where the Body is linked or built in).
+function bodyNode(body, character) {
+  return { key: 'body', kind: 'body', icon: 'character', label: body.name || body.id, describe: `The Body it is drawn as: ${body.model ? 'its model' : 'its bones alone'}, bound by its Skeleton, and its geometry. Tab enters it`,
+    path: formatPath(['bodies', body.id]), enter: 'body', watch: 'output', sees: true, previews: body.model ? [{ kind: 'bodies', id: body.id }] : [],
+    items: body.geometry.map((e, i) => ({ id: `entry:${i}`, label: entryLabel(e), value: geometryKinds.get(e.kind)?.label ?? kindLabel(e.kind) })),
+    inputs: [socket('pose'), ...valuesOf(body, 'inputs')], bindings: Object.entries(character.body?.inputs ?? {}).map(([id, input]) => ({ id, input })) };
+}
+const entryLabel = (e) => e.name || kindLabel(e.kind), lies = (kind) => !!geometryKinds.get(kind)?.settings?.shape?.on;
+function entryNode(e, index, path, declared) {
+  const bound = bindingsOf(e).filter((b) => declared.some((s) => s.id === b.input)).map((b) => socket([b.id, 'value']));
+  return { key: `entry:${index}`, kind: 'geometry', geometryKind: e.kind, entry: e.name, index, label: entryLabel(e), describe: geometryKinds.get(e.kind)?.describe ?? `No geometry kind ${e.kind}`, path: `${path}.geometry[${index}]`, muted: !e.enabled,
+    inputs: [socket('mesh'), ...(lies(e.kind) ? [{ ...socket(['on', 'surface']), label: 'Lies On', multi: true }] : []), ...bound], outputs: [socket('mesh'), ...(lies(e.kind) ? [socket('surface')] : [])] };
+}
+export function buildBodyGraph(id, data) {
+  const character = data.characters?.[id], body = character && drawnBody(character, data); if (!body) return null;
+  const path = formatPath(['bodies', body.id]), declared = valuesOf(body, 'inputs'), nodes = new Map(), links = [];
+  const link = (from, out, to, into, extra) => links.push({ from: { node: from, socket: out }, to: { node: to, socket: into }, ...extra });
+  nodes.set('input', { key: 'input', kind: 'groupin', label: 'Group Input', describe: 'What the Character gives its Body: the pose and the inputs it wires', inputs: [], outputs: [socket('pose'), ...declared] });
+  nodes.set('retarget', { key: 'retarget', kind: 'retarget', label: 'Retarget', describe: "The pose carried onto its model's bones, as its Skeleton maps them", path, inputs: [socket('pose')], outputs: [socket('pose')] });
+  nodes.set('skin', { key: 'skin', kind: 'skin', label: 'Skin', describe: "Its model's mesh moved by the posed bones", path, inputs: [socket('pose')], outputs: [socket('mesh')] });
+  body.geometry.forEach((e, i) => nodes.set(`entry:${i}`, entryNode(e, i, path, declared)));
+  nodes.set('output', { key: 'output', kind: 'groupout', label: 'Group Output', describe: 'The Body as it is drawn', inputs: [socket('mesh')], outputs: [] });
+  link('input', 'pose', 'retarget', 'pose', { fixed: true }); link('retarget', 'pose', 'skin', 'pose', { fixed: true });
+  const stack = ['skin', ...body.geometry.map((_, i) => `entry:${i}`), 'output'];
+  stack.slice(1).forEach((to, i) => link(stack[i], 'mesh', to, 'mesh', { fixed: true }));
+  body.geometry.forEach((e, i) => {
+    bindingsOf(e).filter((b) => declared.some((s) => s.id === b.input)).forEach((b) => link('input', b.input, `entry:${i}`, b.id, { value: true }));
+    (e.settings?.on ?? []).forEach((name, slot) => { const under = body.geometry.findIndex((u) => u.name === name); if (under >= 0) link(`entry:${under}`, 'surface', `entry:${i}`, 'on', { slot }); });
+  });
+  return withView({ id: 'body', group: 'body', body: body.id, row: true, label: body.name || body.id, path, character: { ...body, rules: [] }, nodes, links, chains: {}, frames: [], prefix: 'body/' });
+}
+// a wire drawn inside a Body: one entry lying on another; its stack's order is the Geometry panel's
+function bodyLinkEdit(graph, from, to) {
+  const a = graph.nodes.get(from.node), b = graph.nodes.get(to.node), out = a?.outputs.find((s) => s.id === from.socket);
+  if (out?.type !== 'surface' || b?.kind !== 'geometry' || !lies(b.geometryKind)) return refused("a Body's geometry runs in its stack's order: move an entry in its Geometry panel");
+  if (!a.entry) return refused(`${a.label} needs a name for ${b.label} to lie on it`);
+  const on = graph.character.geometry[b.index].settings?.on ?? [];
+  return on.includes(a.entry) ? refused(`${b.label} already lies on ${a.label}`) : set(`${b.path}.settings.on`, [...on, a.entry]);
 }
 
 // ---- rules by behaviour: a node each for the behaviours a Character's rules come from (Rules for its own), a row a rule,
@@ -213,27 +274,36 @@ export function buildGroupGraph(id, data, prefix = '') {
 }
 // the graph the editor shows inside a node: a fold's, a behaviour's (its node's key) or a Group's
 export function insideGraph(inside, character, data, prefix) {
-  if (foldsOf(data.characters?.[character])[inside]) return foldedGraph(character, data, inside);
+  if (inside === 'body') return buildBodyGraph(character, data);
+  if (foldsOf(data.characters?.[character], data.skillsets)[inside]) return foldedGraph(character, data, inside);
   if (inside.startsWith('machine:')) { const g = buildMachineGraph(buildGraph(character, data), data, inside); return g && withView(g); }
   return inside.startsWith('behaviour:') ? buildBehaviourGraph(character, data, inside) : buildGroupGraph(inside, data, prefix);
 }
 
 // ---- folds: the Character's graph as the editor shows it, a frame folded to one node as Blender's node groups are: the
-// Pipeline's stages, the Behaviours, Finishing and a frame of value nodes the person made (Archery) folded;
+// Pipeline's stages, the Behaviours, Finishing, each Slot and a frame of value nodes the person made, the Character's or a
+// Skillset's (Archery's Bow), folded;
 // each as ui.folds keeps it. Tab enters one, its nodes between its input and output. Each node keeps its key, so an
 // edit acts on the same data in a fold or out of it.
 const FOLDS = {
   pipeline: { label: 'Pipeline', tint: 'stage', folded: true, describe: 'The frame stages and the coefficient layers: the latent point travels and makes coefficients, the moves are matched to the world and fitted, and the transition makes a pose, grounded and carried', has: (n) => (n.kind === 'stage' && n.stage !== 'balance') || (n.kind === 'layer' && n.part === 'coefficients' && !n.value), watch: 'flight' },
   behaviours: { label: 'Behaviours', tint: 'behaviour', folded: true, list: true, describe: 'The rules the Character follows, first match first, by the behaviour they come from, the gait\'s own last', has: (n) => n.kind === 'behaviour' || n.kind === 'gait' },
-  finishing: { label: 'Finishing', tint: 'layer', folded: true, describe: 'The pose layers in the order they apply, then balance', has: (n) => (n.kind === 'layer' && n.part === 'pose' && !n.value) || n.stage === 'balance', watch: 'balance' },
+  finishing: { label: 'Finishing', tint: 'layer', folded: true, describe: 'The pose layers in the order they apply, then balance', has: (n) => (n.kind === 'layer' && n.part === 'pose' && !n.value && !n.slot) || n.stage === 'balance', watch: 'balance' },
 };
-// the folds of a Character's graph: its own, and each frame of value nodes the person made
-export function foldsOf(character) {
+// (each Slot's fold: the Slot and the layers of the Skillsets filling it, before the others, so none takes them)
+const slotFolds = (character) => Object.fromEntries((character?.layers ?? []).filter((l) => l.kind === 'slot').map((l) => [`slot:${l.name}`,
+  { label: l.name, tint: 'skillset', icon: 'skillset', folded: true, slot: l.name, describe: `The ${l.name} Slot: the Skillsets filling it play their layers here, before it`, has: (n) => n.slot === l.name }]));
+// the folds of a Character's graph: its own, each frame of value nodes the person made, and each of the Skillsets it plays
+export function foldsOf(character, skillsets = {}) {
   const valued = (key) => !!layerKinds.get(character.layers?.find((l) => `layer:${l.name}` === key.replace(/#\d+$/, ''))?.kind)?.node;
   const frames = (character?.ui?.frames ?? []).flatMap((f, i) => (f.nodes.length && f.nodes.every(valued) ? [[`frame:${i}`, { label: f.label, tint: 'layer', folded: true, gameplay: true, describe: `${f.label}: nodes working out values together, framed by hand`, has: (n) => f.nodes.includes(n.key) && n.value }]] : []));
-  return { ...FOLDS, ...Object.fromEntries(frames) };
+  const own = (character?.skillsets ?? []).flatMap((id) => (skillsets[id]?.ui?.frames ?? []).map((f, i) => { const keys = f.nodes.map((k) => ownKey(id, k));
+    return [`skillset:${id}:frame:${i}`, { label: f.label, tint: 'skillset', folded: true, gameplay: true, skillset: id, describe: `${f.label}: the ${id} Skillset's nodes working out values together`, has: (n) => keys.includes(n.key) && n.value }]; }));
+  return { ...slotFolds(character), ...FOLDS, ...Object.fromEntries(frames), ...Object.fromEntries(own) };
 }
-export const isFolded = (character, key) => character?.ui?.folds?.[key] ?? foldsOf(character)[key]?.folded ?? false;
+export const isFolded = (character, key, skillsets) => character?.ui?.folds?.[key] ?? foldsOf(character, skillsets)[key]?.folded ?? false;
+// (a Skillset's node key as its graph names it: "layer:Bow" of archery is "layer:archery/Bow")
+const ownKey = (id, key) => key.replace(/^(\w+:)/, `$1${id}/`);
 const linkKey = (l) => `${l.from.node}.${l.from.socket}>${l.to.node}.${l.to.socket}`;
 // links with their ends moved by `end` ({ node, socket }, or null to leave the link out), each once, a multi-input's
 // slots counted again
@@ -259,59 +329,106 @@ function crossDef(full, l, side, fold) {
 // the Character's graph folded: each fold folded a node taking and giving what its nodes take and give outside it
 export function mainGraph(id, data) {
   const full = buildGraph(id, data); if (!full) return null;
-  const folds = Object.entries(foldsOf(full.character)).filter(([k]) => isFolded(full.character, k)), at = (key) => folds.find(([, f]) => f.has(full.nodes.get(key)))?.[0];
+  const folds = foldedIn(full, () => true), at = folderOf(full, folds);
   const nodes = new Map([...full.nodes].filter(([k]) => !at(k)));
-  const links = moved(full.links, (l, side) => {
-    const f = at(l[side].node);
-    return f ? (f === at(l[side === 'from' ? 'to' : 'from'].node) ? null : { node: f, socket: crossId(l, side) }) : l[side];
-  });
-  for (const [key, fold] of folds) {
-    const members = [...full.nodes.values()].filter(fold.has); if (!members.length) continue;
-    const into = full.links.filter((l) => at(l.to.node) === key && at(l.from.node) !== key), out = full.links.filter((l) => at(l.from.node) === key && at(l.to.node) !== key);
-    nodes.set(key, { key, kind: 'fold', tint: fold.tint, label: fold.label, describe: `${fold.describe}. Tab enters it`, enter: key, watch: fold.watch, value: fold.gameplay, index: Math.min(...members.map((n) => n.index ?? Infinity)),
-      inputs: socketsAt(into, 'to', (l) => crossDef(full, l, 'to', key)), outputs: socketsAt(out, 'from', (l) => crossDef(full, l, 'from', key)), rules: members.flatMap((n) => n.rules ?? []) });
-  }
+  const links = moved(full.links, (l, side) => foldedEnd(l, side, at));
+  for (const [key, fold] of folds) { const node = foldNode(full, key, fold, at); if (node) nodes.set(key, node); }
   const end = (key) => at(key) ?? key, chains = Object.fromEntries(Object.entries(CHAINS).filter(([part]) => part === 'pose' || !folds.some(([k]) => k === 'pipeline')).map(([part, c]) => [part, { ...c, head: end(c.head), tail: end(c.tail) }]));
   const graph = { ...full, full, nodes, links: links.filter((l) => l.from.node !== l.to.node), chains };
   return withView({ ...graph, frames: framesOf(graph) });
 }
+// the folds folded of those whose nodes all pass `within`, as [key, fold]
+const foldedIn = (full, within) => Object.entries(foldsOf(full.character, full.skillsets)).filter(([k, f]) => isFolded(full.character, k, full.skillsets) && [...full.nodes.values()].filter(f.has).every((n) => within(n.key)));
+// the folded fold a node is in, the first holding it
+const folderOf = (full, folds) => (key) => folds.find(([, f]) => f.has(full.nodes.get(key)))?.[0];
+// a link's end moved to the fold it is in, or left out where both its ends are in one
+const foldedEnd = (l, side, at) => { const f = at(l[side].node); return f ? (f === at(l[side === 'from' ? 'to' : 'from'].node) ? null : { node: f, socket: crossId(l, side) }) : l[side]; };
+// a fold as one node, taking and giving what its nodes take and give outside it; none where another fold took them all
+function foldNode(full, key, fold, at) {
+  const members = [...full.nodes.values()].filter((n) => at(n.key) === key); if (!members.length) return null;
+  const into = full.links.filter((l) => at(l.to.node) === key && at(l.from.node) !== key), out = full.links.filter((l) => at(l.from.node) === key && at(l.to.node) !== key);
+  const sets = [...new Set(members.map((n) => n.skillsetLabel).filter(Boolean))], label = fold.slot ? `${fold.label}: ${sets.join(', ') || 'empty'}` : fold.label;
+  return { key, kind: 'fold', tint: fold.tint, icon: fold.icon ?? (fold.gameplay && 'lane'), slot: fold.slot, members: members.map((n) => n.key), homes: members.flatMap((n) => n.homes ?? [homeOf(n.path)]), label, describe: `${fold.describe}. Tab enters it`, enter: key, watch: fold.watch, value: fold.gameplay, index: Math.min(...members.map((n) => n.index ?? Infinity)),
+    ...(fold.skillset && { skillset: fold.skillset, skillsetLabel: sets[0] }), inputs: socketsAt(into, 'to', (l) => crossDef(full, l, 'to', key)), outputs: socketsAt(out, 'from', (l) => crossDef(full, l, 'from', key)), rules: members.flatMap((n) => n.rules ?? []) };
+}
 // a fold entered: its nodes along their own spine, what they take from outside given by its input, what they give by its output
 function foldedGraph(id, data, key) {
-  const full = buildGraph(id, data), fold = full && foldsOf(full.character)[key]; if (!fold) return null;
+  const full = buildGraph(id, data), fold = full && foldsOf(full.character, full.skillsets)[key]; if (!fold) return null;
   const inside = (k) => fold.has(full.nodes.get(k)), crossing = (side) => full.links.filter((l) => inside(l[side === 'to' ? 'from' : 'to'].node) && !inside(l[side].node));
-  const nodes = new Map([...full.nodes].filter(([k]) => inside(k)));
+  // (the folds within it folded, as a Slot's Skillsets' frames)
+  const folds = foldedIn(full, inside).filter(([k]) => k !== key), at = folderOf(full, folds);
+  const nodes = new Map([...full.nodes].filter(([k]) => inside(k) && !at(k)));
+  for (const [k, f] of folds) { const node = foldNode(full, k, f, at); if (node) nodes.set(k, node); }
   // (each socket of the input and output named as the outside node's it stands for)
   const given = socketsAt(crossing('from'), 'from', (l) => crossDef(full, l, 'from', key)), taken = socketsAt(crossing('to'), 'to', (l) => ({ ...crossDef(full, l, 'to', key), multi: !l.value && crossing('to').filter((m) => m.to.socket === l.to.socket).length > 1 }));
   if (given.length) nodes.set('input', { key: 'input', kind: 'groupin', label: 'Group Input', describe: `What ${fold.label} takes from the Character's graph`, inputs: [], outputs: given });
   nodes.set('output', { key: 'output', kind: 'groupout', label: 'Group Output', describe: `What ${fold.label} gives the Character's graph`, inputs: taken, outputs: [] });
-  const links = moved(full.links, (l, side) => (inside(l[side].node) ? l[side] : side === 'from' ? (inside(l.to.node) ? { node: 'input', socket: crossId(l, 'from') } : null) : (inside(l.from.node) ? { node: 'output', socket: crossId(l, 'to') } : null)));
+  const links = moved(full.links, (l, side) => (inside(l[side].node) ? foldedEnd(l, side, at) : side === 'from' ? (inside(l.to.node) ? { node: 'input', socket: crossId(l, 'from') } : null) : (inside(l.from.node) ? { node: 'output', socket: crossId(l, 'to') } : null)));
   const ends = { pipeline: { tail: 'output' }, finishing: { head: 'input', tail: 'output' } }[key];
   const chains = Object.fromEntries(Object.entries(CHAINS).filter(([, c]) => ends && (inside(c.head) || inside(c.tail))).map(([part, c]) => [part, { ...c, ...(part === 'pose' && ends) }]));
-  return withView({ ...full, id: key, group: key, fold: key, list: fold.list, label: fold.label, full, nodes, links, chains, frames: [], prefix: `${key}/` });
+  return withView({ ...full, id: key, group: key, fold: key, list: fold.list, label: fold.label, full, nodes, links, chains, frames: skillsetFrames(nodes, full.skillsets), prefix: `${key}/` });
 }
 
-// each node collapsed (H) or shown whole (Ctrl H) as the graph's interface data says (`whole`: always); else its linked sockets alone
+// each node collapsed (H) or shown whole (Ctrl H) as the graph's interface data says (`whole`: always); else its linked sockets
+// alone; each frame the person made tinted, the node it folds to, and a layer that fold feeds most (its owner)
 function withView(graph) {
-  const { hidden = [], showSockets = [] } = graph.character.ui ?? {}, own = (k) => (graph.prefix ?? '') + k;
-  for (const node of graph.nodes.values()) Object.assign(node, { hidden: hidden.includes(own(node.key)), open: !!node.whole || showSockets.includes(own(node.key)) });
-  return graph;
+  const { hidden = [], showSockets = [] } = graph.character.ui ?? {}, own = (k) => (graph.prefix ?? '') + k, frames = tinted(graph.frames), colourOf = (k) => frames.find((f) => f.key === k)?.colour;
+  for (const node of graph.nodes.values()) Object.assign(node, { hidden: hidden.includes(own(node.key)), open: !!node.whole || showSockets.includes(own(node.key)), colour: colourOf(node.key), owner: node.kind === 'layer' ? colourOf(ownerOf(graph, node.key)) : undefined, subtitle: subtitleOf(node) });
+  return { ...graph, frames };
+}
+// what kind of thing a node is, in words: a layer's kind ("Clip", a value node's "Charge", a script's "Script"), a fold's
+// ("Lane", "Slot", else its name), else its own kind's
+const KINDS = { body: 'Body', groupin: 'Group Input', groupout: 'Group Output', build: 'Build Stage', stategroup: 'State Group' };
+export function kindOf(node) {
+  if (node.kind === 'layer') { const kind = layerKinds.get(node.layerKind); return kind?.script ? 'Script' : kind?.node?.label ?? kindLabel(node.layerKind); }
+  if (node.kind === 'fold') return node.slot ? 'Slot' : node.value ? 'Lane' : node.label;
+  if (node.kind === 'geometry') return geometryKinds.get(node.geometryKind)?.label ?? kindLabel(node.geometryKind);
+  return KINDS[node.kind] ?? kindLabel(node.kind);
+}
+// (shown under its name, but where it repeats it; a lane's with its count)
+const subtitleOf = (node) => { const kind = node.kind === 'fold' && node.value ? `Lane of ${node.members.length} nodes` : kindOf(node); return kind.toLowerCase() === node.label?.toLowerCase() ? undefined : kind; };
+// the fold giving a node more of its values the same step than any other does
+function ownerOf(graph, key) {
+  const fed = Map.groupBy(graph.links.filter((l) => l.to.node === key && l.value && !l.last && graph.nodes.get(l.from.node)?.kind === 'fold'), (l) => l.from.node);
+  const [first, second] = [...fed].map(([k, ls]) => [k, ls.length]).sort((a, b) => b[1] - a[1]);
+  return first && !(second?.[1] === first[1]) ? first[0] : undefined;
+}
+// a frame's tint: its own colour, else one of the palette's picked from its key, the next free where a frame of the graph
+// before it took that one
+const TINTS = 8;
+function tinted(frames) {
+  const used = new Set(), pick = (key) => [...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TINTS;
+  return frames.map((f) => {
+    if (!f.path) return f;
+    let i = pick(f.key);
+    while (used.has(i) && used.size < TINTS) i = (i + 1) % TINTS;
+    used.add(i);
+    return { ...f, colour: f.colour ?? `var(--node-tint-${i})` };
+  });
 }
 
 // ---- frames: a section's each, around its nodes by their role, then the frames the person made (ui.frames), whose
 // nodes leave their section's: a group named for what it does, as Archery
-function framesOf({ character, nodes }) {
-  const tagged = new Set((character.ui?.frames ?? []).flatMap((f) => f.nodes)), all = [...nodes.values()].filter((n) => !tagged.has(n.key) && n.kind !== 'fold');
-  const folds = foldsOf(character), foldOf = (label) => Object.keys(FOLDS).find((k) => FOLDS[k].label === label);
+// (each Skillset's nodes framed, wherever they show, and inside its frame its own: ui.frames, keyed within it)
+const skillsetFrames = (nodes, skillsets = {}) => [...new Set([...nodes.values()].map((n) => n.skillset).filter(Boolean))].flatMap((id) => {
+  const own = [...nodes.values()].filter((n) => n.skillset === id), path = formatPath(['skillsets', id]);
+  return [{ key: `skillset:${id}`, label: `${own[0].skillsetLabel} Skillset`, skillset: id, nodes: own.map((n) => n.key) },
+    ...(skillsets[id]?.ui?.frames ?? []).map((f, i) => ({ key: `skillset:${id}:frame:${i}`, label: f.label, path: `${path}.ui.frames[${i}]`, colour: f.colour, fold: `skillset:${id}:frame:${i}`, nodes: f.nodes.map((k) => ownKey(id, k)).filter((k) => nodes.has(k)) }))];
+});
+function framesOf({ character, nodes, path, skillsets }) {
+  const tagged = new Set((character.ui?.frames ?? []).flatMap((f) => f.nodes)), all = [...nodes.values()].filter((n) => !tagged.has(n.key) && n.kind !== 'fold' && !n.skillset);
+  const folds = foldsOf(character, skillsets), foldOf = (label) => Object.keys(FOLDS).find((k) => FOLDS[k].label === label);
   return [...SECTIONS.map((s) => ({ key: `part:${s.label}`, label: s.label, describe: s.describe, part: true, fold: foldOf(s.label), nodes: all.filter(s.has).map((n) => n.key) })).filter((f) => f.nodes.length > 1),
     // (a State Machine's groups of states are its own, shown inside it)
-    ...(character.ui?.frames ?? []).flatMap((f, i) => (f.nodes.some((k) => k.startsWith('machine:')) ? [] : [{ key: `frame:${i}`, label: f.label, index: i, ...(folds[`frame:${i}`] && { fold: `frame:${i}` }), nodes: f.nodes.filter((k) => nodes.has(k)) }]))];
+    ...(character.ui?.frames ?? []).flatMap((f, i) => (f.nodes.some((k) => k.startsWith('machine:')) ? [] : [{ key: `frame:${i}`, label: f.label, index: i, path: `${path}.ui.frames[${i}]`, colour: f.colour, ...(folds[`frame:${i}`] && { fold: `frame:${i}` }), nodes: f.nodes.filter((k) => nodes.has(k)) }])),
+    ...skillsetFrames(nodes, skillsets)];
 }
 
 // ---- edits: each the command that makes it, { command, input }, or { refused } with the reason; a folded graph's on the
 // whole graph, a fold's socket (or a fold's input or output, entered) standing for the node it links inside (or outside)
 function inner(graph, end, side) {
   const node = graph.nodes.get(end.node), other = side === 'from' ? 'to' : 'from';
-  const fold = node?.kind === 'fold' ? foldsOf(graph.character)[end.node] : graph.fold && (end.node === 'input' || end.node === 'output') && foldsOf(graph.character)[graph.fold];
+  const folds = foldsOf(graph.character, graph.skillsets), fold = node?.kind === 'fold' ? folds[end.node] : graph.fold && (end.node === 'input' || end.node === 'output') && folds[graph.fold];
   if (!fold) return end;
   const within = (k) => fold.has(graph.full.nodes.get(k)), entered = node.kind !== 'fold';
   const l = graph.full.links.find((x) => crossId(x, side) === end.socket && within(x[entered ? other : side].node) !== within(x[entered ? side : other].node) && within(x[entered ? other : side].node));
@@ -323,34 +440,45 @@ export function sourceOf(graph, link) {
   const end = inner(graph, link.from, 'from'), node = (graph.full ?? graph).nodes.get(end.node);
   return { node, socket: end.socket, name: node && `${node.label}.${end.socket}` };
 }
-// the links of one type between two folds as one bus, a socket for it on each fold in place of theirs, but for the
-// folds `open` (selected, or the bus hovered); each bus link lists the links it carries
+// the links between two nodes as one bus, a socket for it on each in place of theirs: at a fold, all the values it
+// exchanges with one neighbour, each socket named by the node at its other end and those read as the step before left
+// them a bus of their own; at a group's input or output, those of one type; but for the nodes `open` (selected, or the
+// bus hovered); each bus link lists the links it carries
+const BUNDLED = new Set(['groupin', 'groupout']);
 export function bundled(graph, open = []) {
-  const groups = new Map(), typeOf = (l) => graph.nodes.get(l.from.node).outputs.find((s) => s.id === l.from.socket)?.type;
+  const groups = new Map(), kind = (k) => graph.nodes.get(k)?.kind, typeOf = (l) => graph.nodes.get(l.from.node).outputs.find((s) => s.id === l.from.socket)?.type;
   for (const l of graph.links) {
-    const ends = [l.from.node, l.to.node];
-    if (ends.some((k) => graph.nodes.get(k)?.kind !== 'fold' || open.includes(k))) continue;
-    const key = `${ends.join('>')}:${typeOf(l)}`;
-    groups.set(key, [...(groups.get(key) ?? []), l]);
+    const ends = [l.from.node, l.to.node], relation = !!l.value && ends.some((k) => kind(k) === 'fold');
+    if (ends.some((k) => open.includes(k)) || (!relation && (l.last || !ends.some((k) => BUNDLED.has(kind(k)))))) continue;
+    const key = `${ends.join('>')}:${relation ? (l.last ? 'last' : 'values') : typeOf(l)}`;
+    (groups.get(key) ?? groups.set(key, { relation, list: [] }).get(key)).list.push(l);
   }
-  const buses = [...groups].filter(([, list]) => list.length > 1); if (!buses.length) return graph;
-  const carried = new Set(buses.flatMap(([, list]) => list)), nodes = new Map(graph.nodes), links = graph.links.filter((l) => !carried.has(l));
+  const buses = [...groups].filter(([, g]) => g.relation || g.list.length > 1); if (!buses.length) return graph;
+  const carried = new Set(buses.flatMap(([, g]) => g.list)), nodes = new Map(graph.nodes), links = graph.links.filter((l) => !carried.has(l));
   // (a socket goes into the bus only when every link at it does)
   const only = (side, list) => new Set(list.map((l) => l[side].socket).filter((id) => graph.links.every((m) => m[side].node !== list[0][side].node || m[side].socket !== id || carried.has(m))));
   const swap = (sockets, ids, bus) => { const at = sockets.findIndex((s) => ids.has(s.id)); return at < 0 ? [...sockets, bus] : [...sockets.slice(0, at), bus, ...sockets.slice(at).filter((s) => !ids.has(s.id))]; };
-  for (const [key, list] of buses) {
-    const from = nodes.get(list[0].from.node), to = nodes.get(list[0].to.node), type = typeOf(list[0]);
+  // (a node by its name, its part's too where another has that name: "Pose: Bow")
+  for (const [key, { relation, list }] of buses) {
+    const from = nodes.get(list[0].from.node), to = nodes.get(list[0].to.node), types = new Set(list.map(typeOf)), type = types.size === 1 ? [...types][0] : 'value';
     const bus = { id: `bus:${key}`, type, label: `${list.length} ${SOCKETS[type].label.toLowerCase()}${type === 'value' ? 's' : ''}`, bus: true,
-      names: list.map((l) => from.outputs.find((s) => s.id === l.from.socket)?.label ?? l.from.socket) };
-    nodes.set(from.key, { ...from, outputs: swap(from.outputs, only('from', list), bus) });
-    nodes.set(to.key, { ...to, inputs: swap(to.inputs, only('to', list), bus) });
-    links.push({ from: { node: from.key, socket: bus.id }, to: { node: to.key, socket: bus.id }, bus: list });
+      items: list.map((l) => graph.nodes.get(l.from.node).outputs.find((s) => s.id === l.from.socket) ?? { label: l.from.socket, type }), ...(list[0].last && { last: true }) };
+    // (named by the node at its other end, drawn with its icon, its kind in words: Bow the lane, Bow the clip)
+    const end = (other) => (relation ? { ...bus, label: other.label, of: kindOf(other), neighbour: other.key, count: list.length, relation: true, index: other.index ?? Infinity } : bus);
+    nodes.set(from.key, { ...from, outputs: swap(from.outputs, only('from', list), end(to)) });
+    nodes.set(to.key, { ...to, inputs: swap(to.inputs, only('to', list), end(from)) });
+    links.push({ from: { node: from.key, socket: bus.id }, to: { node: to.key, socket: bus.id }, bus: list, ...(list[0].last && { last: true }) });
   }
+  // (a node's neighbours in the order they run)
+  const ordered = (sockets) => { const at = sockets.flatMap((s, i) => (s.relation ? [i] : [])), sorted = at.map((i) => sockets[i]).sort((a, b) => a.index - b.index), out = [...sockets]; at.forEach((i, j) => { out[i] = sorted[j]; }); return out; };
+  for (const [k, n] of nodes) if (n !== graph.nodes.get(k)) nodes.set(k, { ...n, inputs: ordered(n.inputs), outputs: ordered(n.outputs) });
   return { ...graph, nodes, links };
 }
 // a link's key by its ends, as ui.wires keeps it
 export const wireKey = (link) => `${link.from.node}.${link.from.socket}>${link.to.node}.${link.to.socket}`;
 const refused = (reason) => ({ refused: reason });
+// (a Skillset's layers are its own: their settings edit it, their place and number are kept in its project)
+const ownedBySkillset = (picked) => { const n = picked.find((m) => m?.skillset); return refused(`${n.label} is the ${n.skillsetLabel} Skillset's: add, move or delete its layers in its Properties`); };
 const set = (path, value) => ({ command: 'data.set', input: { path, value } });
 const setMany = (edits) => (edits.length === 1 ? set(edits[0].path, edits[0].value) : { command: 'data.set_many', input: { edits } });
 const labelOf = (graph, key) => graph.nodes.get(key)?.label ?? key;
@@ -377,6 +505,7 @@ function inChain(graph, key) {
 // moved by hand before goes back to its own place in the chain
 function moveAfter(graph, key, after) {
   const node = graph.nodes.get(key), there = inChain(graph, after), here = inChain(graph, key);
+  if (node.skillset || graph.nodes.get(after)?.skillset) return ownedBySkillset([node, graph.nodes.get(after)]);
   if (!there || there.part !== node.part) return refused(`${node.label} is a ${graph.chains[node.part].label} layer: it runs between ${labelOf(graph, graph.chains[node.part].head)} and ${labelOf(graph, graph.chains[node.part].tail)}`);
   const offset = there.layers[0], from = offset + here.at, to = offset + Math.min(there.layers.length - 1, there.at < here.at ? there.at + 1 : there.at);
   if (from === to) return refused(`${node.label} already runs there`);
@@ -422,9 +551,11 @@ export function followEdit(graph, ids, on) {
 // behaviour's rules followed at a slot of the Rules input, or why the runtime cannot run it
 export function linkEdit(graph, from, to) {
   if (graph.machine) return machineLinkEdit(graph, from, to);
+  if (graph.body) return bodyLinkEdit(graph, from, to);
   if (graph.full) return linkEdit(graph.full, inner(graph, from, 'from'), inner(graph, to, 'to'));
   const a = nodeOf(graph, from.node), b = graph.nodes.get(to.node);
   if (!a || !b) return refused('no such node');
+  if (a.kind === 'body' || a.key === 'output') return refused(`${a.label} draws the motion: nothing it gives goes back into it`);
   if (from.node === to.node) return refused('a node cannot feed itself');
   const out = a.outputs.find((s) => s.id === from.socket) ?? a.outputs[0], into = b.inputs.find((s) => s.id === to.socket) ?? b.inputs.find((s) => s.type === out?.type);
   if (!out || !into) return refused(out ? `${b.label} takes no ${SOCKETS[out.type].label}` : `${a.label} gives nothing`);
@@ -436,6 +567,7 @@ export function linkEdit(graph, from, to) {
   }
   const existing = graph.links.some((l) => l.from.node === from.node && l.to.node === to.node);
   if (existing) return refused(`${a.label} already feeds ${b.label}`);
+  if (b.kind === 'body') return into.id === 'pose' ? refused('the Body takes the pose from the Output alone') : set(formatPath(['characters', graph.id, 'body', 'inputs', into.id]), `${a.wire ?? a.label}.${out.id}`);
   if (b.kind === 'layer') return moveAfter(graph, b.key, a.key);
   if (a.kind === 'layer' && b.key === graph.chains[a.part]?.tail) return moveAfter(graph, a.key, b.key);
   return refused(`the stages run in a fixed order: ${a.label} cannot feed ${b.label}`);
@@ -473,6 +605,7 @@ export function insertEdit(graph, link, { node, kind }) {
 export function deleteEdit(graph, keys) {
   if (graph.machine) return machineDeleteEdit(graph, keys);
   const picked = keys.map((k) => nodeOf(graph, k)).filter(Boolean), c = graph.character, edits = [];
+  if (picked.some((n) => n.skillset)) return ownedBySkillset(picked);
   const layers = picked.filter((n) => n.kind === 'layer').map((n) => n.index), rules = picked.filter((n) => n.kind === 'rule' || n.kind === 'behaviour').flatMap(rulesOf);
   const frames = keys.filter((k) => k.startsWith('frame:')).map((k) => +k.slice(6));
   if (layers.length) edits.push({ path: `${graph.path}.layers`, value: c.layers.filter((_, i) => !layers.includes(i)) });
@@ -535,6 +668,7 @@ export const addable = (data) => ({
 export function groupEdit(graph, keys, id) {
   if (graph.full) return groupEdit(graph.full, keys, id);
   const known = keys.map((k) => graph.nodes.get(k)).filter(Boolean), picked = known.filter((n) => n.kind === 'layer');
+  if (picked.some((n) => n.skillset)) return ownedBySkillset(picked);
   if (!picked.length || picked.length < known.length) return refused('select layer nodes to group: stages, rules and drivers stay where the runtime runs them');
   const parts = new Set(picked.map((n) => n.part));
   if (parts.size > 1) return refused('a group holds layers of one part: coefficient or pose');

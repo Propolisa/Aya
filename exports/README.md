@@ -20,6 +20,16 @@ Equivalence is proven by tests that play the same scenario in every engine and c
 
 The Babylon adapter's atoms live in `src/engines/babylon/`. This folder moves to `src/engines/` beside it.
 
+## Exporting a project
+
+File > Export writes a project into a game's folder (docs/manual/exporting.md). The same module builds it everywhere:
+`src/export/build.js` lays out each engine's code and the Characters' packages (`engines.js`), and `write.js` writes
+only what changed through a sink, with `.aya-export.json` listing what it wrote. Its hosts differ by place:
+`host.browser.js` generates the runtime in a worker and reads Aya's code for the engine from `aya-export/engines.json`
+(`engines.node.mjs` makes it, as the dev server answers and `vite build` writes it); `host.node.mjs` generates in Node.
+`node scripts/export.mjs <project> --engine=<engine> --out=<folder>` exports from the packages the dev server wrote, and
+the dev server runs it for an Export Target on its machine (`server/export.js`).
+
 ## How Godot runs the runtime
 
 Measured on Hello's package (`try-godot`) and the walk-turn-stop scenario:
@@ -163,8 +173,9 @@ How the generator works, in order:
 
 `analysis.mjs` lists what the C# cannot make plain, by src file, function and line, with the reason: a construct it
 cannot generate, an operation on an untyped value, or an object it makes. `frame-path.mjs` marks the functions that
-run per frame by playing the scenarios in Node under V8 coverage (without Hello's package, `analysis.json` keeps the
-last). `analysis.json` holds the list. In `npm test`, a run that finds a site more than the list fails and names it; a
+run per frame by playing the scenarios in Node under V8 coverage. Both are made from tracked sources alone
+(`tracked.mjs`): Hello's package from `projects/hello`, cached under a hash of its inputs, and the Scripts from the
+example projects, laid over `scripts/`. `analysis.json` holds the list. In `npm test`, a run that finds a site more than the list fails and names it; a
 run that finds fewer writes the shorter list. `--accept` takes growth on purpose.
 
 Hand-written: `support/` is the small library the generated code calls: JS values (`Value.cs`, `Objects.cs`, `R.cs`),
@@ -231,11 +242,23 @@ through the atoms (`GodotPose`, `GodotCamera`, `GodotInput`, `Level`).
 
 `node exports/unity/play.mjs [package] [scene]` plays a package on an exported level, Action Pack on the park by default,
 as a Windows player built with IL2CPP (`data/exports/unity/playtest`), rebuilt when the runtime or the project changed.
+Its window opens on Desktop 2 (`launch` in `record.mjs`, as every Unity window the scripts open); `--here` keeps it where it opens.
 IL2CPP compiles ahead of time as a shipped game does; the editor's Mono compiles each code path on first use, a 25 to
 110 ms stall the first time an action plays. `--editor` plays in the editor instead. The build needs Unity's Windows
 IL2CPP module and the Visual Studio C++ build tools. `Playtest.cs` is `Demo.cs`'s loop on Unity's atoms: the Input System's keyboard,
 mouse and pad (`UnityInput`), `UnityWorld`, `UnityPose`, `UnityCamera` and `Level`. Left drag turns the view. The
 Controls action lists the controls for the device in hand, paused.
+`-- --frames=<n>` logs when the Character was shown, each frame over 50 ms and the median of n frames, then quits (1
+where the Character stopped). A Character whose package does not load or whose Body cannot be made stops with
+`AyaCharacter.Error`, logged as an error; a GPU store that cannot be made leaves the cloth on Burst's CPU store,
+logged too. `syncRuntime` (`record.mjs`) builds the store's GPU kernels with the runtime, so the two never differ.
+A Character's pipelines are made while it waits hidden (`Pipelines.cs`, `AyaCharacter.Appear`): the graphics states
+traced by `node exports/unity/states.mjs` are warmed from `Store/Resources/AyaStates/<graphics API>.bytes`, and each
+cloth kernel is dispatched once as its store is made. `--frames` counts the states and kernels first made after it
+showed; both are 0 when the warm-up is complete. `states.mjs` traces with a development player, since only those trace,
+and keeps a hash of the shaders and settings it traced; `syncRuntime` warns while that hash is stale.
+On this laptop's NVIDIA GPU, presentation stalls about 500 ms several times a minute: time frames on Intel
+(`-force-device-index 1`).
 
 ### Controls overlay in any engine
 
@@ -336,7 +359,8 @@ camera as they are and mirrors only the pose's glTF bone turns, as glTFast mirro
 - `node exports/equivalence/types.test.mjs`: Hello's datablocks, layer settings and method settings, parsed by zod, read
   into the generated C# records and written back, come back the same.
 - `node exports/equivalence/equivalence.mjs [engines] [--packages=...] [--only=...]`: each package of `packages.js`
-  (Hello, Action Pack, Default, the Archer) plays the scenarios that fit it on the reference World and on each engine.
+  (Hello, Action Pack, Default, the Archer) plays the scenarios that fit it on the reference World and on each engine
+  (godot, unity: Unity's server is `Assets/Aya/Equivalence.cs` in an IL2CPP player run in batch mode).
   Besides the shared walks, jumps and park runs, each package has scenarios of its own in `scenarios.js`: Default's
   run-backs, running jump, leapt gap, wall and idle; Action Pack's wheel actions, sword and shield, and vault; the
   Archer's shot, aimed walk and stones. Root, heading, joint turns, events and state are compared per frame

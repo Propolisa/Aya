@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { useRuntime } from './pipeline.js';
 import { createCharacter } from '../runtime.js';
 import { loadModel, writeModel, learns, controlModel } from '../model.js';
-import { buildModel, builtHash, readSource, EXPORTS } from '../build.mjs';
+import { buildModel, builtHash, readSource, sourceOf, EXPORTS } from '../build.mjs';
 import { characterSetup } from '../characters.js';
 
 // (named by the Pipeline datablock's id and never a shared default, so one pipeline's model never stands in for another's)
@@ -19,7 +19,7 @@ export async function nodeModelFile(pipeline, { rebuild = false, say = () => {} 
   const file = modelPath(pipeline);
   if (!rebuild && existsSync(file)) return new Uint8Array(readFileSync(file));
   say(`building the model of pipelines["${pipeline.id}"]`);
-  const source = readSource(), built = await buildModel(pipeline, source, { built: builtHash(pipeline, source) }), bytes = writeModel(built.header, built.arrays);
+  const source = readSource(sourceOf(pipeline)), built = await buildModel(pipeline, source, { built: builtHash(pipeline, source) }), bytes = writeModel(built.header, built.arrays);
   writeFileSync(file, bytes);
   return bytes;
 }

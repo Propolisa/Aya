@@ -1,5 +1,6 @@
 <script setup>
-// The Character that plays in the 3D Viewport, a project's own. Each Character shows its model; New makes one.
+// The Character that plays in the 3D Viewport, a project's own. Each Character shows the model of the Body it is drawn
+// as; New makes one.
 // `compact` (a narrow top bar): the button only its model's picture, its name in the tooltip.
 import { computed, shallowRef } from 'vue';
 import { Bone, Plus } from '@lucide/vue';
@@ -8,11 +9,12 @@ import { run, state } from '@/aya.js';
 import { models } from '@/motions/player.js';
 import { invoke } from '@/ui/input/invoke.js';
 import { playing } from '@/playground/character.js';
-import { drawnModel } from '@/playground/view-model.js';
+import { viewedBody } from '@/playground/view-model.js';
 
 defineProps({ compact: Boolean });
 const thumbs = shallowRef({});
 models().then((m) => { thumbs.value = Object.fromEntries(Object.keys(m.MODELS).map((k) => [k, { small: m.thumbOf(k, 64), large: m.thumbOf(k) }])); });
+const drawnModel = (c) => viewedBody(c)?.model;
 const characters = computed(() => Object.values(state.value.characters ?? {}));
 const chosen = computed(() => state.value.characters?.[playing.character]);
 const tile = (on) => ['flex flex-col items-center gap-0.5 rounded-lg border-2 bg-secondary p-1 text-ui-sm', on ? 'border-select' : 'border-transparent hover:border-border'];

@@ -93,11 +93,11 @@ const ballistic = ({ gravity, landing, meets, feet, gait, absorb, lands, bends, 
 });
 
 defineMethod('flight', {
-  name: 'airborne', describe: "Whenever no foot is firmly held, outside a move's own flight, the hips fall on gravity until the lower foot meets the ground",
+  name: 'airborne', describe: "Whenever no foot is held (in a move, firmly), outside a move's own flight, the hips fly on gravity until the lower foot meets the ground: a stride's foot pushes the body up until it has let go",
   settings: Settings.extend({
     climbs: z.enum(['fall', 'held']).default('held').meta({ description: "A move fitted to a ledge, up onto it or down off it, before its flight", descriptions: { fall: 'Falls on gravity whenever no foot is firmly held, as any move does', held: 'Played at the heights its recording has, as the warp fits them: its hips never sag under them to spring back up at take-off' } }),
   }),
-  make: (settings) => ballistic(settings, ({ firm, moving, flying, ledge }) => !firm && !(moving && (flying || (ledge && settings.climbs === 'held'))), true),
+  make: (settings) => ballistic(settings, ({ held, firm, moving, flying, ledge }) => (moving ? !firm && !(flying || (ledge && settings.climbs === 'held')) : !held), true),
 });
 
 defineMethod('flight', {

@@ -1,5 +1,5 @@
 // A scenario recorded in Unity for a picture beside the other engines' (exports/showcase): the level's GLB laid as the
-// World reads it (Level.Gltf) in its look, the model posed by the runtime's player (drive, exports/runtime/play.js) from
+// World reads it (Level.Gltf) in its look, the model posed by the game API's Player (Drive) from
 // its follow camera, each frame saved as <out>/<frame>.png and its digest (equivalence/scenario.js) in <out>/digests.json.
 // The runtime steps the scene itself, in the editor with no play mode: exports/unity/record.mjs runs
 // Unity -batchmode -projectPath exports/unity -executeMethod Aya.Unity.Record.Run -- --glb=<level.glb> --model=<model.glb>
@@ -9,6 +9,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Aya.Api;
 using Aya.Js;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -35,18 +36,17 @@ namespace Aya.Unity
             var (model, _, _) = await Level.Load(args["--model"], scene);
             var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>().Select(Baked).ToArray();
 
-            var aya = Gen.M_exports_codegen_entry.Exports();
-            var character = R.Await(R.Invoke(R.Get(aya, "GameCharacter"), "load", new Uri(Path.GetFullPath(args["--package"]) + Path.DirectorySeparatorChar).AbsoluteUri));
-            R.Invoke(character, "prepare");
-            var options = args.TryGetValue("--rig", out var rig) ? Js.Json.Parse($"{{\"rig\":{File.ReadAllText(rig)}}}") : Js.Json.Parse("{}");
-            var player = R.Call(R.Get(aya, "createPlayer"), default(V), character, options);
+            var aya = Runtime.Module;
+            var character = Character.Load(new Uri(Path.GetFullPath(args["--package"]) + Path.DirectorySeparatorChar).AbsoluteUri);
+            character.Prepare();
+            var player = new Player(character, args.TryGetValue("--rig", out var rig) ? File.ReadAllText(rig) : null);
             var scenery = new UnityWorld(scene);
-            var world = WorldValue.Of(scenery);
-            var pose = new UnityPose(model.transform, R.Iter(R.Get(player, "names")).Select(R.Str).ToArray(), R.Str(R.Get(player, "hips")));
+            var world = World.Of(scenery);
+            var pose = new UnityPose(model.transform, player.Names.ToArray(), player.Hips);
             var scenario = R.Get(R.Get(aya, "SCENARIOS"), args["--scenario"]);
             var dt = R.Get(scenario, "dt").IsUndefined ? 1 / 30.0 : R.Num(R.Get(scenario, "dt"));
-            var intents = R.Iter(R.Call(R.Get(aya, "intentsOf"), default(V), scenario)).ToArray();
-            R.Call(R.Get(aya, "begin"), default(V), character, world, scenario);
+            var intents = R.Iter(R.Call(R.Get(aya, "intentsOf"), default(V), scenario)).Select((i) => new Intent((JsObject)i.O)).ToArray();
+            R.Call(R.Get(aya, "begin"), default(V), character.Raw, world.Raw, scenario);
 
             var target = new RenderTexture(size[0], size[1], 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             var camera = new GameObject("Camera").AddComponent<Camera>();
@@ -56,11 +56,11 @@ namespace Aya.Unity
             for (var frame = 0; frame < intents.Length; frame++)
             {
                 scenery.Stepped();
-                var step = R.Invoke(player, "drive", dt, intents[frame], world);
-                digests.Push(R.Call(R.Get(aya, "digestOf"), default(V), character, R.Get(step, "frame")));
-                pose.Write(Doubles(R.Get(step, "local")), Vec3.From(Doubles(R.Get(step, "hips"))));
+                var played = player.Drive(dt, intents[frame], world);
+                digests.Push(R.Call(R.Get(aya, "digestOf"), default(V), character.Raw, played.Frame.Raw));
+                pose.Write(played.Local, played.Hips);
                 foreach (var bake in skins) bake();
-                UnityCamera.Place(camera, Vec3.From(Doubles(R.Get(step, "eye"))), Vec3.From(Doubles(R.Get(step, "target"))), R.Num(R.Get(step, "fov")));
+                UnityCamera.Place(camera, played.Eye, played.Target, played.Fov);
                 camera.Render();
                 RenderTexture.active = target;
                 picture.ReadPixels(new Rect(0, 0, size[0], size[1]), 0, 0);
@@ -88,7 +88,5 @@ namespace Aya.Unity
                 drawn.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
             };
         }
-
-        static double[] Doubles(V list) => R.Iter(list).Select(R.Num).ToArray();
     }
 }

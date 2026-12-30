@@ -115,7 +115,7 @@ namespace Aya.Js
     // a value written into a typed field by dynamic code
     protected static double Num(V v, string k) => v.IsNum ? v.N : throw new Unsupported($"a {R.TypeOf(v)} written into the number field '{k}'");
     protected static bool Bool(V v, string k) => v.IsBool ? v.N != 0 : throw new Unsupported($"a {R.TypeOf(v)} written into the boolean field '{k}'");
-    protected static T ObjOrNull<T>(V v, string k) where T : class => v.IsNull ? null : Obj<T>(v, k);
+    protected static T ObjOrNull<T>(V v, string k) where T : class => v.IsNullish ? null : Obj<T>(v, k);
     protected static T Obj<T>(V v, string k) where T : class => v.O as T ?? throw new Unsupported($"a {R.TypeOf(v)} written into the field '{k}' of another kind");
   }
 }

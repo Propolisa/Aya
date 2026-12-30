@@ -6,6 +6,7 @@ import { compileClip } from './program.js';
 import { withEdits } from './formats.js';
 import { shallowRef } from 'vue';
 import BUILT_IN from './built-in.json' with { type: 'json' };
+import { quality, qualityVersion } from './captured.js';
 
 const parsed = new WeakMap(), compiled = new WeakMap();
 const parse = (raw) => raw && (parsed.get(raw) ?? parsed.set(raw, repaired(raw)).get(raw));
@@ -66,8 +67,10 @@ export const clipKeys = (data) => [...new Set([...Object.keys(data.clips ?? {}),
 // followed by key resolve as they did (a change to one recompiles only the programs that follow it)
 export function programOf(key, resolve, data) {
   const clip = key.startsWith('clips[') ? clipAt(data, key) : resolve(key); if (!clip) return null;
-  const was = compiled.get(clip); if (was && was.deps.every(([k, c]) => resolve(k) === c)) return was.program;
+  // (and compiled again as the motion quality changes or a quality's cache is made)
+  const played = `${quality.value}:${qualityVersion.value}`, was = compiled.get(clip);
+  if (was && was.played === played && was.deps.every(([k, c]) => resolve(k) === c)) return was.program;
   const deps = [], program = compileClip(clip, (k) => { const c = resolve(k); deps.push([k, c]); return c; });
-  compiled.set(clip, { program, deps });
+  compiled.set(clip, { program, deps, played });
   return program;
 }

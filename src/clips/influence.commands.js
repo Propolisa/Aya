@@ -7,7 +7,7 @@ import { valueAt } from './library.js';
 import { BLENDS, Influence } from './influence.js';
 
 const ClipPath = z.string().optional().meta({ description: "The Clip's data path (a Clip, or a strip's own copy); the Clip editor's Clip when left out" });
-const Weights = z.record(z.string(), z.number().min(0).max(1)).meta({ description: 'Weights by bone name, 0 to 1' });
+const Weights = z.record(z.string(), z.number().min(0).max(1)).meta({ description: 'Weights by bone name, and by region of the face (Face.mouth), 0 to 1' });
 
 // the Clip's keys and its influence as it is
 function influenceAt(ctx, path) {

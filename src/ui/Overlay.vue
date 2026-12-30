@@ -18,8 +18,8 @@ const tipStyle = (rect) => ({ left: `${rect.left + 16}px`, top: `${rect.bottom +
 
 <template>
   <Teleport to="body">
-    <MenuPopup v-for="(menu, i) in levels" :key="menu.uid" :menu="menu" :level="i" />
     <PropsDialog v-if="dialog" :dialog="dialog" />
+    <MenuPopup v-for="(menu, i) in levels" :key="menu.uid" :menu="menu" :level="i" />
     <RecoveryPrompt />
     <ResetPrompt />
     <PhoneDialog />

@@ -7,8 +7,8 @@ import { withHeadEnd, setWeighted } from '@/corpus/clip.js';
 import { weightsOf } from '@/corpus/weights.js';
 
 export const KIMODO = 'kimodo';
-export const SETS = ['hold', '100style', 'cmu', 'accad', 'parkour', 'parc', 'abm', 'abmlegs', 'generated', 'dijon', 'bath', 'dorn'];
-export const LABEL = { kimodo: 'generating (kimodo)', hold: 'HOLD', '100style': '100STYLE', cmu: 'CMU', accad: 'ACCAD', parkour: 'Parkour', parc: 'PARC', abm: 'ABM', abmlegs: 'ABM legs', generated: 'generated (kept)', dijon: 'Dijon runners', bath: 'Bath runners', dorn: 'Dorn sprints', mocap: 'Mocap takes' };
+export const SETS = ['hold', '100style', 'cmu', 'accad', 'parkour', 'parc', 'abm', 'abmlegs', 'generated', 'dijon', 'bath', 'dorn', 'swim'];
+export const LABEL = { kimodo: 'generating (kimodo)', hold: 'HOLD', '100style': '100STYLE', cmu: 'CMU', accad: 'ACCAD', parkour: 'Parkour', parc: 'PARC', abm: 'ABM', abmlegs: 'ABM legs', generated: 'generated (kept)', dijon: 'Dijon runners', bath: 'Bath runners', dorn: 'Dorn sprints', swim: 'Swimmers (GEM-X)', mocap: 'Mocap takes' };
 const FPS = 30;
 
 // clip sets the app makes (the Mocap workspace's takes): each set's frames, on the target skeleton, by its item

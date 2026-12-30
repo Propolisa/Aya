@@ -16,10 +16,11 @@ defineRefs('editors', () => [...editors.values()].map(({ id, name, icon }) => ({
 
 // Panels, in an editor's region; in the sidebar `category` is the tab. A panel with `parent` is a sub-panel of it.
 // hideHeader: drawn as its content alone, as Blender's HIDE_HEADER (a toolbar's tools). menu(ctx): its header's right-click
-// menu items, as defineMenu's.
+// menu items, as defineMenu's. order: where it stands among its region's panels, and its tab among the tabs, lowest first,
+// as Blender's bl_order (0 by default; equal ones in the order they were defined).
 export const panels = shallowReactive(new Map());
 /** @param {{ id: string, editor: string, region: 'toolbar'|'sidebar'|'main', label: string, category?: string, parent?: string,
- *            closed?: boolean, hideHeader?: boolean, poll?: (ctx: object) => boolean, menu?: (ctx: object) => Array<string|object>, component: object }} p */
+ *            closed?: boolean, hideHeader?: boolean, order?: number, poll?: (ctx: object) => boolean, menu?: (ctx: object) => Array<string|object>, component: object }} p */
 export const definePanel = (p) => (panels.set(p.id, p), p);
 
 // Menus list commands by name, so a menu, the F3 search, a key and the assistant all reach the same thing.

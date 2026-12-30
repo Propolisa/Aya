@@ -9,6 +9,7 @@
 // One canvas draws it all, on the time axis the Graph Editor shares; a strip's tooltip tells what the match saw, a
 // double click opens its clip. Each branch has a tone, its lane's swatch and bar, as its Character has when compared; a
 // compared branch's lane has an x to stop comparing it, any other a + to compare it.
+// Where a 3D Viewport shows the Cloth Lab, it scrubs the Lab instead (geometry/LabTimeline.vue).
 import { computed, onMounted, useTemplateRef } from 'vue';
 import { Plus, X } from '@lucide/vue';
 import { run, state } from '@/aya.js';
@@ -20,6 +21,8 @@ import { clipOf, stripHits, strips } from './strips.js';
 import { branchHits, follow, pxAt, shownSpan, timeView } from './view.js';
 import { clock, tickLabel, tickStep, ticks } from './ruler.js';
 import { drawMarkers, historyMarkers } from '@/clips/marker-band.js';
+import LabTimeline from '@/geometry/LabTimeline.vue';
+import { labViews } from '@/geometry/lab-view.js';
 
 defineProps({ area: { type: String, required: true } });
 const TICK_GAP = 64, LABEL_GAP = 28, TIP_DELAY = 500, FLAG = 5, BAR = 4, BEND = 6, KNOT = 2.5;
@@ -122,7 +125,7 @@ function draw(ctx, { width, height }) {
   drawBranches(ctx, width, top, row);
   drawStrips(ctx, width, tracksTop, row, head);
   // (the markers the Clips played passed, where they passed them)
-  const passed = h?.count ? historyMarkers(h, state.value, timeline.version) : [];
+  const passed = h?.count ? historyMarkers(h, state.value) : [];
   if (passed.length) drawMarkers(ctx, { pxAt, width, height, top, placed: passed });
   drawRuler(ctx, width, top, h, step);
   drawMarks(ctx, top, height);
@@ -185,7 +188,8 @@ const marker = computed(() => {
 </script>
 
 <template>
-  <div class="bl-ui grid size-full grid-cols-[var(--channels)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-region text-ui-sm select-none [--channels:9rem]">
+  <LabTimeline v-if="labViews.size" />
+  <div v-else class="bl-ui grid size-full grid-cols-[var(--channels)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-region text-ui-sm select-none [--channels:9rem]">
     <div class="h-header border-b border-outline bg-region-side"></div>
     <div class="relative col-start-2 row-span-2 row-start-1 overflow-hidden">
       <canvas ref="canvas" data-view2d="time" data-keymap="Time Body" data-strips class="absolute inset-0 size-full" @pointermove="hover" @pointerleave="leave"></canvas>

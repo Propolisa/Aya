@@ -7,7 +7,11 @@ __pycache__/
 data/
 # recovery snapshots and projects restored from them
 .recovery/
+# what is made from a project, kept to skip making it again
+.derived/
 projects/*-recovered-*/
+# the capture backend's native build
+backend/gnm-native/target/
 # local certificates, tools and Python environments
 .certs/
 .tools/
@@ -20,3 +24,19 @@ x/
 x.png
 *.tmp
 projects/*/media/
+
+# the store's horde and 30 s scenes are made on demand (node exports/store/record.mjs horde long-draped)
+exports/store/scenes/horde.*
+exports/store/scenes/long-*
+exports/unity/Assets/Aya/Store/Resources/AyaStore/
+exports/unity/Assets/Aya/Store/Resources/AyaStore.meta
+exports/godot/addons/aya/store/kernels/
+exports/store/scenes/sophie-*
+exports/store/scenes/akai-*
+exports/store/scenes/*.drawn.*
+
+# made from the running app by node scripts/ayascript.mjs vocabulary
+tools/vscode-ayascript/vocabulary.json
+
+# others' papers, pictures and data that research notes read from
+research/*/sources/

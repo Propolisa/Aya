@@ -56,6 +56,8 @@ namespace Aya.Js
     };
     public static string Str(double d) => Js.Num.Str(d);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    // (a value typed code takes as a record, as a record list's item: anything else stops the run here, named)
+    public static T As<T>(V v, string at) where T : class => v.O as T ?? (v.IsNullish ? null : throw new InvalidCastException($"{at}: {typeof(T).Name} expected, {v.O?.GetType().Name} given"));
     public static bool Truthy(V v) => v.IsNum ? (v.N != 0 && !double.IsNaN(v.N)) : TruthySlow(v);
     static bool TruthySlow(V v) => v.O switch { null => false, Tag t => t == Tag.Bool && v.N != 0, string s => s.Length > 0, _ => true };
     public static bool Truthy(double d) => d != 0 && !double.IsNaN(d);
@@ -179,11 +181,14 @@ namespace Aya.Js
     public static double Set(V o, double i, double v)
     {
       if (o.O is F64 f) { int n = (int)i; if (n == i && (uint)n < (uint)f.Length) { f.A[f.Off + n] = v; return v; } }
+      else if (o.O is F32 g) { int n = (int)i; if (n == i && (uint)n < (uint)g.Length) { g.A[g.Off + n] = (float)v; return v; } }
+      else if (o.O is JsTypedArray t) { int n = (int)i; if (n == i && (uint)n < (uint)t.Length) { t[n] = v; return v; } }
       Set(o, i, new V(v));
       return v;
     }
     public static V Set(V o, double i, V v)
     { Counts.Hit(Counts.Op.Set);
+      if (v.IsNum && o.O is JsTypedArray) { Set(o, i, v.N); return v; }
       if (o.O is JsObject obj) obj.SetIndex(i, v);
       else if (o.IsNullish) throw new JsThrow(MakeError("TypeError", $"Cannot set properties of {Str(o)}"));
       return v;
@@ -405,7 +410,7 @@ namespace Aya.Js
     // ---- async run synchronously: a host's loads resolve at once, so await takes a settled promise's value
     public static V Await(V v)
     {
-      if (v.O is JsPromise p) { if (p.Rejected) { if (p.Cause != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(p.Cause).Throw(); throw new JsThrow(p.Value); } return p.Value; }
+      if (v.O is JsPromise p) { p.Wait(); if (p.Rejected) { if (p.Cause != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(p.Cause).Throw(); throw new JsThrow(p.Value); } return p.Value; }
       return v;
     }
     public static V Async(Func<V> body)

@@ -35,7 +35,9 @@ export const OwnMode = z.enum(['preferences', ...Object.keys(MODES)]).meta({ tit
 // a project's licence, by SPDX id: what others may do with what it makes (a Character's game package credits it)
 export const LICENCES = { '': 'None given', 'CC0-1.0': 'CC0: no rights reserved', 'CC-BY-4.0': 'CC BY 4.0: credit the author', 'CC-BY-SA-4.0': 'CC BY-SA 4.0: credit, share alike',
   'CC-BY-NC-4.0': 'CC BY-NC 4.0: credit, not for sale', MIT: 'MIT', 'Apache-2.0': 'Apache 2.0', proprietary: 'All rights reserved' };
-export const Settings = defineType({ name: 'Settings', collection: 'settings', describe: 'Settings kept with the project: settings["project"] holds what it is (title, author, licence, description), its own Auto Save and default view model',
+export const Settings = defineType({ name: 'Settings', collection: 'settings', describe: 'Settings kept with the project: settings["project"] holds what it is (title, author, licence, description), its own Auto Save and default view Body',
+  // (the view's default was a model before Bodies: each model is its built-in Body's id)
+  migrate: ({ model, ...values }) => ({ values: model && !values.body ? { ...values, body: model } : values }),
   schema: z.object({
     title: z.string().default('').meta({ description: 'The project\'s name, as the top bar shows it; its folder\'s when empty' }),
     author: z.string().default('').meta({ description: 'Who made it, as Blender\'s extension manifest names its maintainer' }),
@@ -46,7 +48,9 @@ export const Settings = defineType({ name: 'Settings', collection: 'settings', d
     description: z.string().default('').meta({ description: 'What it is for' }),
     template: z.boolean().default(false).meta({ description: 'Offered in File > New: a new project starts as a copy of it' }),
     autosave: OwnMode.default('preferences'),
-    model: z.string().default('').meta({ description: 'The model the 3D Viewport draws Characters as until a browser picks another; empty: each Character\'s own' }),
+    device: z.enum(['auto', 'gpu', 'cpu']).default('auto').meta({ title: 'Simulation Device', description: 'What cloth and hair are simulated on, in this project and its exports',
+      descriptions: { auto: 'The GPU where the browser has WebGPU, else the CPU', gpu: 'The GPU (the CPU where there is no WebGPU)', cpu: 'The CPU' } }),
+    body: z.string().default('').meta({ ref: 'bodies', description: 'The Body the 3D Viewport draws Characters as until a browser picks another; empty: each Character\'s own' }),
     uid: z.string().default('').meta({ description: 'What the project is, whatever its folder is named: made with it, so its recovery snapshots never reach another project made later under the same name' }) }) });
 
 const SECOND = 1000, MINUTE = 60 * SECOND;
@@ -202,7 +206,8 @@ export function createSaving(doc, { open, write, prefs, area = () => null, revis
     if (ended) changed();
   }
 
-  doc.subscribe(() => { if (loading || doc.editing) return; refresh(); schedule(true); });
+  // (nothing saved while a script runs: it is one step, kept or undone whole when it ends)
+  doc.subscribe(() => { if (loading || doc.editing || doc.grouping) return; refresh(); schedule(true); });
   shared?.listen(() => { if (loading) return; refresh(); schedule(true); });
 
   return {
@@ -215,7 +220,7 @@ export function createSaving(doc, { open, write, prefs, area = () => null, revis
       const file = await open();
       if (!file) return null;
       loading = true; const problems = doc.load(file); shared?.revert(); loading = false;
-      saved.clear(); for (const [path, block] of entries()) saved.set(path, block);
+      saved.clear(); for (const [path, block] of entries()) if (!doc.migrated.has(path)) saved.set(path, block);
       // (a new project, nothing saved yet, is given its uid)
       if (!saved.size) { doc.set(['settings', 'project'], Settings.schema.parse({ id: 'project', name: 'project', ...doc.data.settings?.project, uid: uid() })); doc.commit('project.new'); }
       baseline();

@@ -1,6 +1,7 @@
 // The motion runtime's contracts: the model file a game loads, what a character is asked each frame and what it answers,
 // and the world an engine adapter answers. Plain data and no engine types, so a port re-implements only these.
 import { z } from 'zod';
+import { wantSchema } from './asks.js';
 
 const Vec2 = z.tuple([z.number(), z.number()]), Vec3 = z.tuple([z.number(), z.number(), z.number()]), Vec4 = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 const Choice = z.object({ method: z.string(), settings: z.record(z.string(), z.unknown()) });
@@ -28,8 +29,11 @@ export const ModelHeader = z.object({
   covariance: z.looseObject({ buffer: z.string() }),
   contacts: z.object({ buffer: z.string() }),
   styles: z.array(z.object({ id: z.string(), direction: z.array(z.number()) })).default([]).meta({ description: 'Each style as a direction in the latent space' }),
+  reach: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()]).nullable()).optional().meta({ description: 'What each cycle can do in water, by its atom, as its strokes push the body there: the way it goes in the frame it was recorded in (x, y, z) and its speed (m/s)' }),
+  rank: z.object({ buffer: z.string(), scales: z.array(z.number()) }).optional().meta({ description: "Where the stroke ranking puts each moment of each cycle, by atom (rank.js placesOf), beside its network 'situation'" }),
   networks: z.record(z.string(), z.object({ layers: z.array(Layer) })).optional().meta({ description: 'Learned networks a method runs, by name (decompressor: the latent point into its coefficients), an optional section' }),
   slope: z.object({ channels: z.array(z.number().int()), buffer: z.string(), range: Vec2.optional().meta({ description: 'The grades the fit saw, least and most' }) }).optional().meta({ description: "How each channel's mean changes with the ground's grade" }),
+  weights: z.record(z.string(), z.array(z.number())).optional().meta({ description: 'How much each joint of a cycle or a move tells, 0 to 1, by its atom, where its clip measured less than all' }),
   labels: z.record(z.string(), z.object({ quality: z.number(), confidence: z.number(), eligible: z.boolean(), kind: z.string().optional(), states: z.tuple([z.string(), z.string()]),
     contacts: z.array(z.object({ limb: z.string(), from: z.number(), to: z.number(), surface: z.string() })),
     fit: z.object({ height: z.number(), depth: z.number(), fall: z.number(), gap: z.number() }).partial().optional() })).optional().meta({ description: 'The obstacle labels of each labelled move by its id, as move selection reads them (selection/labels.js), an optional section' }),
@@ -38,6 +42,9 @@ export const ModelHeader = z.object({
 // what the game asks of a character each frame
 export const Intent = z.object({
   velocity: Vec2.meta({ description: 'Wanted ground velocity, m/s, world x and z' }),
+  rise: z.number().optional().meta({ description: 'Of a body free to go up and down, as in water, how fast up is asked, m/s (down below 0); left out, the stick steers up and down in the camera\'s frame' }),
+  wants: z.array(wantSchema()).optional().meta({ description: 'What is wanted at moments, the soonest first (0: now), each any of the terms a body may be asked (asks.js) or a kind of motion adds, as a planner sees them coming: between two, each term goes over from the one to the next. The velocity asked is what is wanted now' }),
+  rates: z.record(z.string(), z.number().min(-1).max(1)).optional().meta({ description: 'How hard terms are asked to go on changing for as long as they are held, by id, as a share of their fastest: a roll, to the right above 0' }),
   facing: z.number().optional().meta({ description: "Wanted heading in radians; the velocity's when left out" }),
   action: z.string().optional().meta({ description: 'An action asked for now, by id (a jump, a mantle)' }),
   offer: z.string().optional().meta({ description: "The offer (offers()) the action takes, by its rule's id, as a prompt showed it; the nearest rule of its button when left out" }),
@@ -46,7 +53,7 @@ export const Intent = z.object({
   style: z.record(z.string(), z.number().min(0).max(1)).default({}).meta({ description: 'Style amounts by id' }),
   inputs: z.record(z.string(), z.union([z.number(), Vec3])).optional().meta({ description: "Values the player asks that its layers read by name, wired to a Clip's or Group's inputs: a number, or a point in the world" }),
   actions: z.record(z.string(), z.number()).optional().meta({ description: "The player's actions held now by id, each its value (a button 1, a trigger as far as it is pulled); those at rest left out. Nodes read them (NodeContext actions)" }),
-  camera: z.object({ from: Vec3, dir: Vec3, own: Vec3.optional() }).optional().meta({ description: "The player's view as a ray: where the camera is and the way it looks (NodeContext view); own: the way the player turns it to, before what the nodes ask of it (a chase steered by it)" }),
+  camera: z.object({ from: Vec3, dir: Vec3, own: Vec3.optional(), look: Vec3.optional() }).optional().meta({ description: "The player's view as a ray: where the camera is and the way it looks (NodeContext view); look: the way the player turned it to, though something holds the eye from there, which a swimmer steers by; own: the way the player turns it to, before what the nodes ask of it (a chase steered by it)" }),
   view: z.object({
     isolate: z.array(z.string()).default([]).meta({ description: "Isolate: the nodes that act on the motion, by the runtime's keys (synthesis, a layer's /<name>, a Group's or a rule's layers by its key or id); every other layer is left out and, unless Latent Synthesis or a coefficient layer is named, the pose starts from rest. None: all act" }),
     viewer: z.string().nullable().default(null).meta({ description: "Viewer: the node whose pose the output shows (a stage by name, a layer by its key), the runtime running on as ever; null or output for its own" }),
@@ -71,10 +78,11 @@ export const Prop = z.object({ asset: z.string().meta({ description: "A model fi
   tags: z.array(z.string()).optional().meta({ description: "Laid in the scene as markup (World answers it): the World's rays and the Character's collisions meet it, a ray's hit carrying its tags and data. For a prop that stands still" }),
   data: z.record(z.string(), z.unknown()).optional().meta({ description: "What a ray's hit on it carries besides its tags: a target ring's points, a label" }) })
   .meta({ description: 'A prop a node puts in the scene: drawn by the host, moved in place each frame' });
-export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object({ delta: Vec3, heading: z.number() }), events: z.array(Event),
+export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object({ delta: Vec3, heading: z.number(), ride: Vec3.optional().meta({ description: 'How far the hips ride off their steady line now, m, for a view to leave out' }), mode: z.string().optional().meta({ description: "The Character's mode by name (Swim), '' as itself" }) }), events: z.array(Event),
   props: z.array(Prop).optional().meta({ description: "What the Character's nodes put in the scene this frame" }),
   prompts: z.record(z.string(), z.string()).optional().meta({ description: 'What each action offered does now, by its id, as its prompt shows it' }),
   hidden: z.array(z.string()).optional().meta({ description: "The model's mesh pieces its nodes hide now, by id (NodeContext pieces)" }),
+  worn: z.record(z.string(), z.number()).optional().meta({ description: 'How many items each Wearable its Body wears shows now, by its id (NodeContext wear)' }),
   hud: z.record(z.string(), z.string()).optional().meta({ description: "What the Character's nodes show on the player's screen now, by label: a score, arrows left" }),
   camera: z.object({ zoom: z.number(), shake: z.number(), sway: z.number(), toward: Vec3.nullable(), from: Vec3.nullable().default(null), pull: z.number(), about: Vec3.nullable().default(null) }).nullable().optional().meta({ description: "What the Character's nodes ask of the player's view this frame: its field of view scaled by zoom (below 1 closer), a fast tremor (shake) and a slow sway of that many degrees each, turned toward a point by pull (0 to 1), and its eye moved by pull of the way to `from` (a chase spot) on the same eased path; the shake and sway turn it about `about` when given (a chased thing kept steady in the frame, the scene shaking about it), else about the eye" }),
   contacts: z.record(z.string(), z.number()).optional().meta({ description: 'The limb ends touching now, by bone, and how firmly (0 to 1): feet down, a hand a layer holds to a target; a retargeted character lands them there too' }) });
@@ -87,7 +95,12 @@ export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object
  * what sticks into it to move with it. sweep: a sphere's first contact along the segment, as five rays (its centre's, then
  * either side, then above and below, at its radius); of contacts at one distance (within 1e-5 m) the earlier ray's.
  * props: the props a Character lays this frame (shapes.js laidProps) in place of the last frame's, met as solids.
+ * characters: the other Characters within `radius` m of a place ([x, z] or [x, y, z]): each where it stands, its ground
+ * velocity, the circle it stands in and its parts as capsules [from, to, radius] (crowd.js); none where it plays alone.
+ * room: the place nearest `at` with room for a swimmer's hips, `at` itself where there is; for water with rock over it or
+ * beside it (a cave, a wreck). None: a swimmer meets the ground's columns and the water's edge alone.
  * @typedef {{
+ *   still?: number, (its ground does not move: each place is asked for once and kept. Another number once it has changed; 0 or none, it may move)
  *   ground: (x: number, z: number) => number | null,
  *   ray: (from: number[], dir: number[], far: number) => ({ at: number[], normal: number[], tags: string[], data: object | null, id?: number, frame?: Frame } | null),
  *   frame: (id: number) => (Frame | null),
@@ -95,7 +108,9 @@ export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object
  *   markup: (at: number[], radius: number) => Array<{ at: number[], tags: string[], name?: string, centre?: number[], size?: number[], yaw?: number }>,
  *   surface: (x: number, z: number) => ({ height: number, id: number, tags: string[] } | null),
  *   overlap: (from: number[], to: number[], radius: number, things?: object) => ({ depth: number, into: string, at: number[], normal: number[] } | null),
+ *   room?: (at: number[]) => number[],
  *   props?: (laid: object[]) => void,
+ *   characters?: (at: number[], radius?: number) => Array<{ id: string, at: number[], velocity: number[], radius: number, capsules: Array<[number[], number[], number]> }>,
  * }} World */
 
 /** What a node reads each frame, its ctx (nodes.js, docs/motion-graph.md "Custom nodes"): nothing else, so a node runs
@@ -109,7 +124,7 @@ export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object
  * an action does now, shown as its prompt. hud: a value shown on the player's screen by its label. camera: what it asks of the player's view this frame ({ zoom, shake, sway, toward, from, pull }), asked again each frame it wants it. pieces: the model's
  * mesh pieces as the host found them ({ id, vertices, centre, bone, ends }: ends, once drawn, its two farthest points
  * along its longest side in that bone's frame), none where it draws no mesh; hide: pieces left
- * undrawn this step, by id. name: the node's own. things: the items the Character moved or took, by name ({ item, at,
+ * undrawn this step, by id. wear(wearable).show(n): a Wearable its Body wears (by id) shows its first n items from this step on. name: the node's own. things: the items the Character moved or took, by name ({ item, at,
  * held, taken }); held: the item in its hands, { name, item }, or null; take: an item out of the world and the hands, by
  * name (a picked arrow into a quiver), false if it was gone. playing: the rule whose move plays now (a pick), or null. see and seeing: overlay shapes while the node is looked at.
  * @typedef {{
@@ -121,7 +136,7 @@ export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object
  *   view: { from: number[], dir: number[], own?: number[] } | null,
  *   emit: (event: string, value?: number) => void, faceTo: (heading: number) => void, prompt: (action: string, text: string) => void,
  *   hud: (label: string, value: string | number) => void,
- *   pieces: { id: string, vertices: number, centre: number[], bone: string | null, ends?: number[][] }[], hide: (ids: string[]) => void, see: (shape: object) => void, seeing: boolean,
+ *   pieces: { id: string, vertices: number, centre: number[], bone: string | null, ends?: number[][] }[], hide: (ids: string[]) => void, wear: (wearable: string) => { show: (n: number) => void }, see: (shape: object) => void, seeing: boolean,
  *   name: string, things: Record<string, { item?: string, at: number[], held?: boolean, taken?: boolean }>, held: { name: string, item: string } | null, take: (name: string) => boolean, playing: string | null,
  * }} NodeContext */
 
@@ -137,25 +152,43 @@ export const Frame = z.object({ pose: z.instanceof(Float32Array), root: z.object
 
 // The ground as a Character senses it, as games keep a heightfield around the player: the World sampled on a CELL m
 // lattice as nodes ask, each sample kept LIFE s (moving ground is seen again), so a step asks only for points it has not
-// seen lately (`now()`: the Character's own time, s). Between four samples that agree within SMOOTH m the height is theirs, bilinear; across an edge it is the
-// World's own, so a ledge stays exact to the millimetre. The samples sit in a fixed table of SLOTS, each lattice point in
+// seen lately (`now()`: the Character's own time, s). Between four samples that agree within SMOOTH m, or that lie on one
+// slope however steep (no twist among them, and their middle, a sample too, at their mean), the height is theirs,
+// bilinear; across an edge it is the World's own, so a ledge stays exact to the millimetre. The samples sit in a fixed table of SLOTS, each lattice point in
 // the one its hash picks, a newer point taking it over, as a GPU's cache: no allocation as the body moves.
-const SENSE = { cell: 0.05, life: 0.5, smooth: 0.03, slots: 1 << 18 };
-export function sensedGround(ground, now) {
-  const { cell, life, smooth, slots } = SENSE, mask = slots - 1;
+// It lies `aside` of round numbers, where levels have their edges and engines differ on which side a point is.
+const SENSE = { cell: 0.05, aside: 0.0173, life: 0.5, smooth: 0.03, twist: 0.01, level: 0.005, slots: 1 << 18 };
+/** the lattice point nearest v along an axis, of every `n`th */
+export const latticed = (v, n) => Math.round((v - SENSE.aside) / (n * SENSE.cell)) * n * SENSE.cell + SENSE.aside;
+export function sensedGround(ground, now, still = () => 0) {
+  const { cell, aside, life: lives, smooth, twist, level, slots } = SENSE, mask = slots - 1;
   const is = new Int32Array(slots), js = new Int32Array(slots), heights = new Float64Array(slots), seen = new Float64Array(slots).fill(-Infinity);
-  // (a height none is kept as NaN)
+  // (points of half a cell, the corners even; a height none is kept as NaN)
   const sample = (i, j, t) => {
     const k = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & mask;
-    if (is[k] !== i || js[k] !== j || t - seen[k] >= life) { const h = ground(i * cell, j * cell); is[k] = i; js[k] = j; heights[k] = h ?? NaN; seen[k] = t; }
+    if (is[k] !== i || js[k] !== j || t - seen[k] >= life) { const h = ground(i * cell / 2 + aside, j * cell / 2 + aside); is[k] = i; js[k] = j; heights[k] = h ?? NaN; seen[k] = t; }
     return Number.isNaN(heights[k]) ? null : heights[k];
   };
-  return (x, z) => {
-    const t = now(), u = x / cell, v = z / cell, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
-    const h00 = sample(i, j, t), h10 = sample(i + 1, j, t), h01 = sample(i, j + 1, t), h11 = sample(i + 1, j + 1, t);
-    if (h00 === null || h10 === null || h01 === null || h11 === null || Math.max(h00, h10, h01, h11) - Math.min(h00, h10, h01, h11) > smooth) return ground(x, z);
+  let life = lives, held = 0;
+  const at = (x, z) => {
+    // (ground that stands still is asked for once, till the World says another number of it)
+    const stands = still(); if (stands !== held) { held = stands; life = stands ? Infinity : lives; seen.fill(-Infinity); }
+    const t = now(), u = (x - aside) / cell, v = (z - aside) / cell, p = Math.round(u), q = Math.round(v);
+    // (a point of the lattice is its own sample)
+    if (Math.abs(u - p) < 1e-6 && Math.abs(v - q) < 1e-6) return sample(2 * p, 2 * q, t);
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+    const m = 2 * i, n = 2 * j, h00 = sample(m, n, t), h10 = sample(m + 2, n, t), h01 = sample(m, n + 2, t), h11 = sample(m + 2, n + 2, t);
+    if (h00 === null || h10 === null || h01 === null || h11 === null) return ground(x, z);
+    if (Math.max(h00, h10, h01, h11) - Math.min(h00, h10, h01, h11) > smooth) {
+      const middle = Math.abs(h00 - h10 - h01 + h11) < twist ? sample(m + 1, n + 1, t) : null;
+      if (middle === null || Math.abs(middle - (h00 + h10 + h01 + h11) / 4) > level) return ground(x, z);
+    }
     return (h00 * (1 - a) + h10 * a) * (1 - b) + (h01 * (1 - a) + h11 * a) * b;
   };
+  // (the samples still alive, each its lattice point, height and when it was taken; and those of another felt here)
+  const kept = () => { const t = now(), out = []; for (let k = 0; k < slots; k++) if (t - seen[k] < lives) out.push([is[k], js[k], heights[k], seen[k]]); return out; };
+  const feel = (samples) => { for (const [i, j, h, t] of samples) { const k = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663)) & mask; is[k] = i; js[k] = j; heights[k] = h; seen[k] = t; } };
+  return { at, kept, feel };
 }
 
 // a World's answers kept for one frame: a runtime asks the same place many times a frame (a face scanned ahead, a beam's

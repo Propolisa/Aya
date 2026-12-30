@@ -1,0 +1,6 @@
+{
+  "name": "Aya.Setup",
+  "rootNamespace": "Aya.Setup",
+  "references": [],
+  "includePlatforms": ["Editor"]
+}

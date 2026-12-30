@@ -35,6 +35,7 @@ const row = (on) => ['flex w-full min-w-0 items-center gap-2 rounded-field px-1.
 </script>
 
 <template>
+  <div class="flex min-w-0 flex-1">
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <button type="button" role="combobox" :aria-label="label" :aria-expanded="open" v-bind="handlers"
@@ -69,4 +70,5 @@ const row = (on) => ['flex w-full min-w-0 items-center gap-2 rounded-field px-1.
       </div>
     </PopoverContent>
   </Popover>
+  </div>
 </template>

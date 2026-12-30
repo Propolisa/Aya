@@ -59,7 +59,7 @@ export function router(map, tune = tuning()) {
       const due = route.goal ? since >= GOAL_REPLAN && route.reached !== false : since >= tune.replan; // (a goal is planned again each GOAL_REPLAN s, an unreachable one never: its search is the long one)
       if ((due && !committed) || route.freerun !== intent.freerun) {
         since = 0; const reach = Math.max(CARROT.least, Math.min(CARROT.most, speed * tune.reach)), goal = route.goal ?? [pos[0] + way[0] * reach, pos[1] + way[1] * reach];
-        const p = plan(map, pos, goal, { freerun: intent.freerun, speed: Math.max(1, speed), flow: tune.flow, weight: tune.weight, ...(route.goal ? { budget: 40000 } : { radius: reach + 2, along: way, bend: tune.bend }) }), first = p.points.find((q) => Math.hypot(q.at[0] - pos[0], q.at[2] - pos[1]) > 0.5);
+        const p = plan(map, pos, goal, { freerun: intent.freerun, speed: Math.max(1, speed), flow: tune.flow, weight: tune.weight, crowd: intent.crowd ?? null, ...(route.goal ? { budget: 40000 } : { radius: reach + 2, along: way, bend: tune.bend }) }), first = p.points.find((q) => Math.hypot(q.at[0] - pos[0], q.at[2] - pos[1]) > 0.5);
         const away = way && first && Math.acos(Math.max(-1, Math.min(1, dot(way, [first.at[0] - pos[0], first.at[2] - pos[1]].map((v, _, a) => v / Math.hypot(...a)))))) > tune.turnAway;
         Object.assign(route, { points: away ? null : p.points, i: 1, freerun: intent.freerun, reached: p.reached, time: p.time, expanded: p.expanded });
       }

@@ -79,12 +79,12 @@ assert.ok(began > 3 && Math.abs(states[began].position[2] - 1) < 0.25, 'walked t
 assert.ok(states.at(-1).move?.held && states.at(-1).move.rule === 'hop', 'a rule that holds keeps its move on its last pose');
 
 // ---- offers: a button rule whose situation found something to use, pressed or not, nearest first; a tap chooses one
-const lying = now({ world: laid, catalog, things: {} }), offered = pick.offer(lying);
+const lying = now({ world: laid, catalog, things: {} }), offered = pick.offer(lying, laid);
 assert.deepEqual([offered.rule, offered.label, offered.button, offered.target.name, offered.distance], ['r', 'r', 'use', 'crate 1', 1], 'an item on offer before use is pressed');
-assert.equal(rule({ situation: 'item', height: [0, 1.2], input: 'button', button: 'use', label: 'Pick Up' }).offer(lying).label, 'Pick Up', 'named by its label');
-assert.equal(pick.offer(now({ world: flat, catalog, things: {} })), null, 'nothing near, nothing on offer');
+assert.equal(rule({ situation: 'item', height: [0, 1.2], input: 'button', button: 'use', label: 'Pick Up' }).offer(lying, laid).label, 'Pick Up', 'named by its label');
+assert.equal(pick.offer(now({ world: flat, catalog, things: {} }), flat), null, 'nothing near, nothing on offer');
 assert.equal(rule({ action: 'jump', situation: 'none', input: 'button', button: 'jump' }).offer(now()), null, 'a situation with nothing to use offers nothing');
-assert.equal(rule({ action: 'pick', situation: 'item', input: 'auto' }).offer(lying), null, 'nor a rule no button asks for');
+assert.equal(rule({ action: 'pick', situation: 'item', input: 'auto' }).offer(lying, laid), null, 'nor a rule no button asks for');
 for (const [kind, distance] of [['test-near', 1], ['test-far', 2]]) defineSituation({ kind, label: kind, describe: kind, find: () => ({ distance }), cost: () => 0, target: () => ({ name: kind, at: [0, 0, distance] }) });
 const offering = () => createCharacter(model, { rules: ['far', 'near'].map((id) => compileRule({ ...Rule.schema.parse({ id, name: id, action: 'jump', input: 'button', button: 'use' }), situation: `test-${id}` }, id)) });
 const tapped = (intent) => { const c = offering(); [{}, intent, {}].forEach((i) => c.update(1 / 30, { intent: { velocity: [0, 0], ...i }, world: flat })); return c; };

@@ -93,7 +93,7 @@ body { margin: 0; background: var(--window-image), var(--window); background-att
 :root[data-effects~=motion] :is([role=menu], [role=tooltip], [role=dialog], [role=listbox], [data-slot$=content]) { animation: theme-pop var(--duration-enter) var(--ease) both; }
 :root[data-effects~=motion] [data-area] { animation: theme-rise var(--duration-enter) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { :root[data-effects] * { animation: none !important; transition: none !important; } }
-* { box-sizing: border-box; border-color: var(--border); }
+@layer base { * { box-sizing: border-box; border-color: var(--border); } }
 
 /* ui-panels */
 /* Panels, property fields, menus and tooltips, after Blender's interface: drawn from the base tokens above, so they
@@ -216,19 +216,24 @@ body { margin: 0; background: var(--window-image), var(--window); background-att
 @keyframes wire-pulse { from { stroke-dashoffset: 0.25; opacity: 1; } 90% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
 .node-pulse { animation: node-pulse 0.55s ease-out both; }
 .wire-pulse { animation: wire-pulse 0.45s linear both; }
+/* a wire whose source contributes now: a glow, and dashes running along it the way its values go */
+@keyframes wire-flow { to { stroke-dashoffset: var(--flow); } }
+.wire-flow { animation: wire-flow 1.2s linear infinite; transition: opacity 0.15s linear; }
+.node-glow { transition: box-shadow 0.15s linear, filter 0.15s linear; }
 /* The Node Editor, after Blender's: socket colours by the data they carry, node headers by kind, the selected node's
    outline orange and the active one's white, frames tinted, the dot grid behind. */
 :root {
   --socket-intent: #70b2ff; --socket-latent: #6363c7; --socket-coefficients: #b5739d; --socket-pose: #00d6a3;
   --socket-contacts: #ed9e5c; --socket-events: #cca6d6; --socket-move: #63c763; --socket-model: #c7c729;
-  --node-input: #7a3540; --node-output: #7a3540; --node-build: #3b5959; --node-model: #3b5959; --node-stage: #246283;
-  --node-layer: #1d725e; --node-rule: #79461d; --node-gait: #79461d; --node-behaviour: #79461d; --node-driver: #5b3f86; --node-groupin: #7a3540; --node-groupout: #7a3540;
+  --node-input: #7a3540; --node-output: #7a3540; --node-body: #7a3540; --node-retarget: #3b5959; --node-skin: #3b5959; --node-geometry: #6b5a1f; --node-build: #3b5959; --node-model: #3b5959; --node-stage: #246283;
+  --node-layer: #1d725e; --node-rule: #79461d; --node-gait: #79461d; --node-behaviour: #79461d; --node-driver: #5b3f86; --node-groupin: #7a3540; --node-groupout: #7a3540; --node-skillset: #7a5b16;
   --node-category-input: #7a3540; --node-category-animation: #6b5a1f; --node-category-constraint: #4b4b8f; --node-category-contact: #1d725e;
   --node-category-warp: #246283; --node-category-secondary: #3a6b2e; --node-category-utility: #3b5959; --node-category-gameplay: #7d3a68; --node-category-script: #4d4d4d;
-  --socket-value: #a1a1a1; --socket-state: #e3d39a;
+  --socket-value: #a1a1a1; --socket-mesh: #d18f52; --socket-surface: #c9a76b; --socket-state: #e3d39a;
   --node-back: color-mix(in srgb, var(--region), black 25%); --node-grid: color-mix(in srgb, var(--node-back), var(--foreground) 14%);
   --node-body: color-mix(in srgb, var(--region), var(--foreground) 6%);
   --node-selected: #ed5700; --node-active: #ffffff; --node-live: var(--good); --node-mute: #b33a3a; --node-reset: #ff8a1f;
+  --node-tint-0: #4a5f8a; --node-tint-1: #7a4466; --node-tint-2: #3d6e5a; --node-tint-3: #6e5d36; --node-tint-4: #5c4a85; --node-tint-5: #366a7a; --node-tint-6: #7a4f3c; --node-tint-7: #556b34;
   --node-frame: color-mix(in srgb, var(--foreground) 7%, transparent); --node-frame-part: color-mix(in srgb, var(--foreground) 3.5%, transparent);
   --node-link-outline: color-mix(in srgb, var(--node-back), black 40%);
 }

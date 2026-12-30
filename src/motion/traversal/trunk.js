@@ -25,8 +25,8 @@ const standsFree = (world, [x, z], foot, far) => Array.from({ length: 8 }, (_, k
 // a trunk ahead of the body at chest height within the rule's distance, as wide as its width range, standing free and
 // as tall over the ground as its height range's least: its axis, the way out from it to the body, its half width, foot
 // and top
-function trunkAhead(s, r) {
-  const { world } = s, foot = world.ground(s.at[0], s.at[2]), h = s.heading, dir = [Math.sin(h), 0, Math.cos(h)], side = [Math.cos(h), 0, -Math.sin(h)].map((v) => v * CANONICAL_RIGHT);
+function trunkAhead(s, world, r) {
+  const foot = world.ground(s.at[0], s.at[2]), h = s.heading, dir = [Math.sin(h), 0, Math.cos(h)], side = [Math.cos(h), 0, -Math.sin(h)].map((v) => v * CANONICAL_RIGHT);
   const ray = (w) => world.ray([s.at[0] + side[0] * w, foot + GRIP.chest, s.at[2] + side[2] * w], dir, r.distance + r.width[1]);
   const depth = (hit) => (hit ? (hit.at[0] - s.at[0]) * dir[0] + (hit.at[2] - s.at[2]) * dir[2] : Infinity);
   const hit = ray(0); if (!hit || Math.abs(hit.normal[1]) > 0.3 || depth(hit) > r.distance) return null;
@@ -41,14 +41,14 @@ function trunkAhead(s, r) {
 }
 
 // each limb's hold at a climbed height: where the climbing rhythm has it, onto the surface a ray finds there
-function holdsOf(s, t, height) {
+function holdsOf(world, t, height) {
   const heading = Math.atan2(-t.out[0], -t.out[1]), right = CANONICAL_RIGHT, aside = new Float64Array(3), inward = [-t.out[0], 0, -t.out[1]];
   return Object.fromEntries(LIMBS.map(([chain, sign, pair, hand]) => {
     const u = height / GRIP.stride + pair / 2, k = Math.floor(u), f = u - k, moving = f > 1 - GRIP.move ? smooth((f - 1 + GRIP.move) / GRIP.move) : 0;
     const y = t.foot + (k + moving - pair / 2) * GRIP.stride + (hand ? GRIP.hands : GRIP.feet), lift = GRIP.clear[hand ? 'hand' : 'foot'] + GRIP.lift * Math.sin(Math.PI * moving);
     fromCharacter(aside, [sign * GRIP.side, 0, 0], heading, right);
     const near = [t.axis[0] + t.out[0] * t.radius + aside[0], y, t.axis[1] + t.out[1] * t.radius + aside[2]];
-    const hit = s.world.ray([near[0] + t.out[0] * 0.5, y, near[2] + t.out[1] * 0.5], inward, 1), on = hit?.at ?? near;
+    const hit = world.ray([near[0] + t.out[0] * 0.5, y, near[2] + t.out[1] * 0.5], inward, 1), on = hit?.at ?? near;
     return [chain, [on[0] + t.out[0] * lift, on[1], on[2] + t.out[1] * lift]];
   }));
 }
@@ -56,10 +56,10 @@ function holdsOf(s, t, height) {
 defineSituation({
   kind: 'trunk', label: 'Trunk', action: 'climb', hangs: true,
   describe: "A free-standing trunk or pole ahead within the distance (nothing chest high within the width range's most of its middle, so no building's corner), as thick as the width range and at least the height range's least tall: climbed hand over hand, the stick pushed toward it up and away from it down, the hands and feet on holds the rule's layers reach",
-  find(s, r) {
-    const was = s.holding?.[r.id], t = was ?? (s.world && trunkAhead(s, r)); if (!t) return null;
+  find(s, r, world) {
+    const was = s.holding?.[r.id], t = was ?? (world && trunkAhead(s, world, r)); if (!t) return null;
     const up = was ? clamp(s.askedSpeed * Math.cos(s.turn), -1, 1) : 0, height = clamp((was?.height ?? 0) + up * GRIP.speed * s.dt, 0, t.top - t.foot - GRIP.hands - GRIP.stride - GRIP.top);
-    return { ...t, height, targets: holdsOf(s, t, height) };
+    return { ...t, height, targets: holdsOf(world, t, height) };
   },
   cost: () => 0,
   floor: (t) => t.foot + t.height,

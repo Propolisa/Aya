@@ -11,9 +11,10 @@ const gridPlugin = () => (WorldGridPlugin ??= class extends B().MaterialPluginBa
   constructor(material) { super(material, 'WorldGrid', 200, { WORLD_GRID: false }); this._enable(true); }
   prepareDefines(defines) { defines.WORLD_GRID = true; }
   getClassName() { return 'WorldGridPlugin'; }
-  getCustomCode(shaderType) {
+  isCompatible() { return true; }
+  getCustomCode(shaderType, language) {
     if (shaderType !== 'fragment') return null;
-    return {
+    return language === B().ShaderLanguage.WGSL ? GRID_WGSL : {
       CUSTOM_FRAGMENT_DEFINITIONS: `
         float worldGridLine(vec2 p, float cell) { vec2 c = p / cell; vec2 d = abs(fract(c - 0.5) - 0.5) / max(fwidth(c), vec2(1e-4)); return 1.0 - clamp(min(d.x, d.y), 0.0, 1.0); }
         float worldGrid(vec3 p, vec3 n) { vec3 a = abs(n); vec2 q = a.y >= max(a.x, a.z) ? p.xz : (a.x >= a.z ? p.zy : p.xy); vec2 f = fwidth(q / 0.05); float fine = clamp(1.5 - max(f.x, f.y) * 2.0, 0.0, 1.0); return max(worldGridLine(q, 1.0) * 0.25, worldGridLine(q, 0.05) * 0.1 * fine); }`,
@@ -21,6 +22,12 @@ const gridPlugin = () => (WorldGridPlugin ??= class extends B().MaterialPluginBa
     };
   }
 });
+const GRID_WGSL = {
+  CUSTOM_FRAGMENT_DEFINITIONS: `
+    fn worldGridLine(p: vec2f, cell: f32) -> f32 { let c = p / cell; let d = abs(fract(c - 0.5) - 0.5) / max(fwidth(c), vec2f(1e-4)); return 1.0 - clamp(min(d.x, d.y), 0.0, 1.0); }
+    fn worldGrid(p: vec3f, n: vec3f) -> f32 { let a = abs(n); let q = select(select(p.xy, p.zy, a.x >= a.z), p.xz, a.y >= max(a.x, a.z)); let f = fwidth(q / 0.05); let fine = clamp(1.5 - max(f.x, f.y) * 2.0, 0.0, 1.0); return max(worldGridLine(q, 1.0) * 0.25, worldGridLine(q, 0.05) * 0.1 * fine); }`,
+  CUSTOM_FRAGMENT_UPDATE_DIFFUSE: 'diffuseColor *= 1.0 - worldGrid(fragmentInputs.vPositionW, normalize(fragmentInputs.vNormalW));',
+};
 
 // a look's material `name`, made once per scene: (name) => material
 export function materialsOf(scene, { materials }) {
@@ -47,6 +54,41 @@ export function lightLook(scene, { background, fog, ambient, sun, shadows, expos
   if (!sun) return { sun: null, shadows: null };
   const light = Object.assign(new (B().DirectionalLight)('sun', B().Vector3.FromArray(sun.direction), scene), { intensity: sun.intensity, diffuse: colour(sun.colour) });
   return { sun: light, shadows: shadowsFor(light, shadows) };
+}
+
+// points adrift, the same each run, in a box ROOM m wide kept about a place and under `level`: each stays where it lies in
+// the water and comes round the far side as the box leaves it
+const ROOM = 12;
+function motesOf(scene, { motes, colour: tint }) {
+  if (!motes) return null;
+  let seed = 7; const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const lie = Float32Array.from({ length: 3 * motes }, () => next() * ROOM), at = new Float32Array(lie), mesh = new (B().Mesh)('motes', scene), data = new (B().VertexData)();
+  Object.assign(data, { positions: at, indices: Array.from({ length: motes }, (_, i) => i) }); data.applyToMesh(mesh, true);
+  const material = Object.assign(new (B().StandardMaterial)('motes', scene), { disableLighting: true, emissiveColor: colour(tint.map((c) => 0.5 + 0.5 * c)), pointsCloud: true, pointSize: 2.5, alpha: 0.55 });
+  Object.assign(mesh, { material, isPickable: false, alwaysSelectAsActiveMesh: true }); mesh.setEnabled(false);
+  const about = (p, level) => {
+    [p.x, p.y, p.z].forEach((c, k) => { for (let i = k; i < at.length; i += 3) at[i] = c + ((((lie[i] - c) % ROOM) + ROOM) % ROOM) - ROOM / 2; });
+    for (let i = 1; i < at.length; i += 3) if (at[i] > level) at[i] = -1e4;
+    mesh.updateVerticesData(B().VertexBuffer.PositionKind, at);
+  };
+  return { mesh, about };
+}
+
+// under a water surface (`waterAt(x, z)`: its level there, or null) the camera sees the look's underwater fog and colour in
+// place of the sky's, as a diver does, and its motes adrift about it, so its own way and speed show; a function that
+// stops it
+export function underwaterLook(scene, { underwater }, waterAt) {
+  if (!underwater) return null;
+  const sky = { clearColor: scene.clearColor.clone(), fogMode: scene.fogMode, fogDensity: scene.fogDensity, fogColor: scene.fogColor.clone() };
+  const sea = { clearColor: colour(underwater.colour).toColor4(1), fogMode: B().Scene.FOGMODE_EXP2, fogDensity: underwater.density, fogColor: colour(underwater.colour) };
+  const motes = motesOf(scene, underwater);
+  let under = false;
+  const seen = scene.onBeforeRenderObservable.add(() => {
+    const at = scene.activeCamera?.globalPosition, level = at && waterAt(at.x, at.z), now = level != null && at.y < level;
+    if (now !== under) { under = now; Object.assign(scene, now ? sea : sky); motes?.mesh.setEnabled(now); }
+    if (now) motes?.about(at, level);
+  });
+  return () => { scene.onBeforeRenderObservable.remove(seen); if (under) Object.assign(scene, sky); };
 }
 
 // a loaded glTF level drawn in its look.json's look (its sun in canonical axes): each mesh in its material's look by name,

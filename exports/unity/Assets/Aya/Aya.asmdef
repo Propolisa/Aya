@@ -1,7 +1,13 @@
 {
   "name": "Aya",
   "rootNamespace": "Aya",
-  "references": ["glTFast", "Unity.InputSystem"],
+  "references": ["glTFast", "Unity.InputSystem", "Unity.Burst", "Unity.Collections"],
   "allowUnsafeCode": true,
-  "autoReferenced": true
+  "autoReferenced": true,
+  "defineConstraints": ["AYA_GLTFAST", "AYA_INPUT_SYSTEM", "AYA_BURST"],
+  "versionDefines": [
+    { "name": "com.unity.cloud.gltfast", "expression": "6.0.0", "define": "AYA_GLTFAST" },
+    { "name": "com.unity.inputsystem", "expression": "1.0.0", "define": "AYA_INPUT_SYSTEM" },
+    { "name": "com.unity.burst", "expression": "1.8.0", "define": "AYA_BURST" }
+  ]
 }

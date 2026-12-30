@@ -14,7 +14,7 @@ export function devServerStore({ project = null, window = uid(), hot, base = '',
   const url = (path) => `/${path.split('/').map(encodeURIComponent).join('/')}`;
   const areaOf = (api) => ({
     list: async () => (await request('', {}, api)).json(),
-    read: async (name) => { try { const res = await request(url(name), {}, api); return res.status === 204 ? null : new Uint8Array(await res.arrayBuffer()); } catch { return null; } },
+    read: async (name) => { try { const res = await request(url(name), {}, api); return res.status === 204 ? null : new Uint8Array(await res.arrayBuffer()); } catch (e) { console.warn(`${api}/${name} could not be read:`, e.message); return null; } },
     // (keepalive, so a snapshot taken as the page unloads still arrives)
     write: (name, bytes) => request(url(name), { method: 'PUT', body: bytes, keepalive: bytes.length < 60000 }, api),
     remove: (name) => request(url(name), { method: 'DELETE' }, api),
@@ -25,10 +25,12 @@ export function devServerStore({ project = null, window = uid(), hot, base = '',
   return {
     async scan() { cache ??= scanOf(await (await request(lazy ? `?lazy=${encodeURIComponent(JSON.stringify(lazy))}` : '')).json()); return new Map(cache); },
     whole: async (path) => (await request(url(path))).json(),
+    times: async (collection) => (await request(`${url(collection)}?times`)).json(),
     write: (path, block) => cached(path, entryOf(block), () => request(url(path), { method: 'PUT', body: JSON.stringify(block) })),
     remove: (path) => cached(path, null, () => request(url(path), { method: 'DELETE' })),
     recovery: areaOf('/api/recovery'),
     revisions: areaOf('/api/revisions'),
+    derived: areaOf('/api/derived'),
     watch(changed) {
       const on = ({ project: p, collection, id, block, from }) => {
         if (from === window || (p ?? null) !== project) return;

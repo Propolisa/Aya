@@ -10,6 +10,8 @@ import { BODY } from './bones.js';
 import { rebase, mulv, tmulv, centreOf } from './triangulate.js';
 import { add, sub, scale, dot, cross, unit } from './solve.js';
 
+// (a take's rig, main camera and body at a moment, as review.js gives them; else what is calibrated and read now)
+const props = defineProps({ rig: { type: Object, default: undefined }, camera: { type: String, default: undefined }, body: { type: Array, default: undefined } });
 const canvas = useTemplateRef('canvas');
 // (the orbit: turn about up and tilt, radians; distance, m)
 const HOME = { yaw: 0.6, tilt: 0.5, distance: 6 };
@@ -19,14 +21,14 @@ const colour = (name) => getComputedStyle(document.documentElement).getPropertyV
 const FRUSTUM = 0.35, RINGS = [1, 2, 3, 4, 5];
 
 function draw() {
-  const c = canvas.value, rig = several.rig; if (!c || !rig) return;
+  const c = canvas.value, rig = props.rig ?? several.rig; if (!c || !rig) return;
   const { width, height } = c.getBoundingClientRect(), dpr = devicePixelRatio;
   if (c.width !== Math.round(width * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, width, height);
-  const at = Math.max(0, rig.cameras.findIndex((cam) => cam.id === capture.camera)), placed = rebase(rig, at), main = rig.cameras[at];
+  const at = Math.max(0, rig.cameras.findIndex((cam) => cam.id === (props.camera ?? capture.camera))), placed = rebase(rig, at), main = rig.cameras[at];
   // (points kept in the rig's axes into the main camera's)
   const inMain = (X) => add(mulv(main.R, X), main.t);
-  const up = placed.floor ? placed.floor.up : [0, -1, 0], body = latest.value?.room, hips = body?.[23] && body?.[24] ? scale(add(body[23], body[24]), 0.5) : null;
+  const up = placed.floor ? placed.floor.up : [0, -1, 0], body = props.body !== undefined ? props.body : latest.value?.room, hips = body?.[23] && body?.[24] ? scale(add(body[23], body[24]), 0.5) : null;
   const centres = placed.cameras.map(centreOf), middle = hips ?? scale(centres.reduce(add), 1 / centres.length);
   const ground = (X) => (placed.floor ? sub(X, scale(up, dot(up, X) + placed.floor.height)) : X);
   const target = hips ?? ground(middle);

@@ -6,6 +6,8 @@
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.burst": "1.8.30",
+    "com.unity.collections": "2.6.8"
   }
 }

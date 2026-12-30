@@ -13,7 +13,8 @@ import { schemaFor } from './lazy.js';
 export const Version = z.union([z.number().int().positive(), z.string().min(1)])
   .meta({ description: 'The revision it is locked to: a number or a tag; left out, it follows the latest' });
 export const Link = z.object({ library: z.string(), id: z.string(), version: Version.optional(),
-  base: z.record(z.string(), z.unknown()).optional().meta({ description: "The library's values as the link last took them in: it reads these until a change upstream is taken (data.reconcile)" }) })
+  base: z.record(z.string(), z.unknown()).optional().meta({ description: "The library's values as the link last took them in: it reads these until a change upstream is taken (data.reconcile)" }),
+  names: z.record(z.string(), z.string()).optional().meta({ description: 'What it names under another id in the project, as "collection/id" to that id: one it brought with it whose id the project had for another datablock' }) })
   .meta({ description: 'The library datablock it links to: its values are the library\'s, but for those it overrides' });
 export const Linked = z.object({ link: Link, override: z.record(z.string(), z.unknown()).default({}) });
 
@@ -28,6 +29,18 @@ let generation = 0;
 const listeners = new Set();
 export const defineLibrary = (library) => { libraries.set(library.name, library); generation++; listeners.forEach((f) => f()); return library; };
 export const onLibraries = (f) => (listeners.add(f), () => listeners.delete(f));
+// The built-in library: datablocks every project reads where it has none by their id (core/cycles.js withIndirect), as
+// Blender's bundled assets; one edited becomes the project's own link to it. defineBuiltIn gives it a collection's.
+export const BUILTIN = 'builtin';
+const builtIns = new Map();
+export const builtInCollections = () => [...builtIns.keys()];
+// a link with no edits to a library's datablock, the same object each time asked, so what it resolves to is kept
+const stubs = new Map();
+export const stubOf = (library, id) => { const key = `${library}/${id}`; if (!stubs.has(key)) stubs.set(key, { id, link: { library, id }, override: {} }); return stubs.get(key); };
+export function defineBuiltIn(collection, blocks) {
+  builtIns.set(collection, blocks);
+  return defineLibrary({ name: BUILTIN, label: 'Built-in', block: (c, id) => builtIns.get(c)?.[id], ids: (c) => Object.keys(builtIns.get(c) ?? {}) });
+}
 // libraries opened when first named: open(name) defines the one a name starting with prefix names (another project's)
 const sources = new Map();
 export const defineLibrarySource = (prefix, open) => sources.set(prefix, open);
@@ -148,14 +161,22 @@ function keysIn(block, keys) {
 }
 // a block's keys with each item of a named list given by its name
 const namedKeys = (block, keys) => keys.map((k, i) => { const list = getAt(block, keys.slice(0, i)); return Array.isArray(list) && namesOf(list) ? nameOf(list[k]) ?? k : k; });
-const fields = ({ id, link, override, ...rest }) => rest;
+const fields = ({ id, link, override, indirect, ...rest }) => rest;
 const depth = ([path]) => parsePath(path).length;
 
-const bases = new WeakMap();
+// whether two datablocks of a type hold the same values, defaults filled in, whatever their ids, names and links
+const bare = (type, v) => { const { id, name, link, override, ...rest } = schemaFor(type.schema, v).safeParse(v).data ?? v; return rest; };
+export const sameValues = (type, a, b) => !!type && !!a && !!b && same(bare(type, a), bare(type, b));
+// (the ids a datablock names renamed as a link's names map them: core/cycles.js renamedRefs, which knows every type's refs)
+let renamed = (collection, values) => values;
+export const defineRenaming = (rename) => { renamed = rename; };
+const bases = new WeakMap(), migrated = new WeakMap();
+// a library's values in their type's current form (core/doc.js migrate)
+const current = (type, values) => (!type.migrate ? values : migrated.get(values) ?? migrated.set(values, type.migrate(values, values.id, () => undefined)?.values ?? values).get(values));
 // the library's datablock as `id` reads it, its type's defaults filled in; undefined when its type refuses it. It takes
 // the library's name when it has the library's id, or when the library is writable (the same datablock, not a copy).
 function baseOf(type, block) {
-  const values = valuesOf(type.collection, block) ?? {}, byId = bases.get(values) ?? new Map();
+  const values = renamed(type.collection, current(type, valuesOf(type.collection, block) ?? {}), block.link.names), byId = bases.get(values) ?? new Map();
   bases.set(values, byId);
   const name = block.link.id === block.id || libraries.get(block.link.library)?.write ? values.name ?? block.id : block.id;
   if (!byId.has(block.id)) byId.set(block.id, schemaFor(type.schema, values).safeParse({ ...values, id: block.id, name }).data);
@@ -183,6 +204,15 @@ export function effective(type, base, override) {
   }));
 }
 
+// values with an override applied, shallowest path first: a named list's changes merged over its list (conflicts kept),
+// a path the values lack kept in unused
+export function overridden(values, override, conflicts = [], unused = {}) {
+  return Object.entries(override).sort((a, b) => depth(a) - depth(b)).reduce((b, [path, value]) => {
+    const keys = keysIn(b, parsePath(path)), at = keys && getAt(b, keys);
+    if (!keys) { unused[path] = value; return b; }
+    return setAt(b, keys, isChanges(at, value) ? merged(at, value, path, (c) => conflicts.push(c)) : value);
+  }, values);
+}
 const resolved = new WeakMap(), links = new WeakMap();
 // A datablock as readers see it: a linked one its library's values with its override applied, a local one itself.
 // Undefined for a link its library cannot give. An override whose item its library no longer has is kept unused.
@@ -191,12 +221,7 @@ export function resolve(type, block) {
   const hit = resolved.get(block);
   if (hit?.generation === generation) return hit.block;
   const base = baseOf(type, block), override = block.override ?? {}, conflicts = [], unused = {};
-  const patched = base && Object.entries(override).sort((a, b) => depth(a) - depth(b)).reduce((b, [path, value]) => {
-    const keys = keysIn(b, parsePath(path)), at = keys && getAt(b, keys);
-    if (!keys) { unused[path] = value; return b; }
-    return setAt(b, keys, isChanges(at, value) ? merged(at, value, path, (c) => conflicts.push(c)) : value);
-  }, base);
-  const out = base && (schemaFor(type.schema, valuesOf(type.collection, block)).safeParse({ ...patched, id: block.id, link: block.link }).data ?? { ...base, link: block.link });
+  const out = base && (schemaFor(type.schema, valuesOf(type.collection, block)).safeParse({ ...overridden(base, override, conflicts, unused), id: block.id, link: block.link }).data ?? { ...base, link: block.link });
   if (out) links.set(out, { base, override, conflicts, unused, ...marksOf(out, override) });
   resolved.set(block, { generation, block: out });
   return out;

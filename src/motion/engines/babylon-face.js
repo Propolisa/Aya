@@ -3,7 +3,10 @@
 // MediaPipe's Face Landmarker on a picture of the face in rest pose, taken square on with an orthographic camera, each
 // point found on the skin under it; or placed from the head's bones where no face is found. A cage is kept in the model's
 // own space (under the loader's root, glTF's axes: x to the model's left, y up, z ahead), the canonical face's axes.
-import { CANONICAL, FACE_POINTS, bindCage, cageFrame, deformCage, linearBetween, placed } from '../../clips/face-cage.js';
+import { CANONICAL, FACE_POINTS, MEDIAPIPE, bindCage, cageFrame, deformCage, linearBetween, normalsFollowing, placed, smoothCorners } from '../../clips/face-cage.js';
+import { gnmExpressions, jawSides, movesOf } from '../../clips/gnm-face.js';
+import { GNM } from '../../clips/gnm-head.js';
+import { lidsOf, turnLids } from '../../clips/lids.js';
 
 const B = () => globalThis.BABYLON;
 const skeletonsOf = (meshes) => [...new Set(meshes.map((m) => m.skeleton).filter(Boolean))];
@@ -50,28 +53,50 @@ export function placedOnHead({ head, forward, height }) {
   return placed({ q: [Math.cos(yaw / 2), 0, Math.sin(yaw / 2), 0], size, centre: [head[0] + forward[0] * size * 0.9, head[1] + size * 0.6, head[2] + forward[2] * size * 0.9] });
 }
 
+// (a skin's eyeballs lit as their lids let them be, 1 as modelled)
+function shadeEyes(m, shade) {
+  const colours = (m.colours ??= new Float32Array((m.geom.length / 3) * 4).fill(1));
+  for (let v = 0; v < colours.length / 4; v++) colours.fill(shade?.[v] ?? 1, 4 * v, 4 * v + 3);
+  if (m.mesh.isVerticesDataPresent('color')) m.mesh.updateVerticesData('color', colours); else m.mesh.setVerticesData('color', colours, true);
+}
 // The face cage played on a bound model: bind(cage, reach) binds its meshes (again after an edit), play(offsets) moves
 // them (null: back as modelled); cage points in the model's space, canonical axes
 export function faceRig(bound) {
-  let meshes = null, cage = null, frame = null, played = false;
-  const moves = new Float32Array(FACE_POINTS * 3);
-  function bind(next, reach = 0.3) {
-    cage = next; frame = cageFrame(cage); meshes ??= restMeshes(bound);
+  let meshes = null, cage = null, frame = null, played = false, type = MEDIAPIPE, moves = null, carried = null, lids = [];
+  // (a cage of a mesh type: MediaPipe's, else GNM's)
+  function bind(next, reach = 0.3, mesh = MEDIAPIPE) {
+    cage = next; type = mesh; frame = cageFrame(cage, mesh); meshes ??= restMeshes(bound);
+    if (mesh !== MEDIAPIPE) jawSides(mesh);
+    moves = new Float32Array(mesh.canonical.length * 3); carried = new Float32Array(moves.length);
     for (const m of meshes) {
-      m.binding = bindCage(cage, m.rest, reach, m.binding); m.into = m.binding.verts.length > 3 ? linearBetween(m.binding.verts, m.rest, m.geom) : null;
+      const indices = m.mesh.metadata?.ownIndices ?? m.mesh.getIndices();
+      m.binding = bindCage(cage, m.rest, reach, m.binding, mesh, indices); m.into = m.binding.verts.length > 3 ? linearBetween(m.binding.verts, m.rest, m.geom) : null;
       if (m.binding.verts.length && !m.out) { m.out = Float32Array.from(m.geom); m.mesh.setVerticesData('position', m.out, true); }
+      const normals = (m.normals ??= m.mesh.getVerticesData('normal')?.slice());
+      if (m.binding.verts.length && normals) { m.facing = Float32Array.from(normals); m.turnNormals = normalsFollowing(m.geom, indices, normals, m.binding.verts); m.mesh.setVerticesData('normal', m.facing, true); }
     }
+    lids = lidsOf(cage, mesh, meshes.filter((m) => m.out && m.into));
   }
-  function play(offsets) {
+  // A face played: MediaPipe's points (offsets) or GNM's ({ expression }), with its GNM components (gnm-face.js): GNM's cage
+  // moved whole by them, MediaPipe's by its own points, else by GNM's moves under them; and how shut each eye is (lids.js)
+  function play(offsets, components = null, shut = null, gaze = null) {
     if (!cage || (!offsets && !played)) return;
+    const x = gnmExpressions(), under = type === MEDIAPIPE ? GNM && Int32Array.from({ length: FACE_POINTS }, (_, i) => GNM.vertices[GNM.from[i]]) : type.vertices;
+    const face = !offsets ? null : type === MEDIAPIPE && !offsets.expression ? offsets : components && x && under ? movesOf(x, components, under, carried) : undefined;
+    if (face === undefined) return;
     for (const m of meshes) {
       if (!m.out || !m.into) continue;
-      if (offsets) deformCage(m.binding, frame, offsets, m.geom, m.out, m.into, moves); else m.out.set(m.geom);
+      if (face) { deformCage(m.binding, frame, face, m.geom, m.out, m.into, moves, type); rig.touch?.(m, face); smoothCorners(m.binding, m.geom, m.out); const l = lids.find((x) => x.mesh === m); if (l) turnLids(l, shut, m.out, face, gaze); if (l?.shade) shadeEyes(m, l.shade); } else { m.out.set(m.geom); if (m.colours) shadeEyes(m, null); }
       m.mesh.updateVerticesData('position', m.out);
+      if (m.turnNormals) m.mesh.updateVerticesData('normal', face ? m.turnNormals(m.out, m.facing) : m.normals);
     }
+    for (const follow of rig.after) follow();
     played = !!offsets;
   }
-  return { bind, play, get cage() { return cage; }, get frame() { return frame; }, get playing() { return played; }, bound: () => meshes?.reduce((a, m) => a + m.binding.verts.length, 0) ?? 0 };
+  // (kept on the model, for the geometry that follows its skin; `touch` (mesh, moves) keeps its skin off what it sets;
+  // `after` follow the skin as played)
+  const rig = { bind, play, touch: null, after: new Set(), get meshes() { return meshes; }, get lids() { return lids; }, get cage() { return cage; }, get frame() { return frame; }, get mesh() { return type; }, get playing() { return played; }, bound: () => meshes?.reduce((a, m) => a + m.binding.verts.length, 0) ?? 0 };
+  return (bound.faceRig = rig);
 }
 
 // ---- fitting: the face pictured square on in rest pose, MediaPipe's points found on it, then on the skin

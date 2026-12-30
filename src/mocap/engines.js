@@ -37,11 +37,18 @@ export const MODELS = {
   'rtmpose-m-face6': v1('RTMPose face m, 106 points', 'rtmpose-m_simcc-face6_pt-in1k_120e-256x256-72a37400_20230529', 'face106', [256, 256]),
   'rtmpose-m-hand5': v1('RTMPose hand m, 21 points', 'rtmpose-m_simcc-hand5_pt-aic-coco_210e-256x256-74fb594_20230320', 'hand21', [256, 256]),
 };
+// GNM's models (Google LLC, Apache 2.0) as converted for WebGPU, each served as gnm-<its path, dashed>
+export const GNM_REPO = 'https://huggingface.co/Propolisa/gnm-webgpu-models';
+const GNM_LICENCE = { name: 'Apache 2.0', url: `${GNM_REPO}/blob/main/LICENSE` };
+export const gnmFile = (path) => `gnm-${path.replaceAll('/', '-')}`;
+export const GNM_FILES = Object.fromEntries([...['glr/vit_large', 'glr/edge_xxs', 'gmr/vit_large'].flatMap((m) => ['graph.json', 'weights.bin', 'reference.json'].map((f) => `${m}/${f}`)),
+  'gnm/gnm.bin', 'gnm/gnm.json', 'gnm/mesh.json'].map((path) => [gnmFile(path), path]));
 export const MEDIAPIPE_LICENCES = {
   pose: card('Model Card BlazePose GHUM 3D.pdf'), hands: card('Model Card Hand Tracking (Lite_Full) with Fairness Oct 2021.pdf'), face: card('Model Card MediaPipe Face Mesh V2.pdf'),
 };
 
-// Each part's choices: { id, engine, model, label, drives, cameras (the fewest calibrated cameras it needs) }. A whole-body
+// Each part's choices: { id, engine, model, label, drives, cameras (the fewest calibrated cameras it needs), runs (where it
+// can: browser, backend; the browser when left out) }. A whole-body
 // model read for the body gives the hands and face too, so those parts offer it only when the body runs one.
 const rtmChoices = (ids, drives) => ids.map((id) => ({ id, engine: 'rtmpose', model: id, label: MODELS[id].label, drives, cameras: 2, licence: MODELS[id].licence }));
 const WHOLE = Object.keys(MODELS).filter((id) => MODELS[id].layout === 'wholebody133');
@@ -56,28 +63,31 @@ export const CHOICES = {
     { id: 'wholebody', engine: 'rtmpose', model: null, label: 'From the whole-body model', drives: 'the fingers, placed from every camera', cameras: 2, wholebody: true },
   ],
   face: [
+    { id: 'gnm-vit_large', engine: 'gnm', model: 'vit_large', label: 'GNM, most exact', drives: 'the expression, eyes and head turn in the most detail; live, it needs a strong graphics card', cameras: 1, runs: ['browser', 'backend'], licence: GNM_LICENCE },
+    { id: 'gnm-edge_xxs', engine: 'gnm', model: 'edge_xxs', label: 'GNM, fast', drives: 'the expression, eyes and head turn, light enough to run live', cameras: 1, runs: ['browser', 'backend'], licence: GNM_LICENCE },
     { id: 'mediapipe', engine: 'mediapipe', model: 'face_landmarker', label: 'MediaPipe Face Mesh', drives: 'the face\'s expression (blend shapes), eyes and the face\'s points', cameras: 1, licence: MEDIAPIPE_LICENCES.face },
     ...rtmChoices(['rtmpose-m-face6', 'rtmpose-s-face6', 'rtmpose-t-face6'], 'the face\'s points placed from every camera (contacts and the head), not its expression'),
     { id: 'wholebody', engine: 'rtmpose', model: null, label: 'From the whole-body model', drives: 'the face\'s points placed from every camera, not its expression', cameras: 2, wholebody: true },
   ],
 };
 // (the body's RTMPose model runs only with two calibrated cameras; one camera keeps MediaPipe's, for its 3D)
-export const DEFAULTS = { body: 'rtmpose-m-body17', hands: 'mediapipe', face: 'mediapipe' };
+// (the face's GNM, light enough live; MediaPipe's where WebGPU isn't)
+export const DEFAULTS = { body: 'rtmpose-m-body17', hands: 'mediapipe', face: 'gnm-edge_xxs' };
 export const isWholeBody = (id) => WHOLE.includes(id);
 // What a take is read again with, by name: each { label, describe, setup } (Live's the take's own, Custom's yours). Parts
 // of a setup the take's cameras can't run read with MediaPipe, as live
 const SOLVE = { fingers: true, face: true, smoothing: 1.5, response: 10, both: true };
 export const READS = {
   live: { label: 'Live', describe: 'As it was recorded, so reading it again gives what you saw' },
-  balanced: { label: 'Balanced', describe: 'MediaPipe Pose full, with RTMPose m for the body where the take has calibrated cameras beside the main one', setup: { model: 'full', engines: { ...DEFAULTS }, ...SOLVE } },
+  balanced: { label: 'Balanced', describe: 'MediaPipe Pose full, with RTMPose m for the body where the take has calibrated cameras beside the main one. The face reads with GNM edge xxs', setup: { model: 'full', engines: { ...DEFAULTS }, ...SOLVE } },
   // (measured on CMU Panoptic video, 5 cameras by 3 segments: one camera's joints 92 mm off with full against heavy's
   // 102; on Sophie with three cameras full and RTMPose l place them 36 mm off, heavy 48, RTMPose x 41 and twice as jittery)
-  best: { label: 'Best', describe: "MediaPipe Pose full on one camera; where the take has calibrated cameras beside the main one, MediaPipe Pose full and RTMPose l for the body. Hands and face stay MediaPipe's", setup: { model: 'full', engines: { ...DEFAULTS, body: 'mediapipe-full' }, ...SOLVE }, several: { model: 'full', engines: { ...DEFAULTS, body: 'rtmpose-l-body17' }, ...SOLVE } },
+  best: { label: 'Best', describe: "MediaPipe Pose full on one camera; where the take has calibrated cameras beside the main one, MediaPipe Pose full and RTMPose l for the body. Hands stay MediaPipe's; the face reads with GNM ViT large", setup: { model: 'full', engines: { ...DEFAULTS, body: 'mediapipe-full', face: 'gnm-vit_large' }, ...SOLVE }, several: { model: 'full', engines: { ...DEFAULTS, body: 'rtmpose-l-body17', face: 'gnm-vit_large' }, ...SOLVE } },
   custom: { label: 'Custom', describe: 'Every setting yours' },
 };
 // why a part's choice can't be had now, or '' when it can (`gpu` false where RTMPose fell back to the CPU, too slow live)
 export function unavailable(choice, { cameras, body, gpu = true }) {
-  if (choice.engine === 'rtmpose' && !gpu) return 'Needs WebGPU, which this browser could not give it';
+  if ((choice.engine === 'rtmpose' || choice.engine === 'gnm') && !gpu) return 'Needs WebGPU, which this browser could not give it';
   if (choice.cameras > cameras) return `Needs ${choice.cameras} calibrated cameras`;
   if (choice.wholebody && !isWholeBody(body)) return 'Needs a whole-body model for the body';
   return '';

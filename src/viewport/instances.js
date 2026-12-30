@@ -9,6 +9,7 @@
 //   what drew them ({ names, parents, layout })
 //   playing(), scrubbing(), time(), shownAt(h): whether its clock runs, whether it holds a frame of its history, the
 //   time shown and the frame of chain h shown
+//   frame(): its camera brought back to what it shows, where that is not the Character
 //   pause(), scrubTo(t), retrace(): its clock stopped, its playhead moved to t, the frame shown run again
 // and holds what its capabilities keep: tracks (the onion skins'), sheet (the sprite sheet's), curves (the motion curves').
 import { shallowReactive } from 'vue';

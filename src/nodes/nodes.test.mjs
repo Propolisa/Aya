@@ -1,18 +1,27 @@
 // node src/nodes/nodes.test.mjs: a Character's graph built from its datablocks as the runtime runs them, links
 // checked against what the runtime can run (refused with a reason), and each graph edit the data path command it maps to
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { activityOf } from './activity.js';
+import { liveSockets, liveText } from './live.js';
 import { createDoc } from '../core/doc.js';
 import { call } from '../core/commands.js';
 import '../core/builtins.js';
 import '../motion/authoring.commands.js';
 import '../motion/motion.commands.js';
-import { buildGroupGraph, buildBehaviourGraph, groupEdit, buildGraph, mainGraph, insideGraph, linkEdit, unlinkEdit, insertEdit, deleteEdit, muteEdit, moveEdit, joinEdit, followEdit, toggleEdit, arrangeEdit, addable } from './graph.js';
+import { buildBodyGraph, buildGroupGraph, buildBehaviourGraph, groupEdit, buildGraph, mainGraph, insideGraph, linkEdit, unlinkEdit, insertEdit, deleteEdit, muteEdit, moveEdit, joinEdit, followEdit, toggleEdit, arrangeEdit, addable, bundled } from './graph.js';
 import { machineGroupEdit, machineUngroupEdit } from './machine.js';
-import { layout, linkGeometry, frameBox, sizeOf, HEADER, SECTIONS } from './layout.js';
+import { layout, linkGeometry, linkGeometries, frameBox, sizeOf, HEADER, SECTIONS } from './layout.js';
 import './nodes.commands.js';
 import { driverValue, drivenData, scopeOf } from '../motion/drivers.js';
 import { groupLayers } from '../motion/groups.js';
 import { applied } from '../motion/stack.js';
+import { defineNode } from '../motion/nodes.js';
+import '../geometry/cloth/kinds.js';
+import { syncScripts } from '../scripts/run.js';
+import { schemaOf, rootOf } from '../motion/interface.js';
+import { typeWord, socketTip, socketIcon, socketColour, carried } from './types.js';
+import { selection, overlays, legendShown, legendSize, LEGEND, CHIP } from './state.js';
 
 const doc = createDoc(), ctx = { doc, selection: [] }, run = (name, input) => call(ctx, name, input);
 run('pipeline.new', { id: 'first-cut' });
@@ -113,7 +122,7 @@ assert.deepEqual(moveEdit(graph(), { 'stage:travel': [10, 20] }), { command: 'da
 apply(moveEdit(graph(), { 'stage:travel': [10, 20] }));
 assert.deepEqual(layout(graph()).get('stage:travel'), { ...layout(graph()).get('stage:travel'), x: 10, y: 20 });
 apply(joinEdit(graph(), ['stage:travel', 'stage:synthesis'], 'Locomotion'));
-assert.deepEqual(graph().frames.at(-1), { key: 'frame:0', label: 'Locomotion', index: 0, nodes: ['stage:travel', 'stage:synthesis'] });
+{ const { colour, ...frame } = graph().frames.at(-1); assert.deepEqual(frame, { key: 'frame:0', label: 'Locomotion', index: 0, path: 'characters["hero"].ui.frames[0]', nodes: ['stage:travel', 'stage:synthesis'] }); assert.match(colour, /^var\(--node-tint-\d\)$/, 'a frame is tinted from the palette'); }
 
 // ---- the commands the editor, a script and the assistant run
 run('node.link', { character: 'hero', from: 'stage:flight', to: 'layer:Balance' });
@@ -282,4 +291,94 @@ apply(machineUngroupEdit(machine(), ['group:Air']));
 assert.deepEqual([JSON.stringify(ui()), settings()], before, 'grouping and ungrouping round-trip the data');
 apply(deleteEdit(machine(), ['state:Leap']));
 assert.equal(doc.get(['characters', 'hero', 'layers']).at(-1).settings.transitions.length, 0, 'a state deleted takes its transitions');
+
+// a value read from a layer running at or after the one reading it is the step before's; frames of value nodes are lanes
+// above the spine, each in the order its nodes run, none over another
+defineNode({ kind: 'relay', label: 'Relay', interface: { inputs: [{ name: 'x', type: 'number' }], outputs: [{ name: 'y', type: 'number' }] }, impl: { js: () => ({ y: 0 }) } });
+run('character.new', { id: 'relay' });
+const relay = (name, from) => ({ kind: 'relay', name, enabled: true, weight: 1, settings: { inputs: { x: { input: `${from}.y` } } } });
+run('data.set', { path: 'characters["relay"].layers', value: [relay('A', 'C'), relay('B', 'A'), relay('C', 'B'), relay('D', 'C')] });
+run('data.set', { path: 'characters["relay"].ui.frames', value: [{ label: 'First', nodes: ['layer:A', 'layer:B'] }, { label: 'Second', nodes: ['layer:C', 'layer:D'] }] });
+const relayed = buildGraph('relay', doc.data), relayBoxes = layout(relayed);
+assert.deepEqual(relayed.links.filter((l) => l.last).map((l) => `${l.from.node}>${l.to.node}`), ['layer:C>layer:A'], 'only C read by A, which runs before it, is the step before\'s');
+const lanes = relayed.frames.filter((f) => f.path).map((f) => frameBox(f, relayBoxes)), at = (k) => relayBoxes.get(`layer:${k}`);
+assert.ok(lanes[0].y + lanes[0].h <= lanes[1].y || lanes[1].y + lanes[1].h <= lanes[0].y, 'lanes do not overlap');
+assert.ok(at('A').y === at('B').y && at('A').x + at('A').w < at('B').x && at('C').x + at('C').w < at('D').x, 'each lane in the order its nodes run');
+// (a wire over two of its lane's nodes is a stub, and its name's pill has room before the node it feeds)
+run('data.set', { path: 'characters["relay"].layers', value: [relay('A', 'D'), relay('B', 'A'), relay('C', 'B'), relay('D', 'A')] });
+run('data.set', { path: 'characters["relay"].ui.frames', value: [{ label: 'All', nodes: ['layer:A', 'layer:B', 'layer:C', 'layer:D'] }] });
+const one = buildGraph('relay', doc.data), oneBoxes = layout(one), stubs = linkGeometries(one, oneBoxes).flatMap((geo, i) => (geo.stub ? [`${one.links[i].from.node}>${one.links[i].to.node}`] : []));
+assert.deepEqual(stubs.sort(), ['layer:A>layer:D', 'layer:D>layer:A'], 'the step before\'s and the one over its lane are stubs');
+assert.ok(oneBoxes.get('layer:D').x - oneBoxes.get('layer:C').x - oneBoxes.get('layer:C').w > 60, 'room for the pill before D');
+// (a Skillset's frame folds to one node inside its Slot, tinted, Tab entering it; its own colour kept)
+run('data.new', { collection: 'skillsets', id: 'kit', values: { fills: [{ slot: 'Arms', layers: [relay('P', 'R'), relay('Q', 'P'), relay('R', 'Q')] }], ui: { frames: [{ label: 'Kit', nodes: ['layer:P', 'layer:Q'], colour: '#336699' }] } } });
+run('data.set', { path: 'characters["relay"].layers', value: [relay('A', 'B'), relay('B', 'A'), { kind: 'slot', name: 'Arms', enabled: true, weight: 1, settings: {} }] });
+run('data.set', { path: 'characters["relay"].skillsets', value: ['kit'] });
+const arms = insideGraph('slot:Arms', 'relay', doc.data), kit = arms.nodes.get('skillset:kit:frame:0');
+assert.deepEqual([kit?.kind, kit?.members, kit?.colour, arms.nodes.has('layer:kit/P')], ['fold', ['layer:kit/P', 'layer:kit/Q'], '#336699', false], 'the frame folds to one node in its colour');
+assert.ok(arms.links.some((l) => l.from.node === 'skillset:kit:frame:0' && l.to.node === 'layer:kit/R'), 'what crosses its border is wired');
+const entered = insideGraph('skillset:kit:frame:0', 'relay', doc.data);
+assert.deepEqual([...entered.nodes.keys()].sort(), ['input', 'layer:kit/P', 'layer:kit/Q', 'output'], 'entered, its nodes and what they take and give');
+// (folded, a socket for each neighbour, named by it, the step before's a bus of its own; a layer it feeds most wears its tint)
+const related = bundled(arms), named = (k, side) => related.nodes.get(k)[side].filter((s) => s.relation).flatMap((s) => [s.label, s.of]);
+assert.deepEqual([named('skillset:kit:frame:0', 'outputs'), named('skillset:kit:frame:0', 'inputs'), named('layer:kit/R', 'inputs')], [['R', 'Relay'], ['R', 'Relay'], ['Kit', 'Lane']], 'a fold shows its neighbours by name and kind');
+assert.ok(related.links.some((l) => l.bus && l.last && l.to.node === 'skillset:kit:frame:0'), 'what it reads as the step before left it is a bus of its own');
+assert.equal(arms.nodes.get('layer:kit/R').owner, '#336699', 'R, fed by the fold alone, wears its tint');
+const armsBoxes = layout(related), feeding = related.links.filter((l) => l.to.node === 'output' && !l.last).map((l) => armsBoxes.get(l.from.node));
+assert.ok(feeding.length && feeding.every((b) => armsBoxes.get('output').x > b.x + b.w), 'the spine stands right of the values feeding it');
+// (each node says what kind of thing it is, each socket what it carries)
+assert.deepEqual([arms.nodes.get('layer:kit/R').subtitle, kit.subtitle, mainGraph('relay', doc.data).nodes.get('slot:Arms').subtitle], ['Relay', 'Lane of 2 nodes', 'Slot'], 'subtitles name each kind');
+assert.equal(socketTip(arms.nodes.get('layer:kit/R').inputs.find((s) => s.id === 'x')).description.split('.')[0], 'Number', 'a socket names its type in words');
+const bus = related.nodes.get('layer:kit/R').inputs.find((s) => s.relation);
+assert.deepEqual([bus.count, socketTip(bus).description, socketIcon(bus)], [1, '1 carried: Q Y (Number)', 'hash'], 'a relation socket lists what it carries, its shared type its icon');
+Object.assign(selection, { inside: 'slot:Arms' });
+assert.ok(legendShown(), 'the legend shows inside a Slot');
+Object.assign(selection, { inside: null });
+// (a project's own socket type, as a Script's data: made of fields, named, drawn and wired where a value is)
+syncScripts({ hit: { id: 'hit', contract: 'type', name: 'Hit', socketType: { icon: 'crosshair', colour: '#e05050', fields: [{ name: 'at', type: 'point' }, { name: 'strength', type: 'number' }] } },
+  aimer: { id: 'aimer', contract: 'node', name: 'Aimer', interface: { inputs: [], outputs: [{ name: 'hit', type: 'hit', description: 'Where it strikes' }] }, sources: { js: 'export function step() { return {}; }' } },
+  struck: { id: 'struck', contract: 'node', name: 'Struck', interface: { inputs: [{ name: 'hit', type: 'hit' }], outputs: [] }, sources: { js: 'export function step() { return {}; }' } } });
+run('data.set', { path: 'characters["relay"].layers', value: [{ kind: 'aimer', name: 'Aim', enabled: true, weight: 1, settings: {} }, { kind: 'struck', name: 'Struck', enabled: true, weight: 1, settings: { inputs: { hit: { input: 'Aim.hit' } } } }] });
+const typed = buildGraph('relay', doc.data), hit = typed.nodes.get('layer:Aim').outputs.find((s) => s.id === 'hit');
+assert.deepEqual([typeWord(hit), socketIcon(hit), socketColour(hit), hit.type, typed.nodes.get('layer:Aim').subtitle], ['Hit', 'crosshair', '#e05050', 'value', 'Script'], 'a custom type names, draws and wires its sockets');
+assert.deepEqual(schemaOf({ type: 'hit' }).parse({ strength: 2 }), { at: [0, 0, 0], strength: 2 }, 'its schema derives from its fields');
+assert.ok(typed.links.some((l) => l.from.node === 'layer:Aim' && l.to.node === 'layer:Struck'), 'it wires to a socket of its type');
+syncScripts({ trail: { id: 'trail', contract: 'type', socketType: { base: 'event' } } });
+assert.deepEqual([rootOf('trail'), carried('trail'), typeWord({ data: 'hit', type: 'value' })], ['event', 'events', 'Value'], 'one on a base is wired where its base is; the others are gone with their Scripts');
+assert.ok([...relayBoxes].every(([k, b]) => ['A', 'B', 'C', 'D'].some((n) => k === `layer:${n}`) || lanes.every((f) => b.y >= f.y + f.h || b.y + b.h <= f.y || b.x >= f.x + f.w || b.x + b.w <= f.x)), 'no other node in a lane');
+
+// lit as it plays: a layer by what it changes, a value node while what it gives changes, both fading once they stop
+const lit = { nodes: new Map([['layer:Lean', { key: 'layer:Lean', kind: 'layer', runtimeKey: '/Lean', outputs: [] }], ['layer:Aim', { key: 'layer:Aim', kind: 'layer', value: true, label: 'Aim', outputs: [{ id: 'value' }] }]]) };
+const first = activityOf(lit, { effects: { '/Lean': 5 }, values: { 'Aim.value': 1 } }, { values: { 'Aim.value': 0 } }, new Map());
+assert.ok(first.get('layer:Lean') > 0.8 && first.get('layer:Aim') === 1, 'a layer changing the pose and a value changing light');
+const after = activityOf(lit, { effects: {}, values: { 'Aim.value': 1 } }, { values: { 'Aim.value': 1 } }, new Map(), first, 0.4);
+assert.ok(after.get('layer:Aim') > 0.3 && after.get('layer:Aim') < 0.4, 'and fade once they stop');
+
+// Live Values: a socket changing shows its value, a folded node's bus how many change, and fades once they stop
+const wired = { ...lit, links: [{ from: { node: 'layer:Aim', socket: 'value' }, to: { node: 'fold:F', socket: 'layer:Aim.value' } }, { from: { node: 'layer:Aim', socket: 'value' }, to: { node: 'fold:G', socket: 'bus:x' }, bus: [{ from: { node: 'layer:Aim', socket: 'value' } }] }] };
+const shown = liveSockets(wired, { values: { 'Aim.value': 0.5 } }, { values: { 'Aim.value': 0 } });
+assert.deepEqual([shown.get('layer:Aim|out|value').text, shown.get('fold:F|in|layer:Aim.value').text, shown.get('fold:G|in|bus:x').count], ['0.50', '0.50', 1], 'a changing value shows at both ends, a bus counts it');
+const still = liveSockets(wired, { values: { 'Aim.value': 0.5 } }, { values: { 'Aim.value': 0.5 } }, shown, 0.4);
+assert.ok(still.get('layer:Aim|out|value').level < 0.4 && still.get('layer:Aim|out|value').text === '0.50' && !liveSockets(wired, { values: { 'Aim.value': 0.5 } }, { values: { 'Aim.value': 0.5 } }).size, 'and fades once it stops');
+assert.deepEqual([true, 3, [3, 4], [{}, {}, {}, {}, {}], undefined].map(liveText), ['on', '3.00', '↗5.00', '5 items', 'fired'], 'each value in a few characters');
+// the legend a chip in the corner until pinned open, framing keeping either clear
+assert.deepEqual([legendSize(), (overlays.legendOpen = true, legendSize())], [CHIP, LEGEND], 'the legend folds to a chip'); overlays.legendOpen = false;
+
+// the Body after the Output, the pose its one wire in from the motion; entered, its geometry in stack order, a coat lying on
+// what its `on` names; a wire drawn from a cloth to another makes it lie on it, and nothing goes from the Body into motion
+run('character.new', { id: 'dressed' });
+run('data.set', { path: 'bodies["akai"].geometry', value: [{ kind: 'cloth', name: 'Shirt' }, { kind: 'cloth', name: 'Coat', settings: { on: ['Shirt'] } }] });
+run('data.set', { path: 'characters["dressed"].body.id', value: 'akai' });
+const dressed = buildGraph('dressed', doc.data);
+assert.deepEqual(dressed.links.filter((l) => l.to.node === 'body').map((l) => `${l.from.node}.${l.from.socket}`), ['output.pose'], 'the pose alone crosses into the Body');
+assert.deepEqual(dressed.nodes.get('body').items.map((i) => i.label), ['Shirt', 'Coat']);
+assert.ok(linkEdit(dressed, { node: 'body', socket: 'pose' }, { node: 'layer:Balance', socket: 'pose' }).refused, 'nothing from the Body feeds the motion');
+const worn = buildBodyGraph('dressed', doc.data);
+assert.deepEqual([...worn.nodes.keys()], ['input', 'retarget', 'skin', 'entry:0', 'entry:1', 'output'], 'retargeted, skinned, then its stack');
+assert.deepEqual(worn.links.filter((l) => l.from.socket === 'surface').map((l) => `${l.from.node}>${l.to.node}`), ['entry:0>entry:1'], 'the coat lies on the shirt');
+assert.deepEqual(linkEdit(worn, { node: 'entry:1', socket: 'surface' }, { node: 'entry:0', socket: 'on' }).input, { path: 'bodies["akai"].geometry[0].settings.on', value: ['Coat'] });
+assert.ok(linkEdit(worn, { node: 'skin', socket: 'mesh' }, { node: 'entry:1', socket: 'mesh' }).refused, 'its stack runs in order');
+
+// each concept the editor names opens a glossary term
+for (const id of ['lane', 'slot', 'fold', 'bus', 'last-step-wire', 'relation-socket', 'group-input', 'skillset', 'script', 'layer', 'rule', 'state-machine']) assert.ok(existsSync(new URL(`../../docs/terms/${id}.md`, import.meta.url)), `a glossary term ${id}`);
 console.log('nodes: ok');

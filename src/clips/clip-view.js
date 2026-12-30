@@ -22,6 +22,7 @@ import { preview } from './preview.js';
 import { clipEditor, playedLength, shownClip, shownKey, chooseEditor } from './editor.js';
 import { contentTime } from './time-warp.js';
 import { isOrtho, setOrtho } from '@/playground/navigation.js';
+import { liveSetup, liveNow } from '@/mocap/live-view.js';
 
 // the clock the Clip viewports share: time, s into the Clip; playing, whether it runs; seek, a time asked once; status,
 // what loading the Character says
@@ -43,18 +44,20 @@ export const retraceClip = () => (preview.character ? retrace() : (seekClipPlaye
 // the time in the Clip shown
 const timeShown = () => { const length = playedLength.value; return preview.loop && length > 0 ? clipPlayer.time % length : clipPlayer.time; };
 
-const setupOf = (c) => characterSetup(state.value.characters?.[c.block.id] ?? c.block, state.value, c.model, { preview: true });
+// (`live`, in a Mocap viewport: the capture laid over it, standing or over the Clip)
+const setupOf = (c, live) => { const block = state.value.characters?.[c.block.id] ?? c.block; return live ? liveSetup(block, c.model, live) : characterSetup(block, state.value, c.model, { preview: true }); };
 // the Character it plays: the one followed in Play (its runtime's model), else the project's default, as `key` names it
 function characterNow() {
   const p = followed(); if (p?.bound) return { block: p.block, model: p.model, key: keyOf(p.block) };
   const id = defaultCharacter(), kept = id && state.value.characters?.[id], block = kept && { ...asViewed(kept), id };
   return block ? { block, key: keyOf(block) } : null;
 }
-const keyOf = (block) => [block.id, block.model, block.skeleton, block.pipeline, block.detail].join('|');
+const keyOf = (block) => [block.id, block.drawn?.model, block.drawn?.skeleton, block.pipeline, block.detail].join('|');
 // (its runtime's model, loaded here when no Character plays it)
 async function withModel(c) {
   if (c.model) return c;
-  if (!c.block.skeleton) await saving.setup(() => run('skeleton.detect', { model: c.block.model }));
+  const { drawn } = c.block;
+  if (drawn?.model && !drawn.skeleton) await saving.setup(() => run('skeleton.detect', { model: drawn.model }));
   return { ...c, model: await modelFor(c.block) };
 }
 const playedNow = () => [preview.clip, preview.base, preview.facing, preview.root, preview.speed, preview.loop, preview.inputs, preview.shown(), state.value, sourceVersion.value];
@@ -62,9 +65,10 @@ const playedNow = () => [preview.clip, preview.base, preview.facing, preview.roo
 const historyShown = (view) => (shown('onion') && (overlays.onionGhosts || overlays.onionCurves)) || view.sheet?.on;
 
 // The Clip played on a stage (viewport/stage.js makeStage) in `area`, under `host`: a 3D Viewport instance with
-// step(dt) to call each frame, frameBones(names) and dispose(); the first one made keeps the shared clock.
+// step(dt) to call each frame, frameBones(names) and dispose(); the first one made keeps the shared clock. `live()`, in a
+// Mocap viewport, says how the capture plays (live-view.js).
 const players = new Set();
-export function playClipOn(stage, { area, host }) {
+export function playClipOn(stage, { area, host, live = () => null }) {
   const world = babylonWorld(stage.scene);
   let copy = null, frames = null, tree = null, building = null, since = CHECK, played = [], settle = 0, handled = 0, framing = [], again = null;
   const intentOf = (seek) => { const view = viewFor(copy.block.id, shown('nodes'), false); return { ...(seek && { seek }), ...(view && { view }) }; };
@@ -76,7 +80,7 @@ export function playClipOn(stage, { area, host }) {
     const now = characterNow(); if (!now || now.key === copy?.key) return;
     clipPlayer.status = 'Loading the Character';
     building = withModel(now).then(async (c) => {
-      const p = await castOn(stage.scene, world, c.block, c.model, setupOf(c), { at: [0, 0], heading: 0 });
+      const p = await castOn(stage.scene, world, c.block, c.model, setupOf(c, live()), { at: [0, 0], heading: 0 });
       p.bound?.model.show(true);
       if (copy) release(copy);
       copy = Object.assign(p, { key: c.key }); frames = framesOf(copy, stage.camera); played = [];
@@ -108,8 +112,8 @@ export function playClipOn(stage, { area, host }) {
   // (what it plays changing: its setup again, and its history played again once the change rests, or at once while a
   // gesture drafts it, so the ghosts follow the drag)
   function configured(dt) {
-    const now = playedNow();
-    if (!now.every((v, k) => v === played[k])) { if (played.length) copy.character.configure(setupOf(copy)); played = now; settle = draft.value ? 0 : SETTLE; tree = null; if (!clipPlayer.playing) again = { at: clipPlayer.time }; }
+    const now = [...playedNow(), ...liveNow(live())];
+    if (!now.every((v, k) => v === played[k])) { if (played.length) copy.character.configure(setupOf(copy, live())); played = now; settle = draft.value ? 0 : SETTLE; tree = null; if (!clipPlayer.playing) again = { at: clipPlayer.time }; }
     if (!historyShown(view)) return void (tree = null);
     if (!tree && (settle -= dt) <= 0) playThrough();
   }

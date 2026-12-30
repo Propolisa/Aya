@@ -37,6 +37,18 @@ defineChannels({
   picks: (mask, parts) => new Set(parts),
 });
 
+// The face's expression as Google's GNM head has it: its 383 expression values (e0 to e382) from the performer's rest,
+// which a Character's face cage plays through GNM's expression basis (gnm-face.js), and how shut each eye was seen from
+// that rest (closedLeft, closedRight: 1 shut, below 0 opened wider) and how much further its lower lid rose than a
+// blink's does (liftLeft, liftRight, of the eye's opening), which GNM's fit leaves out and the lids play (lids.js). It plays whole.
+export const EXPRESSION_PARTS = [...Array.from({ length: 383 }, (_, i) => `e${i}`), 'closedLeft', 'closedRight', 'liftLeft', 'liftRight', 'gazePitch', 'gazeYaw'];
+defineChannels({
+  kind: 'expression', describe: "The face's 383 GNM expression values and each eye's closure",
+  mask: z.object({}).meta({ description: 'The expression plays whole' }),
+  typeOf: () => SCALAR,
+  picks: (mask, parts) => new Set(parts),
+});
+
 // The face's expression as the 52 ARKit blend shapes (0 to 1), which a Character's morph targets play by name. A mask
 // names regions: a strip may play the mouth of one take and the eyes of another.
 export const SHAPES = ['browDownLeft', 'browDownRight', 'browInnerUp', 'browOuterUpLeft', 'browOuterUpRight', 'cheekPuff', 'cheekSquintLeft', 'cheekSquintRight',

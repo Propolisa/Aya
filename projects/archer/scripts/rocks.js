@@ -1,13 +1,14 @@
 // Stones: a few lie about near where she starts (laid as Thrown's, which keeps them as rolling bodies and items a pick
-// finds). One picked up is taken into her string hand and held there, the fingers round it (Hold Stone); holding it, the
-// fire action winds up a throw (Wind, the Throw Clip) instead of drawing the bow, aimed as the bow is, with the arc it
-// would fly and a reticle where it lands; it leaves the hand as the Clip lets it go, to bounce, roll and lie where it
-// stops, to be picked up once more. Held, it is carried up by her shoulder, the throw's start, ready. Where she cannot
-// aim (seated, the aim behind her), she will not wind up; once winding, the throw goes.
+// finds). One picked up is taken into her string hand and held there, the fingers round it (Hold Stone). Holding it, she
+// throws as she shoots: aim winds up the throw (Wind, the Throw Clip), with the arc it would fly and a reticle where it
+// lands, and fire once wound throws it, leaving the hand as the Clip lets it go, to bounce, roll and lie where it stops,
+// to be picked up once more. Let go of aim, she lowers it unthrown. Held, it is carried up by her shoulder, the throw's
+// start, ready. Where she cannot aim (seated, the aim behind her), she will not wind up; once winding, it can be thrown.
+// Thrown with aim still held, the bow stays down until aim is pressed afresh.
 import { sight } from './sight.js';
 
-// (CARRY: how far into the throw a held stone rests, up by the shoulder)
-const CARRY = 0.12, COUNT = 5, SIZE = [0.11, 0.09, 0.1], COLOUR = '#8a8580', EASE = 0.15, SHOWN = 0.15;
+// (CARRY: how far into the throw a held stone rests, up by the shoulder; WOUND: wound far enough to throw)
+const CARRY = 0.12, LET_GO = 0.1, WOUND = 0.95, COUNT = 5, SIZE = [0.11, 0.09, 0.1], COLOUR = '#8a8580', EASE = 0.15, SHOWN = 0.15;
 // (where the held stone's centre is in the right wrist's frame: along the hand into the palm, below it by its radius)
 const PALM = [-0.065, -0.07, 0];
 
@@ -21,18 +22,19 @@ function layOut(ctx) {
   });
 }
 
-export function step(ctx, { pull, reaches, wound, thrown, arc, hit, at, normal }, state) {
+export function step(ctx, { pull, fire, reaches, wound, thrown, arc, hit, at, normal }, state) {
   state.lying ??= layOut(ctx);
   const held = ctx.held;
   if (held?.item === 'rock' && !state.holding && ctx.take(held.name)) state.holding = true;
-  if (thrown && state.holding) state.holding = false;
+  if (thrown && state.holding) Object.assign(state, { holding: false, lowered: true });
+  if (pull <= LET_GO) state.lowered = false;
   // (the fingers close round it and open again over EASE s)
   state.grip += Math.max(-ctx.time.dt / EASE, Math.min(ctx.time.dt / EASE, (state.holding ? 1 : 0) - state.grip));
-  const props = [];
+  const winds = state.holding && (reaches || wound > 0), ready = winds && wound >= WOUND, props = [];
   if (state.holding) {
     props.push({ asset: 'sphere', bone: 'RightWrist', at: PALM, scale: SIZE, colour: COLOUR }, ...sight({ arc, hit, at, normal }, Math.min(1, pull / SHOWN), ctx.view));
-    ctx.prompt('fire', reaches || wound > 0 ? 'Throw' : 'Out of reach');
+    if (ready) ctx.prompt('fire', 'Throw'); else if (!winds) ctx.prompt('fire', 'Out of reach');
   }
   const stone = { kind: 'ball', bone: 'RightWrist', centre: PALM, radius: SIZE[0] / 2 };
-  return { pull: state.holding ? 0 : pull, wind: state.holding && (reaches || wound > 0) ? pull : 0, throw: state.holding ? Math.max(CARRY, wound) : wound, holding: state.grip, stone, lying: state.lying, props };
+  return { down: state.holding || state.lowered, wind: winds ? pull : 0, fire: ready && fire ? 1 : null, throw: state.holding ? Math.max(CARRY, wound) : wound, holds: state.holding, holding: state.grip, stone, lying: state.lying, props };
 }

@@ -29,3 +29,7 @@ panel's sliders set exact values.
 
 Strips and a Character's Clip layer multiply their own weights by the Clip's influence, so a soft edge painted once
 stays soft wherever the Clip plays.
+
+A Clip with a face also has a weight per region of the face (Brows, Eyes, Nose, Cheeks, Mouth, Jaw), in the Influence
+panel's Face section: a region at 0 leaves its points and blend shapes to what plays under it. Paint Capture keeps
+what it left out of a take this way.

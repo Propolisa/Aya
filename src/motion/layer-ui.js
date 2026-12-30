@@ -5,7 +5,7 @@ import { Accessibility, ArrowLeftRight, Boxes, BrickWall, Camera, Compass, Copy,
 import { layerKinds } from './stages.js';
 
 const ICONS = {
-  style: Palette, reach: Hand, 'push-out': BrickWall, balance: Scale, 'two-bone-ik': Accessibility, 'chain-ik': Spline, 'foot-placement': Footprints, 'look-at': Eye,
+  style: Palette, reach: Hand, hands: Hand, 'push-out': BrickWall, balance: Scale, 'two-bone-ik': Accessibility, 'chain-ik': Spline, 'foot-placement': Footprints, 'look-at': Eye,
   'stride-warp': ArrowLeftRight, 'orientation-warp': Compass, 'slope-warp': Mountain, 'spring-bones': Waves, pose: PersonStanding, lean: Wind, 'copy-bone': Copy, mirror: FlipHorizontal2, 'transform-bone': Rotate3d, group: Boxes, mocap: Camera,
 };
 export const layerIcon = (kind) => ICONS[kind] ?? (layerKinds.get(kind)?.script ? FileCode : Layers);

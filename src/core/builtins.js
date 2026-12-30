@@ -1,12 +1,13 @@
 // What every datablock type gets: create, link, make local, rename, remove, set and read any property by data path.
 import { z } from 'zod';
 import { commands, defineCommand, CommandError } from './commands.js';
-import { types, unwrap } from './doc.js';
-import { Version, canOpen, libraries, linked, localWithin, openLibrary, overrideReset, overrideRestore, reconciled, unusedReset, upstreamOf } from './library.js';
+import { builtIn, types, unwrap } from './doc.js';
+import { Version, canOpen, libraries, linked, sameValues, valuesOf, localWithin, openLibrary, overrideReset, overrideRestore, reconciled, unusedReset, upstreamOf } from './library.js';
 import { defineTopic } from './help.js';
 import { formatPath, freeName, getAt, parsePath, setAt } from './paths.js';
-import { refOf, usersOf } from './refs.js';
+import { freeId, refOf, usersOf } from './refs.js';
 import { needsOf } from './cycles.js';
+import { rewired } from './wires.js';
 
 const typeOf = (collection) => types.get(collection) ?? (() => { throw new CommandError(`no datablock type ${collection}`); })();
 // a datablock with a change applied, checked against its type's schema before anything is kept
@@ -40,10 +41,11 @@ defineTopic({ name: 'links', describe: 'A datablock linked from a library (the p
 function linkWith(doc, library, collection, from, id, version, done) {
   const lib = libraries.get(library), values = lib?.block(collection, from);
   if (!values) throw new CommandError(`${library} has no ${collection}["${from}"]`);
+  const places = placesOf(doc, library, collection, values), names = namesOf(places);
   const place = (n) => {
-    doc.set([collection, id], linked(typeOf(collection), id, { library, id: from, ...(n && { version: n }) }));
+    doc.set([collection, id], linked(typeOf(collection), id, { library, id: from, ...(n && { version: n }), ...(names && { names }) }));
     done.push(`${collection}["${id}"]${n ? ` locked to revision ${n}` : ''}`);
-    return settled(linkNeeds(doc, library, collection, values, done));
+    return settled(linkPlaces(doc, library, places, done));
   };
   const own = doc.data.settings?.project?.author ?? '', locks = version !== null && lib.revisions && (version !== undefined || (lib.author && lib.author !== own));
   if (!locks) return place();
@@ -52,9 +54,24 @@ function linkWith(doc, library, collection, from, id, version, done) {
     return place(r.n);
   });
 }
-// what a datablock's values name that the project lacks and the library has, each linked
-const missingFrom = (doc, library, collection, values) => needsOf(collection, values).filter(([c, i]) => !doc.get([c, i]) && libraries.get(library)?.block(c, i));
-const linkNeeds = (doc, library, collection, values, done) => missingFrom(doc, library, collection, values).map(([c, i]) => (doc.get([c, i]) ? null : linkWith(doc, library, c, i, i, undefined, done)));
+// What a library's datablock names that the library has, each as [collection, id, local]: the id it reads in the project,
+// its own where the project has nothing there, has it from that library already (linked, or indirectly) or holds the same
+// values, as Blender keeps one library's datablocks apart from the file's own; else the id it was linked under before,
+// or a free one (fire.001)
+function placesOf(doc, library, collection, values) {
+  const lib = libraries.get(library), from = (i) => (b) => b?.link?.library === library && b.link.id === i;
+  const needed = [...new Map(needsOf(collection, values).filter(([c, i]) => lib?.block(c, i)).map(([c, i]) => [`${c}/${i}`, [c, i]])).values()];
+  return needed.map(([c, i]) => {
+    const at = doc.get([c, i]);
+    if (!at || from(i)(at) || sameValues(types.get(c), at, lib.block(c, i))) return [c, i, i];
+    return [c, i, Object.entries(doc.data[c] ?? {}).find(([, b]) => from(i)(b))?.[0] ?? freeId(doc.data, c, i)];
+  });
+}
+// (a link's names: those its library's ids do not give, or none)
+const namesOf = (places) => { const moved = places.filter(([, i, local]) => local !== i); return moved.length ? Object.fromEntries(moved.map(([c, i, local]) => [`${c}/${i}`, local])) : undefined; };
+// (each the project does not hold, linked: one it reads indirectly becomes its own link, so the project lists it)
+const missing = (doc, places) => places.filter(([c, , local]) => !doc.stored[c]?.[local]);
+const linkPlaces = (doc, library, places, done) => missing(doc, places).map(([c, i, local]) => (doc.stored[c]?.[local] ? null : linkWith(doc, library, c, i, local, undefined, done)));
 const settled = (outs) => (outs.some((o) => o?.then) ? Promise.all(outs) : null);
 
 defineCommand({
@@ -78,7 +95,7 @@ defineCommand({
   input: z.object({ path: z.string().meta({ description: 'A data path in the datablock, e.g. characters["default"]' }) }),
   run: ({ doc }, { path }) => {
     const [collection, id] = parsePath(path), up = upstreamOf(typeOf(collection), doc.stored[collection]?.[id] ?? {});
-    const links = up && missingFrom(doc, doc.stored[collection][id].link.library, collection, up.next).map(([c, i]) => `${c}["${i}"]`);
+    const links = up && missing(doc, placesOf(doc, doc.stored[collection][id].link.library, collection, up.next)).map(([c, , local]) => `${c}["${local}"]`);
     return up && { changes: up.changes, conflicts: up.conflicts, clean: !up.conflicts.length, links };
   },
 });
@@ -91,10 +108,10 @@ defineCommand({
   run: ({ doc }, { path, theirs }) => {
     const [collection, id] = parsePath(path), type = typeOf(collection), stored = doc.stored[collection]?.[id];
     if (!upstreamOf(type, stored ?? {})) throw new CommandError(`${path} has no upstream changes to take`);
-    const { link, override } = reconciled(type, stored, theirs);
-    doc.set([collection, id, 'link'], link); doc.set([collection, id, 'override'], override);
+    const { link, override } = reconciled(type, stored, theirs), places = placesOf(doc, link.library, collection, valuesOf(collection, { link }) ?? {}), names = namesOf(places);
+    doc.set([collection, id, 'link'], names ? { ...link, names } : link); doc.set([collection, id, 'override'], override);
     // (and what its library's changes name that the project lacks, linked with them)
-    settled(linkNeeds(doc, link.library, collection, doc.get([collection, id]), []))?.then(() => doc.commit(`data.reconcile ${path}`));
+    settled(linkPlaces(doc, link.library, places, []))?.then(() => doc.commit(`data.reconcile ${path}`));
   },
 });
 
@@ -173,14 +190,8 @@ overrideCommand({ name: 'data.override_clear_unused', label: 'Clear Unused Overr
 // a property set at its data path, the datablock checked against its type's schema
 // a datablock's wires to a list item renamed `from`, renamed `to`: an `input` or `by` naming it, or one of its sockets
 // ("<name>.<socket>"), as Blender remaps an ID's users
-const WIRES = new Set(['input', 'by']);
-const rewired = (value, from, to) => {
-  if (Array.isArray(value)) return value.map((v) => rewired(v, from, to));
-  if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, WIRES.has(k) && typeof v === 'string' && (v === from || v.startsWith(`${from}.`)) ? to + v.slice(from.length) : rewired(v, from, to)]));
-};
 export const setPath = ({ doc }, { path, value }) => {
-  const [collection, id, ...rest] = parsePath(path), block = doc.get([collection, id]);
+  const [collection, id, ...rest] = parsePath(path), block = doc.get([collection, id]) ?? builtIn(collection, id);
   if (!block) throw new CommandError(`no ${collection}["${id}"]`);
   if (!rest.length || rest[0] === 'id') throw new CommandError('set a property of the datablock, not the datablock or its id');
   const was = rest.at(-1) === 'name' && Array.isArray(getAt(block, rest.slice(0, -2))) ? getAt(block, rest) : undefined, renames = typeof was === 'string' && !!was && was !== value;

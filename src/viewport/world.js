@@ -6,7 +6,7 @@ import { STEP } from '../motion/synth.js';
 import { SCENES, sceneOf, tilesOf, LOOKS } from '@/scenes/index.js';
 import { markupTags } from '@/scenes/markup.js';
 import { lookOf } from '@/scenes/look.js';
-import { materialsOf, lightLook, shadowsFor } from '@/engines/babylon/look.js';
+import { materialsOf, lightLook, shadowsFor, underwaterLook } from '@/engines/babylon/look.js';
 import { viewport } from './stage.js';
 const V = () => BABYLON.Vector3;
 export const KINDS = [...SCENES.map((scene) => scene.id), 'level'];
@@ -132,13 +132,15 @@ function drawWater(scene, mask, { water, waterAt, extent }, material) {
   Object.assign(new BABYLON.VertexData(), { positions, indices, normals }).applyToMesh(m);
   Object.assign(tagged(m, ['water']), { material: material('water'), layerMask: mask, isPickable: false });
 }
-// (decor, drawn only: tree crowns, one instance of a low sphere each)
+// (decor, drawn only: tree crowns, one instance of a low sphere each, and rings, a closed tube through their points)
 function drawDecor(scene, mask, L, material) {
+  for (const d of L.decor.filter((r) => r.shape === 'ring')) Object.assign(ringOf(scene, d), { material: material(d.look ?? 'metal'), layerMask: mask, isPickable: false });
   const crowns = L.decor.filter((d) => d.shape === 'crown'); if (!crowns.length) return;
   const crown = BABYLON.MeshBuilder.CreateSphere('crown', { diameter: 1, segments: 6 }, scene);
   Object.assign(crown, { material: material('leaves'), layerMask: mask, isPickable: false, isVisible: false });
   for (const d of crowns) { const m = crown.createInstance('crown'); m.position.set(...d.at); m.scaling.set(d.size, d.size * 0.8, d.size); Object.assign(m, { layerMask: mask, isPickable: false }); }
 }
+const ringOf = (scene, d) => BABYLON.MeshBuilder.CreateTube('ring', { path: [...d.points, d.points[0]].map((p) => new BABYLON.Vector3(...p)), radius: d.radius ?? 0.05, tessellation: 8 }, scene);
 // a scene drawn in its look (scenes/look.js): its sky, fog, sun and shadows (the page's quality), terrain (coloured by
 // what it is when the scene says), boxes by their look, water, things and decor
 // what casts shadows once they are on again: the boxes and the characters, not the ground
@@ -164,6 +166,7 @@ function drawWorld(scene, mask, L) {
   }
   drawZones(scene, L.zones);
   const world = queried(scene, L, shadows);
+  world.underwater = underwaterLook(scene, look, L.waterAt);
   // another shadow quality swapped in, its casters kept
   world.setShadows = (quality) => {
     const casters = world.shadows?.getShadowMap().renderList.slice() ?? scene.meshes.filter(castsShadow);
@@ -180,7 +183,7 @@ function owned(scene, build) {
   const sky = { clearColor: scene.clearColor.clone(), fogMode: scene.fogMode, fogDensity: scene.fogDensity, fogColor: scene.fogColor.clone() };
   const world = build(), added = Object.fromEntries(OWNED.map((k) => [k, scene[k].filter((x) => !before[k].has(x))])), meshes = new Set(added.meshes);
   const dispose = () => {
-    world.shadows?.dispose();
+    world.shadows?.dispose(); world.underwater?.();
     for (const k of OWNED) for (const x of added[k]) if (scene[k].includes(x)) x.dispose();
     Object.assign(scene, sky);
   };

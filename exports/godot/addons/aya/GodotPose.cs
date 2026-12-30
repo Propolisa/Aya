@@ -1,5 +1,6 @@
 // The pose output: a Frame's bone turns written to a Skeleton3D. Godot's axes are the canonical ones, so the runtime's
 // local turns (glTF bone space, [x, y, z, w] four to a bone) go to the bones as they are. Bone indices are found once.
+#nullable enable
 using Godot;
 
 namespace Aya
@@ -24,11 +25,20 @@ namespace Aya
         public void Write(System.ReadOnlySpan<double> turns, Vec3 hipsAt)
         {
             for (var i = 0; i < bones.Length; i++)
-            {
-                if (bones[i] < 0) continue;
-                var k = 4 * i;
-                skeleton.SetBonePoseRotation(bones[i], new Quaternion((float)turns[k], (float)turns[k + 1], (float)turns[k + 2], (float)turns[k + 3]));
-            }
+                if (bones[i] >= 0) skeleton.SetBonePoseRotation(bones[i], new Quaternion((float)turns[4 * i], (float)turns[4 * i + 1], (float)turns[4 * i + 2], (float)turns[4 * i + 3]));
+            Place(hipsAt);
+        }
+
+        // (a Played's own floats, as the runtime keeps them: nothing copied)
+        public void Write(System.ReadOnlySpan<float> turns, Vec3 hipsAt)
+        {
+            for (var i = 0; i < bones.Length; i++)
+                if (bones[i] >= 0) skeleton.SetBonePoseRotation(bones[i], new Quaternion(turns[4 * i], turns[4 * i + 1], turns[4 * i + 2], turns[4 * i + 3]));
+            Place(hipsAt);
+        }
+
+        void Place(Vec3 hipsAt)
+        {
             if (hips >= 0) skeleton.SetBonePosePosition(hips, new Vector3((float)hipsAt.X, (float)hipsAt.Y, (float)hipsAt.Z));
         }
     }

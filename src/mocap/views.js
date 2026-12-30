@@ -43,7 +43,8 @@ watch(() => phones.list.map((p) => p.name), () => {
 export const camerasOf = (capture) => [...capture.cameras, ...phones.list.filter((p) => p.state === 'connected').map((p) => ({ id: p.id, label: p.name, phone: true }))];
 const trackOf = (video) => video?.srcObject?.getVideoTracks()[0];
 
-// a camera's sample noted: whether it sees the body, how many it gives a second, and with Auto its resolution fitted
+// a camera's sample noted: whether it sees the body, how many it gives a second, and with Auto its resolution fitted,
+// never while it records (a recorder's H.264 can't follow a change of size: the rest of its video came out garbled)
 const counts = new Map();
 function noted(id, sample, video, fingers = false) {
   const now = sample.captured, c = counts.get(id) ?? counts.set(id, { at: now, count: 0, last: -Infinity, fitted: now }).get(id), s = (several.seen[id] ??= { sees: false, fps: 0 });
@@ -51,7 +52,7 @@ function noted(id, sample, video, fingers = false) {
   const sees = now - c.last < SEES * 1000; if (s.sees !== sees) s.sees = sees;
   c.count++; if (now - c.at > 1000) { s.fps = Math.round(c.count * 1000 / (now - c.at)); c.at = now; c.count = 0; }
   const track = trackOf(video);
-  if (auto && !gathering && track && sample.body && now - c.fitted > AUTO * 1000) { c.fitted = now; setHeight(track, autoHeight(cropOf(sample), track.getSettings().height, { fingers })); }
+  if (auto && !gathering && !capture.recording && track && sample.body && now - c.fitted > AUTO * 1000) { c.fitted = now; setHeight(track, autoHeight(cropOf(sample), track.getSettings().height, { fingers })); }
 }
 async function open(id, label, { resolution }) {
   const [width, height] = resolution === 'auto' ? [1280, 720] : resolution.split('x').map(Number);

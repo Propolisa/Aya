@@ -10,6 +10,7 @@ import { playedTime } from './time-warp.js';
 import { frameCount } from './formats.js';
 import { formatPath } from '../core/paths.js';
 import { kindOf } from './channels.js';
+import { playedData } from './captured.js';
 
 export const SOCKET = { id: 'clip', type: 'clip', label: 'Motion' };
 
@@ -103,7 +104,7 @@ export function clipGraph(clip, { path = '', resolve, seen = [] }) {
   const add = (node) => nodes.set(node.key, { inputs: [], outputs: [SOCKET], ...node });
   const link = (from, to, into) => links.push({ from: { node: from, socket: 'clip' }, to: { node: to, socket: into } });
   let under = null;
-  if (Object.keys(clip.data).length) { add({ key: 'data', kind: 'clip-data', label: 'Data', data: clip.data, path: `${path}.data` }); under = 'data'; }
+  if (Object.keys(clip.data).length) { add({ key: 'data', kind: 'clip-data', label: 'Data', data: playedData(clip), path: `${path}.data` }); under = 'data'; }
   clip.tracks.forEach((track, i) => {
     const key = `track:${i}`, at = `${path}.tracks[${i}]`;
     add({ key, kind: 'track', label: track.name || `Track ${i + 1}`, track, muted: track.mute || (solo && !track.solo), path: at,

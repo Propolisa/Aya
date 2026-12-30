@@ -1,5 +1,6 @@
 // The World contract (src/motion/contracts.js) as an engine implements it by hand: the scene queries the runtime asks,
 // answered from the engine's live scene. Plain structs, no engine types, in the axes the runtime is handed.
+#nullable enable
 namespace Aya
 {
     public readonly struct Vec3

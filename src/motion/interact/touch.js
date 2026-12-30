@@ -10,9 +10,9 @@ const handsOf = (rule) => (rule.layers ?? []).filter((l) => l.kind === 'reach' &
 
 defineSituation({
   kind: 'touch', label: 'Thing to touch', describe: "A thing marked to touch (or with the rule's tag) within the distance, its height over the ground in the height range",
-  find(s, rule) {
-    if (!s.world || s.seated || s.carrying) return null;
-    const tag = rule.tag || 'touch', things = (s.world.markup?.(s.at, rule.distance + 1) ?? []).filter((m) => m.tags.includes(tag) && m.centre && flat(s, m.centre) <= rule.distance && within(m.centre[1] - s.base, rule.height));
+  find(s, rule, world) {
+    if (!world || s.seated || s.carrying) return null;
+    const tag = rule.tag || 'touch', things = (world.markup?.(s.at, rule.distance + 1) ?? []).filter((m) => m.tags.includes(tag) && m.centre && flat(s, m.centre) <= rule.distance && within(m.centre[1] - s.base, rule.height));
     const near = things.sort((a, b) => flat(s, a.centre) - flat(s, b.centre))[0];
     return near ? { target: near.centre, name: near.name, distance: flat(s, near.centre), hands: handsOf(rule) } : null;
   },

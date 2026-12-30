@@ -3,7 +3,7 @@
 // leaves the hips. Positions are from where the body stood as the move began: m ahead, up over its ground, and out to
 // its left.
 import { ModelBody, ROOT } from '../body.js';
-import { boneNamed } from '../bones.js';
+import { partNamed } from '../bones.js';
 
 // (GRID: s between samples)
 const GRID = 1 / 30;
@@ -23,7 +23,7 @@ function trackOf(model, m) {
   return out;
 }
 const local = ([x, y, z]) => [z, y, x];
-const named = (model, n) => boneNamed(model.skeleton, n);
+const named = (model, n) => partNamed(model.skeleton, n);
 
 // a reach: the hand that reached (its wrist's part), the time its arm was straightest in the flight and where its
 // wrist and shoulder were then

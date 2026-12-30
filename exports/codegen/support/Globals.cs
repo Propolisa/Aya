@@ -9,6 +9,8 @@ namespace Aya.Js
   public static partial class G
   {
     static V A(V[] a, int i) => i < a.Length ? a[i] : default;
+    // Object.is on numbers: every NaN alike (whatever its sign bit), 0 and -0 apart
+    static bool SameValue(double x, double y) => double.IsNaN(x) ? double.IsNaN(y) : x == y && double.IsNegative(x) == double.IsNegative(y);
     static JsFunction F(string name, Fn f) => new(name, f);
     static JsObject NS(params (string, Fn)[] fns) { var o = new JsObject(); foreach (var (n, f) in fns) o.DefineHidden(n, F(n, f)); return o; }
     static void Static(V ctor, params (string, Fn)[] fns) { foreach (var (n, f) in fns) ctor.Obj.DefineHidden(n, F(n, f)); }
@@ -28,9 +30,9 @@ namespace Aya.Js
     static V KeyValue(string k) => JsSymbol.FromKey(k);
 
     public static readonly V undefined = default, NaN = double.NaN, Infinity = double.PositiveInfinity;
-    public static V Object, Array, JSON, Number, String, Boolean, Map, Set, WeakMap, Error, TypeError, RangeError, Promise, Date, performance, console,
+    public static V Object, Array, JSON, Number, String, Boolean, Map, Set, WeakMap, WeakSet, Error, TypeError, RangeError, Promise, Date, performance, console,
       Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array, Uint8ClampedArray, ArrayBuffer, DataView,
-      TextEncoder, TextDecoder, RegExp, URLSearchParams, globalThis, Math, structuredClone, parseFloat, parseInt, isFinite, isNaN, fetch, URL;
+      TextEncoder, TextDecoder, RegExp, URLSearchParams, globalThis, Math, structuredClone, parseFloat, parseInt, isFinite, isNaN, fetch, URL, btoa, atob;
 
     static G()
     {
@@ -54,7 +56,7 @@ namespace Aya.Js
         ("getOwnPropertyDescriptors", (s, a) => { var o = Check(A(a, 0)); var r = new JsObject(); foreach (var k in o.OwnKeys()) r.Define(k, R.DescriptorOf(o, k)); return r; }),
         ("defineProperties", (s, a) => { var o = Check(A(a, 0)); var ds = Check(A(a, 1)); foreach (var k in ds.EnumKeys()) R.DefineProperty(o, k, ds.Get(k)); return o; }),
         ("defineProperty", (s, a) => { var o = Check(A(a, 0)); R.DefineProperty(o, R.Key(A(a, 1)), A(a, 2)); return o; }),
-        ("is", (s, a) => A(a, 0).IsNum && A(a, 1).IsNum ? A(a, 0).N.Equals(A(a, 1).N) && double.IsNegative(a[0].N) == double.IsNegative(a[1].N) : R.StrictEq(A(a, 0), A(a, 1))));
+        ("is", (s, a) => A(a, 0).IsNum && A(a, 1).IsNum ? SameValue(a[0].N, a[1].N) : R.StrictEq(A(a, 0), A(a, 1))));
 
       Array = Ctor("Array", (s, a) => a.Length == 1 && a[0].IsNum ? Sized(a[0].N) : new JsArray(a), JsArray.ArrayPrototype);
       Static(Array,
@@ -87,12 +89,16 @@ namespace Aya.Js
       Boolean = Ctor("Boolean", (s, a) => R.Truthy(A(a, 0)), B.BooleanPrototype);
       parseFloat = F("parseFloat", (s, a) => Num.ParseFloat(R.Str(A(a, 0))));
       parseInt = F("parseInt", (s, a) => { var t = R.Str(A(a, 0)).Trim(); int radix = A(a, 1).IsUndefined ? 10 : (int)R.Num(a[1]); try { return radix == 16 ? Convert.ToInt64(t.Replace("0x", ""), 16) : new string(t.TakeWhile((c, i) => char.IsDigit(c) || (i == 0 && (c == '-' || c == '+'))).ToArray()) is var d && d.Length > 0 && d != "-" ? double.Parse(d) : double.NaN; } catch { return double.NaN; } });
+      // (a string of bytes, one a char, as base64 and back)
+      btoa = F("btoa", (s, a) => Convert.ToBase64String(R.Str(A(a, 0)).Select(c => c < 256 ? (byte)c : throw new Unsupported("btoa of a character beyond Latin-1")).ToArray()));
+      atob = F("atob", (s, a) => new string(Convert.FromBase64String(R.Str(A(a, 0))).Select(b => (char)b).ToArray()));
       isFinite = F("isFinite", (s, a) => double.IsFinite(R.Num(A(a, 0))));
       isNaN = F("isNaN", (s, a) => double.IsNaN(R.Num(A(a, 0))));
 
       Map = Builtin("Map", a => { var m = new JsMap(); if (!A(a, 0).IsNullish) foreach (var e in R.Iter(a[0])) m.SetKey(R.Get(e, 0.0), R.Get(e, 1.0)); return m; }, JsMap.MapPrototype);
       Set = Builtin("Set", a => { var m = new JsSet(); if (!A(a, 0).IsNullish) foreach (var e in R.Iter(a[0])) m.M.SetKey(e, e); return m; }, JsSet.SetPrototype);
       WeakMap = Builtin("WeakMap", a => new JsWeakMap(), JsWeakMap.WeakMapPrototype);
+      WeakSet = Builtin("WeakSet", a => new JsWeakMap(JsWeakMap.WeakSetPrototype), JsWeakMap.WeakSetPrototype);
       Error = ErrorCtor("Error"); TypeError = ErrorCtor("TypeError"); RangeError = ErrorCtor("RangeError");
       Promise = Builtin("Promise", a => throw new Unsupported("new Promise"), JsPromise.PromisePrototype);
       Static(Promise,

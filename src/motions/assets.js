@@ -1,16 +1,20 @@
 // The project's and Global's own poses and motions as the Library lists them: each Clip with what it keys, by kind and
 // bone, the body regions that names, and whether it is a pose (a Clip one frame long). One opened plays in a 3D Viewport
 // that shows a Clip (clips/clip-view.js), over the Character's own motion, framed on the bones it keys (clip-focus.js).
-import { computed, reactive } from 'vue';
+import { computed, reactive, shallowRef, watch } from 'vue';
 import { state } from '@/aya.js';
+import { projectTimes } from '@/store/storage.js';
+import { globalTimes } from '@/store/global.js';
 import { authoredClip, clipKeys, programOf, keptResolver } from '@/clips/library.js';
 import { isPose, valuesOf } from '@/clips/poses.js';
 import { clipLength } from '@/clips/graph.js';
 import { clipsOfLayer } from '@/motion/stack.js';
 
 // the Library's own sets, beside the corpus's: [set, scope, pose]
-export const ASSET_SETS = { 'project-poses': ['project', true], 'project-motions': ['project', false], 'global-poses': ['global', true], 'global-motions': ['global', false] };
-export const ASSET_LABEL = { 'project-poses': 'Project Poses', 'project-motions': 'Project Motions', 'global-poses': 'Global Poses', 'global-motions': 'Global Motions' };
+// (each set: its scope and whether it holds poses; Your Takes holds the recorded and mocap Clips, wherever they are kept)
+export const ASSET_SETS = { 'project-poses': ['project', true], 'project-motions': ['project', false], 'global-poses': ['global', true], 'global-motions': ['global', false], takes: ['takes', false] };
+export const ASSET_LABEL = { 'project-poses': 'Project Poses', 'project-motions': 'Project Motions', 'global-poses': 'Global Poses', 'global-motions': 'Global Motions', takes: 'Your Takes' };
+const TAKE = /^(recorded|mocap)\//;
 export const isAssetSet = (set) => set in ASSET_SETS;
 
 // (the body's regions by bone name, in the order a label lists them)
@@ -35,7 +39,13 @@ export function valuesAt(key, resolve, t) {
   return values;
 }
 
-// a Clip as an asset: { key, name, scope, pose, length, parts: { kind: [part] }, covers: [region or kind], tags }
+// when each Clip was last written, by scope, as its store keeps it; read again a moment after the Clips change
+const times = shallowRef({ project: {}, global: {} });
+let timer = 0;
+const timesIn = (read) => read('clips').catch(() => ({}));
+export const readTimes = async () => { times.value = { project: await timesIn(projectTimes), global: await timesIn(globalTimes) }; };
+
+// a Clip as an asset: { key, name, scope, pose, length, parts: { kind: [part] }, covers: [region or kind], tags, modified (ms) }
 function assetOf(key, data, resolve, own) {
   const clip = resolve(key); if (!clip) return null;
   const parts = {};
@@ -45,16 +55,24 @@ function assetOf(key, data, resolve, own) {
   }
   const covers = [...regionsOf(parts.body ?? []), ...(parts.hands ? ['Hands'] : []), ...(parts.face || parts.shapes ? ['Face'] : [])];
   const named = authoredClip(data, key)?.name;
-  return { key, name: named && named !== key ? named : key.split('/').pop(), scope: own.has(key) ? 'project' : 'global', pose: isPose(clip, resolve), length: clipLength(clip, resolve), parts, covers, tags: clip.tags ?? [] };
+  return { key, name: named && named !== key ? named : key.split('/').pop(), scope: own.has(key) ? 'project' : 'global', pose: isPose(clip, resolve), length: clipLength(clip, resolve), parts, covers, tags: clip.tags ?? [],
+    modified: times.value[own.has(key) ? 'project' : 'global'][key] ?? 0 };
 }
 const ownKeys = (data) => new Set(Object.keys(data.clips ?? {}));
 export const assets = computed(() => {
   const data = state.value, resolve = keptResolver(data), own = ownKeys(data);
   return clipKeys(data).map((key) => assetOf(key, data, resolve, own)).filter(Boolean);
 });
+// (from when the Library first loads)
+let watching = false;
+export function watchTimes() {
+  if (watching) return;
+  watching = true;
+  watch(() => [state.value.clips, clipKeys(state.value).length], () => { clearTimeout(timer); timer = setTimeout(readTimes, 1000); }, { immediate: true });
+}
 // one Clip as an asset, the others left unread
 export const assetAt = (key) => { const data = state.value; return key ? assetOf(key, data, keptResolver(data), ownKeys(data)) : null; };
-export const assetsIn = (set) => { const [scope, pose] = ASSET_SETS[set]; return assets.value.filter((a) => a.scope === scope && a.pose === pose); };
+export const assetsIn = (set) => { const [scope, pose] = ASSET_SETS[set]; return assets.value.filter(scope === 'takes' ? (a) => TAKE.test(a.key) : (a) => a.scope === scope && a.pose === pose); };
 
 // the asset playing in a Clip viewport, by key ('' none)
 export const libraryPreview = reactive({ key: '' });

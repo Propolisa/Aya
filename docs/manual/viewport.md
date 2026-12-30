@@ -22,6 +22,8 @@ town.
 
 The camera follows the Character. V cycles the views: follow, first person and top. The Free view stops following and
 navigates as Blender's: the middle mouse button orbits, Shift pans, the wheel zooms and Numpad . frames the Character.
+View > Cameras > Lock to Character keeps the Free view moving with the Character, as Blender's View Lock to Object:
+the angle and distance you set hold while it moves, so a Recording plays back seen from any side.
 
 ## Overlays
 

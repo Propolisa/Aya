@@ -4,7 +4,7 @@
 import { shallowReactive } from 'vue';
 import { run, state } from '@/aya.js';
 import { stageState } from '../viewport/view.js';
-import { nextView, ownWay } from '@/playground/camera.js';
+import { lookWay, nextView, ownWay } from '@/playground/camera.js';
 import { lookedBy } from '@/motion/camera.js';
 import { ownership } from './devices.js';
 import { cameraAxes, cameraRay, intentOf } from './intent.js';
@@ -44,7 +44,7 @@ export function playIntent(slot, camera, dt, speeds, offers = [], { own = false,
   driveCamera(actions, camera, dt, own, lead);
   const offer = (lead ? tapped : null) ?? (actions.use ? offers[which('use')]?.rule ?? null : null); if (lead) tapped = null;
   const pointer = device === 'keyboard' && !document.pointerLockElement;
-  return intentOf(offer === null ? actions : { ...actions, use: 1 }, axes, offer, { ...cameraRay(camera, pointer), own: ownWay(camera, pointer) });
+  return intentOf(offer === null ? actions : { ...actions, use: 1 }, axes, offer, { ...cameraRay(camera, pointer), own: ownWay(camera, pointer), ...(!own && { look: lookWay(camera) }) });
 }
 
 let boundFrom = null, bound = new Set();

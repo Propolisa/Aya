@@ -37,3 +37,33 @@ defineCommand({
       now: { stepsPerSecond: timeStats.perSecond, stepsPerFrame: timeStats.perFrame, droppedPerSecond: timeStats.dropped, refresh: clock.refresh?.() ?? null, pacing: clock.pacing?.() ?? null } };
   },
 });
+
+defineCommand({
+  name: 'time.fps_set', label: 'Set Frame Rate', effect: 'edit',
+  describe: "Draw at most so many frames a second (Cap pacing); 0 draws as fast as it can (Uncapped), adaptive paces by lateness again",
+  doc: "It sets the project's Time's Pacing, kept as an override of the preset the Time links.",
+  input: z.object({ fps: z.union([z.number().int().min(0).max(480), z.literal('adaptive')]).meta({ description: 'Frames a second at most; 0 uncapped; adaptive' }) }),
+  run: ({ doc }, { fps }) => {
+    const id = ownTime(doc), pacing = timeOf(doc.data).pacing;
+    doc.set(['times', id, 'pacing'], fps === 'adaptive' ? { ...pacing, mode: 'adaptive' } : fps === 0 ? { ...pacing, mode: 'uncapped' } : { ...pacing, mode: 'cap', cap: fps });
+  },
+});
+
+defineCommand({
+  name: 'time.sync_set', label: 'Playback Sync', effect: 'edit',
+  describe: "How much motion a frame drawn plays: real time, or 1/rate s every frame however long it takes to draw, as Blender's Play Every Frame",
+  doc: "It sets the project's Time's Playback Sync (and Fixed Rate), kept as overrides of the preset the Time links. Every Frame gives a take, its video and its Recording the same steps on every run, for test drives and A/B tests.",
+  input: z.object({ sync: Time.schema.shape.sync, rate: Time.schema.shape.rate.unwrap().optional().meta({ description: 'Frames a second of motion, with Every Frame' }) }),
+  run: ({ doc }, { sync, rate }) => {
+    const id = ownTime(doc);
+    doc.set(['times', id, 'sync'], sync);
+    if (rate) doc.set(['times', id, 'rate'], rate);
+  },
+});
+
+// the project's own Time, made from the Default preset when it has none: its id
+function ownTime(doc) {
+  const id = Object.keys(doc.data.times ?? {})[0] ?? 'time';
+  if (!doc.data.times?.[id]) doc.set(['times', id], presetLink(Time, id, 'default'));
+  return id;
+}

@@ -21,9 +21,18 @@ export function isolatesOf(node) {
   return null;
 }
 
+// a node's runtime keys for what it sees: as Isolate takes them, or none of its own for a node that sees outside the
+// runtime (the Body: its cloth colliders)
+export const seesOf = (node) => isolatesOf(node) ?? (node.sees ? [] : null);
+
 export const isIsolated = (character, key) => nodeView.character === character && nodeView.isolated.some((n) => n.node === key);
 export const isViewed = (character, key) => nodeView.character === character && nodeView.viewer?.node === key;
 export const hasEye = (character, key) => nodeView.character === character && nodeView.eyes.some((n) => n.node === key);
+// the eyes of `nodes` ({ node, keys }) of a Character's graph turned on or off, the others kept
+export function setEyes(character, nodes, on) {
+  const others = (nodeView.character === character ? nodeView.eyes : []).filter((w) => !nodes.some((n) => n.node === w.node));
+  Object.assign(nodeView, { character, eyes: on ? [...others, ...nodes] : others });
+}
 
 // the nodes of a Character's graph looked at, each { node, keys }
 const lookedOf = (character) => (nodeView.character === character ? [...nodeView.selected, ...nodeView.eyes, ...nodeView.isolated, ...(nodeView.viewer ? [nodeView.viewer] : [])].filter((n) => n.keys) : []);

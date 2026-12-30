@@ -19,12 +19,12 @@ import { springTo } from '../spring.js';
 import { legsOf, legSettings, placeLegs } from './legs.js';
 
 const Clip = z.string().default('').meta({ ref: 'clips', description: 'The Clip it plays' });
-const Condition = z.object({
+export const Condition = z.object({
   if: z.string().default('speed').meta({ title: 'If', description: "What it reads: speed, grounded, airborne (seconds in the air), clearance (the lower foot's height over the ground) or rising (below 0 falling) from the Character, an action's name, or an input's" }),
   is: z.enum(['above', 'below', 'true', 'false', 'pressed', 'released', 'held for', 'within reach']).default('above').meta({ description: 'How it reads it',
     descriptions: { above: 'More than the value', below: 'Less than the value', 'within reach': "Less than how far ahead the Clip of the state it leads to takes hold of an edge, measured from the Clip", true: 'On, or held', false: 'Off, or not held', pressed: 'Pressed this step', released: 'Let go this step', 'held for': 'Held at least the value, in seconds' } }),
   value: z.number().default(0),
-}).meta({ description: 'What must hold for the transition to be taken' });
+}).meta({ description: 'What must hold' });
 export const State = z.object({
   name: z.string().default('State'),
   clip: Clip,
@@ -98,6 +98,8 @@ const holds = (f, pressedAgo) => ({ if: name, is, value }) => {
   const v = read(f, name);
   return is === 'above' ? +v > value : is === 'below' ? +v < value : is === 'true' ? !!v && v !== 0 : is === 'false' && !v;
 };
+/** whether a condition holds at frame `f`, a press this step's own */
+export const holding = (f) => holds(f, (name) => !!f.actions?.pressed(name));
 // (each Clip a state plays and its weight at parameter value v: the two points either side, linearly)
 export function weightsAt(points, v) {
   if (points.length < 2) return points.map((p) => [p.clip, 1]);
@@ -310,6 +312,8 @@ defineLayer({
         for (let e = 0; e < 3; e++) f.x[r + e] += (v[e] - f.x[r + e]) * k;
       }
       st.state = st.runs[0].name;
+      // (water carries the body whatever the state plays: a state of no Clip floats the motion below it)
+      if (floats !== null) f.float?.(floats);
       if (!rooted || !weighed) return;
       // (the hips at the height the Clips have over the body's floor; the body moved as their hips move in place, and as
       // the root travels in root motion, held where it is while that stands still)
@@ -317,7 +321,6 @@ defineLayer({
       st.at = placed;
       f.hips?.(f.x[ROOT.height] + (height / weighed - f.x[ROOT.height]) * f.weight * Math.min(1, weighed), shift);
       if (moving) f.move?.(moved, f.weight * moving / weighed, over);
-      if (floats !== null) f.float?.(floats);
       // (the stride scale eased, warped once it is off 1)
       const scale = (st.stride ??= [1, 0]); springTo(scale, Math.max(STRIDE[0], Math.min(STRIDE[1], 1 + strides)), legging.halflife, f.dt);
       if (Math.abs(scale[0] - 1) > 1e-3 && legs.length === 2 && f.pose) warpStride(f, scale[0]);

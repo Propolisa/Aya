@@ -64,12 +64,14 @@ function show(a, base) {
   const below = r.bottom + 6 + c.offsetHeight < innerHeight;
   Object.assign(c.style, { left: `${Math.max(8, Math.min(r.left, innerWidth - c.offsetWidth - 8))}px`, top: `${below ? r.bottom + 6 : Math.max(8, r.top - 6 - c.offsetHeight)}px` });
 }
-// term cards on hover over a container's term links (once per container)
-export function termCards(container, { base = 'docs.html' } = {}) {
+// term cards on hover over a container's term links (once per container): `terms` the elements naming one by data-term,
+// shown after `delay` ms, `shown` called as one shows
+export function termCards(container, { base = 'docs.html', terms: selector = '.doc-term', delay = 250, shown = () => {} } = {}) {
   if (container.dataset.termCards) return;
   container.dataset.termCards = '1';
-  container.addEventListener('mouseover', (e) => { const a = e.target.closest?.('.doc-term'); if (!a) return; clearTimeout(hideTimer); clearTimeout(showTimer); showTimer = setTimeout(() => show(a, base), 250); });
-  container.addEventListener('mouseout', (e) => { if (e.target.closest?.('.doc-term')) hide(); });
-  container.addEventListener('focusin', (e) => { const a = e.target.closest?.('.doc-term'); if (a) show(a, base); });
+  const open = (a) => { show(a, base); shown(); };
+  container.addEventListener('mouseover', (e) => { const a = e.target.closest?.(selector); if (!a) return; clearTimeout(hideTimer); clearTimeout(showTimer); showTimer = setTimeout(() => open(a), delay); });
+  container.addEventListener('mouseout', (e) => { if (e.target.closest?.(selector)) hide(); });
+  container.addEventListener('focusin', (e) => { const a = e.target.closest?.(selector); if (a) open(a); });
   container.addEventListener('focusout', hide);
 }

@@ -7,7 +7,7 @@
 // model space by `toWorld` (an engine adapter gives its bound root's; a glTF read as it is is canonical-handed), so each
 // bone follows the canonical bone of its name.
 import { qmul, qconj, qrot, qlog, qexp } from '../corpus/analysis.js';
-import { sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf } from './skeleton.js';
+import { sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf, presets } from './skeleton.js';
 import { springTo } from './spring.js';
 import { TO_ENGINE } from './handedness.js';
 import { FINGERS, palmBasis, fromBasis, basis, torsoOf, hipsOf, mid } from '../mocap/solve.js';
@@ -91,12 +91,15 @@ function limbBones(rest, chain) {
   return g < 2 ? null : { root: g > 2 ? bones[0] : -1, upper: bones[g - 2], mid: bones[g - 1], goal: bones[g], past: bones[g + 1] ?? -1 };
 }
 
-// the retarget pose: the rest, standing as it was modelled (the canonical one in the corpus's standing posture, so the
-// two stand alike); each limb turned to the pose's directions (the upper and middle bones along the limb, the foot
-// turned to point ahead), then each chain's offset
+// the retarget pose: the rest, its pelvis, spine and neck as modelled, or as its preset says its rigs stand (the
+// canonical as the corpus stands: each bone pointing at the next at the preset's lean, the head kept facing as
+// modelled), so each skeleton stands as its own idles do; each limb turned to the pose's directions (the upper and
+// middle bones along the limb, the foot turned to point ahead), then each chain's offset
 const DEG = Math.PI / 180;
 function retargetPoseOf(rest, skeleton, axes) {
   const pose = { P: rest.P.map((p) => [...p]), Q: rest.Q.map((q) => [...q]) }, { up, ahead, across } = axes, ix = indexer(rest);
+  const neutral = presets.get(skeleton.preset)?.neutral;
+  if (neutral) stand(rest, pose, skeleton, neutral, axes);
   for (const [id, chain] of Object.entries(skeleton.chains)) {
     const limb = limbBones(rest, chain); if (!limb) continue;
     const out = scale(across, Math.sign(dot(sub(pose.P[limb.upper], pose.P[ix(chain.bones[0])]), across)) || 1);
@@ -113,6 +116,20 @@ function retargetPoseOf(rest, skeleton, axes) {
     turn(rest, pose, bone, qmul(qmul(about(across, x * DEG), about(up, y * DEG * side)), about(ahead, z * DEG * side)));
   }
   return pose;
+}
+
+// a pose's pelvis, spine and neck stood at a preset's leans (each bone's bend forward from the one before, degrees),
+// the head kept facing as modelled
+function stand(rest, pose, skeleton, neutral, { up, ahead }) {
+  const preset = presets.get(skeleton.preset), ix = indexer(rest);
+  const axial = ['pelvis', 'spine', 'head'].flatMap((id) => (skeleton.chains[id]?.bones ?? []).map((name, k) => ({ i: ix(name), bend: neutral[preset.chains[id]?.[k]] ?? 0 }))).filter(({ i }) => i >= 0);
+  let lean = 0;
+  for (const [k, { i, bend }] of axial.slice(0, -1).entries()) {
+    lean += bend * DEG;
+    turn(rest, pose, i, arc(sub(pose.P[axial[k + 1].i], pose.P[i]), add(scale(up, Math.cos(lean)), scale(ahead, Math.sin(lean)))));
+  }
+  const head = axial.at(-1)?.i;
+  if (head !== undefined) turn(rest, pose, head, qmul(rest.Q[head], qconj(pose.Q[head])));
 }
 
 // the neutral hand: each finger joint bent toward the palm (down, in the retarget pose) by the hand's curl
@@ -388,4 +405,21 @@ export function bindRetarget(skeleton, canonical, { toWorld = TO_ENGINE } = {}) 
   const mapped = from.names.map((_, b) => pair.indexOf(b));
   const drawn = (world, options) => { const out = preview(world, options, true); return mapped.map((i, b) => (i >= 0 ? out.joints[i] : world.joints[b])); };
   return { names: to.names, parents: to.parents, hips, ratio, pair, mapped, drawn, limbs, pose, preview, reset, hipsLocal, rest: to, retargetPose: toPose, source: { rest: from, retargetPose: fromPose } };
+}
+
+// four numbers of a and b at ao, slerped t of the way, sign matched, into out
+function slerpInto(a, b, o, t, out) {
+  let d = a[o] * b[o] + a[o + 1] * b[o + 1] + a[o + 2] * b[o + 2] + a[o + 3] * b[o + 3];
+  const s = d < 0 ? -1 : 1; d *= s;
+  const angle = Math.acos(Math.min(1, d)), sin = Math.sin(angle), wa = sin > 1e-6 ? Math.sin((1 - t) * angle) / sin : 1 - t, wb = s * (sin > 1e-6 ? Math.sin(t * angle) / sin : t);
+  for (let k = 0; k < 4; k++) out[o + k] = wa * a[o + k] + wb * b[o + k];
+}
+// a model's pose drawn t of the way between two retargeted ones (pose()'s out): local turns and world rotations
+// slerped, joints and hips carried straight; b's touches
+export function posedBetween(a, b, t) {
+  if (t >= 1 || !a || a.local.length !== b.local.length) return b;
+  const local = new Float32Array(b.local.length), lerp = (p, q) => p.map((v, k) => v + (q[k] - v) * t);
+  for (let o = 0; o < local.length; o += 4) slerpInto(a.local, b.local, o, t, local);
+  const rotations = b.rotations.map((q, i) => { const out = [0, 0, 0, 0]; slerpInto(a.rotations[i], q, 0, t, out); return out; });
+  return { ...b, local, rotations, joints: b.joints.map((p, i) => lerp(a.joints[i], p)), hips: lerp(a.hips, b.hips) };
 }

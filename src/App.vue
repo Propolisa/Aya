@@ -11,6 +11,7 @@ import PadPrompt from '@/input/PadPrompt.vue';
 import AppMenu from '@/input/AppMenu.vue';
 import PadLegend from '@/input/PadLegend.vue';
 import AyaFolderAsk from '@/store/AyaFolderAsk.vue';
+import ProjectMissing from '@/store/ProjectMissing.vue';
 import ImportAyaFolder from '@/store/ImportAyaFolder.vue';
 import { DEV_SERVER } from '@/core/dev-server.js';
 </script>
@@ -23,6 +24,7 @@ import { DEV_SERVER } from '@/core/dev-server.js';
   </TooltipProvider>
   <Overlay />
   <AyaFolderAsk />
+  <ProjectMissing />
   <ImportAyaFolder v-if="DEV_SERVER" />
   <ReviewMenu />
   <DictationPrompt />

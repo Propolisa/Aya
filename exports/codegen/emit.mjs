@@ -1,5 +1,6 @@
 // The C# emitter: one static class per module, typed where types.mjs proved it, the value model (V) elsewhere
 import { guardOf } from './passes/guarded-entry.mjs';
+import { listItems, ITEM_METHODS } from './passes/record-lists.mjs';
 import { pickedFields } from './passes/call-site-types.mjs';
 import { patternNames } from './scope.mjs';
 import { globalName, TYPED, TYPED_KINDS, VECTORS, itemOf, nullable, present } from './types.mjs';
@@ -26,7 +27,7 @@ const BIT_FNS = { '**': 'R.Pow', '|': 'R.BitOr', '&': 'R.BitAnd', '^': 'R.BitXor
 // compound assignments a number field takes
 const ARITH_OPS = new Set(['+=', '-=', '*=', '/=', '%=', '**=', '|=', '&=', '^=', '<<=', '>>=', '>>>=']);
 const MATH_CONSTS = new Set(['PI', 'E', 'LN2', 'LN10', 'LOG2E', 'LOG10E', 'SQRT2', 'SQRT1_2']);
-const GLOBALS = new Set(['Object', 'Array', 'JSON', 'Number', 'String', 'Boolean', 'Map', 'Set', 'WeakMap', 'Error', 'TypeError', 'RangeError', 'Promise', 'Date', 'performance', 'console', 'Float64Array', 'Float32Array', 'Int32Array', 'Uint32Array', 'Int16Array', 'Uint16Array', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'ArrayBuffer', 'DataView', 'TextEncoder', 'TextDecoder', 'RegExp', 'URLSearchParams', 'globalThis', 'Math', 'structuredClone', 'parseFloat', 'parseInt', 'isFinite', 'isNaN', 'fetch', 'URL']);
+const GLOBALS = new Set(['Object', 'Array', 'JSON', 'Number', 'String', 'Boolean', 'Map', 'Set', 'WeakMap', 'WeakSet', 'Error', 'TypeError', 'RangeError', 'Promise', 'Date', 'performance', 'console', 'Float64Array', 'Float32Array', 'Int32Array', 'Uint32Array', 'Int16Array', 'Uint16Array', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'ArrayBuffer', 'DataView', 'TextEncoder', 'TextDecoder', 'RegExp', 'URLSearchParams', 'globalThis', 'Math', 'structuredClone', 'parseFloat', 'parseInt', 'isFinite', 'isNaN', 'fetch', 'URL', 'btoa', 'atob']);
 
 export const str = (s) => JSON.stringify(s).replace(/[\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16));
 export function numLit(n) {
@@ -436,7 +437,7 @@ export class ModuleEmitter {
     return items ? { c: this.as(read, items), t: items } : read;
   }
   // the type of an array's items (passes/array-items.mjs) where a member is one of its items, else null
-  itemTypeOf(m) { return m.computed && m.object.type === 'Identifier' ? m.object._b?.itemType ?? null : null; }
+  itemTypeOf(m) { return m.computed ? listItems(m.object, this.project.typer) : null; }
   // a value put into an array of typed items: one from dynamic code checked as it is taken in
   itemValue(l, right, r = this.ex(right)) {
     const items = this.itemTypeOf(l);
@@ -663,10 +664,13 @@ export class ModuleEmitter {
     const loopNames = new Names(null, true);
     loopNames.own.set(cb, null);
     const literal = this.mod.literals?.get(n), local = (base) => loopNames.take(base);
-    this.pre.push(...this.localFunction(cb, callback));
+    // (a callback given a record list's items (record-lists.mjs) takes each as its record, checked as it is given)
+    const item = ITEM_METHODS.has(method) && callback.params[0]?._b?.itemsOf && this.project.typer.objectType(callback.params[0]._b.type) ? callback.params[0]._b.type : null;
+    this.pre.push(...this.localFunction(cb, callback, 'V', item ? [item] : null));
+    const as = item ? (v) => `R.As<${csType(item)}>(${v}, "${cb}")` : null;
     // (a block's own locals, which a block beside it may hold too)
     const block = () => { const own = new Names(loopNames); return (base) => own.take(base); };
-    this.pre.push(...LOOPS[method]({ method, run, cb, given: callback.params.length, local, block, literal: literal?.literal }));
+    this.pre.push(...LOOPS[method]({ method, run, cb, given: callback.params.length, local, block, literal: literal?.literal, as }));
     if (MAKES_NEW.has(method)) this.alloc(`.${method}() result`);
     const from = this.loopReceiver(receiver, literal);
     return { c: `${run}(${from}${start ? `, ${this.Vx(start)}, true` : ''})`, t: LOOP_TYPES[method] };
@@ -1058,7 +1062,8 @@ export class ModuleEmitter {
       if (p.type === 'AssignmentPattern' && p.left.type === 'Identifier') {
         const name = p.left._b.cs;
         if (!csName) pre.push(`V ${name} = ${from};`);
-        pre.push(`if (${name}.IsUndefined) ${name} = ${this.Vx(p.right)};`);
+        // (a typed one is given by every call: its default never applies, module-params.mjs)
+        if (!csName || p.left._b.type === 'V' || !p.left._b.type) pre.push(`if (${name}.IsUndefined) ${name} = ${this.Vx(p.right)};`);
         continue;
       }
       const t = csName ?? this.frame.names.take(patternParam(this.frame.info.node.params, params.findIndex((x) => x.p === p)), '(pattern)');

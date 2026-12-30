@@ -60,6 +60,11 @@ export const readBlock = (root, collection, id) => {
   return json || found.length ? { ...json, ...(found.length && { sources: Object.fromEntries(found.map((ext) => [ext, readFileSync(`${base}.${ext}`, 'utf8')])) }) } : null;
 };
 // lazy: each collection's lazy fields, left out; a folder of no datablocks (an example's models) is none
+// when each of a collection's datablocks was last written: { id: ms }
+export const timesOf = (collection, root = PROJECT) => {
+  const dir = join(root, collection);
+  return Object.fromEntries(filesIn(dir).filter((f) => f.endsWith('.json')).map((f) => [relative(dir, f).slice(0, -'.json'.length).split(sep).join('/'), statSync(f).mtimeMs]));
+};
 export const readProject = (root = PROJECT, lazy = {}) => Object.fromEntries((existsSync(root) ? readdirSync(root, { withFileTypes: true }) : [])
   .filter((d) => d.isDirectory() && !d.name.startsWith('.')).map((d) => [d.name, readCollection(d.name, root, lazy[d.name])])
   .filter(([, blocks]) => Object.keys(blocks).length));

@@ -92,6 +92,7 @@ function contextFor(skeleton, name) {
     camera: ({ zoom = 1, shake = 0, sway = 0, toward = null, from = null, pull = 0, about = null }) => { const c = f.camera ?? { zoom: 1, shake: 0, sway: 0, toward: null, from: null, pull: 0, about: null }; f.camera = { zoom: c.zoom * zoom, shake: Math.max(c.shake, shake), sway: Math.max(c.sway, sway), toward: toward ?? c.toward, from: from ?? c.from, pull: toward || from ? pull : c.pull, about: about ?? c.about }; },
     get pieces() { return f.pieces ?? []; },
     hide: (ids) => { f.hidden?.push(...ids); },
+    wear: (wearable) => ({ show: (n) => { if (f.worn) f.worn[wearable] = n; } }),
     see: (shape) => f.see?.(shape),
     get seeing() { return !!f.seeing; },
   };

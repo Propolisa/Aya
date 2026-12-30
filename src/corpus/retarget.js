@@ -13,8 +13,9 @@
 //   arms below the collar: swung, no twist of their own (the datasets' solvers twist arms their own ways)
 // The root's translation is scaled by the legs' length ratio, so speeds count in leg lengths. Props come per frame as
 // boxes (propBoxes).
-import { readBvh, skeletonOf, qmul, qconj, qrot, worldJoints } from './analysis.js';
+import { readBvh, skeletonOf, qmul, qconj, qexp, qrot, worldJoints } from './analysis.js';
 import { WEIGHT, boneWeights } from './weights.js';
+import { standingOf } from '../motion/skeleton.js';
 
 const yUp = (v) => [v[0], v[2], -v[1]]; // HOLD z up to y up: a turn about x, so left stays +x and forward (-y) becomes +z
 const LEFT = 'left', FORWARD = 'forward'; // (the twist axes, in each file's own rest)
@@ -23,27 +24,41 @@ const LEFT = 'left', FORWARD = 'forward'; // (the twist axes, in each file's own
 // is raised or lowered so its planted toes stand where 100STYLE's do, PLANTED_TOE m up; HOLD's floor is measured with
 // its props and kept)
 const PLANTED_TOE = 0.013;
-const SOURCES = {
-  hold: { zUp: true, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Spine3', 'Neck'] },
-  cmu: { zUp: false, scale: 0.0564, restFrame: true, spine: ['Hips', 'LowerBack', 'Spine', 'Spine1', 'Neck'], floor: true },
+// (stands: how the set's people stand, as its joints have them: the pitch of the spine's bones above the hips, the neck and the
+// head, degrees forward of upright. Sets mark a neck or a skull at different spots, so the same posture comes with other
+// angles, the head up to 26 degrees back; each set's standing is taken for Aya's own (skeleton.js neutral), as a character's
+// rig stands. The median of its quiet upright frames, or its rest where it has none)
+// (shoulders: how high its people's shoulder joints lie over their collars as they walk plainly, degrees over the trunk's level: CMU's markers put them level, ACCAD's 24 degrees down, so the one
+// walked shrugging and the other hung; taken for Aya's own, SHOULDERS, as 100STYLE's walk has it)
+const SHOULDERS = -9;
+const STRAIGHT = [0, 0, 0, 0, 0, 0]; // (a trunk of one line with the head made up along it)
+export const SOURCES = {
+  hold: { zUp: true, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Spine3', 'Neck'], stands: [-10, -3, 5, 16, 14, 10] },
+  cmu: { zUp: false, scale: 0.0564, restFrame: true, spine: ['Hips', 'LowerBack', 'Spine', 'Spine1', 'Neck'], floor: true, stands: [2, 3, 4, 4, 1, 12], shoulders: 0 },
   // (generated motions, tools/datasets/generated_bvh.py: kimodo.cpp's SOMA skeleton, Mixamo-like names, metres, a T-pose rest)
   // (its floor where its feet stand most: a clip walks on an imagined beam or step with no prop to place it, so its
   // lowest moment, before stepping up, is not where it stands)
-  generated: { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck'], floor: 'stance' },
+  generated: { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck'], floor: 'stance', stands: [-6, -1, -1, -1, 16, 0] },
+  // (swimmers read from video by GEM-X, written as Kimodo writes SOMA (gemx soma_bvh.py): underwater, so no floor, and
+  // never planted, so feet 'rest': SOMA's T-pose stands flat-footed as 100STYLE's does, and is its feet's reference)
+  // (their travel worked out from their strokes, gemx-test probe/hydro.py; SHORTCUT until each game's camera is solved: the
+  // hips' turn rides the unsolved camera, so it weighs as flagged; cycles found stroke by stroke)
+  swim: { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck'], stands: [-5, -2, -1, -1, 16, -8], feet: 'rest', inferred: { Hips: WEIGHT.flagged }, strokes: 4 },
   // (the runners: the Dijon and Bath treadmill runs and the Dorn sprints overground, tools/datasets/dijon_bvh.py, bath_bvh.py and
   // dorn_bvh.py: Mixamo-like names from a gait model's joint centres, metres, standing rest; a belt stands above the
   // lab's floor, so the floor is where the feet are; no toe-tip marker, so the toe end is made up, sideways along the
   // twist axis, and turns over: toes 'foot' keeps the toes on the foot; the shoulder joints' twist axis runs along
   // them, so the collars take their twist from the neck)
   // (inferred: bones the retarget makes up, weighed as such: corpus/weights.js)
-  ...Object.fromEntries(['dijon', 'bath', 'dorn'].map((set) => [set, { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Neck'], floor: true, belt: set !== 'dorn', toes: 'foot', twistFrom: { RightCollar: 'Neck', LeftCollar: 'Neck' }, inferred: { RightToe: WEIGHT.inferred, LeftToe: WEIGHT.inferred } }])),
-  accad: { zUp: false, scale: 0.01, restFrame: false, spine: ['Hips', 'LowerBack', 'Spine', 'Spine1', 'Neck'], floor: true }, // (ACCAD Open Motion Project, CC BY 3.0, renamed by tools/datasets/accad_bvh.py; centimetres)
+  // (Dijon kept no standing: its neck and head as its comfortable runs hold them, a runner's gaze being level)
+  ...Object.fromEntries(['dijon', 'bath', 'dorn'].map((set) => [set, { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Neck'], floor: true, stands: set === 'dijon' ? [0, 0, 0, 0, 5, 13] : STRAIGHT, belt: set !== 'dorn', toes: 'foot', twistFrom: { RightCollar: 'Neck', LeftCollar: 'Neck' }, inferred: { RightToe: WEIGHT.inferred, LeftToe: WEIGHT.inferred } }])),
+  accad: { zUp: false, scale: 0.01, restFrame: false, spine: ['Hips', 'LowerBack', 'Spine', 'Spine1', 'Neck'], floor: true, stands: [2, 5, 11, 11, 16, 11], shoulders: -24 }, // (ACCAD Open Motion Project, CC BY 3.0, renamed by tools/datasets/accad_bvh.py; centimetres)
   // (unmeasured: target bones only fixed joints drive, added where the source rig has none: toes, collars, the head)
   // (Parkour's leg frames are not measured: its thighs' and shins' own axes turn up to 90 degrees, either way, take to
   // take, so its legs take their twist from the knee's bend: legTwist 'hinge'; its feet are fixed to the shins, so they
   // turned with them, sideways: feet 'hinge' poses them from the knee's bend too, level while the foot stands still,
   // inferred; PARC's feet are its own, measured)
-  parkour: { zUp: true, scale: 1, restFrame: false, legTwist: 'hinge', feet: 'hinge', spine: ['Hips', 'Spine', 'Neck'], unmeasured: ['RightToe', 'LeftToe', 'RightCollar', 'LeftCollar', 'Head'], inferred: { RightAnkle: WEIGHT.inferred, LeftAnkle: WEIGHT.inferred } }, // (hhtools Parkour Mocap, Apache-2.0, converted by tools/datasets/parc_bvh.py)
+  parkour: { zUp: true, scale: 1, restFrame: false, legTwist: 'hinge', feet: 'hinge', spine: ['Hips', 'Spine', 'Neck'], stands: [-5, 1, 8, 8, 7, 8], unmeasured: ['RightToe', 'LeftToe', 'RightCollar', 'LeftCollar', 'Head'], inferred: { RightAnkle: WEIGHT.inferred, LeftAnkle: WEIGHT.inferred } }, // (hhtools Parkour Mocap, Apache-2.0, converted by tools/datasets/parc_bvh.py)
 };
 // the sets in PARC's format (tools/datasets/parc_bvh.py): its humanoid, each clip with its terrain as boxes (PARC: MIT, SIGGRAPH 2025)
 export const PARC_FORMAT = new Set(['parkour', 'parc']);
@@ -52,7 +67,7 @@ export const PARC_FORMAT = new Set(['parkour', 'parc']);
 SOURCES.parc = { ...SOURCES.parkour, feet: null, inferred: null, lift: 0.065 };
 // AddBiomechanics (CC BY 4.0, converted by tools/datasets/abm_bvh.py): OpenSim's Rajagopal model, y up, ground at 0; abmlegs from
 // its models without arms, their fixed arms unmeasured, as are both sets' head and neck (the model has none)
-SOURCES.abm = { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Neck'], unmeasured: ['RightCollar', 'LeftCollar', 'Neck', 'Head'] };
+SOURCES.abm = { zUp: false, scale: 1, restFrame: false, spine: ['Hips', 'Spine', 'Neck'], stands: STRAIGHT, unmeasured: ['RightCollar', 'LeftCollar', 'Neck', 'Head'] };
 SOURCES.abmlegs = { ...SOURCES.abm, unmeasured: [...SOURCES.abm.unmeasured, 'RightShoulder', 'LeftShoulder', 'RightElbow', 'LeftElbow', 'RightWrist', 'LeftWrist'] };
 // the sets read through the retarget (100STYLE is the target's own)
 export const RETARGETED = new Set(Object.keys(SOURCES));
@@ -60,7 +75,9 @@ const TARGET_SPINE = ['Hips', 'Chest', 'Chest2', 'Chest3', 'Chest4', 'Neck'];
 // 100STYLE bone: [HOLD segment from, to, the HOLD joint whose axis gives the twist, that axis]; no twist joint: swung
 // (the arm below the collar: the two datasets' solvers twist arms their own ways, so neither's twist is carried)
 const HINGE = 0.35, STILL = [1, 3]; // (STILL: m/s a fixed foot is level below, square to its shin above)
-const PLACED = new Set(['Chest', 'Chest2', 'Chest3', 'Chest4', 'Neck', 'Head']); // (the spine goes where HOLD's is, whatever their rest shapes)
+const STANDS = ['Chest', 'Chest2', 'Chest3', 'Chest4', 'Neck', 'Head'], PLACED = new Set(STANDS); // (the spine goes where the set's is off how it stands, whatever their rest shapes)
+// the pitch each of a set's spine bones, neck and head gains to stand as Aya stands, radians
+export function uprightOf(source) { const standing = standingOf('aya'); return Object.fromEntries(STANDS.map((name, i) => [name, (standing[name] - SOURCES[source].stands[i]) * Math.PI / 180])); }
 const LIMBS = { Neck: ['Neck', 'Head', 'Neck', LEFT], Head: ['Head', 'Head_end', 'Head', LEFT] };
 for (const s of ['Right', 'Left']) Object.assign(LIMBS, {
   [`${s}Collar`]: [`${s}Shoulder`, `${s}Arm`, `${s}Shoulder`, FORWARD], [`${s}Shoulder`]: [`${s}Arm`, `${s}ForeArm`],
@@ -201,13 +218,15 @@ export function retarget(text, skel, fps, source, boxes = null) {
   };
   // (a crumpled rig's hips aim at its neck, as its lumbar joints sit behind them: the torso's lean)
   const placed = (axis, b) => frameOf(crumpled && skel.names[b] === 'Hips' ? sub(restWorld[skel.names.indexOf('Neck')], restWorld[b]) : restAim(b), yUp(axis === LEFT ? [1, 0, 0] : [0, -1, 0]));
-  const reference = aims.map((aim, b) => {
+  // (a collar raised or lowered to carry the shoulder as Aya does, about the way the body faces)
+  const { shoulders } = SOURCES[source], carried = (name, q) => (shoulders === undefined || !/Collar$/.test(name) ? q : qmul(q, qexp([0, 0, ((name === 'LeftCollar' ? 1 : -1) * (SHOULDERS - shoulders) * Math.PI) / 180])));
+  const gains = uprightOf(source), reference = aims.map((aim, b) => {
     const name = skel.names[b]; if (!aim.twist) return null;
-    if (PLACED.has(name)) return qconj(placed(LEFT, b));
+    if (PLACED.has(name)) return qmul(qconj(placed(LEFT, b)), qexp([gains[name], 0, 0]));
     let d = facing(sub(aim.to(rest), aim.from(rest)));
-    if (crumpled) return qconj(placed(LIMBS[name]?.[3] ?? LEFT, b));
-    if (FEET[name]) { const level = Math.hypot(d[0], d[1]) || 1, pitch = plantedPitch(poses, aim, index[FEET[name]], every / fps); d = [d[0] / level * Math.cos(pitch), d[1] / level * Math.cos(pitch), -Math.sin(pitch)]; }
-    return qconj(frameOf(yUp(d), yUp(facing(aim.twist(rest)))));
+    if (crumpled) return carried(name, qconj(placed(LIMBS[name]?.[3] ?? LEFT, b)));
+    if (FEET[name] && SOURCES[source].feet !== 'rest') { const level = Math.hypot(d[0], d[1]) || 1, pitch = plantedPitch(poses, aim, index[FEET[name]], every / fps); d = [d[0] / level * Math.cos(pitch), d[1] / level * Math.cos(pitch), -Math.sin(pitch)]; }
+    return carried(name, qconj(frameOf(yUp(d), yUp(facing(aim.twist(rest))))));
   });
   const corners = joints.map((j, i) => [j.name.match(/^(.+?)_(neg)?x_(neg)?y_(neg)?z_corner_end$/), i]).filter(([m]) => m);
   const terrain = (boxes ?? []).map((b, i) => ({ name: `obstacle${i}`, centre: yUp(b.centre).map((x) => x * ratio), size: b.size.map((x) => x * ratio), yaw: 0 })), frames = [];
@@ -234,6 +253,8 @@ export function retarget(text, skel, fps, source, boxes = null) {
   if (frames.length > 1 && Math.hypot(frames[0].root[0] - frames[1].root[0], frames[0].root[2] - frames[1].root[2]) > 0.5) frames.shift(); // (a bake frame at the origin, as the parkour clips start with)
   frames.unmeasured = (SOURCES[source].unmeasured ?? []).map((n) => skel.names.indexOf(n)); // (a source contributes only the bones it measured)
   if (SOURCES[source].inferred) frames.weights = boneWeights(frames, skel.names, SOURCES[source].inferred);
+  // (cycles found stroke by stroke, fitted under the motion's bandwidth, Hz, as the source's cleaning low-passed it: corpus/clip.js)
+  if (SOURCES[source].strokes) frames.strokes = SOURCES[source].strokes;
   return { frames, ratio, every, frameTime };
 }
 

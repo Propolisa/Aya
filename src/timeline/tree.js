@@ -40,7 +40,7 @@ const settingsOn = (b, s) => b.changes.findLast(([at]) => at <= s)?.[1];
 
 export function createTree({ stride, seconds = 180, every = 0.25, budget = seconds * 240, start = 0, root = 0 }) {
   const branches = new Map(), views = new Map();
-  let nextId = root + 1, clock = 0, tip = createBranch(root, null, -1, start), shown = tip;
+  let nextId = root + 1, clock = 0, edits = 0, tip = createBranch(root, null, -1, start), shown = tip;
   branches.set(root, tip);
 
   const childrenOf = (b) => [...branches.values()].filter((c) => c.parent === b);
@@ -62,6 +62,8 @@ export function createTree({ stride, seconds = 180, every = 0.25, budget = secon
     const time = (s) => { const [b, i] = at(s); return b.times[i]; };
     const view = {
       id, stride, seconds, every, owner,
+      // (counts writes and cuts of frames already kept, for what is derived from them)
+      get edits() { return edits; },
       get first() { return first(); }, get end() { return leaf.end; }, get count() { return leaf.end - first(); },
       live: (s) => s >= first() && s < leaf.end,
       time, head: () => (leaf.end > first() ? time(leaf.end - 1) : leaf.t0),
@@ -81,6 +83,7 @@ export function createTree({ stride, seconds = 180, every = 0.25, budget = secon
       // frame s played again: its pose, note and readout replaced, and its snapshot where it keeps one
       write(s, { pose, note = null, played = null, readout, snapshot, settings }) {
         const [b, i] = at(s);
+        edits++;
         b.poses[i] = Float32Array.from(pose); b.notes[i] = note; b.played[i] = played;
         if (readout) b.readouts.set(s, readout); else b.readouts.delete(s);
         if (snapshot && b.snapshots.has(s)) b.snapshots.set(s, snapshot());
@@ -201,7 +204,7 @@ export function createTree({ stride, seconds = 180, every = 0.25, budget = secon
     has: (id) => branches.has(id), path, push, fork, show, within, branches: list, branchOff,
     append: (id, frame) => append(branches.get(id), frame),
     // a branch's frames from serial s on let go (never before its latest fork's frame): what a recompute does not reach
-    cut(id, s) { const b = branches.get(id); cut(b, Math.max(s, b.first, ...childrenOf(b).map((c) => c.fork + 1))); },
+    cut(id, s) { const b = branches.get(id); edits++; cut(b, Math.max(s, b.first, ...childrenOf(b).map((c) => c.fork + 1))); },
     // the settings version the frames of a chain after serial s play under from now: each branch along it from there
     restyle(view, s, settings) {
       for (const g of view.segments()) {

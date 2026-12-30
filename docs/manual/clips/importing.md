@@ -35,7 +35,7 @@ to get the rest. Keep an eye on licences: a set marked "not for games" is for st
 
 ## From a video
 
-A video of a person becomes a take: drop it on the Mocap view or use Open Video. Several videos of one moment from
+A video of a person becomes a take: drop it on the Mocap editor or use Open Video. Several videos of one moment from
 different angles are grouped into one take. [Capturing with a Camera](mocap/takes.md) explains how they are read.
 
 ## From Aya's own Timeline

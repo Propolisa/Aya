@@ -32,7 +32,7 @@ function operation(model, l, index, within) {
   const bones = l.bones && l.bones.length < model.skeleton.names.length ? l.bones : null;
   return {
     key: keyOf(l), kind: l.kind, layer: index, stage: kind.stage, solves: !!kind.solves, run: kind.make(kind.settings.parse(l.settings ?? {}), model, { bones, within, name: l.name || l.kind }), name: l.name || l.kind,
-    scope: scopeOf(l.calls, model.skeleton), input: l.input || null, during: l.during ?? null,
+    scope: scopeOf(l.calls, model.skeleton), input: l.input || null, held: l.held || null, during: l.during ?? null,
     weight: l.weight ?? 1, enabled: l.enabled ?? true, rule: l.rule, ease: CURVES[l.blend?.curve ?? 'linear'].ease, time: l.blend?.time ?? 0,
     keep: bones && (kind.stage === 'coefficients' ? slotsOf(model, bones) : channelsOf(model, bones)),
   };
@@ -45,7 +45,7 @@ const level = (op, was, dt, ruleOn, kept) => {
 };
 
 // The compiled stack. `levels` are the layers' blends (0 to 1) and `memory` their state, one each, both kept in the
-// character's saved state. `hooks` (optional): extra(op), more frame fields for a layer (what its rule found), and
+// character's saved state. `hooks` (optional): extra(op, frame), which writes a layer's own frame fields (what its rule found), and
 // after(key), called as each layer leaves the pose.
 // (`reuse`: the ops a stack before made, by layer: a layer unchanged but for its weight, enabling and blend keeps its op)
 export function compileStack(model, layers, { fading = new Set(), within = [], reuse = new Map() } = {}) {
@@ -64,14 +64,13 @@ export function compileStack(model, layers, { fading = new Set(), within = [], r
   const part = (stage) => Int32Array.from(ops.flatMap((op, i) => (op.stage === stage ? [i] : [])));
   const coefficientOps = part('coefficients'), poseOps = part('pose');
   const weightOf = (i, levels) => ops[i].weight * ops[i].ease(levels[i]);
-  let extras = null;
   // (`scale`: the weight of the call it runs in)
   function run(order, values, levels, memory, frame, hooks, scale = 1) {
     const outer = frame.inputs;
     for (const i of order) {
       const op = ops[i], { outside, kept } = op;
       frame.weight = weightOf(i, levels) * scale * entered(op, frame, outer); frame.state = memory[i];
-      if (hooks?.extra) { for (const key in extras) frame[key] = undefined; extras = hooks.extra(op); Object.assign(frame, extras); }
+      hooks?.extra?.(op, frame);
       if (outside) for (let k = 0; k < outside.length; k++) kept[k] = values[outside[k]];
       frame.outputs = outer; const fired = frame.events?.length;
       // (an event lasts its step: what the layer fired before reads as not fired until it fires again)
@@ -89,8 +88,8 @@ export function compileStack(model, layers, { fading = new Set(), within = [], r
     start: () => ops.map((op) => +(op.enabled && op.rule === undefined)),
     blend(levels, dt, ruleOn, kept = ALL) { for (let i = 0; i < ops.length; i++) levels[i] = level(ops[i], levels[i], dt, ruleOn, kept); },
     posing(levels) { for (const i of poseOps) if (weightOf(i, levels)) return true; return false; },
-    // each layer's weight now, by key, those left out at 0
-    weights: (levels) => [...ops.map((op, i) => [op.key, weightOf(i, levels)]), ...dropped.map((key) => [key, 0])],
+    // each layer's weight now, by key, its Slot's share in it (from `inputs`) included, those left out at 0
+    weights: (levels, inputs) => [...ops.map((op, i) => [op.key, weightOf(i, levels) * (op.held ? share(inputs?.[op.held]) : 1)]), ...dropped.map((key) => [key, 0])],
     coefficients: (coeffs, levels, memory, frame, hooks) => run(coefficientOps, coeffs, levels, memory, frame, hooks),
     pose: (x, levels, memory, frame, hooks, scale) => run(poseOps, x, levels, memory, frame, hooks, scale),
   };
@@ -109,8 +108,10 @@ function firedInto(scope, op, events, from) {
 function entered(op, frame, outer) {
   if (op.scope) frame.inputs = op.scope(frame);
   const range = op.during && frame.clip?.ranges[op.during.marker], during = !op.during ? 1 : range ? duringWeight(range, op.during.ease, frame.clip.at) : 0;
-  return during && during * (op.input ? Math.max(0, Math.min(1, +(frame.inputs?.[op.input] ?? 0))) : 1);
+  return during && during * (op.input ? share(frame.inputs?.[op.input]) : 1) * (op.held ? share(frame.inputs?.[op.held]) : 1);
 }
+// (a share an input gives, 0 to 1)
+const share = (v) => Math.max(0, Math.min(1, +(v ?? 0)));
 
 // The stack as it ran before it was compiled: every layer, its frame a copy, what lies outside its mask kept in a fresh
 // array and put back by a set
@@ -126,7 +127,9 @@ export function interpretStack(model, layers) {
   const run = (stage, values, levels, memory, frame, hooks) => stack.forEach((l, i) => {
     if (l.stage !== stage) return;
     const own = { ...frame, outputs: frame.inputs }, share = entered(l, own, frame.inputs), fired = frame.events?.length;
-    runMasked(l, values, Object.assign(own, { weight: weightOf(i, levels) * share, state: memory[i], ...hooks?.extra?.(l) }));
+    Object.assign(own, { weight: weightOf(i, levels) * share, state: memory[i] });
+    hooks?.extra?.(l, own);
+    runMasked(l, values, own);
     if (frame.events?.length > fired) firedInto(frame.inputs, l.name, frame.events, fired);
     hooks?.after?.(l.key);
   });

@@ -7,11 +7,12 @@ import { humanize } from '@/ui/props/schema.js';
 import { projectName, projects } from '@/store/projects.js';
 
 // File, as Blender's: one project open in the window, made from a template, opened, saved, saved as another, reverted or
-// recovered. Where it is kept (browser storage, a folder kept in sync) is Preferences > Storage.
+// recovered, and exported for a game engine (export.commands.js). Where it is kept (browser storage, a folder kept in sync) is Preferences > Storage.
 defineMenu({ id: 'TOPBAR_MT_file', label: 'File', items: () => [
   { menu: 'TOPBAR_MT_file_new' }, { menu: 'TOPBAR_MT_file_open' },
   { command: 'wm.revert_mainfile', label: 'Revert' }, { menu: 'TOPBAR_MT_file_recover' }, '-',
-  'wm.save_mainfile', { command: 'wm.save_as_mainfile', label: 'Save As...' },
+  'wm.save_mainfile', { command: 'wm.save_as_mainfile', label: 'Save As...' }, '-',
+  { menu: 'TOPBAR_MT_file_export' },
 ] });
 // File > New: a new project from a template: a Character from a preset, Default (General) first, or a copy of a template project
 const presets = () => (unwrap(commands.get('character.from_preset')?.input.shape.preset)?.options ?? []).toSorted((a, b) => (b === 'default') - (a === 'default'));

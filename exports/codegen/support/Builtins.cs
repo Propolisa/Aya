@@ -308,6 +308,10 @@ namespace Aya.Js
       M(W, "set", (s, a) => { var t = ((JsWeakMap)s.O).T; var k = Self(A(a, 0)); t.Remove(k); t.Add(k, new JsWeakMap.Box { V = A(a, 1) }); return s; });
       M(W, "has", (s, a) => A(a, 0).Obj is JsObject k && ((JsWeakMap)s.O).T.TryGetValue(k, out _));
       M(W, "delete", (s, a) => A(a, 0).Obj is JsObject k && ((JsWeakMap)s.O).T.Remove(k));
+      // (a WeakSet is a WeakMap of its members to true)
+      var WS = JsWeakMap.WeakSetPrototype;
+      M(WS, "add", (s, a) => { ((JsWeakMap)s.O).Put(A(a, 0), true); return s; });
+      foreach (var name in new[] { "has", "delete" }) WS.Set(name, W.Get(name));
 
 
       var It = JsIterator.IteratorPrototype;
@@ -321,7 +325,9 @@ namespace Aya.Js
       M(Rx, "exec", (s, a) => MatchArray(((JsRegExp)s.O).Rx.Match(R.Str(A(a, 0)))));
 
       var Pr = JsPromise.PromisePrototype;
-      M(Pr, "then", (s, a) => { var p = (JsPromise)s.O; if (p.Rejected) return A(a, 1).O is JsFunction r ? new JsPromise(r.Call(default, p.Value)) : s; return A(a, 0).O is JsFunction f ? new JsPromise(R.Await(f.Call(default, p.Value))) : s; });
+      M(Pr, "then", (s, a) => Then((JsPromise)s.O, A(a, 0), A(a, 1)));
+      M(Pr, "catch", (s, a) => Then((JsPromise)s.O, default, A(a, 0)));
+      M(Pr, "finally", (s, a) => ((JsPromise)s.O).React(p => { if (A(a, 0).O is JsFunction f) R.Await(f.Call(default)); return p.Rejected ? throw (p.Cause as JsThrow ?? new JsThrow(p.Value)) : p.Value; }));
 
       var D = JsDataView.DataViewPrototype;
       M(D, "setUint8", (s, a) => Put(s, a, new[] { (byte)Js.Num.U32(R.Num(A(a, 1))) }, 9));
@@ -342,6 +348,8 @@ namespace Aya.Js
       M(D, "getFloat64", (s, a) => BitConverter.ToDouble(Ordered(((JsDataView)s.O).Bytes((int)R.Num(A(a, 0)), 8), A(a, 1))));
     }
     static string Str(V v) => R.Str(v);
+    // (a promise's then: what its handler for how it settled answers, else how it settled)
+    static V Then(JsPromise p, V done, V failed) => p.React(q => (q.Rejected ? failed : done).O is JsFunction f ? f.Call(default, q.Value) : q.Rejected ? throw (q.Cause as JsThrow ?? new JsThrow(q.Value)) : q.Value);
     static V Put(V s, V[] a, byte[] bytes, int arg) { Ordered(bytes, A(a, arg)).CopyTo(((JsDataView)s.O).Bytes((int)R.Num(A(a, 0)), bytes.Length)); return default; }
     static byte[] Ordered(Span<byte> b, V little) { var r = b.ToArray(); if (R.Truthy(little) != BitConverter.IsLittleEndian) Array.Reverse(r); return r; }
     static IEnumerable<(V k, V v)> Live(JsMap m) { for (int i = 0; i < m.Entries.Count; i++) if (m.Entries[i].live) yield return (m.Entries[i].k, m.Entries[i].v); }

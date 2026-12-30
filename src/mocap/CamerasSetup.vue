@@ -1,5 +1,5 @@
 <script setup>
-// Several cameras set up from the Mocap header: pick the cameras beside the main one, place them, check each sees you
+// Several cameras set up in the Mocap sidebar's Cameras tab: pick the cameras beside the main one, place them, check each sees you
 // in good light, then calibrate from you stopping, walking and turning as it asks. The rig is kept on this device.
 import { computed, ref } from 'vue';
 import { pref, setPref } from '@/store/device.js';
@@ -58,12 +58,12 @@ const plan = computed(() => {
   const pad = 0.6, box = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
   return { box, cams, sheets, text: Math.max(box[2], box[3]) / 18 };
 });
-// step by step, one step a page, unless turned off on this device; it opens at the first step not yet done
+// step by step, one step a page, unless turned off on this device; it opens at the first step
 const STEPS = ['Cameras', 'Place them', 'Check', 'Calibrate'];
 const wizard = ref(pref('aya:mocap-wizard', '1') === '1');
 const setWizard = (on) => { wizard.value = on; setPref('aya:mocap-wizard', on ? 1 : 0); };
 const done = (n) => [several.picked.length > 0, several.picked.length > 0, ready.value, !!several.rig][n - 1];
-const step = ref(several.rig ? 4 : several.picked.length ? 2 : 1);
+const step = ref(1);
 const shows = (n) => !wizard.value || step.value === n;
 // (the person's height in cm, as the field edits it)
 const HEIGHT = z.number().int().min(100).max(230).meta({ unit: 'cm', step: 1 });

@@ -5,7 +5,8 @@ import { pipelineOf, worldPose } from '../src/motion/runtimes/pipeline.js';
 import { useNodeRuntime, nodeModelFile } from '../src/motion/runtimes/node.mjs';
 import { loadModel, learns, controlModel } from '../src/motion/model.js';
 import { createCharacter } from '../src/motion/runtime.js';
-import { characterSetup } from '../src/motion/characters.js';
+import { characterSetup, modesOf, withModes } from '../src/motion/characters.js';
+import { ownBody, skeletonOf } from '../src/models/body.js';
 import { routing } from '../src/motion/traversal/routing.js';
 import { levelWorld } from '../src/engines/babylon/index.js';
 import { createDoc, types } from '../src/core/doc.js';
@@ -67,16 +68,17 @@ defineLibrarySource(PROJECT_LIBRARY, (name) => {
 const linkedLibraries = (data) => [...new Set(Object.values(data).flatMap((blocks) => Object.values(blocks ?? {})).map((b) => b?.link?.library).filter((l) => l?.startsWith(PROJECT_LIBRARY)))];
 
 // the Character a Recording's settings set up ({ version, data }), in its level (a scene's id, or a level of its own:
-// buildLevel's): { model, world, block, make(at, heading) }
+// buildLevel's): { model, world, block, make(at, heading), doc: the data as read }
 export async function setupOf(settings, runtime, level) {
   useNodeRuntime({ say: () => {} });
   await Promise.all(linkedLibraries(settings.data).map(openLibrary));
   const doc = createDoc(); doc.load(settings.data); syncScripts(doc.data.scripts);
   const block = doc.data.characters[runtime.split(':')[1]];
-  const world = await levelWorld(typeof level === 'string' ? { world: level } : level), pipeline = pipelineOf(doc.data, block.pipeline);
-  const model = learns(pipeline) ? loadModel(await nodeModelFile(pipeline), { tier: block.detail }) : controlModel(doc.data.skeletons[block.skeleton]);
+  const world = await levelWorld(typeof level === 'string' ? { world: level } : level);
+  const modelOf = async (b) => { const pipeline = pipelineOf(doc.data, b.pipeline); return learns(pipeline) ? loadModel(await nodeModelFile(pipeline), { tier: b.detail }) : controlModel(doc.data.skeletons[skeletonOf(ownBody(b, doc.data), doc.data)]); };
+  const model = withModes(await modelOf(block), Object.fromEntries(await Promise.all(modesOf(block, doc.data).map(async (m) => [m.block.id, await modelOf(m.block)]))));
   const make = ([x, , z], heading) => routing(createCharacter(model, { ...characterSetup(block, doc.data, model), position: [x, z], heading }), model, world);
-  return { model, world, block, make };
+  return { model, world, block, make, doc: doc.data };
 }
 
 // inputs ([dt, intent]) played through a character from `at` and `heading`, each frame packed as the Timeline packs it;

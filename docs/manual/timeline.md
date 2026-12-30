@@ -36,3 +36,13 @@ Choose a range by dragging on the Timeline, then Save as Recording keeps it. Sub
 range: a picture of the moment, camera angles, tags and what you noticed, typed or spoken.
 
 From a gamepad, hold View (F8 on the keyboard) to report the last few seconds without a mouse.
+
+A Recording renders a frame at a time, as Blender renders an animation: `timeline.render_frame` steps it on and reads
+the frame as it is drawn, however long that takes, so the same Recording gives the same pictures every run. With the
+view locked to the Character at an angle (`view3d.view_lock`), `node scripts/render-recording.mjs` renders one in
+several projects side by side, to compare a setting's look.
+
+The Time's Playback Sync chooses how much motion a frame drawn plays. Real Time keeps up with the clock; Every Frame
+plays a 1/Fixed Rate step each frame, however long it takes to draw, as Blender's Play Every Frame, so a take is the
+same steps on every run. Record can film the take too: each frame as drawn, as an MP4 in media (Ayascript's
+`record video=true`, then `stop`).

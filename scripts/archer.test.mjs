@@ -27,8 +27,8 @@ import { toEngine } from '../src/motion/handedness.js';
 const ROOT = fileURLToPath(new URL('../projects/archer', import.meta.url)), STEP = 1 / 60, LIMIT = 0.03, ANCHOR = 0.07, DRAWN = 0.9, FROM_HAND = 0.5, LOOSED = 0.6;
 const data = Object.fromEntries(SETTINGS.map((c) => [c, readCollection(c, ROOT)]).filter(([, v]) => v && Object.keys(v).length));
 // (her Character, and Default's: the same without the archer's nodes, in a level)
-const { layers } = data.characters.archer, own = layers.findIndex((l) => l.name === 'Fire');
-const PLAIN = { ...data, characters: { archer: { ...data.characters.archer, layers: layers.slice(0, own) } } };
+// (the Archer without her Archery Skillset: Default's layers alone)
+const PLAIN = { ...data, characters: { archer: { ...data.characters.archer, skillsets: [] } } };
 const setupsIn = async (level) => [await setupOf({ version: 'test', data }, 'character:archer', level), await setupOf({ version: 'test', data: PLAIN }, 'character:archer', level)];
 const [setup, plain] = await setupsIn('park'), { model } = setup;
 // (an arrow stuck upright 1.1 m ahead of her, as the Arrow Item has it)
@@ -104,7 +104,7 @@ for (const [name, { start, view, presses, looses, level, drawn: anchored = DRAWN
     shown = { world, drawnWrist };
   }
   // (the tip is held by the bow hand: drawn, it moves with the hand as the model has it rather than as the graph read it)
-  const fed = character.fed(), tip = toEngine(fed['Bow Drawn.tip']), arc = toEngine(fed['Arc.points'][0]), read = fresh.drawn(shown.world, { ground: made.world.ground })[wrist];
+  const fed = character.fed(), tip = toEngine(fed['archery/Bow Drawn.tip']), arc = toEngine(fed['archery/Arc.points'][0]), read = fresh.drawn(shown.world, { ground: made.world.ground })[wrist];
   const drawnTip = tip.map((v, k) => v + shown.drawnWrist[k] - read[k]), motion = shown.world.joints[wrist];
   assert.ok(gap(drawnTip, tip) < 0.01, `drawn as Akai, the arrow's tip ${(gap(drawnTip, tip) * 100).toFixed(1)} cm from where her nodes place it`);
   assert.ok(gap(arc, drawnTip) < 0.01, `drawn as Akai, the arc starts ${(gap(arc, drawnTip) * 100).toFixed(1)} cm from the drawn tip`);

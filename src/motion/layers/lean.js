@@ -7,7 +7,8 @@ import { axisAngle, qmul } from '../kinematics.js';
 import { skip } from './target.js';
 
 // (STRIDE: s the pose's own lean is averaged over, about a stride, so the top-up never fights the gait's sway)
-const GRAVITY = 9.81, DEG = Math.PI / 180, STRIDE = 0.3;
+// (DRAG: still air's drag on a runner over their mass, 1/m: half its density times 0.45 m2 over 65 kg)
+const GRAVITY = 9.81, DRAG = 0.0042, DEG = Math.PI / 180, STRIDE = 0.3;
 
 defineLayer({
   kind: 'lean', category: 'secondary', stage: 'pose',
@@ -16,6 +17,7 @@ defineLayer({
     chains: z.array(z.enum(CHAIN_NAMES)).default(['spine']).meta({ description: 'The chains that lean, sharing it evenly' }),
     turn: z.number().min(0).max(2).default(0.5).meta({ description: "The share of a turn's balancing angle it leans into the turn: about half is the corpus's own trunk lean" }),
     accel: z.number().min(0).max(2).default(0.6).meta({ description: 'The share of the angle an acceleration balances it leans forward or back' }),
+    against: z.number().min(0).max(30).default(0).meta({ description: "The air it runs against, in still airs: it leans ahead by the angle that balances the drag, which grows with the speed's square, its head with it (1: still air's, under a degree; more: as into a wind)" }),
     most: z.number().min(0).max(45).default(15).meta({ description: 'The most it leans either way, degrees' }),
     halflife: z.number().positive().max(1).default(0.15).meta({ description: 'Seconds the lean takes to settle half way' }),
     over: z.enum(['data', 'all']).default('data').meta({ description: 'What its lean into a turn adds to', descriptions: {
@@ -36,7 +38,7 @@ defineLayer({
       const m = f.state, [vx, vz] = f.travel, h = f.body.heading, was = (m.travel ??= [vx, vz]), forward = (m.forward ??= [0, 0]), banked = (m.bank ??= [0, 0]), own = (m.own ??= [0, 0]);
       const ahead = ((vx - was[0]) * Math.sin(h) + (vz - was[1]) * Math.cos(h)) / f.dt, pose = f.pose.update(f.x, f.body), speed = Math.hypot(vx, vz);
       const gate = fast > slow ? Math.max(0, Math.min(1, (speed - slow) / (fast - slow))) : +(speed >= slow);
-      springTo(forward, clamp(Math.atan(ahead / GRAVITY) * s.accel) * gate, s.halflife, f.dt);
+      springTo(forward, clamp(Math.atan(ahead / GRAVITY) * s.accel * gate + Math.atan(DRAG * s.against * speed * Math.max(0, vx * Math.sin(h) + vz * Math.cos(h)) / GRAVITY)), s.halflife, f.dt);
       let into = Math.atan(speed * f.turnRate / GRAVITY) * s.turn;
       if (s.over === 'data') { springTo(own, leanOf(pose, h), STRIDE, f.dt); into = Math.sign(into) * Math.max(0, Math.abs(into) - Math.max(0, own[0] * Math.sign(into))); }
       springTo(banked, clamp(into) * gate, s.halflife, f.dt);

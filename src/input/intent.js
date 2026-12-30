@@ -4,6 +4,9 @@
 
 // m/s a full push of each gait asks
 export const SPEEDS = { walk: 1.2, run: 3.5, fastest: 6 };
+// the named speeds for a Character of speed `scale` against a human's (motion/runtime.js gaitScale): a swimmer's full
+// push asks its own run
+export const speedsFor = (scale = 1, walk = SPEEDS.walk) => ({ walk: walk * scale, run: SPEEDS.run * scale, fastest: SPEEDS.fastest * scale });
 
 // a camera's ground-plane ahead and right, the frame Camera Relative moves in
 export function cameraAxes(camera) {
@@ -26,7 +29,7 @@ export const stylesOf = (a) => ({ ...(a.freerun && { freerun: 1 }), ...(a.sneak 
 // (`offer`: the rule of the character's offer Use takes, as the prompt shows it)
 export const intentOf = (a, { ahead }, offer = null, camera = null) => ({
   velocity: a.move, style: stylesOf(a), actions: heldOf(a), ...(camera && { camera }),
-  ...(a.facing && { facing: Math.atan2(...ahead) }),
+  ...(a.facing && { facing: Math.atan2(...ahead) }), ...(a.roll && { rates: { roll: a.roll } }),
   ...((a.jump || a.use) && { action: a.jump ? 'jump' : 'use' }),
   ...(!a.jump && a.use && offer !== null && { offer }),
 });

@@ -1,0 +1,30 @@
+{
+  "id": "archery-gamepad",
+  "name": "Archery Gamepad",
+  "device": "gamepad",
+  "layout": "xbox",
+  "context": "play",
+  "priority": 0,
+  "bindings": [
+    {
+      "name": "aim",
+      "action": "aim",
+      "controls": [
+        "gamepad/leftTrigger"
+      ]
+    },
+    {
+      "name": "fire",
+      "action": "fire",
+      "controls": [
+        "gamepad/rightTrigger"
+      ],
+      "trigger": {
+        "kind": "held",
+        "settings": {
+          "threshold": 0.5
+        }
+      }
+    }
+  ]
+}

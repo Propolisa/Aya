@@ -14,8 +14,9 @@ import { park } from './park.js';
 import { studio } from './studio.js';
 import { town } from './town/town.js';
 import { levelScene } from './level.js';
+import { pool } from './pool.js';
 
-export const SCENES = [park, studio, town];
+export const SCENES = [park, studio, town, pool];
 // a scene by id; 'level' is a gym's level, laid from its data
 export const sceneOf = (id, level) => (id === 'level' ? levelScene(level ?? undefined) : SCENES.find((s) => s.id === id) ?? park);
 

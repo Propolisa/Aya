@@ -21,7 +21,7 @@ export const Spectral = z.object({
 }).meta({ description: 'Frames kept as principal components over time, each a cosine series' });
 
 // (the error left, root mean square over every frame and tangent value: radians, metres, eye widths or shape weights)
-const TOLERANCE = { body: 2e-3, face: 2e-3, shapes: 4e-3 }, MAX_COMPONENTS = 48, ROUND = 1e5;
+export const TOLERANCE = { body: 2e-3, face: 2e-3, shapes: 4e-3 }, MAX_COMPONENTS = 48, ROUND = 1e5;
 // (the shares of the error budget a basis may spend leaving parts out, the smallest result kept)
 const SPARING = [0, 0.3, 0.6];
 const round = (v) => Math.round(v * ROUND) / ROUND;
@@ -76,7 +76,8 @@ function principal(X, n, D, k) {
   const timesT = (A, rows, cols, Y) => Y.map((y) => { const out = new Float64Array(cols); for (let r = 0; r < rows; r++) { const v = y[r]; if (v) for (let c = 0; c < cols; c++) out[c] += A[r * cols + c] * v; } return out; });
   const orthonormal = (vs) => { const out = []; for (const v of vs) { const w = Float64Array.from(v); for (const u of out) { let p = 0; for (let i = 0; i < w.length; i++) p += w[i] * u[i]; for (let i = 0; i < w.length; i++) w[i] -= p * u[i]; } const len = Math.hypot(...w); if (len > 1e-12) out.push(w.map((x) => x / len)); } return out; };
   let Q = orthonormal(times(X, n, D, Array.from({ length: l }, () => Float64Array.from({ length: D }, rand)), l));
-  for (let pass = 0; pass < 2; pass++) Q = orthonormal(times(X, n, D, orthonormal(timesT(X, n, D, Q)), Q.length));
+  // (a pass may find fewer directions than asked, where X spans fewer: each product is as many as it is given)
+  for (let pass = 0; pass < 2; pass++) { const P = orthonormal(timesT(X, n, D, Q)); Q = orthonormal(times(X, n, D, P, P.length)); }
   // (B = Qᵀ X, its rows' Gram matrix B Bᵀ diagonalised: B's right singular vectors are Bᵀ u / s)
   const B = timesT(X, n, D, Q), m = B.length, G = Array.from({ length: m }, (_, a) => Array.from({ length: m }, (_, b) => B[a].reduce((s, x, i) => s + x * B[b][i], 0)));
   const { values, vectors } = jacobi(G);

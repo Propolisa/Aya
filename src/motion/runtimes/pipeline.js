@@ -74,6 +74,7 @@ export function recordCharacter(character, skeleton, tape, world, each = null) {
 }
 
 import { routing } from '../traversal/routing.js';
+import { ownBody, skeletonOf } from '../../models/body.js';
 import { boneNamed } from '../bones.js';
 
 // a project's Pipeline datablock with its id (its key in the project), as its model file is named
@@ -93,6 +94,6 @@ export async function recordPipeline(pipeline, tapes, world) {
 // styles and rules, a fresh character per tape (finding its way to a goal the tape asks for)
 export async function recordCharacterBlock(character, data, tapes, world) {
   const pipeline = pipelineOf(data, character.pipeline); if (!pipeline) throw new Error(`the character's pipeline "${character.pipeline}" is not in the project`);
-  const model = await ready().loadModel(pipeline, character.detail, data.skeletons?.[character.skeleton]), setup = runtime.setup(character, data, model);
+  const model = await ready().loadModel(pipeline, character.detail, data.skeletons?.[skeletonOf(ownBody(character, data), data)]), setup = runtime.setup(character, data, model);
   return tapes.map((tape) => recordCharacter(routing(runtime.createCharacter(model, { ...setup, ...start(tape) }), model, world), model.skeleton, tape, world));
 }

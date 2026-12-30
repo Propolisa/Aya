@@ -13,10 +13,14 @@ import { parkourOf } from './traversal/parkour.js';
 import './traversal/affordance.js';
 import { routeAround, pursue, straightTo } from './route.js';
 import { ROOT, JOINTS, rotationOf, contactOf, localPose, CONTACT_POINTS, twoBone, aim, boneOfChannel } from './body.js';
-import { locomotion, targetFor } from './target.js';
+import { locomotion, targetFor, WIDTH } from './target.js';
 import { nearestRows } from './neighbours.js';
-import { capsulesOf, scaleOf, endsOf } from '../checks/body.js';
+import { capsulesOf, sizeOf, endsOf } from '../checks/body.js';
+import { partsOf, resisted } from './crowd.js';
 import { CONTACT_RANGES } from './model.js';
+import { tracksOf } from './tracks.js';
+import { swimmingOf } from './swimming.js';
+import { several } from './modes.js';
 import { pinnedMoves } from './model-actions.js';
 import { springTo } from './spring.js';
 import { flightState } from './methods/flight.js';
@@ -36,9 +40,13 @@ import { moveItems } from './interact/items.js';
 import { loweredOf } from './interact/measure.js';
 import { solesOf } from './soles.js';
 import { engineCharacter, canonicalSetup } from './handedness.js';
+import { BODY_MASS } from './masses.js';
 import { profiler } from './profile.js';
 import { actionsOf, actionsStep } from './nodes.js';
-import { qconj, qlog, qmul, qrot } from '../corpus/analysis.js';
+import { heldKey } from './skillsets.js';
+// (actions kept with those named left out, as released)
+const withoutActions = (kept, ids) => Object.fromEntries(Object.entries(kept).filter(([id]) => !ids.includes(id)));
+import { qconj, qexp, qlog, qmul, qrot } from '../corpus/analysis.js';
 import { identityOf } from '../clips/blend.js';
 
 const TAU = 2 * Math.PI, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -48,11 +56,13 @@ const RIM = Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4) * RAD
 const TURN = { rate: 5, most: 4 }, GROUND_EASE = 0.15, WARP_EASE = 0.02, GUIDE_EASE = 0.15, LEAN_EASE = 0.08, LANDED = 0.03, ON = 0.6, OFF = 0.3;
 // (RISING: m a move's recording rises by onto its ledge for it to be a move up)
 const RISING = 0.1;
-// (DEEPEST: m of water over the ground the body reads as water it is in)
-const DEEPEST = 3;
+// (DEEPEST: the deepest water read, m)
+const DEEPEST = 100;
 // (TOP: m apart a top past a face is read at, and the deepest it is read to)
 const TOP = { in: 0.05, most: 2 };
 const FEET = [['RightAnkle', 'RightToe'], ['LeftAnkle', 'LeftToe']].map((names) => names.map((n) => CONTACT_POINTS.indexOf(n)));
+// (RIDE: s a drift of the hips off the steady line is forgotten in)
+const RIDE = 1;
 // (LEDGE: m ahead a face is looked for, the least height that is one, how far past its face its top is measured, how far
 // ahead a face is looked for (`far` m plus `lead` s twice over at the body's speed), how much higher than its
 // highest recording a mantle reaches, the room left before a wall, s the gait lags the asked speed by, the least room before a wall a start plays into; BIAS: s the asked speed's bias settles over, the most
@@ -156,11 +166,35 @@ const walkingOf = (() => {
   })), model.dims)).get(model);
 })();
 
+// a model's speed against a human's: its fastest gait over a human run's RUN m/s where under it, as a swimmer's, whose
+// fastest stroke is then its run, else 1
+// (none known, 1). The speeds a push asks (input/intent.js) and the gait's speed thresholds scale by it.
+// (RELIABLE: the share of its gaits at or under the fastest it reliably reaches, one stray quick stroke no top speed)
+const RUN = 3.5, RELIABLE = 0.95;
+const scales = new WeakMap();
+export function gaitScale(model) {
+  if (scales.has(model)) return scales.get(model);
+  const { coeffs, stride, reach } = model.cycles, speeds = [...new Set((model.actions ?? []).flatMap((a) => a.cycles))].map((j) => (reach ? reach[j][3] : coeffs[j * stride + 1 + ROOT.forward])).sort((a, b) => a - b), top = speeds[Math.floor(RELIABLE * (speeds.length - 1))] ?? 0;
+  const scale = top > 0 ? Math.min(1, top / RUN) : 1; scales.set(model, scale); return scale;
+}
+
+// a model's tracks (tracks.js) as a pipeline's synthesis and travel play them, and its swimmer (swimming.js) where it swims
+export function tracksFor(model, synthesis, travel, mass) {
+  if (!synthesis.tracks) return { swimmer: null, tracks: null };
+  const scale = gaitScale(model), swimmer = travel.swims && model.cycles.reach ? swimmingOf(model, travel.power, mass) : null;
+  return { swimmer, tracks: tracksOf(model, synthesis.tracks, { stand: STAND.speed * scale, top: RUN * scale, tempo: travel.warp ?? 0.35, medium: swimmer?.medium }) };
+}
+
 /** @returns {import('./contracts.js').Character & { doing: () => { move: { kind: string, rule: string } | null, airborne: boolean }, inspect: () => object, weight: (layer: number, value: number) => void, configure: (setup: object) => void }} */
 // `interpret`: the layer stack run as it was before it was compiled (compile.js), for debugging. It is asked and answers
 // in the engine's axes (handedness.js); it runs in the canonical data's.
-export const createCharacter = (model, setup = {}) => engineCharacter(canonicalCharacter(model, canonicalSetup(setup)));
-function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline }, parkour = null, layers = [], rules = [LEDGE_RULE], styles = new Map(), clips = new Map(), items = {}, drawn = null, position = [0, 0], heading = 0, interpret = false } = {}) {
+export const createCharacter = (model, setup = {}) => engineCharacter(bodyOf(model, canonicalSetup(setup)));
+// (and with it the Characters it goes on as, where it has modes)
+function bodyOf(model, { modes = [], ...setup }) {
+  const own = canonicalCharacter(model, setup), { mass, position, heading } = setup;
+  return modes.length ? several(own, modes.map(({ model: its, setup: given, ...mode }) => ({ ...mode, character: canonicalCharacter(its, { ...given, mass, position, heading }) }))) : own;
+}
+function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline }, parkour = null, layers = [], slots = [], rules = [LEDGE_RULE], styles = new Map(), clips = new Map(), items = {}, drawn = null, mass = BODY_MASS, position = [0, 0], heading = 0, interpret = false } = {}) {
   const program = compileCharacter(model, { pipeline, layers }, { interpret }), { body } = program, prof = profiler();
   // (while profiling, each stage's methods, layer and rule timed as a part of the step: profile.js; else as they are)
   let profiling = false;
@@ -174,7 +208,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   const repipe = (next) => { for (const stage of FRAME_STAGES) if (pickOf(next, stage) !== picks[stage]) { picks[stage] = pickOf(next, stage); swap[stage](timedStage(stage, methods[stage] = methodFor(next, stage))); } };
   // (the rules as the Character's parkour method matches them to the world)
   const matched = (rules, block) => parkourOf(block).rules(rules, model);
-  let stack = program.stack, stacked = layers, own = matched(rules, parkour), ruled = [...own, ...GAIT_RULES];
+  let stack = program.stack, stacked = layers, slotted = slots, own = matched(rules, parkour), ruled = [...own, ...GAIT_RULES];
   // (the heading's spring, as quick as the travel method's responsiveness asks)
   const turning = { rate: TURN.rate * (travel.respond ?? 1), most: TURN.most * (travel.respond ?? 1) };
   // (whether a rule reaches a hand to something, whose place a step of the feet would move)
@@ -185,13 +219,13 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   let marks = [];
   // (the hips' and legs' bones)
   const lowerBones = new Set(['pelvis', 'left_leg', 'right_leg'].flatMap((id) => skeletonChain(model.skeleton, id).bones.map((n) => model.skeleton.names.indexOf(n))));
-  const C = model.channels, dims = model.dims, walking = walkingOf(model), moveByAtom = new Map(model.moves.map((m) => [m.atom, m])), idles = synthesis.idle ? standingCycles(model) : [];
+  const C = model.channels, dims = model.dims, standSpeed = STAND.speed * gaitScale(model), walking = walkingOf(model), moveByAtom = new Map(model.moves.map((m) => [m.atom, m])), idles = synthesis.idle ? standingCycles(model) : [];
   const blend = () => ({ coeffs: new Float64Array(model.cycles.stride), ranges: new Float64Array(CONTACT_RANGES), atoms: [] });
   const here = blend(), styled = blend(), x = new Float64Array(C), moved = new Float64Array(C), target = new Float64Array(dims);
   const fresh = () => ({
     latent: Array.from(targetFor(walking, [0, 0, 0])), velocity: new Array(dims).fill(0), phase: 0, heading, turnRate: 0,
-    position: [position[0], null, position[1]], start: { at: [position[0], null, position[1]], heading }, alone: null, base: null, travel: [0, 0], control: [0, 0], bias: [0, 0], rate: 1, settle: [0, 0], limbs: {}, move: null, feet: [false, false], asked: null, inertia: null, locks: CONTACT_POINTS.map(() => null), flight: flightState(), layers: stack.start(), memory: stack.keys.map(() => ({})),
-    view: freshView(), things: {}, carrying: null, holding: [], left: {}, floor: null, lean: [0, 0], steer: new Array(dims).fill(0), pull: [0, 0], falling: false, jumped: false, turnBias: 0, stand: 1, idle: { at: 0, next: null, t: 0, seed: 1 }, look: null, away: false, narrow: false, guarded: false, stick: 0, stickWay: [0, 0], spin: null, along: null, skid: null, pace: null, stance: null, paced: null, carry: null, line: null, teeter: null, brace: null, grade: [0, 0], given: [0, 0], coeffs: null
+    position: [position[0], null, position[1]], start: { at: [position[0], null, position[1]], heading }, alone: null, base: null, travel: [0, 0], control: [0, 0], bias: [0, 0], rate: 1, grip: 1, settle: [0, 0], limbs: {}, move: null, feet: [false, false], asked: null, inertia: null, locks: CONTACT_POINTS.map(() => null), ride: [0, 0], flight: flightState(), layers: stack.start(), memory: stack.keys.map(() => ({})),
+    view: freshView(), things: {}, carrying: null, holding: [], left: {}, floor: null, lean: [0, 0], steer: new Array(dims).fill(0), pull: [0, 0], falling: false, jumped: false, turnBias: 0, stand: 1, idle: { at: 0, next: null, t: 0, seed: 1 }, look: null, away: false, narrow: false, guarded: false, stick: 0, stickWay: [0, 0], spin: null, along: null, skid: null, pace: null, stance: null, paced: null, carry: null, line: null, teeter: null, brace: null, grade: [0, 0], given: [0, 0], coeffs: null, track: null, asking: [0, 0, 0], sea: null, ask: null, asker: {}, attitude: null, course: null, courseRate: 0, aimOff: null
   });
   let s = fresh();
   // the layers' frames, made once and refreshed each frame; `lift` takes what a pose layer raises the hips by (m); `place`
@@ -201,19 +235,26 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   let lifted = 0, placed = false;
   // (where the root's step began, and whether a node's root motion took the step's place: poseFrame.move)
   let stepFrom = [0, 0, 0], rootMoved = false;
-  // (the water the body is in: its surface's height and how deep it lies over the ground there; null out of water)
+  // (the water the body is in, however deep: its surface's height and how deep it lies over the ground there; null out
+  // of water)
+  // (the floor water carries a floating body on: `depth` under its surface as it goes in, then wherever it swims)
+  const floatFloor = (w, depth) => (s.sea ? s.sea.y : w.top - depth + x[ROOT.height]) - x[ROOT.height];
+  // (read once a step)
+  let sensed = { clock: null, at: null };
   const waterAt = () => {
-    const w = poseFrame.world, [x, , z] = s.position, g = w?.ground?.(x, z) ?? s.base ?? 0, top = w?.markup?.([x, g, z], DEEPEST)?.find((m) => m.tags.includes('water'));
-    return top && top.at[1] > g ? { top: top.at[1], depth: top.at[1] - g } : null;
+    if (sensed.clock === s.clock) return sensed.at;
+    const w = poseFrame.world, [x, y, z] = s.position, g = w?.ground?.(x, z) ?? s.base ?? 0, top = w?.markup?.([x, g, z], DEEPEST)?.find((m) => m.tags.includes('water') && m.at[1] > (y ?? g));
+    sensed = { clock: s.clock, at: top && top.at[1] > g ? { top: top.at[1], depth: top.at[1] - g } : null };
+    return sensed.at;
   };
   // (the body moved by [side, forward] m in its own frame)
   const capped = ([x, z], most) => { const l = Math.hypot(x, z); return most != null && l > most ? [x * most / l, z * most / l] : [x, z]; };
   // (a pose layer's step of the body, root motion's, slides along walls and edges as walking does; one warped over what it
-  // meets passes over what stays under its hips)
+  // meets passes over what stays under its hips; neither passes into another Character, whose overlap travel eases out)
   const shiftBy = ([side, forward], over = false) => {
     const H = body.heading, dx = forward * Math.sin(H) + side * Math.cos(H), dz = forward * Math.cos(H) - side * Math.sin(H);
     body.position = [s.position[0], 0, s.position[2]];
-    const [mx, mz] = !body.groundAt ? [dx, dz] : over ? body.clear(dx, dz, s.position[1]) : body.slide(dx, dz);
+    const [mx, mz] = among(!body.groundAt ? [dx, dz] : over ? body.clear(dx, dz, s.position[1]) : body.slide(dx, dz), poseFrame.world, 0);
     s.position[0] += mx; s.position[2] += mz;
   };
   // (`steer` moves the latent point itself along a direction from the next frame on: the gait travels there)
@@ -221,17 +262,26 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   const coefficientFrame = { ...resetting, model, styles, latent: null, coeffs: here.coeffs, synthesize: (z) => synthesis.blend(model, z, styled).coeffs, steer: (d, w) => { for (let i = 0; i < dims; i++) steered[i] += d[i] * w; }, dt: 0 };
   // (how fast its nodes ask motion time to pass from the next frame: each asked share, 0 to 1, of the Time's scale, together)
   const scaleTime = (k) => { poseFrame.timeScale = Math.max(SLOWEST, poseFrame.timeScale * Math.max(0, Math.min(1, k))); };
-  const poseFrame = { ...resetting, model, x, body, clips, drawn, seek: null, actions: actionsOf(() => s.actions ?? {}), faceTo: (h) => { s.faced = h; }, take: (name) => takeThing(name), character: () => ({ at: [s.position[0], s.position[1] ?? s.base ?? 0, s.position[2]], start: { at: [s.start.at[0], s.start.at[1] ?? 0, s.start.at[2]], heading: s.start.heading }, heading: body.heading, velocity: [s.travel[0], 0, s.travel[1]], seated: !!s.move?.held, speed: Math.hypot(...s.travel), grounded: !s.flight.air, airborne: s.flight.air?.t ?? 0, clearance: s.clearance ?? 0, rising: s.flight.air ? s.flight.v + s.flight.offset[1] : 0, pitch: Math.asin(Math.max(-1, Math.min(1, poseFrame.view?.dir?.[1] ?? 0))), get water() { return waterAt()?.depth ?? 0; } }), prior: () => model.covariance.at(s.latent), solving: plausibility.solving, pose: new Pose(model.skeleton), lift: (dy) => { lifted += dy; }, move: (step, share = 1, over = false) => { if (!rootMoved) { rootMoved = true; s.position[0] = stepFrom[0] + (s.position[0] - stepFrom[0]) * (1 - share); s.position[2] = stepFrom[2] + (s.position[2] - stepFrom[2]) * (1 - share); } shiftBy(step, over); },
+  const poseFrame = { ...resetting, model, x, body, clips, drawn, seek: null, worn: {}, actions: actionsOf(() => s.actions ?? {}), faceTo: (h) => { s.faced = h; }, take: (name) => takeThing(name), character: () => ({ at: [s.position[0], s.position[1] ?? s.base ?? 0, s.position[2]], start: { at: [s.start.at[0], s.start.at[1] ?? 0, s.start.at[2]], heading: s.start.heading }, heading: body.heading, velocity: [s.travel[0], 0, s.travel[1]], seated: !!s.move?.held, speed: Math.hypot(...s.travel), grounded: !s.flight.air, airborne: s.flight.air?.t ?? 0, clearance: s.clearance ?? 0, rising: s.flight.air ? s.flight.v + s.flight.offset[1] : 0, pitch: Math.asin(Math.max(-1, Math.min(1, poseFrame.view?.dir?.[1] ?? 0))), get water() { return waterAt()?.depth ?? 0; } }), prior: () => model.covariance.at(s.latent), solving: plausibility.solving, pose: new Pose(model.skeleton), lift: (dy) => { lifted += dy; }, move: (step, share = 1, over = false) => { if (!rootMoved) { rootMoved = true; s.position[0] = stepFrom[0] + (s.position[0] - stepFrom[0]) * (1 - share); s.position[2] = stepFrom[2] + (s.position[2] - stepFrom[2]) * (1 - share); } shiftBy(step, over); },
     hips: (height, shift = null) => { placed = true; x[ROOT.height] = height; s.position[1] = body.base + height; if (shift) shiftBy(shift); },
     // (the fastest a pose layer lets the body go, from the next frame)
     fastest: (speed) => { s.fastest = Math.min(s.fastest ?? Infinity, speed); },
-    float: (depth) => { const w = waterAt(); if (w) s.floorAsked = w.top - depth; },
+    float: (depth) => { const w = waterAt(); if (w) { s.floorAsked = floatFloor(w, depth); s.floatAsked = true; } },
     launch: (speed) => { s.flight.air = { y: (s.flight.y ?? s.position[1]) + s.flight.offset[0], v: speed, t: 0, stood: 0, launched: true }; s.locks.fill(null); }, place: (root, height, motion) => { placed = true; placeAlone({ root, height, motion }); }, root: () => ({ at: [s.position[0], s.base ?? 0, s.position[2]], heading: body.heading }) };
   // pose watch: the pose a watched stage (by name) or layer (by key) gives, kept as it leaves it; a coefficient node's at
   // the phase it plays
   let watching = new Set(); const watched = new Map();
   // (and the Viewer's node: its pose kept as it leaves it, shown as the output while it is viewed)
   const viewed = new Float64Array(C); let seen = false;
+  // how much each layer changed what it works on this step, the sum of its channels' changes: measured once read, for
+  // the Node Editor to light the layers that shape the pose now
+  const effects = new Map(); let measuring = false, measured = null;
+  const measureFrom = (channels) => { if (!measuring) return; if (measured?.length !== channels.length) measured = new Float64Array(channels.length); measured.set(channels); };
+  const measure = (key, channels, frame) => {
+    if (!measuring) return; let d = 0; for (let i = 0; i < channels.length; i++) { d += Math.abs(channels[i] - measured[i]); measured[i] = channels[i]; }
+    if (frame) { d += frame.fingersMoved ?? 0; frame.fingersMoved = 0; }
+    effects.set(key, d);
+  };
   const peek = (key, channels = x) => {
     if (watching.has(key)) watched.set(key, Float64Array.from(channels));
     if (key === s.view.viewer) { viewed.set(channels); seen = true; }
@@ -298,6 +348,25 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     seers = new Map(stack.ops.filter((op) => looked(op.key)).map((op) => [op.key, { seeing: true, see: (shape) => (sightings[op.key] ??= []).push(shape) }]));
   }
   const seerOf = (key) => seers.get(key) ?? NO_SEER;
+  // Slots (skillsets.js): each held by the Skillset whose action was used last where one plays at a time, every fill eased
+  // toward its share over the Slot's blend, its share an input its layers' weights follow; a fill that lets its Slot go
+  // reads its own actions as released (releasedFor, by its share's input), so what it was doing winds down
+  const releasedFor = new Map(), released = new Map(), allActions = poseFrame.actions;
+  function claimSlots(dt) {
+    releasedFor.clear(); poseFrame.actions = allActions;
+    for (const slot of slotted) {
+      const held = ((s.slots ??= {})[slot.name] ??= { holder: slot.fills[0].key, shares: {} });
+      const used = slot.mode === 'one' && slot.fills.find((f) => f.key !== held.holder && f.actions.some((a) => allActions.pressed(a)));
+      if (used) held.holder = used.key;
+      for (const f of slot.fills) {
+        const want = slot.mode === 'all' || f.key === held.holder ? 1 : 0, was = held.shares[f.key] ?? want;
+        held.shares[f.key] = slot.blend > 0 ? want + (was - want) * Math.exp((-3 * dt) / slot.blend) : want;
+        if (Math.abs(held.shares[f.key] - want) < 1e-3) held.shares[f.key] = want;
+        poseFrame.inputs[heldKey(f.key)] = held.shares[f.key];
+        if (want === 0) releasedFor.set(heldKey(f.key), released.get(f.key) ?? released.set(f.key, actionsOf(() => withoutActions(s.actions, f.actions))).get(f.key));
+      }
+    }
+  }
   // a rule looked at sees what its situation found: where, its thing, and the points it holds by chain
   const isPoint = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   function seeRules() {
@@ -333,8 +402,9 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   const noteCoefficients = (key) => coefficientSteps?.push({ key, coeffs: Float64Array.from(here.coeffs), ...(key === 'synthesis' ? { atoms: here.atoms.map(([j, w]) => ({ ...model.cycles.sources[j], share: w })) } : layerNoted(key)) });
   const noteLayer = (key) => { if (!steps) return; note(key, { ...layerNoted(key), marks: marks.slice(noted) }); noted = marks.length; };
 
-  // (the ground, never lower than a held rule's floor: water carries the body)
-  const groundOf = (world) => (px, pz) => Math.max(world?.ground?.(px, pz) ?? 0, s.floor ?? -Infinity);
+  // (the ground, never lower than a held rule's floor; afloat, the floor water carries the body on, however low, but where
+  // the ground rises over the hips, a wall)
+  const groundOf = (world) => (px, pz) => { const g = world?.ground?.(px, pz) ?? 0, f = s.floor ?? -Infinity; return s.afloat && g < f + x[3] ? f : Math.max(g, f); };
   // the floor under the body's footprint, as a capsule's base finds it: the ground at its centre, or a top under its RIM
   // more than a step over it that the feet are over, which the base rests on at its edge
   const supportOf = (ground, px, pz, feet) => {
@@ -387,6 +457,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     for (let k = 1; k <= n; k++) if (Math.abs(at(k) - at(k - 1)) > LINE.riser) return null;
     return n ? { rise: at(n) - at(0), grade: (at(n) - at(0)) / far, far } : { rise: 0, grade: 0, far: 0 };
   }
+  // the normal of ground that climbs by `grade` the way the body faces
+  const slopePlane = (grade) => { const l = Math.hypot(1, grade); return [(-grade * Math.sin(s.heading)) / l, 1 / l, (-grade * Math.cos(s.heading)) / l]; };
   // whether a slope is one the gait walks: no steeper than the fit saw
   const walked = (slope) => { const [lo, hi] = model.slope?.range ?? [-Infinity, Infinity]; return !!slope && slope.grade >= lo && slope.grade <= hi; };
   // how far the ground rises `t` s ahead along the travel where it is a slope, at most as steep as the fit saw; 0 with a
@@ -443,14 +515,16 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     const landing = y - height - m.rise;
     return { t: touch - left, left, ball: { y, v, speed }, from: landing, base: landing, landing, touch };
   };
-  // (the hips coming down through the air faster than FALLING m/s: their height over the ground where they land)
+  // (the hips coming down through the air faster than FALLING m/s: their height over the ground where they land, and the drop
+  // from standing that brings a body down as fast, the same all through a flight)
   const fallingOf = (ground) => {
     if (!(s.flight.v < -FALLING) || s.position[1] == null || s.move?.held) return null;
-    // (the time to fall onto the ground under the body, then onto the ground where that carries it)
-    const y = s.position[1], v = -s.flight.v, fall = (g) => (Math.sqrt(v * v + 2 * GRAVITY * Math.max(0, y - g)) - v) / GRAVITY, at = (t) => ground(s.position[0] + s.travel[0] * t, s.position[2] + s.travel[1] * t);
+    // (the time to fall onto the ground under the body, as fast as the hips go with the flight's own speed over the pose's,
+    // then onto the ground where that carries it)
+    const y = s.position[1], v = Math.max(0, -s.flight.v - s.flight.offset[1]), fall = (g) => (Math.sqrt(v * v + 2 * GRAVITY * Math.max(0, y - g)) - v) / GRAVITY, at = (t) => ground(s.position[0] + s.travel[0] * t, s.position[2] + s.travel[1] * t);
     // (over the ground it lands on: a fall still over the top it left lands nothing yet)
     const under = ground(s.position[0], s.position[2]), below = at(fall(under));
-    return Math.abs(under - below) > STEP ? null : { y, v, speed: Math.hypot(...s.travel), height: y - below, left: fall(below) };
+    return Math.abs(under - below) > STEP ? null : { y, v, speed: Math.hypot(...s.travel), height: y - below, drop: y + (v * v) / (2 * GRAVITY) - below - legs[0] - grounding.rest, left: fall(below) };
   };
   const travelOf = (m, entered) => meanOf(m, ROOT.forward, m.lead + m.flight, (t) => transition.speed(t, m, entered)) * (m.lead + m.flight), drift = (m) => (m.drift ??= meanOf(m, ROOT.side, m.duration));
   // how far a move's lead-in carries the body as played
@@ -487,11 +561,12 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // (how deep the top past a face is: how far along its way the ground stays within a step of the ground just past it)
     depth: ([fx, fz, ux, uz]) => { const at = (d) => fit.ground(fx + ux * d, fz + uz * d), top = at(TOP.in); let d = TOP.in; while (d < TOP.most && Math.abs(at(d + TOP.in) - top) < STEP) d += TOP.in; return d; },
   };
-  const parts = capsulesOf(model.skeleton);
-  let size = null;
+  const parts = capsulesOf(model.skeleton), shown = partsOf(model.skeleton);
+  // (the other Characters the body's parts, as last shown, meet resist its move, its overlap eased out over dt: crowd.js)
+  const among = (move, world, dt) => { const others = s.joints && world?.characters?.(s.position); return others?.length ? resisted(move, shown(s.joints), others, dt) : move; };
+  const size = sizeOf(model.skeleton);
   function roomTo([fx, fz, ux, uz], top) {
     if (!s.joints) return Infinity;
-    size ??= scaleOf(model.skeleton, s.joints);
     let least = Infinity;
     for (const c of parts) for (const e of endsOf(c, s.joints, size)) if (e[1] - c.radius * size < top) least = Math.min(least, (fx - e[0]) * ux + (fz - e[2]) * uz - c.radius * size);
     return least;
@@ -523,7 +598,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   // what the buttons offer here, as games prompt them: each rule whose situation found something to use, nearest first,
   // while the body is free to take one (playing no move but a held one or the gait's start or stop)
   const free = () => !s.move || s.move.held || ['start', 'stop'].includes(s.move.action);
-  const offersOf = (now) => (free() ? ruled.map((r) => r.offer?.(now)).filter(Boolean).sort((a, b) => a.distance - b.distance) : []);
+  const offersOf = (now, world) => (free() ? ruled.map((r) => r.offer?.(now, world)).filter(Boolean).sort((a, b) => a.distance - b.distance) : []);
   let lastNow = null, planned = null;
   // what the body plans, for drawing: the path ahead the stick's ask (as the steer method fitted it) carries it along,
   // the heading on its spring and the speed paced as update() has them, PLAN.step s apart over PLAN.ahead s; and the
@@ -638,11 +713,11 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   const pushesOff = ({ stairs }) => stairs && !s.move && Math.hypot(...s.travel) > LINE.speed;
   // a foot point as the ground method reads it, in a pose's joints `at`: where it is, its hip, leg and foot
   const pointOf = (p, at, stance) => ({ at: at[pointBones[p]], stands: standsOn(p, stance), heel: pushesOff(stance), hip: at[hipBones[p]], leg: legs[p], foot: at[ankleBones[p]].map((v, k) => v - at[pointBones[p]][k]) });
-  // how far a foot point lies over what the World has under it, past its rest: 0 touching a solid there or in water
-  // (WADE: m a water surface may lie over a point it bears, as the float check has it)
+  // how far a foot point lies over what the World has under it, past its rest: 0 touching a solid there, or in water:
+  // under the surface of the water the body is in, however deep, or within WADE m of a surface over it
   const WADE = 2, gapOf = (p, at, world) => {
     const rest = CONTACT_POINTS[p].endsWith('Toe') ? grounding.toe : grounding.rest, over = at[1] - world.ground(at[0], at[2]) - rest;
-    const borne = over <= 0 || (world.overlap?.(at, at, rest + grounding.near)?.depth ?? -1) > 0 || !!world.markup?.(at, WADE).some((m) => m.tags.includes('water'));
+    const borne = over <= 0 || (world.overlap?.(at, at, rest + grounding.near)?.depth ?? -1) > 0 || at[1] <= (waterAt()?.top ?? -Infinity) || !!world.markup?.(at, WADE).some((m) => m.tags.includes('water'));
     return borne ? 0 : over;
   };
   function lockFeet(ranges, dt, stance) {
@@ -820,14 +895,16 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   // and how far the move is, while its move plays or it holds
   // (a rule let go of: its layers fade out aiming where they last aimed, carried with the body)
   const withBody = ({ found, at }) => { const by = s.position.map((v, k) => v - (at[k] ?? v)); return { ...found, ...(found.targets && { targets: Object.fromEntries(Object.entries(found.targets).map(([k, p]) => [k, p.map((v, i) => v + by[i])])) }) }; };
+  // (what a layer's rule aims at, and the move it plays; none for a layer no rule holds)
+  const NO_AIM = { found: undefined, playing: undefined };
   function aimOf(rule) {
     const held = s.holding.find((r) => r.id === rule), playing = s.move?.rule === rule && s.move, left = !playing && !held && s.left[rule];
     const found = playing ? playing.found : held?.found ?? (left && withBody(left));
-    if (!found) return {};
+    if (!found) return NO_AIM;
     // (an item taken, by a node from the hand, is aimed at no more: its reaches ease off)
     const thing = found.thing && !s.things[found.thing.name]?.taken && (found.thing.name === s.carrying ? thingOf(s.carrying) : { ...found.thing, ...s.things[found.thing.name] });
     const m = playing && moveByAtom.get(playing.atom);
-    return { found: { ...found, ...playing?.spot, ...(found.thing && { thing: thing || null }) }, move: m && { t: playing.t, lead: m.lead, flight: m.flight, duration: m.duration, lowered: loweredOf(model, m)(playing.t) } };
+    return { found: { ...found, ...playing?.spot, ...(found.thing && { thing: thing || null }) }, playing: m && { t: playing.t, lead: m.lead, flight: m.flight, duration: m.duration, lowered: loweredOf(model, m)(playing.t) } };
   }
 
   // the body drawn onto a held rule's line (along it) or point on a critically damped spring of half-life `ease` s, and
@@ -852,7 +929,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   // standing (eased in as the gait at the latent point slows and the body stops turning, whatever the cycles there turn): the synthesis's standing cycles mixed in over the
   // coefficients, the next crossfaded in over a loop once one has looped as often as the synthesis asks
   function standIn(dt, rate) {
-    const c = here.coeffs, wanted = (1 - smooth(Math.hypot(c[1 + ROOT.forward], c[1 + ROOT.side]) / STAND.speed)) * (1 - smooth(Math.abs(rate) / STAND.turn));
+    const c = here.coeffs, wanted = (1 - smooth(Math.hypot(c[1 + ROOT.forward], c[1 + ROOT.side]) / standSpeed)) * (1 - smooth(Math.abs(rate) / STAND.turn));
     s.stand += (wanted - s.stand) * (1 - Math.exp(-dt / STAND.ease));
     if (!idles.length || s.stand < 1e-4) return;
     const { stride, coeffs, ranges } = model.cycles, i = s.idle, fade = i.next === null ? 0 : smooth(i.t);
@@ -863,6 +940,13 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
       for (let k = 0; k < stride; k++) here.coeffs[k] += w * coeffs[j * stride + k];
       for (let k = 0; k < CONTACT_RANGES; k++) here.ranges[k] += w * ranges[j * CONTACT_RANGES + k];
     }
+  }
+  // the synthesis's tracks, and its swimmer where the travel method swims
+  const { swimmer, tracks } = tracksFor(model, synthesis, travel, mass);
+  function followTrack(dt) {
+    if (!tracks) return;
+    const k = (s.track ??= tracks.start()), [forward, side, turn] = s.asking;
+    tracks.follow(k, swimmer ? swimmer.choosing(s.ask, tracks, k, s.sea, s.phase, s.heading) : { speed: Math.hypot(forward, side), off: Math.atan2(side, forward), turn }, here, dt, !!swimmer);
   }
   // the coefficients eased toward those at the latent point over the synthesis's `ease`, each on a critically damped spring,
   // the root's mean travel and turn (and with `stride` the cycle's period) over its `pace` (at once without one)
@@ -884,7 +968,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   // to play: the gait at the latent point too slow to step while the stick asks a walk or more
   const startRule = GAIT_RULES.find((r) => r.action === 'start');
   function startsStanding(asked, now) {
-    const free = !s.move || s.move.action === 'stop', still = Math.hypot(...speedAt(s.latent).slice(0, 2)) < STAND.speed;
+    const free = !s.move || s.move.action === 'stop', still = Math.hypot(...speedAt(s.latent).slice(0, 2)) < standSpeed;
     return free && still && !!s.inertia && !s.holding.length && Math.hypot(...asked) > START.asked && !(startRule.when(now) && movesOf('start').length);
   }
   // the latent point jumped to the walk asked, at rest there, the switch inertialized
@@ -920,9 +1004,12 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
 
   // a step, profiled: the World's queries timed as World
   // (and the ground sensed: contracts.js sensedGround, kept across steps)
+  // (FORGET: s on a load moves its sensed ground's clock, past any height's life)
+  const FORGET = 1;
   let lived = 0;
-  let worlds = new WeakMap();
-  const worldOf = (w) => { if (!w) return w; if (!worlds.has(w)) { const asked = profiling ? prof.each('world queries', 'world', w) : w; worlds.set(w, { ...asked, ground: sensedGround(asked.ground, () => lived) }); } return worlds.get(w); };
+  // (askedWorld: the World as the last update was given it, which a prompt's offers ask, never the step's sensed ground)
+  let worlds = new WeakMap(), askedWorld = null, felt = [];
+  const worldOf = (w) => { if (!w) return w; if (!worlds.has(w)) { const asked = profiling ? prof.each('world queries', 'world', w) : w; const sense = sensedGround(asked.ground, () => lived, () => w.still ?? 0); sense.feel(felt); worlds.set(w, { ...asked, ground: sense.at, sense }); } return worlds.get(w); };
   // profiling on or off: the stages, layers, rules and World timed or as they are
   function profile(on) {
     if (on === profiling) return;
@@ -930,7 +1017,18 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     for (const stage of FRAME_STAGES) swap[stage](timedStage(stage, methods[stage]));
     timedStack(stack); ruled = [...timedRules(own), ...GAIT_RULES];
   }
-  function profiledUpdate(dt, input = {}) { lived += dt; prof.begin(); try { return update(dt, { ...input, world: worldOf(input.world) }); } finally { prof.end(); } }
+  function profiledUpdate(dt, input = {}) { lived += dt; askedWorld = input.world ?? null; prof.begin(); try { return update(dt, { ...input, world: worldOf(askedWorld) }); } finally { prof.end(); } }
+
+  // afloat, an Intent as the swimmer is asked it, and as the rest of the step reads it: a velocity across
+  const laid = (channels) => (s.sea ? swimmer.lying(s.sea, channels, body.heading, body.bank ?? 0) : channels);
+  function askedAfloat(intent, dt) {
+    const [vx, vz] = intent.velocity ?? [0, 0], pushed = Math.hypot(vx, vz), [ex, , ez] = intent.camera?.dir ?? [Math.sin(s.heading), 0, Math.cos(s.heading)], level = Math.hypot(ex, ez) || 1;
+    poseFrame.going = pushed > 0.1 ? [vx / pushed, 0, vz / pushed] : [ex / level, 0, ez / level];
+    if (!swimmer || !s.afloat) { s.ask = null; s.asker = {}; return intent; }
+    if (s.sea) s.sea.near = swimmer.nears(s.sea, waterAt());
+    const { ask, velocity } = swimmer.asked(s.asker, intent, dt, { heading: s.heading, q: s.sea?.q ?? null, off: s.sea?.off ?? 0, moving: s.sea?.velocity ?? null, under: s.position[1] === null ? Infinity : (waterAt()?.top ?? Infinity) - s.position[1], run: RUN * gaitScale(model) }); s.ask = ask; poseFrame.going = ask.going;
+    return { ...intent, velocity };
+  }
 
   function update(dt, { intent = {}, world: worldAsked } = {}) {
     const world = worldAsked && frameWorld(worldAsked);
@@ -940,8 +1038,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // a node reading one that runs after it reads it as it was the step before)
     poseFrame.inputs = { ...s.fed, ...intent.inputs };
     // (what its nodes read: the clock, the actions held, the player's view; a facing a node asked last frame)
-    s.clock = (s.clock ?? 0) + dt; actionsStep(s.actions ??= {}, intent.actions, dt);
-    Object.assign(poseFrame, { time: { dt, t: s.clock, scale: scaleTime }, timeScale: 1, view: intent.camera ?? null, props: [], prompts: {}, hud: {}, hidden: [], camera: null });
+    s.clock = (s.clock ?? 0) + dt; actionsStep(s.actions ??= {}, intent.actions, dt); claimSlots(dt);
+    Object.assign(poseFrame, { world, time: { dt, t: s.clock, scale: scaleTime }, timeScale: 1, view: intent.camera ?? null, props: [], prompts: {}, hud: {}, hidden: [], camera: null });
     if (s.faced != null) { intent = { ...intent, facing: s.faced }; s.faced = null; }
     // (the view the input asks, Isolate and the Viewer: view state, never the Character's)
     // (and the kinds the view mutes, as the Clip preview's Corrections off does)
@@ -952,6 +1050,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     if (view.reset?.length) { const reset = isolatedBy(view.reset); stack.keys.forEach((key, i) => reset(key) && resetState(s.memory[i])); }
     if (s.move?.spot?.from && !s.move.spot.there) intent = approach(intent, dt, groundOf(world));
     intent = fitStick(intent, groundOf(world), world, dt); planned = intent;
+    intent = askedAfloat(intent, dt);
     const events = [], ground = fit.ground = groundOf(world), [vx, vz] = capped(intent.velocity ?? [0, 0], s.fastest), askedSpeed = Math.hypot(vx, vz); s.fastest = null;
     const facing = intent.facing ?? (askedSpeed > 0.1 ? Math.atan2(vx, vz) : s.heading), turn = wrap(facing - s.heading);
     // the heading: a critically damped spring toward the facing
@@ -977,7 +1076,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     const jumps = travel.starts === 'jump' && startsStanding(asked, { narrow: s.narrow, speed, askedSpeed, turn, room: wall, style });
     if (jumps) { const walk = START.asked / Math.hypot(...asked); asked.forEach((v, i) => (ask[i] = v * walk)); }
     travel.pace(ask, asked, dt);
-    targetFor(walking, [ask[0] + s.bias[0], ask[1] + s.bias[1], rate + s.turnBias], target);
+    // (a track carries its own travel: it is chosen by the ask itself, not by what a blend is asked so as to deliver it)
+    s.asking = [...asked, rate]; targetFor(walking, [ask[0] + s.bias[0], ask[1] + s.bias[1], s.asking[2] + s.turnBias], target);
     const there = speedAt(target), biased = (bias, want, got) => (Math.abs(want - got) > BIAS.near ? Math.max(-BIAS.most, Math.min(BIAS.most, bias + (want - got) * Math.min(1, dt / BIAS.time))) : bias);
     // (facing along a curve, the gait's own sideslip in it is left as the data has it)
     const slips = faces && Math.abs(rate) > BIAS.turning;
@@ -991,13 +1091,14 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
 
     // the coefficients there, the coefficient layers over them, the ground's grade, then the channels at the phase
     steps = tracing ? [] : null; coefficientSteps = steps && []; noted = 0;
-    synthesis.blend(model, s.latent, here); standIn(dt, rate); easeCoefficients(dt);
+    synthesis.blend(model, s.latent, here); followTrack(dt); standIn(dt, rate); easeCoefficients(dt);
     if (jumps) s.phase = nearestPhase();
     peekCoefficients('synthesis'); noteCoefficients('synthesis');
     stack.blend(s.layers, dt, ruleOn, kept);
     easeView(view, kept, dt);
     Object.assign(coefficientFrame, { styles, latent: s.latent, dt });
-    steered.fill(0); stack.coefficients(here.coeffs, s.layers, s.memory, coefficientFrame, { after: (key) => { peekCoefficients(key); noteCoefficients(key); } }); s.steer = Array.from(steered);
+    steered.fill(0); effects.clear(); measureFrom(here.coeffs);
+    stack.coefficients(here.coeffs, s.layers, s.memory, coefficientFrame, { after: (key) => { peekCoefficients(key); noteCoefficients(key); measure(key, here.coeffs); } }); s.steer = Array.from(steered);
     const grade = model.slope ? slopeOf(gradeAt(ground, h), dt) : 0;
     if (grade) model.slope.channels.forEach((c, k) => (here.coeffs[1 + c] += model.slope.b[k] * grade));
     // a move, when a rule calls for one, its clock and root as the warp method fits them to the world once the body has run
@@ -1009,7 +1110,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     const base = s.base ?? ground(s.position[0], s.position[2]), held = { ...intent.style, ...(intent.action && { [intent.action]: 1 }) };
     const now = { speed, askedSpeed, turn, backward: asked[0] < -BACKWARD, asked: s.tap?.action ?? null, held, enters, highest, topOf, climbable, drift, ledge: face, rise, riseAlong, room: wall,
       world, at: [s.position[0], s.position[1] ?? base, s.position[2]], heading: h, look, away: s.away, narrow: s.narrow, guarded: s.guarded, stick: s.stick, style, reach: intent.reach ?? Infinity, base, model, seated: s.move?.held ? s.move : null, carrying: thingOf(s.carrying), things: s.things, catalog: items,
-      dt, move: s.move?.action ?? null, holding: Object.fromEntries(s.holding.map((r) => [r.id, r.found])), falling: fallingOf(ground), fallOf, landingOf };
+      dt, clock: s.clock, move: s.move?.action ?? null, holding: Object.fromEntries(s.holding.map((r) => [r.id, r.found])), falling: fallingOf(ground), fallOf, landingOf };
     now.offer = s.tap?.offer ?? null; lastNow = now;
     const was = s.holding;
     s.holding = ruled.filter((r) => r.holds && r.when(now)).map((r) => ({ id: r.id, found: r.found(now), floor: r.floor(now), guide: r.guide(now), hangs: r.hangs, keeps: r.keeps, doing: r.doing }));
@@ -1019,19 +1120,21 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     for (const h of s.holding.filter((k) => k.keeps && !keptBefore(k))) events.push({ kind: 'commit', at: [...s.position], action: h.doing, rule: h.id });
     for (const h of was.filter((k) => k.keeps && !keptNow(k))) { events.push({ kind: 'land', at: [...s.position], action: h.doing, rule: h.id }); s.tap = null; now.asked = null; }
     // (and a node's, asked the frame before, as water carries a swimmer)
-    s.floor = s.holding.reduce((f, r) => (r.floor === null ? f : Math.max(f ?? -Infinity, r.floor)), s.floorAsked ?? null); s.floorAsked = null;
+    s.floor = s.holding.reduce((f, r) => (r.floor === null ? f : Math.max(f ?? -Infinity, r.floor)), s.floorAsked ?? null); s.floorAsked = null; s.afloat = !!s.floatAsked; s.floatAsked = false;
     // (and a start or stop, the gait's own, gives way to any other move a rule or a tap asks for; a move that has landed
-    // gives way to a tap, or to any rule's once on top when the transition chains them, unless it
+    // gives way to a tap, or to any rule's once on top, feet down, when the transition chains them, unless it
     // holds: a sit gives way once it is held, to what starts from the seat)
     const landed = (move) => { const m = moveByAtom.get(move.atom); return move.t >= m.lead + m.flight; };
-    const onTop = (move) => !move.ledge || ground(s.position[0], s.position[2]) > move.base + move.ledge.height - STEP;
+    // (the ground under the body, over the floor or the top its move ends on)
+    const overEnd = ({ base, ledge }) => ground(s.position[0], s.position[2]) - base - (ledge?.height ?? 0);
+    const onTop = (move) => s.clearance <= LANDED && overEnd(move) > -STEP;
     // (a move not yet taken off gives way to the stick turned far from where it goes, as the steer method allows; a leap
     // only while the body can still stop before its lip, so it never runs on into the gap)
     // (and, landed on nothing higher and standing on what it landed on, its hands off any top it rose onto, to the stick or a
     // route's plan turned as far, as the steer method allows)
     const called = s.move && moveByAtom.get(s.move.atom), stickWay = Math.atan2(...(s.stickWay ?? [0, 0])), off = called && s.stick > 0.5 ? Math.abs(wrap(stickWay - s.move.toward)) : 0;
     const released = (move, m) => move.t >= Math.max(0, ...marksOf(model, m).grips.flat().map(([, to]) => to));
-    const standsOn = called && landed(s.move) && (called.rise > RISING ? onTop(s.move) && released(s.move, called) : Math.abs(ground(s.position[0], s.position[2]) - s.move.base - (s.move.ledge?.height ?? 0)) < STEP);
+    const standsOn = called && landed(s.move) && (called.rise > RISING ? onTop(s.move) && released(s.move, called) : Math.abs(overEnd(s.move)) < STEP);
     // (and, as the steer method allows, to the stick let go, a move the stick asked for, or the style its rule plays in let
     // go, while the body can still stop before its face)
     const its = called && ruled.find((r) => r.id === s.move.rule), unstyled = its?.block?.style && !((intent.style?.[its.block.style] ?? 0) > 0.5);
@@ -1048,15 +1151,16 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // go: the gait eases to a stand from where the start has got to, a shuffle or a step for a touch of the stick)
     const restarts = called?.kind === 'stop' && s.stick > START.asked, eased = called?.kind === 'start' && s.stick < RELEASED;
     // (and a move landed and run off what it landed on to the gait, which falls from there)
-    const ranOff = called && called.rise <= RISING && landed(s.move) && ground(s.position[0], s.position[2]) < s.move.base + (s.move.ledge?.height ?? 0) - STEP;
+    const ranOff = called && called.rise <= RISING && landed(s.move) && overEnd(s.move) < -STEP;
     if (called && !s.move.held && !s.move.spot && (turned || restarts || eased || ranOff || (!GAIT_RULES.some((r) => r.action === s.move.action) && (early || late || recovers)))) {
       if (transition.match && (late || recovers || letGo || restarts || eased)) s.phase = nearestPhase();
       s.move = null;
     }
     const yields = !s.move || s.move.held || ['start', 'stop'].includes(s.move.action) || (!!s.tap && landed(s.move)) || (transition.chain && !s.move.hold && landed(s.move) && onTop(s.move));
-    // (and a move flying past its top, as a fall, to a landing joined in the air)
-    const lands = !yields && now.falling && s.move && !s.move.ball && !s.move.held;
-    if ((yields || lands) && !s.holding.some((h) => h.keeps)) { const next = chooseMove(now, !s.move, lands); if (next) { s.move = next; s.tap = null; } }
+    // (and a move flying past its top, as a fall, or a body falling with none, to a landing joined in the air, which takes
+    // the whole fall over: nothing of the flight stays on top of it)
+    const lands = s.move ? !yields && now.falling && !s.move.ball && !s.move.held : s.falling;
+    if ((yields || lands) && !s.holding.some((h) => h.keeps)) { const next = chooseMove(now, !s.move, lands); if (next) { s.move = next; s.tap = null; if (next.ball) Object.assign(s.flight, { y: s.position[1], v: -next.ball.v, air: null, offset: [0, 0] }); } }
     // (a move the body still runs up to switched for one of its rule's that starts where it is and fits its pace better)
     else if (warp.runup === 'switched' && s.move?.approach != null) {
       const rule = ruled.find((r) => r.id === s.move.rule), found = rule?.aims && rule.when(now) && rule.found(now), was = moveByAtom.get(s.move.atom);
@@ -1068,13 +1172,16 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     const fitted = s.move && fallPaced(warp.step(fit, moveByAtom.get(s.move.atom), s.move, dt), dt), playing = fitted && !fitted.waiting && !approaching, carriedWay = playing && fitted.feet && s.move.face?.slice(2);
     // (the gait played faster or slower, stride for stride, to keep the paced speed, as the travel method allows; on a run-up
     // its cadence steered so the move starts on the phase nearest its first pose, as runners adjust their stride)
-    const gaitSpeed = Math.hypot(here.coeffs[1 + ROOT.forward], here.coeffs[1 + ROOT.side]), rateWanted = travel.warp && gaitSpeed > 0.5 ? Math.max(1 - travel.warp, Math.min(1 + travel.warp, Math.hypot(...ask) / gaitSpeed)) : 1;
+    const gaitSpeed = Math.hypot(here.coeffs[1 + ROOT.forward], here.coeffs[1 + ROOT.side]), swims = swimmer && s.afloat && s.ask, reached = swims ? tracks.speed(s.track) : gaitSpeed;
+    const rateWanted = swims && !swims.way ? swims.tempo : travel.warp && (swims || gaitSpeed > standSpeed) ? Math.max(1 - travel.warp, Math.min(1 + travel.warp, (swims ? swims.speed : Math.hypot(...ask)) / Math.max(reached, 1e-3))) : 1;
     s.rate += (rateWanted - s.rate) * (1 - Math.exp(-dt / WARP_EASE));
     gained(s, gaitSpeed, dt, s.move ? Infinity : GAIN.most * (travel.respond ?? 1));
     const cadence = TAU * s.rate / Math.exp(here.coeffs[0]);
-    s.phase = (s.phase + (cadence + steering(fitted, cadence)) * dt) % TAU; loopIdle(cadence * dt / TAU);
+    s.phase = (s.phase + (cadence + steering(fitted, cadence)) * dt) % TAU; loopIdle(cadence * dt / TAU); if (tracks) tracks.loop(s.track, cadence * dt / TAU, here.coeffs[0]);
     synthesis.evaluate(model, here.coeffs, s.phase, x); standInClip(dt);
     x[ROOT.forward] *= s.rate; x[ROOT.side] *= s.rate;
+    // (what the stride adds to the gait's steady travel: braked as a foot lands, driven on as it pushes off, over the foot that stands)
+    const surges = [ROOT.forward, ROOT.side].map((c) => x[c] - here.coeffs[1 + c] * s.rate);
     if (s.view.rest) toRest(x, smooth(s.view.rest));
     for (const { coeffs, ...about } of coefficientSteps ?? []) {
       const c = synthesis.evaluate(model, coeffs, s.phase, new Float64Array(C)); c[ROOT.forward] *= s.rate; c[ROOT.side] *= s.rate;
@@ -1083,6 +1190,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     note('slope', { grade });
     const ranges = Float64Array.from(here.ranges), gaitHeight = x[ROOT.height];
     s.base ??= ground(s.position[0], s.position[2]);
+    // (set going over the ground, it goes on through the air)
+    if (s.going != null) { const stood = s.base + gaitHeight, over = s.position[1] - stood; if (!s.afloat && over > STEP) { Object.assign(s.flight, { y: stood, offset: [over, s.going] }); poseFrame.launch(s.going); } s.going = null; }
 
     // the move faded in over the gait and handed back as the transition method does
     let w = 0, rootShare = 0, moveHeight = 0, flying = false, moveTop = null, played = null, dropFloor = null;
@@ -1106,7 +1215,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
         if (s.move.landing > s.move.from + Math.max(0, m.rise) + STEP) s.move.landing = s.move.from;
         // (never below the ground under the body, nor dropping faster than a fall: a jump a wall stops over a roof stays on it)
         const planned = s.move.ball ? s.move.landing : s.move.from + (s.move.landing - s.move.from) * smooth((t0 - m.lead) / Math.max(m.flight, 1e-3));
-        const held = Math.max(planned, ground(s.position[0], s.position[2]));
+        // (a start or a stop, whose feet never leave the ground, on the body's own floor, which eases up a stair)
+        const held = Math.max(planned, ofGait ? s.base : ground(s.position[0], s.position[2]));
         s.move.falling = held < s.move.base ? (s.move.falling ?? 0) + GRAVITY * dt : 0;
         s.move.base = s.move.ball ? held : Math.max(held, s.move.base - s.move.falling * dt);
       }
@@ -1204,12 +1314,21 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // (and, as the steer method allows, in the run-out of a move landed on what it leapt or dropped to, rising onto
     // nothing, toward a wall no rule takes)
     const gaitMove = moving && GAIT_RULES.some((r) => r.action === s.move?.action);
-    const runOut = moving && steer.runout && Number.isFinite(wall) && s.move && landed(s.move) && moveByAtom.get(s.move.atom).rise <= RISING && Math.abs(ground(s.position[0], s.position[2]) - s.move.base - (s.move.ledge?.height ?? 0)) < STEP;
+    const runOut = moving && steer.runout && Number.isFinite(wall) && s.move && landed(s.move) && moveByAtom.get(s.move.atom).rise <= RISING && Math.abs(overEnd(s.move)) < STEP;
     const place = { at: [s.position[0], s.position[2]], floor: s.base, world, brakes: !runOut };
     const [sx, sz] = lined !== null ? [s.along[0] * lined, s.along[1] * lined] : !moving || gaitMove || runOut ? steer.slide?.(place, cx, cz, dt) ?? [cx, cz] : [cx, cz];
-    const [mx, mz] = moving ? body.clear(sx, sz, hips()) : airborne ? body.clear(sx, sz, s.footAt + STEP + HIP_ROOM) : body.slide(sx, sz);
+    // (afloat, the water alone moves the body)
+    if (swims) s.sea ??= swimmer.enters(x, s.heading, s.travel, (s.floor ?? s.base) + x[ROOT.height]); else s.sea = null;
+    const gone = swims ? swimmer.step(s.sea, swims, tracks, s.track, { x, phase: s.phase, loops: cadence * dt / TAU, log: here.coeffs[0], dt, water: waterAt() }) : null, [px, pz] = gone ? swimmer.within(s.sea, s.position, gone, world) : [sx, sz];
+    const [mx, mz] = among(moving ? body.clear(px, pz, hips()) : airborne ? body.clear(px, pz, s.footAt + STEP + HIP_ROOM) : body.slide(px, pz), world, dt);
     if (!moving && lined === null) heldBack([walled * dt + (cx - mx) * Math.sin(H) + (cz - mz) * Math.cos(H), (cx - mx) * Math.cos(H) - (cz - mz) * Math.sin(H)], dt);
-    s.travel = [mx / dt, mz / dt]; s.position[0] += mx; s.position[2] += mz;
+    if (gone) { swimmer.held(s.sea, [px - mx, pz - mz]); poseFrame.going = swimmer.asPosed(s.sea, poseFrame.going, H, body.bank ?? 0); }
+    poseFrame.working = gone ? swimmer.working(s.sea, H, body.bank ?? 0) : null;
+    // (the travel, and the speed the pose hands on, are the steady line's; the hips ride about it, which the view leaves out,
+    // drawn back to it in case they drift)
+    const [ahead, across] = surges.map((v) => v * (1 - rootShare) * (gone ? 0 : 1)), rides = [ahead * Math.sin(T) + across * Math.cos(T), ahead * Math.cos(T) - across * Math.sin(T)];
+    s.travel = [mx / dt - rides[0], mz / dt - rides[1]]; s.ride = s.ride.map((at, k) => (at + rides[k] * dt) * Math.exp(-dt / RIDE)); s.position[0] += mx; s.position[2] += mz;
+    x[ROOT.forward] -= ahead; x[ROOT.side] -= across;
     // (the held feet go with the hips as they line up, so the stance is the move's own)
     if (lineUp && s.move.spot.at) {
       const shift = [(s.move.spot.at[0] - s.position[0]) * lineUp, (s.move.spot.at[1] - s.position[2]) * lineUp];
@@ -1237,8 +1356,10 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // the hips from where they are)
     const leaps = !atSpot && !s.move?.ledge && Math.abs(g - s.base) > STEP, drops = leaps && g < s.base;
     const floored = topped !== null ? Math.max(g, topped) : (s.move?.ledge && w >= 1) || leaps ? g : dropFloor ?? s.base + ((line ?? walkLine ?? g + slopeAhead) - s.base) * (1 - Math.exp(-dt / GROUND_EASE));
-    // (a floor met at once moves the hips no more than the flight method carries them: its arc goes on from where they are)
-    if (!atSpot) { if (w >= 1 && s.inertia) s.inertia.base += floored - s.base; if (leaps && s.flight.y !== null) { s.flight.y += floored - s.base; s.flight.offset[0] -= floored - s.base; } s.base = floored; }
+    // (a floor met at once moves the hips no more than the flight method carries them: its arc goes on from where they are,
+    // by the share of them that stands on the floor, a move's own height being none of it)
+    if (!atSpot) { if (w >= 1 && s.inertia) s.inertia.base += floored - s.base; if (leaps && s.flight.y !== null) { const met = (floored - s.base) * (1 - rootShare); s.flight.y += met; s.flight.offset[0] -= met; } s.base = floored; }
+    if (gone) s.base = s.sea.y - gaitHeight;
     // (where it started stands on the ground it first stood on)
     s.start.at[1] ??= s.base;
     // (the first frame lifts the root from the ground it starts on to the hips)
@@ -1261,15 +1382,18 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     const gap = Math.min(...ankles.map((a) => (grounding.gap ? grounding.gap(a) : a.height - (grounding.rest ?? 0)))) + s.settle[0] + s.flight.offset[0];
     s.clearance = Math.max(0, gap); s.footAt = under + s.clearance;
     s.falling = hanging || drops || !!s.flight.air?.launched || (s.falling && gap > LANDED);
-    if (s.falling) { s.locks.fill(null); s.refused = false; }
-    const planted = [0, 1].map((f) => !s.falling && footContact(f, ranges) > ON);
+    // (falling or carried by water a body stands on no foot: a foot that pauses there is not planted, nor held in place)
+    const footless = s.falling || s.afloat;
+    if (footless) { s.locks.fill(null); s.refused = false; }
+    const planted = [0, 1].map((f) => !footless && footContact(f, ranges) > ON);
     // (walked, on a flight the hips rise only as far as every held foot point still reaches)
     const ceiling = walkedUp && !moving && (line ?? walkLine) !== null ? reachable(ankleAt, { treads: line !== null, tread, stairs: true }) : Infinity;
     springTo(s.settle, Math.min(grounding.settle({ ankles, planted }), ceiling) * (1 - w), grounding.halflife, dt);
-    // (the flight method: given what holds the body (a foot held, or firmly; planted, for a ground method that holds none),
+    // (the flight method: given what holds the body (a foot held, or firmly; planted, for a ground method that holds none;
+    // water, for a body it carries),
     // whether a move plays and is in its own flight, and how low the hips may go before the lower foot meets the ground,
     // the hips' height may take a ballistic arc)
-    const holds = (least) => hanging || (grounding.hold ? s.locks.some((l) => l && l.hold >= least) || s.refused : planted.some(Boolean));
+    const holds = (least) => hanging || s.afloat || (grounding.hold ? s.locks.some((l) => l && l.hold >= least) || s.refused : planted.some(Boolean));
     // (under the gait, a flight method keeping the floor under planted feet counts each as far as it is planted)
     const swinging = (f) => (flight.feet === 'planted' && !moving ? (1 - smooth((footContact(f, ranges) - OFF) / (ON - OFF))) * SWING : 0);
     const floor = (grounding.rest ?? 0) - Math.min(...ankles.map((a, f) => (a.under ? Infinity : a.height + swinging(f)))) - s.settle[0];
@@ -1285,7 +1409,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     carryFeet(carriedWay && fitted.feet.map((d) => d * w), carriedWay, dt);
     // (and it may hold planted foot points where they touched down)
     // (standing: not asked to go, and slow or playing a move at its spot)
-    const still = askedSpeed < STILL && (atSpot || speed < STILL), locked = grounding.hold && !s.falling && lockFeet(ranges, dt, { speed, still, idle: still && !s.move, spot: still && !!s.move?.spot && !reaches(s.move.rule), gait: !s.move, level: !s.move || Math.abs(moveByAtom.get(s.move.atom).rise) < RISING, down: !!s.move && moveByAtom.get(s.move.atom).rise < -RISING, tread, world, treads: line !== null, stairs: line !== null || (treaded && Math.abs(g - s.base) > LINE.riser) });
+    const still = askedSpeed < STILL && (atSpot || speed < STILL), locked = grounding.hold && !s.falling && !s.afloat && lockFeet(ranges, dt, { speed, still, idle: still && !s.move, spot: still && !!s.move?.spot && !reaches(s.move.rule), gait: !s.move, level: !s.move || Math.abs(moveByAtom.get(s.move.atom).rise) < RISING, down: !!s.move && moveByAtom.get(s.move.atom).rise < -RISING, tread, world, treads: line !== null, stairs: line !== null || (treaded && Math.abs(g - s.base) > LINE.riser) });
     peek('ground'); peek('flight'); note('ground');
     // (a lean back the warp asks for, from the pose as it stands: the spine pitched back about the hips as far as it asks,
     // eased back on a spring once it asks less)
@@ -1301,19 +1425,19 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     if (transition.layers && given < s.given[0]) springTo(s.given, given, transition.halflife, dt); else s.given = [given, 0];
 
     // the pose layers, then the balance: the centre of mass back where the motion had it over the planted feet
-    const contacts = {}; marks = []; poseFrame.hands = null; poseFrame.shapes = null; poseFrame.face = null;
+    const contacts = {}; marks = []; poseFrame.hands = null; poseFrame.fingersMoved = 0; poseFrame.shapes = null; poseFrame.face = null;
     if (stack.posing(s.layers)) {
       const was = body.fk(x, body.position).at, wanted = planted.some(Boolean) ? body.centre(x) : null;
       const held = locked || FEET.flatMap((points, f) => (planted[f] ? points.map((p) => ({ bone: pointBones[p], target: was[pointBones[p]], weight: 1 })) : []));
       const load = s.carrying && { at: s.things[s.carrying].at, mass: items[s.things[s.carrying].item]?.mass ?? 0 }, centre = { at: wanted };
       lifted = 0; placed = false;
-      Object.assign(poseFrame, { things: placedThings(), carrying: s.carrying && { name: s.carrying, item: s.things[s.carrying]?.item }, pinned: s.pinned ? pinnedAnkles : null, teeter: s.teeter, brace: s.brace, world, ground, floor: s.base, top: moveTop, moving: s.given[0], rules: [s.move?.rule, ...s.holding.map((r) => r.id)], grip: playing && fitted.grip && s.move?.face ? { weights: fitted.grip.map((g) => g * w), top: moveTop, face: s.move.face } : null, held, support: held.map((p) => p.target), events, marks, load, centre, dt, planted, travel: s.travel, asked: [vx, vz], turnRate: s.turnRate, phase: s.phase, footfalls: falls });
+      Object.assign(poseFrame, { mass, things: placedThings(), carrying: s.carrying && { name: s.carrying, item: s.things[s.carrying]?.item }, pinned: s.pinned ? pinnedAnkles : null, teeter: s.teeter, brace: s.brace, world, ground, floor: s.base, slope: slopePlane(grade), top: moveTop, moving: s.given[0], rules: [s.move?.rule, ...s.holding.map((r) => r.id)], grip: playing && fitted.grip && s.move?.face ? { weights: fitted.grip.map((g) => g * w), top: moveTop, face: s.move.face } : null, held, support: held.map((p) => p.target), events, marks, load, centre, dt, planted, travel: s.travel, asked: [vx, vz], turnRate: s.turnRate, phase: s.phase, footfalls: falls });
       // (what a layer holds, a hand to a target, is a contact a retargeted character lands too, as firmly as the layer is on,
       // unless it is placed on the body itself; the feet's contacts are their footfalls')
-      const weights = new Map(stack.weights(s.layers)); let from = held.length;
+      const weights = new Map(stack.weights(s.layers, poseFrame.inputs)); let from = held.length;
       const hold = (key) => { for (const h of held.slice(from)) if (!h.body) contacts[model.skeleton.names[h.bone]] = Math.max(contacts[model.skeleton.names[h.bone]] ?? 0, weights.get(key) ?? 1); from = held.length; };
-      viewFrom(weights);
-      stack.pose(x, s.layers, s.memory, poseFrame, { extra: (op) => Object.assign(aimOf(op.rule), seerOf(op.key)), after: (key) => { hold(key); peek(key); viewLayer(key); noteLayer(key); } });
+      viewFrom(weights); measureFrom(x);
+      stack.pose(x, s.layers, s.memory, poseFrame, { extra: (op, f) => { const aim = aimOf(op.rule), seer = seerOf(op.key); f.found = aim.found; f.playing = aim.playing; f.seeing = seer.seeing; f.see = seer.see; f.actions = releasedFor.get(op.held) ?? allActions; }, after: (key) => { hold(key); peek(key); viewLayer(key); noteLayer(key); measure(key, x, poseFrame); } });
       if (!placed) { s.alone = null; if (!muted.has('balance')) balance.keep({ body, x, wanted: centre.at, held, prior: poseFrame.prior() }); }
       layHands(poseFrame);
       if (lifted) s.position[1] += lifted;
@@ -1346,7 +1470,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
       events.push({ kind: down ? 'footfall' : 'liftoff', at: [ankle[0], s.base, ankle[2]], part: CONTACT_POINTS[FEET[f][0]] });
     });
     s.fed = Object.fromEntries(Object.entries(poseFrame.inputs).filter(([k]) => !(k in (intent.inputs ?? {}))));
-    return { pose: localPose(model.skeleton, shownPose()), root: { delta: s.position.map((v, k) => v - before[k]), heading: H }, events, contacts, hands: poseFrame.hands, shapes: poseFrame.shapes, face: poseFrame.face, props: poseFrame.props, prompts: poseFrame.prompts, hud: poseFrame.hud, hidden: poseFrame.hidden, camera: poseFrame.camera, timeScale: poseFrame.timeScale };
+    return { pose: localPose(model.skeleton, laid(shownPose())), root: { delta: s.position.map((v, k) => v - before[k]), heading: H, floor: s.floor, ride: [s.ride[0], 0, s.ride[1]] }, events, contacts, hands: poseFrame.hands, shapes: poseFrame.shapes, face: poseFrame.face, props: poseFrame.props, prompts: poseFrame.prompts, hud: poseFrame.hud, hidden: poseFrame.hidden, worn: poseFrame.worn, camera: poseFrame.camera, timeScale: poseFrame.timeScale };
   }
 
   // (m a Clip's root moves in one frame at most, travelling)
@@ -1388,8 +1512,8 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
   const placedThings = () => Object.fromEntries(Object.entries(s.things).map(([name, t]) => [name, { ...t, size: items[t.item]?.size }]));
   // the cycle atom that plays most, or (a synthesis that mixes none) the one nearest the latent point
   // the Clips its clip layers play now: each layer's key, its Clip, the time it plays and its weight
-  const playedClips = () => { const w = new Map(stack.weights(s.layers)); return stack.keys.flatMap((key, i) => (s.memory[i]?.played ? [{ key, ...s.memory[i].played, weight: w.get(key) ?? 0 }] : [])); };
-  const playedAtom = () => (here.atoms.length ? here.atoms.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : nearestRows(model.cycles.index, s.latent, 1)[0]?.[0]);
+  const playedClips = () => { const w = new Map(stack.weights(s.layers, poseFrame.inputs)); return stack.keys.flatMap((key, i) => (s.memory[i]?.played ? [{ key, ...s.memory[i].played, weight: w.get(key) ?? 0 }] : [])); };
+  const playedAtom = () => (tracks && s.track?.at >= 0 ? tracks.playing(s.track) : here.atoms.length ? here.atoms.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : nearestRows(model.cycles.index, s.latent, 1)[0]?.[0]);
   // the stack recompiled from new layers: a layer blended out while it is still fading
   function restack(layers) {
     const was = new Map(stack.keys.map((key, i) => [key, i]));
@@ -1405,10 +1529,17 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     // profiling on or off (off, its timers cost nothing)
     profiling: profile,
     save: () => JSON.parse(JSON.stringify(s)),
+    // (all it goes on from, for a copy: its state and the ground it has felt; and one that goes on from a copy as it would have: game/black-box.js)
+    kept: () => ({ state: s, lived, felt: worlds.has(askedWorld) ? worlds.get(askedWorld).sense.kept() : [] }),
+    // (another asked in a World's stead from here on, the ground felt in it felt still)
+    instead: (world, other) => { if (worlds.has(world)) worldOf(other).sense.feel(worlds.get(world).sense.kept()); },
+    resume: (kept) => { s = { ...fresh(), ...kept.state }; lived = kept.lived; felt = kept.felt; worlds = new WeakMap(); },
     // (a move saved under another build of the model, whose atom this one lacks, is let go: the gait carries on; layers
     // saved for another stack start afresh)
     load: (state) => {
       const start = fresh(); s = { ...start, ...JSON.parse(JSON.stringify(state)) };
+      // (the ground it sensed was another time's: past its life)
+      lived += FORGET;
       // (saved before it kept where it started: where it stands)
       s.start ??= { at: [...s.position], heading: s.heading };
       if (s.move && !moveByAtom.has(s.move.atom)) s.move = null;
@@ -1416,6 +1547,14 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     },
     // (standing afresh at `at` ([x, z]), facing `facing`: as a new level places it)
     place: (at, facing) => { s = { ...fresh(), position: [at[0], null, at[1]], start: { at: [at[0], null, at[1]], heading: facing }, heading: facing }; },
+    // (set going from where a body is: its hips at `at` ([x, y, z]), its velocity m/s, `turn` how they lie in the world; in water, there)
+    enter({ at, heading: facing, velocity: [vx, vy, vz], turn = null }) {
+      const ahead = [vx * Math.sin(facing) + vz * Math.cos(facing), vx * Math.cos(facing) - vz * Math.sin(facing)], still = Math.hypot(...ahead) < standSpeed;
+      s = { ...fresh(), position: [...at], start: { at: [...at], heading: facing }, heading: facing, travel: [vx, vz], control: ahead, latent: Array.from(targetFor(walking, [...ahead, 0])), stand: still ? 1 : 0, going: vy };
+      if (swimmer) Object.assign(s, { sea: swimmer.goes(turn ?? qmul(qexp([0, facing, 0]), model.skeleton.meanQ[0]), [vx, vy, vz], at[1]), afloat: true, floatAsked: true, floorAsked: at[1] - model.cycles.coeffs[1 + ROOT.height] });
+    },
+    // where its hips are and the way it faces; and what its conditions read (state-machine.js holding)
+    standing: () => ({ at: [...s.position], heading: s.heading }), senses: () => poseFrame,
     // (moved over the ground by [dx, dz] m as something pushes it, its state kept)
     nudge: ([dx, dz]) => { s.position[0] += dx; s.position[2] += dz; },
     // the model's mesh pieces, as the host found them (engines/babylon piecesOf), for nodes to read (NodeContext pieces)
@@ -1429,14 +1568,14 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     trace: (on) => { tracing = on; if (!on) traced = null; },
     traced: () => traced,
     // what the buttons offer where the last frame left the body: [{ rule, label, button, target: { name, at }, distance }]
-    offers: () => (lastNow ? offersOf(lastNow) : []),
+    offers: () => (lastNow ? offersOf(lastNow, askedWorld) : []),
     // what it plans where the last frame left it, for drawing: { path, traversal } (pathAhead, traversalAhead), or null
     plan: planOf,
     // a new stack, rules and styles in place of these, the character playing on: each layer kept blended as far as the
     // layer of its name was, its state kept
     configure(setup) {
       if (setup.pipeline) repipe(setup.pipeline);
-      restack(setup.layers ?? []); own = matched(setup.rules ?? [LEDGE_RULE], setup.parkour); ruled = [...timedRules(own), ...GAIT_RULES]; styles = setup.styles ?? new Map(); poseFrame.clips = setup.clips ?? new Map(); poseFrame.drawn = setup.drawn ?? null;
+      restack(setup.layers ?? []); slotted = setup.slots ?? []; own = matched(setup.rules ?? [LEDGE_RULE], setup.parkour); ruled = [...timedRules(own), ...GAIT_RULES]; styles = setup.styles ?? new Map(); poseFrame.clips = setup.clips ?? new Map(); poseFrame.drawn = setup.drawn ?? null;
     },
     // what it plays now, for checks and pictures: the channels and how plausible they are (their Mahalanobis distance under
     // the covariance at the latent point, worked out when read), the joints in the world, the heading and the facing asked
@@ -1450,7 +1589,7 @@ function canonicalCharacter(model, { pipeline = { stages: model.header.pipeline 
     fed: () => s.fed,
     // what it does now, read every frame: the move it plays and whether it flies
     doing: () => ({ move: s.move && { kind: moveByAtom.get(s.move.atom).kind, rule: s.move.rule }, airborne: !!s.flight.air }),
-    inspect: () => ({ selection: picked, get plausibility() { return model.covariance.at(s.latent).distance(x); }, control: [...s.control], bias: [...s.bias], channels: Float64Array.from(x), joints: body.fk(x, body.position).at, latent: [...s.latent], latentSpeed: Math.hypot(...s.velocity), phase: s.phase, speed: Math.hypot(...s.travel), position: [...s.position], heading: s.heading, facing: planned?.facing ?? null,
-      move: s.move && { kind: moveByAtom.get(s.move.atom).kind, clip: moveByAtom.get(s.move.atom).source?.clip ?? null, t: s.move.t, rule: s.move.rule, playing: s.move.approach == null }, turnRate: s.turnRate, watched: Object.fromEntries([...watched].map(([k, channels]) => [k, body.fk(channels, body.position).at])), held: s.locks.filter((l) => l?.hold > 0.5).length, airborne: !!s.flight.air, layers: Object.fromEntries(stack.weights(s.layers)), states: Object.fromEntries(stack.keys.flatMap((key, i) => (s.memory[i]?.state != null ? [[key, s.memory[i].state]] : []))), get inside() { return Object.fromEntries(stack.ops.flatMap((op, i) => (layerKinds.get(op.kind)?.inside && stacked[op.layer]?.kind === op.kind ? [[op.key, JSON.parse(JSON.stringify(layerKinds.get(op.kind).inside(stacked[op.layer].settings ?? {}, s.memory[i] ?? {}, poseFrame)))]] : []))); }, resets: Object.fromEntries(stack.keys.map((key, i) => [key, s.memory[i].resets ?? 0])), clips: playedClips(), atoms: here.atoms, marks, overlays: sightings, base: s.base, clip: model.cycles.clips[playedAtom()] ?? null, things: JSON.parse(JSON.stringify(placedThings())), carrying: s.carrying }),
+    inspect: () => ({ selection: picked, get effects() { measuring = true; return Object.fromEntries(effects); }, get plausibility() { return model.covariance.at(s.latent).distance(x); }, control: [...s.control], bias: [...s.bias], channels: Float64Array.from(x), joints: body.fk(laid(x), body.position).at, latent: [...s.latent], latentSpeed: Math.hypot(...s.velocity), phase: s.phase, speed: Math.hypot(...s.travel), position: [...s.position], heading: s.heading, facing: planned?.facing ?? null,
+      move: s.move && { kind: moveByAtom.get(s.move.atom).kind, clip: moveByAtom.get(s.move.atom).source?.clip ?? null, t: s.move.t, rule: s.move.rule, playing: s.move.approach == null }, turnRate: s.turnRate, watched: Object.fromEntries([...watched].map(([k, channels]) => [k, body.fk(channels, body.position).at])), held: s.locks.filter((l) => l?.hold > 0.5).length, airborne: !!s.flight.air, layers: Object.fromEntries(stack.weights(s.layers, poseFrame.inputs)), states: Object.fromEntries(stack.keys.flatMap((key, i) => (s.memory[i]?.state != null ? [[key, s.memory[i].state]] : []))), get inside() { return Object.fromEntries(stack.ops.flatMap((op, i) => (layerKinds.get(op.kind)?.inside && stacked[op.layer]?.kind === op.kind ? [[op.key, JSON.parse(JSON.stringify(layerKinds.get(op.kind).inside(stacked[op.layer].settings ?? {}, s.memory[i] ?? {}, poseFrame)))]] : []))); }, resets: Object.fromEntries(stack.keys.map((key, i) => [key, s.memory[i].resets ?? 0])), clips: playedClips(), atoms: here.atoms, marks, overlays: sightings, base: s.base, clip: model.cycles.clips[playedAtom()] ?? null, atom: playedAtom() ?? null, track: s.track && { ...s.track }, things: JSON.parse(JSON.stringify(placedThings())), carrying: s.carrying }),
   };
 }

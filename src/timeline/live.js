@@ -139,7 +139,22 @@ function showFrame(s, readout = shown.readout(s)) {
 }
 
 const drawerFor = (l) => (source && l.kind === source.layout.kind && l.stride === source.layout.stride ? source : null);
-const show = (s) => { drawerFor(layout)?.show(shown.pose(s)); showFrame(s); };
+// a frame of the shown history drawn: carrying on from the frame drawn before when it is a short step forward on the
+// same history (played or stepped, as sim-history.js simulates it), else afresh (a jump, a scrub, another history)
+const PLAYED = 0.25;
+let drawnLast = null;
+function drawFrame(s) {
+  const last = drawnLast, ahead = last?.history === shown && last.branch === timeline.branch ? shown.time(s) - shown.time(last.s) : -1;
+  const fresh = !(ahead >= 0 && ahead <= PLAYED), kept = Math.max(s, 1);
+  drawerFor(layout)?.show(shown.pose(s), fresh, fresh ? shown.time(kept) - shown.time(kept - 1) : ahead);
+  drawnLast = { s, history: shown, branch: timeline.branch };
+}
+const show = (s) => { drawFrame(s); showFrame(s); };
+// the frame shown drawn again afresh, as a render starts from it: nothing carried over from the frames drawn before
+export function showAfresh() {
+  if (frame < 0) return;
+  drawnLast = null; source?.afresh?.(); show(frame);
+}
 
 function pause() {
   if (timeline.scrubbing) return;
@@ -147,14 +162,15 @@ function pause() {
 }
 
 // the playhead to time t on a branch (the one shown when left out): the scene paused there, as it was
-export function scrubTo(t, branch = timeline.branch) {
+// (`rest`: settled where it stops, after a pause; a render stepping frames draws each as kept, never settled between)
+export function scrubTo(t, branch = timeline.branch, rest = true) {
   if (!shown?.count) return;
   pause();
   if (branch !== timeline.branch && shownTree.has(branch)) showBranch(branch);
   frame = shown.frameAt(t); timeline.time = shown.time(frame); show(frame); changed();
-  clearTimeout(settleTimer); settleTimer = setTimeout(settle, SETTLE);
+  clearTimeout(settleTimer); if (rest) settleTimer = setTimeout(settle, SETTLE);
 }
-export const step = (frames) => shown?.count && scrubTo(shown.time(Math.max(shown.first, Math.min(shown.end - 1, (frame < 0 ? shown.end - 1 : frame) + frames))));
+export const step = (frames, rest = true) => shown?.count && scrubTo(shown.time(Math.max(shown.first, Math.min(shown.end - 1, (frame < 0 ? shown.end - 1 : frame) + frames))), timeline.branch, rest);
 export const jump = (end) => shown?.count && scrubTo(end ? shown.head() : shown.time(shown.first));
 
 // The live runtime restored to the frame scrubbed to: the snapshot at or before it and the inputs since (the first
@@ -171,7 +187,7 @@ function settle() {
   let drift = 0;
   source.restore(plan, (j, pose) => { drift = Math.max(drift, farthest(jointsOf(pose), jointsOf(shown.pose(plan.from + 1 + j)))); });
   timeline.drift = plan.inputs.length ? drift : timeline.drift;
-  frame = settled = s; timeline.time = shown.time(s); drawerFor(layout)?.show(shown.pose(s)); showFrame(s, source.readout?.() ?? shown.readout(s)); changed();
+  frame = settled = s; timeline.time = shown.time(s); drawFrame(s); showFrame(s, source.readout?.() ?? shown.readout(s)); changed();
 }
 
 // Play goes on from the frame scrubbed to: on a new branch forked there when it is not its branch's newest frame.
@@ -255,11 +271,13 @@ export function moveRangeEdge(range, edge, t, branch) {
   setRange(r.from, r.to, r.branch);
 }
 
-// Recording by hand: from now until stopped; stopping gives the range taken.
+// Recording by hand: from now until stopped, the frame shown when it began left out (it played before); stopping gives
+// the range taken
 export function take() {
   if (!timeline.taking) { timeline.taking = { from: tree.path(tree.tip).head() }; return null; }
-  const range = { from: timeline.taking.from, to: tree.path(tree.tip).head(), branch: tree.tip }; timeline.taking = null;
-  return range.to > range.from ? range : null;
+  const h = tree.path(tree.tip), next = h.frameAt(timeline.taking.from) + 1, to = h.head();
+  timeline.taking = null;
+  return next <= h.frameAt(to) ? { from: h.time(next), to, branch: tree.tip } : null;
 }
 
 // A Recording's fields from a range of the live history (its chain, and the branches forking off it inside the range),
@@ -323,6 +341,7 @@ export function closeRecording() {
 // the range's start, else the first frame, once at the end), stopping at its end; live play does not go on.
 let replayFrame = 0;
 // (the share of real time frame s's motion asked to pass, as it was kept)
+const LONGEST_STEP = 0.25;
 const scaleOf = (s) => (layout?.scale ? field(layout, shown.pose(s), 'scale')[0] : 1);
 export function playBack(on) {
   const was = timeline.replaying;
@@ -333,8 +352,10 @@ export function playBack(on) {
   if (frame < shown.first || frame >= shown.end - 1) frame = timeline.range ? shown.frameAt(timeline.range.from) : shown.first;
   timeline.replaying = true;
   let last = performance.now(), t = shown.time(frame);
-  const tick = (now) => {
-    t += ((now - last) / 1000) * scaleOf(frame); last = now;
+  // (the clock read here: a frame's timestamp can be stale; a stall plays on from where it was, as a game loop does)
+  const tick = () => {
+    const now = performance.now();
+    t += Math.min((now - last) / 1000, LONGEST_STEP) * scaleOf(frame); last = now;
     frame = shown.frameAt(t); timeline.time = t; show(frame); changed();
     if (frame >= shown.end - 1) return playBack(false);
     replayFrame = requestAnimationFrame(tick);
@@ -435,7 +456,7 @@ function slice() {
   job.state = source.snapshot();
   job.busy += performance.now() - begun; timeline.rework.ms = job.busy / Math.max(1, timeline.rework.done);
   settled = -1;
-  if (frame >= 0) drawerFor(layout)?.show(shown.pose(frame));
+  if (frame >= 0) drawFrame(frame);
   changed();
   if (done) { job = null; timeline.rework = { ...timeline.rework, finished: true }; clearTimeout(settleTimer); settleTimer = setTimeout(settle, SETTLE); return; }
   job.frame = requestAnimationFrame(slice);

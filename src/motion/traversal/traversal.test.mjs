@@ -106,7 +106,7 @@ assert.equal(doc.get(['characters', 'stroller']), undefined, 'undo takes back th
 make('character.from_preset', { preset: 'default' });
 const preset = doc.get(['characters', 'default']);
 assert.deepEqual(preset.rules, [...CHARACTER_PRESETS.runner.rules, 'sit', 'stand', 'stand-to-walk', 'touch', 'high-five', 'carry', 'pick', 'put', 'sneak', 'wade'], 'default follows the runner\'s rules, then the townsperson\'s');
-assert.deepEqual(preset.layers.map((l) => l.kind), ['foot-placement', 'feet-clear', 'lean', 'spring-bones', 'teeter', 'brace', 'grip', 'limbs-clear']);
+assert.deepEqual(preset.layers.map((l) => l.kind), ['foot-placement', 'feet-clear', 'lean', 'spring-bones', 'hands', 'teeter', 'brace', 'grip', 'limbs-clear']);
 assert.ok(preset.pipeline === 'default' && doc.get(['pipelines', 'default']).stages.warp && doc.get(['items', 'crate']) && doc.get(['styles', 'sneak']), 'on a pipeline of its own, with the crate it carries and the sneak it plays');
 
 // ---- beams and trunks over a World of boxes: a garden wall's narrow top, a trunk, a wide block

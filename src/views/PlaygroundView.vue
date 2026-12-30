@@ -5,6 +5,7 @@ import PanelRows from '@/playground/PanelRows.vue';
 import PlayArea from '@/playground/PlayArea.vue';
 import ClipInfluence from '@/clips/ClipInfluence.vue';
 import ViewText from '@/playground/ViewText.vue';
+import ProbeView from '@/geometry/cloth/ProbeView.vue';
 import { HELD, PANELS } from '@/playground/panels.js';
 import { shown } from '@/playground/overlays.js';
 import { sheetOf } from '@/playground/sprite-sheet.js';
@@ -40,7 +41,7 @@ onMounted(async () => {
   const B = await import('babylonjs'); window.BABYLON = B.default ?? B; await import('babylonjs-loaders'); useSeeThrough();
   if (gym) viewport.level ??= sceneLevel(gym.level);
   startTime();
-  startStage();
+  await startStage();
   await startView(); startCamera(); view.value = startPlayView(); startCapabilities(view.value); startCompare(); loadLibrary(); startTimeline();
   if (character) run('character.play', { character }).catch(() => {});
 });
@@ -61,6 +62,7 @@ onMounted(async () => {
         </template>
         <span v-show="shown('stats')" id="perf" class="truncate"></span>
         <span v-if="shown('stats') && playing.character && timeStats.text" id="time" class="truncate">{{ timeStats.text }}</span>
+        <ProbeView legend />
       </ViewText>
     </div>
     <!-- Each panel's rows sit in its sidebar panel while one shows, else here hidden: the stage binds these elements. -->

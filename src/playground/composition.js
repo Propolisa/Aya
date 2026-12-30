@@ -66,8 +66,8 @@ function paint({ skin }, p) {
 // the bone whose segment (its joint to its first child's) passes nearest the pointer on screen, within NEAR px
 function boneAt(view, own, p, [px, py]) {
   if (own.skin) {
-    const name = meshBoneAt(view, own, [px, py]), b = name ? jointOf(p.bound.binding, name) : -1, own = p.bound.binding.pair[p.bound.binding.names.indexOf(name)] >= 0;
-    joint.via = b >= 0 && !own ? name.replace(/^.*:/, '') : '';
+    const name = meshBoneAt(view, own, [px, py]), b = name ? jointOf(p.bound.binding, name) : -1, mapped = p.bound.binding.pair[p.bound.binding.names.indexOf(name)] >= 0;
+    joint.via = b >= 0 && !mapped ? name.replace(/^.*:/, '') : '';
     return b;
   }
   const screen = p.drawn.map(view.projector());

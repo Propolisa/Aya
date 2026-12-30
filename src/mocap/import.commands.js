@@ -1,7 +1,7 @@
 // Import Videos: videos picked or dropped become takes. Named as Aya names a take's videos (imports.js NAMING) they are
 // read at once; otherwise the Import Videos dialog shows them grouped into takes, to regroup and order by hand, and
 // reads them all with one setup. Every take is read in turn through the one pipeline (takes.js), as one job.
-import { markRaw, reactive } from 'vue';
+import { markRaw, reactive, watch } from 'vue';
 import { z } from 'zod';
 import { run } from '@/aya.js';
 import { defineCommand, CommandError } from '@/core/commands.js';
@@ -65,10 +65,13 @@ defineCommand({
 // the takes read in turn, each kept as a take with its Clip, a strip of the Clip shown at the playhead
 async function readAll(setupFor, until, here) {
   let stopped = false;
-  const done = startJob('Importing videos', { cancel: () => { stopped = true; stopCapture(); } });
+  const done = startJob('Importing videos', { cancel: () => { stopped = true; stopCapture(); } }), count = importing.groups.length;
+  let at = 0;
+  const told = watch(() => capture.progress, (p) => done.progress((at + (p ?? 0)) / count), { immediate: true });
   try {
     for (const [g, group] of importing.groups.entries()) {
       if (stopped) break;
+      at = g;
       importing.reads[group.take] = { state: 'reading' };
       const footage = { ...footageAt(g), until }, setup = setupFor(footage), read = importing.reads[group.take];
       done.label(`Importing ${group.take} (${g + 1} of ${importing.groups.length})`);
@@ -78,7 +81,7 @@ async function readAll(setupFor, until, here) {
         Object.assign(read, { state: 'kept', starts: kept.sides.map((s) => s.start), take: await keepInClip(kept, clipEditor.time, { ...setup, licence: 'as its source' }, { here }) });
       } catch (e) { Object.assign(read, { state: 'failed', error: e.message }); clipEditor.status = `${group.take}: ${e.message}`; }
     }
-  } finally { done(); }
+  } finally { told(); done(); }
 }
 defineCommand({
   name: 'mocap.import_read', label: 'Read Takes', effect: 'edit',

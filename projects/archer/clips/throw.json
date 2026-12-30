@@ -1676,6 +1676,11 @@
       "description": "The aim's pitch, as the bend Clip takes it",
       "min": 0,
       "max": 1
+    },
+    {
+      "name": "fire",
+      "type": "event",
+      "description": "Throws the wind-up, wound full; without it a falling wind-up lets down"
     }
   ],
   "outputs": [
@@ -1765,6 +1770,7 @@
     ],
     "mode": "charge",
     "halflife": 0.05,
-    "looses": "released"
+    "looses": "released",
+    "release": "fire"
   }
 }

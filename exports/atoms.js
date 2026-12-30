@@ -1,10 +1,10 @@
 // The atomic engine units: what each engine writes by hand, nothing else. Each has its contract and, per engine, the
 // file that implements it, its status (done, partial, todo) and the test that proves it. Everything else is the shared
 // runtime, run as it is (Node, Babylon) or generated (Godot). coverage.mjs prints this as a table.
-export const ENGINES = ['node', 'babylon', 'godot'];
+export const ENGINES = ['node', 'babylon', 'godot', 'unity'];
 
 const BABYLON = 'src/engines/babylon/index.js', LEVEL = 'exports/equivalence/level.js', CONFORMANCE = 'exports/equivalence/world.test.mjs';
-const GODOT_WORLD = 'exports/godot/addons/aya/GodotWorld.cs';
+const STORE = 'exports/store/equivalence.mjs', GODOT_WORLD = 'exports/godot/addons/aya/GodotWorld.cs';
 const world = (name, contract) => [`world.${name}`, { contract, engines: { node: { file: LEVEL, status: 'done', test: CONFORMANCE },
   babylon: { file: BABYLON, status: 'done', test: CONFORMANCE }, godot: { file: GODOT_WORLD, status: 'done', test: CONFORMANCE } } }];
 
@@ -30,11 +30,15 @@ export const ATOMS = Object.fromEntries([
   ['pieces.hide', { contract: "Frame hidden: the model's mesh pieces left undrawn", engines: {
     babylon: { file: BABYLON, status: 'done' }, godot: { status: 'todo' } } }],
   ['input.devices', { contract: 'each device read once a frame as { value(path), presses(path), repeats(path) } on Aya control paths (keyboard/KeyW, mouse/delta, gamepad/leftStick)', engines: {
-    babylon: { file: 'src/input/devices.js', status: 'done', test: 'src/input/input.test.mjs' }, godot: { file: 'exports/godot/addons/aya/GodotInput.cs', status: 'done', test: 'exports/godot/demo' } } }],
+    babylon: { file: 'src/input/web-devices.js', status: 'done', test: 'src/input/input.test.mjs' }, godot: { file: 'exports/godot/addons/aya/GodotInput.cs', status: 'done', test: 'exports/godot/demo' } } }],
   ['camera.place', { contract: 'the view placed at { eye, target, fov }, as followCamera and askedView answer it', engines: {
     babylon: { file: 'src/playground/camera.js', status: 'done' }, godot: { file: 'exports/godot/addons/aya/GodotCamera.cs', status: 'done', test: 'exports/godot/demo' } } }],
   ['camera.ray', { contract: "the player's view as a ray { from, dir } for Intent.camera, through the pointer when it is free", engines: {
     babylon: { file: 'src/input/intent.js', status: 'done' }, godot: { status: 'todo' } } }],
   ['screen.hud', { contract: 'Frame hud and prompts shown on the player\'s screen by label', engines: {
     babylon: { file: 'src/playground/HudReadouts.vue', status: 'done' }, godot: { status: 'todo' } } }],
+  ...[['load', 'load(world): the store\'s arrays and plan made the device\'s (avbd/world.js gpu)'], ['touched', 'touched(view, from, to): a span the host wrote, sent before the next step'],
+    ['step', 'step(world): the plan dispatched, positions read back a step later'], ['sync', 'sync(world): the whole store back in the host\'s arrays']].map(([name, contract]) => [`store.${name}`, { contract, engines: {
+    node: { file: 'src/geometry/cloth/avbd/world.js', status: 'done', test: STORE }, babylon: { file: 'src/geometry/cloth/avbd/gpu.js', status: 'done' },
+    godot: { file: 'exports/godot/addons/aya/store/RdStore.cs', status: 'done', test: STORE }, unity: { file: 'exports/unity/Assets/Aya/Store/ComputeStore.cs', status: 'done', test: STORE } } }]),
 ]);

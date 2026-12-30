@@ -35,6 +35,9 @@ export function scaleOf({ names }, joints) {
   return hip < 0 || knee < 0 ? 1 : Math.hypot(...joints[hip].map((v, k) => v - joints[knee][k])) / THIGH;
 }
 
+// the same of a skeleton by its own bones, whatever pose it is in
+export const sizeOf = ({ names, rest }) => { const knee = names.indexOf('RightKnee'); return knee < 0 ? 1 : Math.hypot(...rest[knee]) / THIGH; };
+
 // a capsule's ends in a pose, its reach past a leaf scaled with the body
 export function endsOf({ from, to, start, past }, joints, scale = 1) {
   const a = joints[from], b = joints[to], d = b.map((v, k) => v - a[k]), length = Math.hypot(...d) || 1;

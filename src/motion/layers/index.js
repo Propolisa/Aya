@@ -15,6 +15,7 @@ import './lean.js';
 import './teeter.js';
 import './brace.js';
 import './grip.js';
+import './hands.js';
 import './hand-grip.js';
 import './copy-bone.js';
 import './mirror.js';

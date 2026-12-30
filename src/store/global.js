@@ -53,5 +53,7 @@ export function keepLock(data) {
   return lock;
 }
 export const globalRevisions = () => revisions;
+// when each of a Global collection's datablocks was last written ({ id: ms })
+export const globalTimes = async (collection) => (await store?.times?.(collection)) ?? {};
 // settles once every write so far has reached the dev server
 export const globalWritten = () => sent;

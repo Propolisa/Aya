@@ -1,6 +1,7 @@
 // node src/motion/model.test.mjs: the builder, the model file and its tiers, the moves' coding, and swapping methods
 import assert from 'node:assert/strict';
 import { fixtureModel, source } from './fixtures/model.mjs';
+import { toesMeasured } from './build.js';
 import { readModel, loadModel, tierOf, writeModel, FULL, KIND } from './model.js';
 import { methodFor } from './stages.js';
 import { actionsOf, pinnedMoves, missingOf } from './model-actions.js';
@@ -13,6 +14,18 @@ import { JOINTS, rotationOf } from './body.js';
 
 const corpus = methodFor({}, 'analysis')(source), { built, bytes } = await fixtureModel(), model = loadModel(bytes), C = model.channels;
 
+// the gait's sources: tucked arms count for little, and the file keeps it, a take's like cycles as one, and each
+// cycle has its mirror, half a cycle on
+const analysed = (settings) => methodFor({ stages: { analysis: { method: 'export', settings } } }, 'analysis')(source).cycles, runners = { tucked: ['bath', 'dijon'] };
+const elbow = corpus.skeleton.names.indexOf('RightElbow'), knee = corpus.skeleton.names.indexOf('RightKnee'), said = analysed(runners), isTucked = (cy) => runners.tucked.includes(cy.clip.set);
+assert.ok(said.some(isTucked) && said.filter(isTucked).every((cy) => cy.weight[elbow] < 0.03 * cy.weight[knee]) && said.some((cy) => cy.weight[elbow] === cy.weight[knee]), 'tucked arms hardly count, their legs in full');
+const light = loadModel((await fixtureModel({ stages: { analysis: { method: 'export', settings: runners } } })).bytes), kept = light.cycles.sources.findIndex((x) => x.weight);
+assert.ok(kept >= 0, 'the file keeps the weights');
+assert.ok(analysed({ repeats: 'once' }).length < corpus.cycles.length && new Set(analysed({ repeats: 'once' }).map((cy) => cy.clip.name)).size === new Set(corpus.cycles.map((cy) => cy.clip.name)).size, 'every take keeps a say');
+const even = analysed({ sides: 'even' }), [one, twin] = [even[0], even[corpus.cycles.length]], [right, left] = ['RightElbow', 'LeftElbow'].map((n) => rotationOf(corpus.skeleton.names.indexOf(n)));
+const size = (cy, c, k) => Math.hypot(...[0, 1, 2].flatMap((a) => [cy.re[k][c + a], cy.im[k][c + a]]));
+assert.ok(Math.abs(size(one, right, 0) - size(twin, left, 0)) < 0.02 && Math.abs(twin.mean[1] + one.mean[1]) < 1e-9, `one side's elbow swings as the other's did: ${size(one, right, 0)}, ${size(twin, left, 0)}`);
+
 // the file reads back as written: the header by its contract, every buffer the same
 const file = readModel(bytes);
 assert.deepEqual(Object.keys(file.arrays).sort(), Object.keys(built.arrays).sort());
@@ -20,11 +33,11 @@ for (const [name, a] of Object.entries(built.arrays)) assert.deepEqual(Array.fro
 assert.equal(file.header.pipeline.order.method, 'coverage', 'the pipeline is recorded, defaults filled');
 
 // the same coefficients back: every cycle's tempo, mean and basis terms within half a quantization step of its field
-const unit = (s) => s / FULL / 2 + 1e-6;
+const unit = (s) => s / FULL / 2 + 1e-6, rested = toesMeasured(corpus).cycles;
 const scales = Array.from({ length: built.header.basis.terms }, (_, i) => built.arrays.basis.subarray(5 * i, 5 * i + 5)).filter((r) => r[0] === KIND.cycle).map((r) => r[4]);
 built.order.forEach(({ kind, i }, atom) => {
   if (kind !== KIND.cycle) return;
-  const cy = corpus.cycles[i], j = model.cycles.atoms.indexOf(atom), got = model.cycles.coeffs.subarray(j * model.cycles.stride, (j + 1) * model.cycles.stride);
+  const cy = rested[i], j = model.cycles.atoms.indexOf(atom), got = model.cycles.coeffs.subarray(j * model.cycles.stride, (j + 1) * model.cycles.stride);
   const want = [Math.log(cy.period), ...cy.mean, ...model.terms.flatMap(([k, c]) => [cy.re[k][c], cy.im[k][c]])];
   want.forEach((v, s) => assert.ok(Math.abs(got[s] - v) <= unit(scales[s]), `cycle ${i} slot ${s}: ${got[s]} against ${v}`));
 });

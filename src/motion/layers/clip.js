@@ -10,6 +10,7 @@ import { defineLayer } from '../stages.js';
 import { rotationOf } from '../body.js';
 import { offHeading, qconj, qexp, qlog, qmul, qrot } from '../../corpus/analysis.js';
 import { FACE_POINTS } from '../../clips/face-cage.js';
+import { EXPRESSION_PARTS } from '../../clips/channels.js';
 import { add, changeOf, identityOf, over, place } from '../../clips/blend.js';
 import { Bindings, callOf } from '../interface.js';
 import { reportCycle } from '../groups.js';
@@ -93,7 +94,7 @@ defineLayer({
     const upright = (x) => { const q = qmul(skeleton.meanQ[0], qexp(x)), n = Math.hypot(q[0], q[2]) || 1; return qlog(qmul(qconj(skeleton.meanQ[0]), [q[0] / n, 0, q[2] / n, 0])); };
     let root = null;
     const mapped = Object.entries(morphs).map(([target, from]) => [target, Object.entries(from)]);
-    let program = null, bones = null, base = null, out = null, acc = null, shapes = null, face = null, hands = null, points = null, body = null, call = null;
+    let program = null, bones = null, base = null, out = null, acc = null, shapes = null, face = null, expression = null, hands = null, points = null, body = null, call = null;
     const across = ['RightHip', 'LeftHip'].map((n) => skeleton.rest?.[boneNamed(skeleton, n)]), axis = across.every(Boolean) ? across[0].map((v, k) => v - across[1][k]) : [-1, 0, 0];
     // the hips' turn within the Clip's facing, eased toward the facing the hips show now
     const facingOff = (q, state, dt) => {
@@ -115,6 +116,7 @@ defineLayer({
       shapes = s && { names: s.parts, base: new Float64Array(s.size), out: new Float64Array(s.size) };
       // (the face's points as they lie in the frame's face: 3 values a point, p0 to p477)
       const fk = p.layout.kinds.get('face'); face = fk && { at: fk.parts.map((n, o) => [3 * Number(n.slice(1)), fk.at[o]]), base: new Float64Array(fk.size), out: new Float64Array(fk.size), offsets: new Float32Array(FACE_POINTS * 3) };
+      const ek = p.layout.kinds.get('expression'); expression = ek && { at: ek.parts.map((n, o) => [EXPRESSION_PARTS.indexOf(n), ek.at[o]]).filter(([i]) => i >= 0), base: new Float64Array(ek.size), out: new Float64Array(ek.size), values: new Float32Array(EXPRESSION_PARTS.length) };
       // (each finger bone's way: its side, finger and bone, where it lies in the data)
       const hk = p.layout.kinds.get('hands');
       hands = hk && { at: hk.parts.map((n, o) => [...HAND_PART.exec(n).slice(1), hk.at[o]]).filter(([, , , at]) => at !== undefined), base: new Float64Array(hk.size), out: new Float64Array(hk.size) };
@@ -136,7 +138,7 @@ defineLayer({
       const p = f.clips?.get(clip); f.state.played = null; if (!p || !f.weight) return;
       if (p !== program && cyclic(f.clips)) return;
       if (p !== program) bind(p);
-      if (!bones.length && root == null && !shapes && !face && !hands && !points && !call.nodes) return;
+      if (!bones.length && root == null && !shapes && !face && !expression && !hands && !points && !call.nodes) return;
       const scope = call.scope(f), own = f.state;
       // (its own time, kept with the runtime's state so a replay plays it again: a frame that seeks shows the time it
       // asks, any other plays on from there; or its time map's)
@@ -165,10 +167,18 @@ defineLayer({
       }
       if (face) {
         p.poseOver(acc, 'face', face.base, face.out);
-        const was = f.face, into = face.offsets;
+        const was = f.face?.length ? f.face : null, into = face.offsets;
         if (was && was !== into) into.set(was); else if (!was) into.fill(0);
         for (const [i, o] of face.at) for (let e = 0; e < 3; e++) into[i + e] += (face.out[o + e] - into[i + e]) * f.weight;
         f.face = into;
+      }
+      // (a GNM expression plays where no face's points do, blended as they are)
+      if (expression && !face) {
+        p.poseOver(acc, 'expression', expression.base, expression.out);
+        const was = f.face?.values, into = expression.values;
+        if (was && was !== into) into.set(was); else if (!was) into.fill(0);
+        for (const [i, o] of expression.at) into[i] += (expression.out[o] - into[i]) * f.weight;
+        f.face = { expression: into.subarray(0, 383), eyes: into.subarray(383, 387), gaze: into.subarray(387, 389), values: into };
       }
       if (hands) handsPosed(f, p);
       if (bones.length || root != null) posed(f, p);

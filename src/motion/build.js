@@ -7,11 +7,17 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import { stages, choiceFor, pipelineStages } from './stages.js';
 import './methods/index.js';
-import { writeModel, tierOf, FULL, KIND, CONTACT_RANGES, SOURCE_FIELDS } from './model.js';
+import { loadModel, writeModel, tierOf, FULL, KIND, CONTACT_RANGES, SOURCE_FIELDS } from './model.js';
 import { toXyzw, contactOf, ROOT } from './body.js';
 import { locomotion, targetFor } from './target.js';
-import { LEAD } from '../corpus/analysis.js';
+import { LEAD, qexp, qmul } from '../corpus/analysis.js';
+import { evaluate } from './methods/synthesis.js';
+import { reachOf, swimmerOf } from './water.js';
+import { placesOf } from './rank.js';
+import { readTrained, runner, section } from './learned/networks.js';
+import { tracksFor } from './runtime.js';
 import { channelsOf } from '../corpus/channels.js';
+import { SOURCES } from '../corpus/retarget.js';
 import { libraryKey } from '../motions/clip-keys.js';
 import { cycleRecord, cycleRange } from './learned/records.js';
 import { versionOf } from '../training/versions.js';
@@ -83,10 +89,26 @@ const make = (pipeline, stage) => { const { method, settings } = choiceFor(pipel
 // the pipeline, source and code; `tell` (training/build-events.js) hears each stage's output as it ends.
 const tableOf = (labels) => (labels ? JSON.parse(new TextDecoder().decode(labels)) : {});
 const needed = (file) => (path) => file(path) ?? (() => { throw new Error(`no trained file ${path}`); })();
+// The toes a cycle has no measure of rest straight and count for nothing: those of a set that marks none (its toes ride the
+// foot: corpus/retarget.js), and any held further than toes bend (TOES, deg curled under and up)
+const TOES = [-20, 50];
+export function toesMeasured(corpus) {
+  const { names } = corpus.skeleton, toes = names.flatMap((n, b) => (/Toe$/.test(n) ? [b] : []));
+  const cycles = corpus.cycles.map((cy) => {
+    const lost = toes.filter((b) => { const bend = (-cy.mean[4 + 3 * b] * 180) / Math.PI; return SOURCES[cy.clip.set]?.toes === 'foot' || bend < TOES[0] || bend > TOES[1]; });
+    if (!lost.length) return cy;
+    const rested = (values) => { const out = Float32Array.from(values); for (const b of lost) out.fill(0, 4 + 3 * b, 7 + 3 * b); return out; };
+    return { ...cy, mean: rested(cy.mean), re: cy.re.map(rested), im: cy.im.map(rested), weight: Array.from(cy.weight ?? names.map(() => 1), (w, b) => (lost.includes(b) ? 0 : w)) };
+  });
+  return { ...corpus, cycles };
+}
+
 export async function buildModel(pipeline, source, { built = '', tell, labels = null, file = () => null } = {}) {
   const lap = timer(tell);
-  const corpus = await make(pipeline, 'analysis')(source); lap('analysis', corpus);
-  const basis = make(pipeline, 'basis')(corpus); lap('basis', basis);
+  const analysed = await make(pipeline, 'analysis')(source); lap('analysis', analysed);
+  // (the basis as the corpus has it, so a network trained on it still fits)
+  const basis = make(pipeline, 'basis')(analysed); lap('basis', basis);
+  const corpus = toesMeasured(analysed);
   const latent = make(pipeline, 'latent')({ corpus, basis, file: needed(file) }); lap('latent', latent);
   const covariance = make(pipeline, 'covariance')({ corpus, latent, tiers: TIERS }); lap('covariance', covariance);
   const moves = make(pipeline, 'moves')(corpus.moves, corpus.skeleton); lap('moves', moves);
@@ -141,9 +163,13 @@ export async function buildModel(pipeline, source, { built = '', tell, labels = 
     ...(corpus.slope && { slope: { channels: corpus.slope.channels, buffer: 'slope', range: corpus.slope.range } }),
     ...(latent.networks && { networks: latent.networks.header }),
     labels: labelsOf(corpus.moves, spanOf, tableOf(labels)),
-    weights: Object.fromEntries([...cycles.map((x) => [KIND.cycle, x]), ...corpus.moves.map((x) => [KIND.move, x])].filter(([, x]) => x.weight).map(([kind, x]) => [moveId(x.clip.name, spanOf(kind, x)[0]), x.weight])),
+    weights: Object.fromEntries(order.flatMap(({ kind, i }, a) => { const { weight } = kind === KIND.cycle ? cycles[i] : corpus.moves[i]; return weight ? [[a, weight]] : []; })),
   };
   const arrays = { index, latent: points, sources, contacts, basis: basisRows, covariance: covariance.data, ...(corpus.slope && { slope: Float32Array.from(corpus.slope.b) }), ...latent.networks?.arrays, atoms };
+  // (a model that swims keeps what each of its cycles can do in water, and where a trained ranking puts them)
+  const { travel: swims, synthesis } = header.pipeline;
+  if (swims?.method === 'swum') header.reach = reachesOf(loadModel(writeModel(header, arrays)), swims.settings?.power);
+  if (header.reach && synthesis?.method === 'tracks' && synthesis.settings?.weights) rankedIn({ header, arrays }, pipeline, needed(file)(synthesis.settings.weights));
   lap('assembled', { header, order });
   return { header, arrays, order, report: { cycles: cycles.length, moves: corpus.moves.length, terms: basis.terms.length, significant: basis.significant, energy: basis.energy, explained: latent.explained, times: lap.times } };
 }
@@ -167,6 +193,25 @@ export const tierSizes = (model) => Object.fromEntries(Object.keys(model.header.
   const part = tierOf(model, t), bytes = writeModel(part.header, part.arrays);
   return [t, { atoms: model.header.atoms.tiers[t], cycles: part.header.atoms.cycles, moves: part.header.atoms.moves, bytes: bytes.length, gzip: gzipSync(bytes).length }];
 }));
+
+// the trained stroke ranking in a model (rank.js): its network for a situation, and every moment of every stroke placed
+function rankedIn({ header, arrays }, pipeline, bytes) {
+  const { networks } = readTrained(bytes), loaded = loadModel(writeModel(header, arrays)), { tracks } = tracksFor(loaded, make(pipeline, 'synthesis'), make(pipeline, 'travel'));
+  const { places, scales } = placesOf(tracks, runner(networks.moment), loaded.cycles.atoms, header.atoms.cycles + header.atoms.moves), { header: spec, arrays: own } = section('situation', networks.situation, 'f32');
+  Object.assign(arrays, own, { places }); header.networks = { ...header.networks, situation: spec }; header.rank = { buffer: 'places', scales };
+}
+
+// what each cycle can do in water, by its atom, as its strokes there push the body: [x, y, z of the way it goes in the frame
+// it was recorded in, m/s] (water.js reachOf)
+function reachesOf(model, power = 1) {
+  const { count, stride, coeffs, atoms } = model.cycles, C = model.channels, body = swimmerOf(model.skeleton), out = [];
+  const hips = (x) => qmul(model.skeleton.meanQ[0], qexp([x[4], x[5], x[6]]));
+  for (let j = 0; j < count; j++) {
+    const own = coeffs.subarray(j * stride, (j + 1) * stride), { way, speed } = reachOf(body, (phase) => evaluate(model, own, phase, new Float64Array(C)), Math.exp(own[0]), hips, own[1 + ROOT.turn], { power });
+    out[atoms[j]] = [...way, speed].map((v) => +v.toFixed(4));
+  }
+  return Array.from(out, (r) => r ?? null);
+}
 
 // a model file built from a gzipped export, and its report as build.mjs writes it beside the model
 export async function buildModelFile(pipeline, gzipped, { labels = null, file = () => null, tell } = {}) {

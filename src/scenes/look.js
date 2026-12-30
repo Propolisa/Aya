@@ -3,7 +3,8 @@
 // StandardMaterial shades them: lit in sRGB, no tone mapping. The sun's direction is in the engine's axes.
 //   background, fog: { density (exp2), colour }, ambient: a light from the sky above (none from below), sun: { direction,
 //   intensity, colour }, shadows: its quality (SHADOW_QUALITIES) or null, exposure, floor: the height boxes stand from
-//   on a see-through ground (else from a metre under the ground at their lowest corner, out of sight)
+//   on a see-through ground (else from a metre under the ground at their lowest corner, out of sight), underwater:
+//   { density (exp2), colour, motes } the fog and sky a camera under a water surface sees, and how many motes drift by it
 //   materials by name: { colour, specular, alpha, grid (1 m and 5 cm lines in world space), emissive, unlit, wireframe,
 //   twoSided, vertexColours }; a mesh whose material the look has no entry for is not drawn
 import { LOOKS } from './index.js';
@@ -21,7 +22,7 @@ const SKY = [0.62, 0.74, 0.86];
 const gridded = (colour) => ({ colour, specular: 0.05, grid: true });
 const DRAWN = {
   outdoors: {
-    background: SKY, fog: { density: 0.012, colour: SKY }, ambient: 1.55, sun: { direction: [-0.4, -1, 0.35], intensity: 0.9, colour: [1, 1, 1] }, shadows: true, exposure: 1,
+    background: SKY, fog: { density: 0.012, colour: SKY }, underwater: { density: 0.06, colour: [0.07, 0.33, 0.4], motes: 700 }, ambient: 1.55, sun: { direction: [-0.4, -1, 0.35], intensity: 0.9, colour: [1, 1, 1] }, shadows: true, exposure: 1,
     materials: (scene, lit) => ({
       // (a coloured ground takes its colours from its vertices, lit to exactly full in the sun, so its shade shows)
       ground: scene.color ? { ...gridded([1, 1, 1].map((c) => c / lit)), vertexColours: true } : gridded([0.36, 0.55, 0.3]),

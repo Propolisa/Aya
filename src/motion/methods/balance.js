@@ -15,16 +15,17 @@ defineMethod('balance', {
     steps: z.number().int().min(1).max(8).default(2),
   }),
   make: ({ margin, corrects, steps }) => ({
-    // wanted: where the centre of mass belongs (none: nothing to keep); held: what must stay put (planted feet, a reach)
+    // wanted: where the centre of mass belongs (none: nothing to keep); held: what stays where it stands (planted feet, a hand that reached)
     keep({ body, x, wanted, held, prior }) {
       if (!wanted) return;
       body.prior = prior;
-      // (a hold keeps its target as firmly as its layer is on, so one fading in or out never snaps the body)
-      const holds = held.map((h) => (h.share == null ? h : { ...h, weight: h.weight * h.share }));
+      let holds = null;
       for (let i = 0; i < steps; i++) {
         const com = body.centre(x), miss = Math.hypot(wanted[0] - com[0], wanted[2] - com[2]);
         if (miss <= margin) return;
         const share = corrects === 'beyond' ? 1 - margin / miss : 1, target = wanted.map((v, k) => (k === 1 ? v : com[k] + (v - com[k]) * share));
+        // (what is held stays where it stands, as firmly as its layer is on: pulled on to a target out of its reach, it would throw the body for a centre hardly off)
+        if (!holds) { const { at } = body.fk(x, body.position); holds = held.map((h) => ({ ...h, target: Array.from(at[h.bone]), weight: h.weight * (h.share ?? 1) })); }
         const dx = body.solve(x, [{ com: true, target, weight: 1 }, ...holds], 1);
         prior.channels.forEach((c, k) => (x[c] += dx[k]));
       }

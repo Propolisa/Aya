@@ -39,7 +39,7 @@ function useTool(e) {
 <template>
   <!-- (the report floats over the view's corner, and on a narrow screen sits below it, the view shrinking to make room) -->
   <div class="play-column">
-  <div id="play" :data-tool="ui.tools.view3d" :data-character="playing.character || undefined" @click.capture="useTool">
+  <div id="play" :data-tool="ui.tools.view3d" :data-character="playing.character || undefined" :data-free="free.on || undefined" @click.capture="useTool">
     <canvas id="view"></canvas>
     <SheetLabels :sheet />
     <PlayControls />

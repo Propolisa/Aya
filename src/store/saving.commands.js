@@ -17,7 +17,7 @@ const time = (t) => new Date(t).toLocaleString([], { hour12: false });
 const At = z.number().meta({ description: 'The snapshot by its time, as storage.snapshots lists them' });
 const attempt = async (step) => { try { return await step(); } catch (e) { throw new CommandError(e.message); } };
 
-defineCommand({ name: 'wm.save_mainfile', label: 'Save', describe: 'Write every unsaved edit to the project files now', effect: 'edit',
+defineCommand({ name: 'wm.save_mainfile', label: 'Save', describe: 'Write every unsaved edit to the project files now', effect: 'destructive',
   doc: 'A datablock in conflict (saved elsewhere while it had unsaved edits here) stays unsaved until storage.resolve keeps one side.',
   input: z.object({}),
   // (from the interface an untitled project asks for its name first, as Blender's Save does for an untitled file)

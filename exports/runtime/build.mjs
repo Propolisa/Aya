@@ -16,4 +16,12 @@ export async function buildRuntime(outDir = OUT, minify = false) {
     build: { outDir, emptyOutDir: true, minify, target: 'es2022', lib: { entry: at('./index.js'), formats: ['es'], fileName: 'aya' } },
   });
 }
+// the game-side runtime (src/motion/game/index.js) as one ES module, Babylon left to the game: its code
+export async function bundleGameRuntime(minify = false) {
+  const [out] = await build({
+    configFile: false, logLevel: 'warn', publicDir: false, plugins: [gameModules], resolve: { alias: [{ find: '@', replacement: at('../../src') }] },
+    build: { write: false, minify, lib: { entry: at('../../src/motion/game/index.js'), formats: ['es'], fileName: 'aya-runtime' }, rollupOptions: { external: ['babylonjs', 'babylonjs-loaders'] } },
+  });
+  return out.output[0].code;
+}
 if (process.argv[1] === fileURLToPath(import.meta.url)) await buildRuntime(process.argv[2] ?? OUT, process.argv.includes('--minify'));

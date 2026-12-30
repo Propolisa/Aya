@@ -260,3 +260,23 @@ assert.deepEqual(grown.stored.growers.vine.override, { 'settings.span': 1 }, 'wh
 grown.load({ growers: { vine: { link: { library: 'garden', id: 'vine' }, override: { 'settings.reach': 2 } } } });
 assert.deepEqual(grown.stored.growers.vine.override, { 'settings.reach': 2 }, 'a value that only equals a default the library sets otherwise is kept');
 console.log('library defaults: all passed');
+
+// ---- two libraries each naming their own "fire": each link reads its own, the second under a free id
+defineType({ name: 'Move', collection: 'moves', describe: 'A test move', schema: z.object({ speed: z.number().default(1) }) });
+defineType({ name: 'Kit', collection: 'kits', describe: 'A test kit', schema: z.object({ moves: z.array(z.string().meta({ ref: 'moves' })).default([]) }) });
+const team = (name, speed, moves = ['fire', 'aim']) => defineLibrary({ name, label: name, block: (c, id) => (c === 'kits' && id === 'set' ? { moves } : c === 'moves' && moves.includes(id) ? { speed: id === 'aim' ? 1 : speed } : undefined), ids: (c) => (c === 'kits' ? ['set'] : moves) });
+team('archery', 2); team('combat', 3);
+const mixed = createDoc(), mrun = (name, input) => call({ doc: mixed, selection: [] }, name, input);
+mrun('data.link', { collection: 'kits', from: 'set', id: 'bow', library: 'archery' });
+mrun('data.link', { collection: 'kits', from: 'set', id: 'sword', library: 'combat' });
+assert.deepEqual(mixed.get(['kits', 'bow', 'moves']), ['fire', 'aim']);
+assert.deepEqual(mixed.get(['kits', 'sword', 'moves']), ['fire.001', 'aim'], "the second library's fire under a free id, the same aim shared");
+assert.deepEqual([mixed.get(['moves', 'fire', 'speed']), mixed.get(['moves', 'fire.001', 'speed'])], [2, 3], 'each reads its own library');
+assert.deepEqual(mixed.stored.kits.sword.link.names, { 'moves/fire': 'fire.001' }, 'the link keeps the ids it reads instead');
+mrun('data.link', { collection: 'kits', from: 'set', id: 'spear', library: 'combat' });
+assert.deepEqual(mixed.get(['kits', 'spear', 'moves']), ['fire.001', 'aim'], 'a later link from the same library reads what it linked before');
+team('archery', 2, ['fire', 'aim', 'draw']);
+const following = createDoc(); following.load({ kits: { bow: { link: { library: 'archery', id: 'set' }, override: {} } } });
+assert.deepEqual([following.get(['kits', 'bow', 'moves']), following.get(['moves', 'draw', 'speed']), following.get(['moves', 'draw', 'indirect']), following.stored.moves], [['fire', 'aim', 'draw'], 2, true, undefined],
+  'what a link following its library names that the project lacks is read from the library, as Blender reads indirectly linked data, and not stored');
+console.log('library ids: all passed');

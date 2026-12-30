@@ -15,6 +15,11 @@ export const Config = z.object({
     promptCache: z.enum(['none', 'short', 'long']).default('short'),
     ollama: z.object({ model: z.string(), contextTokens: z.number().int().positive().default(8192) }).default({ model: 'mychen76/qwen3_cline_roocode:14b', contextTokens: 8192 }),
   }).default({}),
+  mocap: z.object({
+    modelDirs: z.array(z.string()).default([]),
+    backend: z.string().default('http://127.0.0.1:5590'),
+    gemx: z.string().default(''),
+  }).default({}),
 });
 
 export const readConfig = () => Config.parse(parse(readFileSync(FILE, 'utf8')) ?? {});

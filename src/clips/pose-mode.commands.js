@@ -12,7 +12,7 @@ import { setIn } from './clips.commands.js';
 import { keepIk } from './clip-ik.js';
 import { clipEditor } from './editor.js';
 import { playClip, seekClip } from './clock.js';
-import { paint } from './influence-paint.js';
+import { paintTarget } from '@/viewport/weight-paint.js';
 import { editsOf, keyPose, keyTimes, removeKeys, setInterpolation, withEdits } from './formats.js';
 import { curvesHere } from './paths.js';
 import { keysToEdit, keptReadout } from './curves.commands.js';
@@ -30,7 +30,7 @@ defineCommand({
   describe: "Pose the Clip editor's Clip in the 3D Viewport, as Blender's pose mode: click a bone, R turns it, G moves the root, I keys the pose",
   input: z.object({ on: z.boolean().optional() }),
   poll: () => poseMode.on || !!clipEditor.path,
-  run: (_, input) => { poseMode.on = input.on ?? !poseMode.on; if (poseMode.on) { paint.on = false; playClip(false); } },
+  run: (_, input) => { poseMode.on = input.on ?? !poseMode.on; if (poseMode.on) { paintTarget(null); playClip(false); } },
 });
 defineCommand({
   name: 'pose.select', label: 'Select Bone', effect: 'view',

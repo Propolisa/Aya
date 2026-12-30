@@ -5,7 +5,7 @@ public static class Program
   public static int Main(string[] args)
   {
     int code = 0;
-    var t = new System.Threading.Thread(() => code = args[0] == "scenario" ? Scenario.Run(args) : args[0] == "micro" ? Micro.Run(args) : args[0] == "lines" ? Lines.Run() : Harness.Run(args), 256 * 1024 * 1024);
+    var t = new System.Threading.Thread(() => code = args[0] == "scenario" ? Scenario.Run(args) : args[0] == "micro" ? Micro.Run(args) : args[0] == "lines" ? Lines.Run() : args[0] == "api" ? Api.Run(args) : Harness.Run(args), 256 * 1024 * 1024);
     t.Start(); t.Join();
     return code;
   }

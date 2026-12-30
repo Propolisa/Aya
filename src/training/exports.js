@@ -12,9 +12,10 @@ import { mantles } from '../corpus/analysis.js';
 
 export const QUALITIES = ['low', 'medium', 'high'];
 // (HOLD's locomotion categories only: its reach, box, chair, floor, climb and jump takes are actions, not a gait; and
-// ACCAD's walking and running; and the generated balance and sneak walks, played where the world calls for them)
+// ACCAD's walking and running, CMU's picked walks and runs; and the generated balance and sneak walks, played where the world calls for them; and
+// every swimmer's strokes)
 const LOCOMOTION = ['walk', 'omni walk', 'backward', 'sidestep', 'turn', 'jog', 'sprint', 'omni run', 'start-stop', 'transitions'].map((k) => `HOLD ${k}`);
-const gaitClip = (clip) => !clip.set || clip.set in RUNNER_SETS || (clip.set === 'hold' && LOCOMOTION.includes(clip.style)) || (clip.set === 'accad' && /^ACCAD (walk|run)$/.test(clip.style)) || (clip.set === 'generated' && /^Generated (balance|sneak)$/.test(clip.style));
+const gaitClip = (clip) => !clip.set || clip.set in RUNNER_SETS || clip.set === 'swim' || (clip.set === 'hold' && LOCOMOTION.includes(clip.style)) || /^(ACCAD|CMU) (walk|run)$/.test(clip.style) || (clip.set === 'generated' && /^Generated (balance|sneak)$/.test(clip.style));
 // (a still stand only from a take recorded as an idle, 100STYLE's ID: a pause inside a walk or before a sprint is no idle)
 const idleTake = (c) => !c.still || c.clip.take === 'ID';
 // the gait parts navigation chooses among: the locomotion libraries' cycles' parts, every `every`th of a cycle's

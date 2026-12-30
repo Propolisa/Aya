@@ -4,13 +4,14 @@ import { defineLayer } from '../stages.js';
 import { chainOf, CHAIN_NAMES } from '../bones.js';
 import { CANONICAL_RIGHT } from '../handedness.js';
 import { springTo } from '../spring.js';
-import { drawnJoints, fromCharacter, fromTo, inBone, meanPose, rotate, scaled, sub, toCharacter } from '../kinematics.js';
+import { drawnJoints, fromCharacter, fromTo, inBone, meanPose, qconj, qexp, qmul, rotate, scaled, sub, toCharacter } from '../kinematics.js';
 import { boneOf } from '../bones.js';
 import { BoneRef, Vec3, targetOf, targetSettings, skip } from './target.js';
 import { seeAim } from './sees.js';
 import { presets } from '../skeleton.js';
 
-const DEG = Math.PI / 180;
+// (BEHIND: how far off a trunk's front, degrees, what it looks at starts to draw it less, and draws it no more)
+const DEG = Math.PI / 180, BEHIND = [120, 170], AHEAD = Float64Array.of(0, 0, 1);
 // a point held by a bone: right, up and ahead of it as the mean pose holds it
 const Held = z.object({ socket: BoneRef('RightWrist', 'The bone holding it'), at: Vec3.default([0, 0, 0]),
   input: z.string().default('').meta({ description: "A point input in the bone's own frame (a node's toBone) it is held at instead, while given" }) });
@@ -28,6 +29,8 @@ defineLayer({
         between: 'From one held point to another, as the model draws them (an arrow from the string hand to the bow hand)' } }),
     from: Held.default({ socket: 'RightWrist', at: [0, 0, 0], input: '' }).meta({ description: 'Where a `between` axis starts' }),
     to: Held.default({ socket: 'LeftWrist', at: [0, 0, 0], input: '' }).meta({ description: 'Where a `between` axis points through' }),
+    within: z.enum(['character', 'trunk']).default('character').meta({ description: 'What it may turn within its limits of', descriptions: { character: 'The way the character faces, upright',
+      trunk: 'The trunk its chains grow from, however it lies: a swimmer or a climber, whose neck turns so far and no further. What lies behind it draws the look less and less' } }),
     yaw: z.number().min(0).max(180).default(70).meta({ description: "The most it looks to either side of the character's facing, degrees" }),
     pitch: z.number().min(0).max(90).default(40).meta({ description: 'The most it looks up, and down unless Down says, degrees' }),
     down: z.number().min(0).max(90).optional().meta({ description: 'The most it looks down, degrees (a head kept from hanging, its eyes on the ground only as the body bends): as Pitch when unset' }),
@@ -48,11 +51,25 @@ defineLayer({
     const shares = Float64Array.from(bones, (b, i) => (bones.length === 1 ? 1 : i < bones.length - 1 ? s.spread * range(b) / before : 1 - s.spread));
     const target = new Float64Array(3), looking = new Float64Array(3), wanted = new Float64Array(3), direction = new Float64Array(3), q = new Float64Array(4), turn = new Float64Array(4);
     const limited = (v, most, least = most) => Math.max(-least * DEG, Math.min(most * DEG, v)), down = s.down ?? s.pitch;
+    const root = s.within === 'trunk' ? skeleton.parents[bones[0]] : -1, upright = root >= 0 && qconj(new Float64Array(4), mean.turned[root]), lies = new Float64Array(4), back = new Float64Array(4);
+    // the way to look within what the trunk's neck allows: the shortest turn from its front, eased
+    const fromTrunk = (f, pose) => {
+      qmul(lies, pose.turned[root], upright); const [x, y, z] = rotate(direction, qconj(back, lies), wanted), l = Math.hypot(x, y, z) || 1, across = Math.hypot(x, y) || 1, angle = Math.acos(Math.max(-1, Math.min(1, z / l)));
+      const drawn = angle * Math.max(0, Math.min(1, (BEHIND[1] * DEG - angle) / ((BEHIND[1] - BEHIND[0]) * DEG))), turned = [-y / across * drawn, x / across * drawn];
+      const over = Math.max(1, Math.hypot(turned[0] / ((turned[0] < 0 ? s.pitch : down) * DEG || 1), turned[1] / (s.yaw * DEG || 1))), look = (f.state.look ??= turned.map((v) => [v / over, 0]));
+      look.forEach((v, i) => springTo(v, turned[i] / over, s.halflife, f.dt));
+      return rotate(wanted, lies, rotate(direction, qexp(back, look[0][0], look[1][0], 0), AHEAD));
+    };
     return (f) => {
       if (!aim(f, target)) return;
       const pose = f.pose.update(f.x, f.body), heading = f.body.heading;
-      const axis = axisOf(looking, f, pose);
-      toCharacter(wanted, sub(wanted, target, ends ? points[1] : pose.joint[end]), heading, right);
+      const axis = axisOf(looking, f, pose); sub(wanted, target, ends ? points[1] : pose.joint[end]);
+      if (root >= 0) {
+        fromTo(q, axisOf(looking, f, pose), fromTrunk(f, pose)); if (!f.weight) return;
+        for (let i = 0; i < bones.length; i++) pose.turn(f.x, bones[i], scaled(turn, q, shares[i] * f.weight, range(bones[i]) * DEG));
+        f.marks.push({ at: Array.from(target), kind: 'target' }); seeAim(f, pose.joint[end], target); return;
+      }
+      toCharacter(wanted, wanted, heading, right);
       toCharacter(looking, axis, heading, right);
       const look = (f.state.look ??= [[yawOf(looking), 0], [pitchOf(looking), 0]]);
       springTo(look[0], limited(yawOf(wanted), s.yaw), s.halflife, f.dt); springTo(look[1], limited(pitchOf(wanted), s.pitch, down), s.halflife, f.dt);

@@ -14,6 +14,7 @@ import { defineSelection, keyUnder } from '@/ui/input/select.commands.js';
 import { openProps } from '@/ui/dialog.js';
 import { ASSET_SETS, assets, libraryPreview } from './assets.js';
 import { clipEditor } from '@/clips/editor.js';
+import { rereadOf } from '@/mocap/takes.js';
 
 defineTopic({ name: 'clip', describe: 'A recorded or generated motion on the game skeleton, named by its key',
   doc: 'A clip key is set/file.bvh (generated clips are keyed by file alone); motions.find returns keys. Each clip has a category, a text prompt when generated, an analysis verdict when analysed, and a rating.' });
@@ -43,9 +44,9 @@ defineSelection('motions', { selected: () => [...picked.value], select: (clips) 
   drag: (keys) => keys.map((key) => ({ type: 'clip', value: key, label: key })) });
 // From the pointer (a double click) it opens the clip under it; with nothing there, it asks which.
 const openUnder = (_, input, event) => { const clip = input.clip ?? keyUnder(event); return clip ? run('motions.open', { ...input, clip }).catch(() => {}) : openProps('motions.open', input, event); };
-// (a project's or Global's own Clip opens to edit in the Clip editor on screen, else plays in the Clip viewport)
-function openAsset(clip) { libraryPreview.key = clip; return clipEditor.shown ? run('clip.open', { clip }) : null; }
-defineCommand({ name: 'motions.open', describe: "Open a clip: a project's or Global's own Clip to edit in the Clip editor on screen (else to play in the Clip viewport), a corpus clip in the viewer at a time in seconds", effect: 'view',
+// (a project's or Global's own Clip opens to edit: in the Clip editor on screen, else in the Clips workspace)
+function openAsset(clip) { libraryPreview.key = clip; return run(clipEditor.shown ? 'clip.open' : 'clip.edit', { clip }); }
+defineCommand({ name: 'motions.open', describe: "Open a clip: a project's or Global's own Clip to edit in the Clip editor on screen (else in the Clips workspace), a corpus clip in the viewer at a time in seconds", effect: 'view',
   input: z.object({ clip: ClipKey, at: z.number().min(0).optional() }), run: (_, { clip, at }) => (assets.value.some((a) => a.key === clip) ? openAsset(clip) : void (viewing.value = { ...clipByKey(clip), at })), invoke: openUnder });
 
 defineCommand({ name: 'motions.find', describe: 'Find clips by text, with their set, category, verdict and rating', effect: 'read',
@@ -67,7 +68,8 @@ function projectClipItems([key]) {
     { command: 'data.remove', input: { path }, label: 'Delete' }, '-'];
 }
 defineMenu({ id: 'MOTIONS_MT_context_menu', label: 'Clip Context Menu', items: (ctx) => [
-  ...(ctx.selection.length === 1 ? [{ command: 'motions.open', input: { clip: ctx.selection[0] }, label: 'Open' }, '-', ...projectClipItems(ctx.selection)] : []),
+  ...(ctx.selection.length === 1 ? [{ command: 'motions.open', input: { clip: ctx.selection[0] }, label: 'Open' }, { command: 'clip.edit', input: { clip: ctx.selection[0] } },
+    ...rereadOf(ctx.selection[0]), '-', ...projectClipItems(ctx.selection)] : []),
   { menu: 'MOTIONS_MT_rate' }, { command: 'review.comment', label: 'Comment...' }, { command: 'atlas.label', label: 'Label as Action...' }, '-',
   { command: 'motions.select_all', input: { action: 'select' }, label: 'Select All' }, { command: 'motions.select_all', input: { action: 'deselect' }, label: 'Deselect All' },
   { command: 'motions.select_all', input: { action: 'invert' }, label: 'Invert' },

@@ -27,7 +27,7 @@ defineEditor({ id: 'text', name: 'Text Editor', icon: FileCode, group: 'Scriptin
 definePanel({ id: 'TEXT_PT_files', editor: 'text', region: 'sidebar', category: 'Text', label: 'Scripts', component: ScriptTree });
 definePanel({ id: 'TEXT_PT_interface', editor: 'text', region: 'sidebar', category: 'Text', label: 'Interface', poll: () => !!scriptId.value, component: { render: () => h(ScriptInterface, { path: `scripts["${scriptId.value}"]` }) } });
 defineWorkspace({ id: 'scripting', name: 'Scripting', icon: FileCode, layout: { dir: 'row', size: 70, children: [
-  { dir: 'column', size: 55, children: [{ editor: 'view3d' }, { editor: 'text' }] },
+  { dir: 'column', size: 55, children: [{ editor: 'view3d' }, { editor: 'text' }, { editor: 'console' }] },
   { dir: 'column', size: 40, children: [{ editor: 'outliner' }, { editor: 'properties' }] },
 ] } });
 

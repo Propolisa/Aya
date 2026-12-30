@@ -1,5 +1,5 @@
 // The project over HTTP for the app (the one an x-aya-project header names, else the working one): GET /api/project reads it all
-// (?lazy=<{ collection: [path] } JSON>: those fields left out, blocks.js), GET /api/project/<collection>/<id> one whole, PUT and DELETE write
+// (?lazy=<{ collection: [path] } JSON>: those fields left out, blocks.js), GET /api/project/<collection>?times when each was last written, GET /api/project/<collection>/<id> one whole, PUT and DELETE write
 // one datablock and tell every open window but the one that wrote it (x-aya-window), as the event aya:block. The project
 // named global is Global (src/core/global.js), shared by every project. Reviews kept on the corpus server before are moved
 // in once, when the server starts; reviews a project kept itself move into Global once, when it is first read.
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { join, resolve, sep } from 'node:path';
 import { sourceExtOf } from '../src/store/store.js';
 import { copiedProject, freeName as free, ownSettings } from '../src/store/copies.js';
-import { EXAMPLE, EXAMPLES, NAME as PROJECT_NAME, PROJECT, USER_PROJECTS, fileOf, folderArea, projectRoot, readBlock, readProject, removeBlock, writeBlock } from './blocks.js';
+import { EXAMPLE, EXAMPLES, NAME as PROJECT_NAME, PROJECT, USER_PROJECTS, fileOf, folderArea, projectRoot, readBlock, readProject, removeBlock, writeBlock, timesOf } from './blocks.js';
 import { migrateReviews } from './migrate-reviews.js';
 import { migrateToGlobal } from './migrate-global.js';
 import { closing } from './closing.js';
@@ -38,6 +38,7 @@ export const projectApi = (send, rootOf = projectRoot) => {
     if (!collection && project !== 'global' && !read.has(root)) { read.add(root); toGlobal(root, project, rootOf('global')); }
     const json = (value) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(value)); };
     if (!collection) { json(readProject(root, JSON.parse(new URLSearchParams(req.url.split('?')[1]).get('lazy') ?? '{}'))); return; }
+    if (!rest.length && req.method === 'GET' && new URLSearchParams(req.url.split('?')[1]).has('times')) { json(timesOf(collection, root)); return; }
     const id = rest.join('/'), file = fileOf(root, collection, id);
     if (!file) { res.writeHead(400); res.end('a collection is letters, digits, _ and -; an id the same, with dots and slashes between'); return; }
     if (req.method === 'GET') { const whole = readBlock(root, collection, id); if (whole) json(whole); else { res.writeHead(404); res.end(); } return; }
@@ -53,8 +54,9 @@ export const projectApi = (send, rootOf = projectRoot) => {
 
 // A project's areas (src/store/store.js) beside its files: GET /api/<area> lists its files with their sizes, GET, PUT and
 // DELETE /api/<area>/<name> read, write and remove one. recovery: .recovery (src/store/recovery.js); revisions:
-// .revisions (src/store/revisions.js), each datablock's log, the suggestions made to it and the blobs they name.
-const AREAS = { recovery: /^(snapshots|blobs)\/[\w.-]+$|^state\.json$/, revisions: /^(logs|suggestions)(\/[\w-][\w.-]*)+\.json$|^blobs\/[\w.-]+$/ };
+// .revisions (src/store/revisions.js), each datablock's log, the suggestions made to it and the blobs they name; derived:
+// .derived, what is made from the project, each file named by the hash of what it is made from.
+const AREAS = { recovery: /^(snapshots|blobs)\/[\w.-]+$|^state\.json$/, revisions: /^(logs|suggestions)(\/[\w-][\w.-]*)+\.json$|^blobs\/[\w.-]+$/, derived: /^[\w-]+\/[\w-]+\.bin$/ };
 export const areaApi = (kind, rootOf = projectRoot) => async (req, res) => {
   const root = rootOf(req.headers['x-aya-project'] || null), name = decodeURIComponent(req.url.split('?')[0]).replace(/^\//, '');
   if (!root || (name && !AREAS[kind].test(name))) { res.writeHead(400); res.end(`no such ${kind} file`); return; }
@@ -138,5 +140,6 @@ export const projectServer = () => ({
     closing(server, watchSources((event) => server.ws.send('aya:block', event)));
     server.middlewares.use('/api/recovery', recoveryApi());
     server.middlewares.use('/api/revisions', areaApi('revisions'));
+    server.middlewares.use('/api/derived', areaApi('derived'));
   },
 });

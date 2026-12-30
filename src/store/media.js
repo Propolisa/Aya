@@ -22,6 +22,12 @@ export async function keepMedia(file) {
   urls.set(name, URL.createObjectURL(file));
   return name;
 }
+// a kept file gone for good, wherever it is kept
+export async function forgetMedia(name) {
+  urls.delete(name);
+  if (DEV_SERVER) { const r = await fetch(`/api/media/${name}`, { method: 'DELETE' }); if (!r.ok) throw new Error(`the dev server did not delete ${name}`); }
+  await folder().then((d) => d.removeEntry(name)).catch(() => {});
+}
 // a kept file's URL, null when it is not kept here
 export async function mediaUrl(name) {
   if (urls.has(name)) return urls.get(name);

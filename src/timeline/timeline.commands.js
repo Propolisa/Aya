@@ -7,7 +7,8 @@ import { ref } from '@/core/refs.js';
 import { defineCommand, CommandError } from '@/core/commands.js';
 import { defineTopic } from '@/core/help.js';
 import { Thread, globalRecording, startThread } from '@/motions/review.commands.js';
-import { keepInGlobal } from '@/core/global.js';
+import { GLOBAL, keepInGlobal } from '@/core/global.js';
+import { libraries } from '@/core/library.js';
 import { addModal, pointer } from '@/ui/input/events.js';
 import { checks } from '@/checks/registry.js';
 import { clock, edgePan } from './ruler.js';
@@ -185,15 +186,26 @@ export function submitReview(ctx, { text, recording, by, picture, angles }) {
   return id;
 }
 
+const KEEP = { recording: 'A Recording of the take, to replay and scrub', video: 'An MP4 of the frames drawn, kept as media' };
 defineCommand({
   name: 'timeline.record', label: 'Record', effect: 'edit', poll: live,
-  describe: 'Start recording what plays, or stop and keep what was recorded as a Recording',
-  doc: 'Recording marks where it began; stopping saves from there to the newest frame, as timeline.save_recording saves a range.',
-  input: z.object({ on: z.boolean().optional().meta({ description: 'true starts, false stops; left out, it toggles' }) }),
-  run: (ctx, { on }) => {
+  describe: 'Start recording what plays, or stop and keep what was recorded as a Recording, a video or both',
+  doc: 'Recording marks where it began; stopping saves from there to the newest frame, as timeline.save_recording saves a range. With video on, each frame drawn is filmed as it is drawn, stamped with the motion time it plays (Playback Sync Every Frame gives each the same), and the next frame waits for the encoder. Stopping returns { recording, video }: the Recording\'s id and the video\'s media name. In an ephemeral script the Recording is kept in Global, where recording.open finds it, as the project is left as it was.',
+  input: z.object({
+    on: z.boolean().optional().meta({ description: 'true starts, false stops; left out, it toggles' }),
+    video: z.boolean().default(false).meta({ description: 'Starting: film the frames drawn too' }),
+    keep: z.array(z.enum(Object.keys(KEEP))).default(['recording', 'video']).meta({ description: 'Stopping: what to keep of the take', descriptions: KEEP }),
+    name: z.string().min(1).optional().meta({ description: "Stopping: the Recording's name" }),
+  }),
+  run: async (ctx, { on, video, keep, name }) => {
     if ((on ?? !timeline.taking) === !!timeline.taking) return null;
-    const range = take();
-    return range && saveRange(ctx, range, {});
+    const films = await import('./video.js');
+    if (!timeline.taking) { take(); if (video) await films.startVideo().catch((e) => { take(); throw new CommandError(e.message); }); return null; }
+    const range = take(), media = await films.stopVideo(keep.includes('video')).catch((e) => { throw new CommandError(e.message); });
+    const id = range && keep.includes('recording') ? saveRange(ctx, range, { name }) : null;
+    const values = id && ctx.doc.stored.recordings[id];
+    if (id && libraries.has(GLOBAL)) ctx.doc.lasting('Keep Recording', () => ctx.doc.setIn(GLOBAL, ['recordings', globalRecording(id)], values));
+    return { recording: id, video: media };
   },
 });
 

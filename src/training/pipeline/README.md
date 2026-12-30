@@ -92,6 +92,8 @@ What changed, and what is settled:
   the way in (5 snaps on the climbs gym) and the jump floats (2 s in all); its take-off mark sits 0.7 s before the real
   take-off. A shorter run-in (`JUMP` 0.2 s) put the hands 26 to 29 cm into the wall at the grab.
 - A pin whose file is missing from `data/exports/pins` is skipped with a warning: those sets train unpinned.
+- Pinned files are from before compile version 7, so they are read through `restood.js`: each set's people put to stand as
+  Aya stands (`stands` in `corpus/retarget.js`) by fixed turns, the rest left as pinned.
 - The Bath, Dijon and Dorn fixes (compile versions 2 to 4) undid the runners' twisted collars, flipping toes and
   opposite-signed shoulders and elbows. No channel wraps. Their cycles now blend with the rest, so the runners' own
   faults show in run-ups: Bath P006's thigh into the ground, sprint pose snaps, floats at stops.
@@ -107,7 +109,8 @@ What the retrain still needs:
   speed 23%). The flight arc then sank a sprint 0.6 m at the wall (`wall-sprint`, Bath P006's cycle at 90 s: a thigh
   13 cm into the ground and 4 jerks). Compile version 6 takes the planted toe's drift out of their travel (jerks 22
   to 16 in the control gym) and the clip checks flag a planted foot that still drifts (Planted drift: Bath P012,
-  P017, P024 move on the belt). Still open: the runners hold their upper arms about 15 degrees further back and bend
-  their elbows more than HOLD's runners, so arms snap on the way into a move (ledges snaps 23 to 36); the stop and
+  P017, P024 move on the belt). The Default takes its arms from the
+  other sets (`tucked` in the analysis stage), at a run mostly HOLD's, which is one performer; runners elsewhere (CMU's)
+  bend their elbows about as the belt runners do. Still open: the stop and
   sprint floats and walk snaps lost play HOLD's cycles in both models, near their limits.
 - Then the same comparison on the owner's setup, with no gym worse than live.

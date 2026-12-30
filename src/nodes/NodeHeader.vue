@@ -3,7 +3,7 @@
 // Properties editor shows it), and Play to watch it live in the 3D Viewport; once it plays, the button pauses and plays
 // the scene as the Timeline's does, never switching to another runtime.
 import { computed, ref } from 'vue';
-import { ChevronDown, ChevronRight, Link, Pause, PersonStanding, Play } from '@lucide/vue';
+import { Activity, ChevronDown, ChevronRight, Link, Pause, PersonStanding, Play } from '@lucide/vue';
 import { ctx, run, state } from '@/aya.js';
 import { linkMenu } from '@/ui/props/props.commands.js';
 import { formatPath } from '@/core/paths.js';
@@ -14,7 +14,7 @@ import { vTip } from '@/ui/panels/tooltip.js';
 import { playing } from '@/playground/character.js';
 import { stageState } from '../viewport/view.js';
 import { insideGraph } from './graph.js';
-import { selection } from './state.js';
+import { selection, overlays } from './state.js';
 
 const id = computed(() => activeId('characters')), character = computed(() => state.value.characters?.[id.value]);
 const browser = ref(null);
@@ -43,6 +43,7 @@ const BUTTON = 'flex h-row items-center gap-1 rounded-widget px-1.5 hover:bg-wid
       :class="[BUTTON, running ? 'bg-widget text-node-live' : 'bg-widget']" @click="toggle">
       <component :is="running ? Pause : Play" class="size-3" />{{ running ? 'Playing' : live ? 'Paused' : 'Play' }}
     </button>
+    <button v-if="character" v-tip="{ command: 'node.live_values_toggle' }" type="button" data-live-values :class="[BUTTON, overlays.liveValues ? 'bg-node-live/20 text-node-live' : 'bg-widget']" @click="run('node.live_values_toggle').catch(() => {})"><Activity class="size-3" /></button>
     <button v-if="selection.inside" v-tip="{ command: 'node.group_edit', label: 'Leave', description: 'Back to the Character\'s graph (Tab)' }" type="button" :class="[BUTTON, 'bg-widget']"
       @click="run('node.group_edit').catch(() => {})"><ChevronRight class="size-3" />{{ inside }}</button>
     <span v-if="live && playing.move" class="truncate text-muted-foreground">{{ playing.move }}</span>

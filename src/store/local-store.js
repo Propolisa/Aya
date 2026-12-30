@@ -35,6 +35,7 @@ export function localStore(root) {
   const removeIn = async (dirs, name) => { try { await (await dirOf(dirs, false)).removeEntry(name); } catch (e) { missing(e); } };
   return {
     polled: true,
+    times: (collection) => serial(async () => Object.fromEntries([...cache].filter(([p]) => p.startsWith(`${collection}/`) && !sourceExtOf(p)).map(([p, e]) => [p.slice(collection.length + 1), e.modified]))),
     scan: () => serial(async () => {
       const now = new Map(), sources = new Map(), out = new Map();
       for await (const [path, handle, ext] of files(root, '')) {
@@ -55,6 +56,7 @@ export function localStore(root) {
     remove: (path) => serial(async () => { const [dirs, name] = located(path), base = name.slice(0, -'.json'.length); for (const n of [name, ...SOURCE_FILES.map((ext) => `${base}.${ext}`)]) await removeIn(dirs, n); }),
     recovery: areaIn(() => dirOf(['.recovery'], true), serial),
     revisions: areaIn(() => dirOf(['.revisions'], true), serial),
+    derived: areaIn(() => dirOf(['.derived'], true), serial),
     watch(changed) {
       if (!globalThis.FileSystemObserver) return () => {};
       const observer = new FileSystemObserver(() => changed());

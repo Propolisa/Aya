@@ -1,13 +1,17 @@
 <script setup>
 // The Mocap layer's Body Match: each part of the body on one scale from its animation through your pose to your
 // touches, a gradient the figure (you, facing the camera) is coloured along. Hovering a part highlights it on the
-// Character. `compact`: only the small figure, for a header.
-import { onBeforeUnmount, reactive } from 'vue';
+// Character. `compact`: only the small figure, for a header. Each part shows its Paint Capture weights' mean, and moving
+// its slider brings them to it (match.js withScale); it commits { match, weights }, or in Properties (`path`, the
+// layer's match) sets them on the layer itself.
+import { computed, onBeforeUnmount, reactive } from 'vue';
 import { vTip } from '@/ui/panels/tooltip.js';
-import { PARTS, ROOTS, SCALE, scaleOf, topOf, withScale } from './match.js';
+import { PARTS, ROOTS, SCALE, drivenOf, keysOf, scaleOf, topOf, withScale } from './match.js';
+import { run, state } from '@/aya.js';
+import { getAt, parsePath } from '@/core/paths.js';
 import { hovered } from './highlight.js';
 
-const props = defineProps({ schema: Object, modelValue: { type: Object, default: () => ({}) }, label: String, path: String, compact: Boolean });
+const props = defineProps({ schema: Object, modelValue: { type: Object, default: () => ({}) }, label: String, path: String, compact: Boolean, weights: { type: Object, default: null } });
 const emit = defineEmits(['commit']);
 const SHAPES = {
   head: { circle: { cx: 30, cy: 9, r: 7 } },
@@ -25,8 +29,20 @@ const colourAt = (v) => (v <= 1 ? `color-mix(in oklab, ${STOPS[1]} ${v * 100}%, 
 const track = (part) => `linear-gradient(to right, ${STOPS.slice(0, topOf(part) + 1).join(', ')})`;
 // a slider's value while it is dragged, committed when let go
 const dragging = reactive({});
-const valueOf = (part) => dragging[part] ?? scaleOf(props.modelValue, part);
-const commit = (part) => { emit('commit', withScale(props.modelValue, part, dragging[part])); delete dragging[part]; };
+// (in Properties, the layer's settings hold its weights beside its match)
+const settingsPath = computed(() => props.path?.replace(/\.match$/, ''));
+const weights = computed(() => (props.path ? getAt(state.value, parsePath(settingsPath.value))?.weights : props.weights) ?? {});
+const shown = computed(() => drivenOf(props.modelValue, weights.value));
+const valueOf = (part) => dragging[part] ?? scaleOf(shown.value, part);
+// (a part whose bones are painted unevenly says so)
+const uneven = (part) => keysOf(part).some((k) => k in weights.value);
+const paintWord = (part) => (uneven(part) ? ', painted' : '');
+const commit = (part) => {
+  if (!(part in dragging)) return;
+  const set = withScale(props.modelValue, weights.value, part, dragging[part]); delete dragging[part];
+  if (props.path) run('data.set', { path: settingsPath.value, value: { ...getAt(state.value, parsePath(settingsPath.value)), ...set } });
+  else emit('commit', set);
+};
 const wordFor = (v) => (v === 0 ? 'Animation' : v < 1 ? `${Math.round(v * 100)}% your pose` : v === 1 ? 'Your pose' : `Your pose, ${Math.round((v - 1) * 100)}% touches`);
 const hover = (part) => { hovered.part = part; };
 onBeforeUnmount(() => { hovered.part = null; });
@@ -44,7 +60,7 @@ onBeforeUnmount(() => { hovered.part = null; });
           <text x="61" y="36" class="fill-text-label text-[9px]">L</text>
           <component :is="Object.keys(shape)[0]" v-for="(shape, part) in SHAPES" :key="part" v-bind="Object.values(shape)[0]" :data-part="part" :fill="colourAt(valueOf(part))"
             :stroke="hovered.part === part ? 'var(--text-hi)' : 'var(--outline)'" :stroke-width="hovered.part === part ? 1.5 : 0.8" @pointerenter="hover(part)" @pointerleave="hover(null)">
-            <title>{{ PARTS[part].label }}: {{ wordFor(valueOf(part)) }}</title>
+            <title>{{ PARTS[part].label }}: {{ wordFor(valueOf(part)) }}{{ paintWord(part) }}</title>
           </component>
         </svg>
         <figcaption class="text-xs whitespace-nowrap text-label">You, facing the camera</figcaption>
@@ -77,7 +93,7 @@ onBeforeUnmount(() => { hovered.part = null; });
         <span class="text-label">Root</span>
         <div class="flex gap-px rounded-widget bg-widget">
           <button v-for="(r, v) in ROOTS" :key="v" v-tip="{ label: r.label, description: r.tip }" type="button" :class="['flex-1 rounded-widget px-1 hover:bg-widget-hover', (modelValue.root ?? 'place') === v && 'bg-select text-text-hi']"
-            :aria-pressed="(modelValue.root ?? 'place') === v" @click="emit('commit', { ...modelValue, root: v })">{{ r.label }}</button>
+            :aria-pressed="(modelValue.root ?? 'place') === v" @click="path ? run('data.set', { path: `${settingsPath}.match.root`, value: v }) : emit('commit', { match: { ...modelValue, root: v }, weights })">{{ r.label }}</button>
         </div>
       </div>
     </div>

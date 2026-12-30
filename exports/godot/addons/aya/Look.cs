@@ -1,6 +1,7 @@
 // An exported level's look (exports/scenes/<level>.look.json, written beside its GLB from the app's scene) in Godot: its
 // sky, fog and sun with shadows, and each mesh in its material's look by name, shaded by look.gdshaderinc as the app
 // shades it. A mesh whose material the look has none for is not drawn. The sun's direction is in canonical axes, Godot's.
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using Godot;

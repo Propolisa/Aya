@@ -28,6 +28,19 @@ namespace Aya
                 var k = 4 * i;
                 if (bones[i] is Transform bone) bone.localRotation = new Quaternion((float)turns[k], (float)-turns[k + 1], (float)-turns[k + 2], (float)turns[k + 3]);
             }
+            Place(hipsAt);
+        }
+
+        // (a Played's own floats, as the runtime keeps them: nothing copied)
+        public void Write(System.ReadOnlySpan<float> turns, Vec3 hipsAt)
+        {
+            for (var i = 0; i < bones.Length; i++)
+                if (bones[i] is Transform bone) bone.localRotation = new Quaternion(turns[4 * i], -turns[4 * i + 1], -turns[4 * i + 2], turns[4 * i + 3]);
+            Place(hipsAt);
+        }
+
+        void Place(Vec3 hipsAt)
+        {
             if (hips != null) hips.localPosition = new Vector3((float)-hipsAt.X, (float)hipsAt.Y, (float)hipsAt.Z);
         }
     }

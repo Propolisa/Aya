@@ -53,11 +53,13 @@ export function chainsOf(skeleton) {
 // canonical bone of that name along the same chain (RightAnkle the right leg's foot, Hips the pelvis), so nodes and the
 // runtime name a bone once for every rig
 const roles = new WeakMap();
+const rolesOf = (skeleton) => roles.get(skeleton) ?? roles.set(skeleton, Object.entries(mapOf(chainsOf(skeleton))).reduce((m, [bone, canonical]) => (m.has(canonical) ? m : m.set(canonical, skeleton.names.indexOf(bone))), new Map())).get(skeleton);
 export function boneNamed(skeleton, name) {
-  const b = skeleton.names.indexOf(name); if (b >= 0 || !skeleton.parents) return b;
-  if (!roles.has(skeleton)) roles.set(skeleton, Object.entries(mapOf(chainsOf(skeleton))).reduce((m, [bone, canonical]) => (m.has(canonical) ? m : m.set(canonical, skeleton.names.indexOf(bone))), new Map()));
-  return roles.get(skeleton).get(name) ?? -1;
+  const b = skeleton.names.indexOf(name); return b >= 0 || !skeleton.parents ? b : rolesOf(skeleton).get(name) ?? -1;
 }
+// a part of the body by Aya's name for it, by index (-1 when none): the bone at its place along the chain, whatever that is
+// called, else its own of that name. Mixamo's collarbone is a LeftShoulder too, where Aya's is the joint of the upper arm
+export const partNamed = (skeleton, name) => (skeleton.parents && rolesOf(skeleton).get(name)) ?? skeleton.names.indexOf(name);
 // a Skeleton chain's bones and goal (the bone its IK places), by the chain's name
 export const skeletonChain = (skeleton, id) => chainsOf(skeleton)[id] ?? { bones: [], goal: '' };
 const indices = (skeleton, names) => names.map((n) => skeleton.names.indexOf(n)).filter((b) => b >= 0);
@@ -89,7 +91,7 @@ export const boneOf = (skeleton, ref) => (BONE_CHAINS[ref] ? chainOf(skeleton, r
 // where the Node Editor shows a graph's nodes, by key, where moved from their own place; and the frames grouping them
 export const NodeLayout = z.object({
   nodes: z.record(z.string(), z.tuple([z.number(), z.number()])).default({}).meta({ description: 'Where each moved node is, px, by its key' }),
-  frames: z.array(z.object({ label: z.string().default('Frame'), nodes: z.array(z.string()).default([]) })).default([]).meta({ description: 'Frames grouping nodes, by their keys' }),
+  frames: z.array(z.object({ label: z.string().default('Frame'), nodes: z.array(z.string()).default([]), colour: z.string().optional().meta({ description: "Its tint, a CSS colour; the palette's when none" }) })).default([]).meta({ description: 'Frames grouping nodes, by their keys' }),
   hidden: z.array(z.string()).optional().meta({ description: 'Nodes collapsed to their header (H), by their keys' }),
   folds: z.record(z.string(), z.boolean()).optional().meta({ description: 'Frames folded to one node (true) or open (false) where not as they start, folded: the Pipeline, Behaviours, Finishing and a frame of value nodes made by hand' }),
   sockets: z.record(z.string(), z.string()).optional().meta({ description: "Names given to the sockets where links cross a fold's border, by '<fold>/<socket id>'" }),

@@ -53,6 +53,8 @@ export const Credit = z.object({
 
 export const ClipBody = z.object({
   data: z.record(z.string(), Data).default({}).meta({ description: 'Its own frames, by channel kind; they play under its tracks', lazy: true }),
+  raw: z.record(z.string(), Data).optional().meta({ description: 'A capture\'s every channel as captured, by kind: the upstream its qualities are made from (captured.js)', lazy: true }),
+  made: z.record(z.string(), z.object({ raw: z.string(), data: z.string() })).optional().meta({ description: 'Each kind\'s data as made from its raw (their hashes): an edit to either leaves it authored' }),
   get tracks() { return z.array(Track).default([]).meta({ description: 'Its tracks, the first lowest: each plays over the ones before it' }); },
   skeleton: z.string().default('').meta({ ref: 'skeletons', description: "The Skeleton its body is on: Aya's skeleton when none, else a Character's own, played on a Character with that Skeleton" }),
   credit: Credit.optional(),
@@ -63,7 +65,7 @@ export const ClipBody = z.object({
   ...Interface,
   layers: z.array(Layer).default([]).meta({ description: "Its own nodes, after its tracks: pose layers (IK, look-at) that read its inputs, the same kinds as a Character's" }),
   time: TimeMap.optional(),
-  take: z.record(z.string(), z.unknown()).optional().meta({ description: 'The mocap take it was read from, all but its frames: its videos, their project, offsets, rig and settings, to read it again' }),
+  take: z.record(z.string(), z.unknown()).optional().meta({ description: 'The mocap take it was read from, its frames in `raw`: its videos, their project, offsets, rig and settings, to read it again' }),
   copyOf: z.string().optional().meta({ description: 'The read-only clip (of a dataset) it is an editable copy of, so a later edit or drop of that clip takes this copy' }),
   get baked() { return z.union([z.string(), ClipBody]).optional().meta({ description: 'What it was before it was baked (the key a strip followed, or a Clip), so it can be unbaked' }); },
 });

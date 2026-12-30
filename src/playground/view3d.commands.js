@@ -8,8 +8,8 @@ import { playOrPause, resume, timeline } from '@/timeline/live.js';
 import { OVERLAYS, overlays, setOverlay, CompositionChain, OnionSkins } from './overlays.js';
 import { weights } from './composition.js';
 import { addModal, pointer } from '@/ui/input/events.js';
-import { frameCharacter, nextView, setView } from './camera.js';
-import { panBy, turnOf, zoom } from './free-view.js';
+import { frameCharacter, nextView, placeLocked, setView } from './camera.js';
+import { free, panBy, turnOf, zoom } from './free-view.js';
 import { AXES, isOrtho, navCamera, navigating as navigable, orbitDrag, orbitStep, panStep, rollStep, setOrtho, viewAxis } from './navigation.js';
 import { refocus } from '@/clips/clip-focus.js';
 import { sheetOf, sheetOrbit, toggleSheet, panSheet, zoomSheet } from './sprite-sheet.js';
@@ -18,6 +18,8 @@ import { WORLDS } from './panels.js';
 import { CAMERAS, choose, sceneReady } from '../viewport/view.js';
 import { areaId, layout, setAreaSetting } from '@/ui/screen/screen.js';
 import { SHOWS } from './shows.js';
+import { labViews } from '@/geometry/lab-view.js';
+import { run } from '@/aya.js';
 
 defineCommand({
   name: 'view3d.shows_set', label: 'Viewport Shows', describe: "What a 3D Viewport shows: Play, the scene the Characters play in (one area at a time), or Clip, the Clip editor's Clip or the Library's asset played on a copy of the Character in a scene and runtime of its own",
@@ -29,13 +31,33 @@ const Show = z.boolean().optional().meta({ description: 'true shows, false hides
 
 defineCommand({
   name: 'view3d.view_selected', label: 'Frame Character', describe: 'Bring the camera back behind the character, at the Camera\'s distance and first tilt; in the Free view, turn it to the character from where it is', effect: 'view',
-  input: z.object({}), poll: () => !!viewHere(), run: () => (viewHere().play ? frameCharacter() : refocus()),
+  input: z.object({}), poll: () => !!viewHere(), run: () => { const view = viewHere(); return view.play ? frameCharacter() : view.frame ? view.frame() : refocus(); },
 });
 
 defineCommand({
   name: 'view3d.camera_set', label: 'Set Camera', describe: 'Show the scene from one of the stage\'s cameras', effect: 'view',
   doc: 'follow: behind the character, turning round behind it as it moves, as the project\'s Camera keeps it (the wheel or a pinch zooms). free: the camera stops following and navigates as Blender\'s viewport (middle mouse orbits, Shift pans, Ctrl or the wheel zooms; on touch one finger orbits, two pan and pinch); switched back, it eases into the follow view. first: at the character\'s eyes, the mouse looks (the wheel sets the field of view). top: from above, turned with the character\'s heading (the wheel sets the height).',
   input: z.object({ mode: z.enum(CAMERAS.map((c) => c.mode)) }), poll: sceneReady, run: (_, { mode }) => setView(mode),
+});
+
+defineCommand({
+  name: 'view3d.view_lock', label: 'Lock to Character', describe: 'Keep the Free view moving with the character, its angle and distance held, as Blender\'s View Lock to Object', effect: 'view',
+  input: z.object({
+    lock: z.boolean().optional().meta({ description: 'true locks, false frees; left out, it toggles' }),
+    view: z.object({
+      around: z.number().meta({ unit: 'deg', description: 'deg round the character from behind it, to its right first' }),
+      tilt: z.number().min(1).max(179).default(78).meta({ unit: 'deg', description: 'deg from looking straight down' }),
+      distance: z.number().positive().default(2.4).meta({ unit: 'm', description: 'm from the point looked at' }),
+      height: z.number().default(1.3).meta({ unit: 'm', description: 'm of the point looked at over its ground' }),
+    }).optional().meta({ description: 'Where to place the locked view from the character as it stands now; left out, it stays where it is' }),
+  }),
+  poll: sceneReady,
+  run: (_, { lock, view }) => {
+    free.lock = lock ?? (view ? true : !free.lock);
+    if (free.lock && !free.on) setView('free');
+    if (free.lock && view) placeLocked({ around: (view.around * Math.PI) / 180, tilt: (view.tilt * Math.PI) / 180, distance: view.distance, height: view.height });
+    return free.lock;
+  },
 });
 
 defineCommand({
@@ -147,8 +169,9 @@ defineCommand({
   name: 'screen.animation_play', label: 'Play Animation', effect: 'view',
   describe: 'Pause live play, or play back what the Timeline keeps from the playhead; moving the character goes on live from the moment shown',
   doc: 'It plays the open Recording, or the history kept, without starting live play or a fork: the player moving does that. play: true goes on live at once.',
-  input: z.object({ play: Show.meta({ description: 'true plays, false pauses; left out, it toggles' }) }), poll: sceneReady,
-  run: (_, { play }) => (play === undefined ? playOrPause() : play ? resume() : setPlaying(false)),
+  input: z.object({ play: Show.meta({ description: 'true plays, false pauses; left out, it toggles' }) }), poll: () => labViews.size > 0 || sceneReady(),
+  // (where a 3D Viewport shows the Cloth Lab, the Lab's)
+  run: (_, { play }) => (labViews.size ? run('lab.play', { on: play }) : play === undefined ? playOrPause() : play ? resume() : setPlaying(false)),
 });
 
 const ids = (options) => options.map(([id]) => id);

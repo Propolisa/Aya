@@ -1,7 +1,7 @@
 // The Node Editors in the page: each one's element, 2D view, graph and boxes by its area, and what a modal drag shows
 // while it runs (a link drawn, nodes moved, a new node placed, the link it would go into, why a link is refused).
 import { reactive } from 'vue';
-import { linkGeometry } from './layout.js';
+import { linkGeometries } from './layout.js';
 
 export const shown = new Map();
 export const drag = reactive({ area: null, link: null, grab: null, ghost: null, insert: null });
@@ -17,9 +17,10 @@ export function toGraph(ed, x, y) {
 export function linkNear(ed, [x, y], part, except, reach = 12) {
   const graph = ed.graph(), boxes = ed.boxes();
   let best = null, least = reach / ed.view.zoom;
-  for (const link of graph.links) {
+  const geos = linkGeometries(graph, boxes);
+  for (const [i, link] of graph.links.entries()) {
     if (link.part !== part || link.from.node === except || link.to.node === except) continue;
-    for (const [px, py] of linkGeometry(graph, boxes, link).points) { const d = Math.hypot(px - x, py - y); if (d < least) { least = d; best = link; } }
+    for (const [px, py] of geos[i].points) { const d = Math.hypot(px - x, py - y); if (d < least) { least = d; best = link; } }
   }
   return best;
 }

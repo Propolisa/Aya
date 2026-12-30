@@ -88,6 +88,20 @@ defineGraph({
 - **Revisions**: every save is a revision; a link follows the latest or locks one, a process keeps a lockfile, and a
   graph forks from any revision (`docs/revisions.md`).
 
+## Modes
+
+A Character can go on as another while something holds: a swimmer in deep water, a glider in the air, a rider when the game says so.
+Each of its `modes` names a Character, with its own pipeline, layers and rules, on the same Body; what must hold to go over
+(`when`) and to come back (`until`), in the conditions a State Machine reads (speed, seconds in the air, clearance, water,
+an action, an input a game gives); a Camera of its own; and how long the pose before takes to be gone each way. The first
+mode that holds is taken.
+
+One runtime moves the body at a time (`motion/modes.js`). The one that takes it over starts from the body's place, the way it lies
+and its velocity, and what is left of the pose decays on a spring, so nothing jumps. The view eases over to the mode's Camera and
+back. It plays the same in the app, in a replay and in every export: the package carries each mode's model
+(`modes/<character>.bin`), a Frame says the mode it is in (`root.mode`), and `GameCharacter.launch` lets a body go at any place and
+speed, for the mode the place calls for to take over.
+
 ## State, named by how it lives
 
 | Kind | Lives | Examples |

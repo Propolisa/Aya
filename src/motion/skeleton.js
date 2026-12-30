@@ -31,7 +31,7 @@ export const Chain = z.object({
 export const BENDS = { found: "The plane the motion's limb bends in, leaning to its pole as it straightens, found again each frame", kept: 'As found, but eased from the plane of the frame before as the limb nears straight, where that plane is ill defined, so a straight knee or elbow never flips' };
 export const SPREADS = { interpolated: "Each bone turns as the canonical chain does at its share of the chain's length, between the two canonical bones there, as Unreal's interpolated FK chains", mapped: 'Each bone turns as the canonical bone it is mapped to' };
 export const RELEASES = { eased: 'Over its contact as that fades, from holding to letting go, so the foot leaves the ground without a jolt', cut: 'At once as its contact ends' };
-export const POSES = { T: 'Arms out level, legs straight down, feet ahead', A: 'As T, arms 45 degrees down' };
+export const POSES = { T: 'Pelvis, spine and neck as modelled (the canonical as the corpus stands), arms out level, legs straight down, feet ahead', A: 'As T, arms 45 degrees down' };
 const Retarget = z.object({
   pose: z.enum(Object.keys(POSES)).default('T').meta({ description: 'The pose its limbs are turned to before the motion is transferred', descriptions: POSES }),
   offsets: z.record(z.string(), Vec3).default({}).meta({ description: 'Per chain, a turn in degrees on top of the pose: about the side, up and forward axes, mirrored on the right' }),
@@ -70,10 +70,16 @@ const limbs = (arm, leg) => Object.fromEntries(SIDES.flatMap((s) => [[chainId(s,
 const goalsOf = (arm, leg) => Object.fromEntries(SIDES.flatMap((s) => [[chainId(s, 'arm'), sided(s, [arm])[0]], [chainId(s, 'leg'), sided(s, [leg])[0]]]));
 const LIMB_IK = Object.fromEntries(SIDES.flatMap((s) => [[chainId(s, 'arm'), 'contact'], [chainId(s, 'leg'), 'always']]));
 
+// how a preset's skeletons stand: each axial bone's pitch forward of upright, degrees, by name
+export function standingOf(id) {
+  const { neutral = {}, chains } = presets.get(id); let lean = 0; return Object.fromEntries(['pelvis', 'spine', 'head'].flatMap((c) => chains[c]).map((name) => [name, (lean += neutral[name] ?? 0)]));
+}
+
 definePreset({
   id: 'aya', label: 'Aya canonical', describe: 'Aya\'s canonical skeleton: 100STYLE\'s 23 bones, which every motion is made on',
   root: 'Hips', floor: -0.01,
-  // (the corpus's standing posture, as Default stands: each axial bone's bend forward from the T-pose, degrees)
+  // (the corpus's standing posture, as Default stands: each axial bone's bend forward from the one before, the pelvis'
+  // from upright, degrees; a preset without one stands as its rigs were modelled)
   neutral: { Hips: -9.8, Chest: 7.6, Chest2: 3.4, Chest3: 3.4, Chest4: 2.6, Neck: 16.4, Head: -5.7 },
   // (how far each axial bone turns about the spine each way, degrees, as anatomy has it: a turn shared along it takes these shares)
   turns: { Chest: 5, Chest2: 10, Chest3: 12, Chest4: 12, Neck: 40, Head: 40 },
@@ -106,6 +112,14 @@ definePreset({
     ...limbs(['clavicle_{l}', 'upperarm_{l}', 'lowerarm_{l}', 'hand_{l}'], ['thigh_{l}', 'calf_{l}', 'foot_{l}', 'ball_{l}']),
     ...Object.fromEntries(SIDES.flatMap((s) => FINGERS.map((f) => [chainId(s, f), [1, 2, 3].map((k) => `${f.toLowerCase()}_0${k}_${s[0].toLowerCase()}`)]))) },
   goals: goalsOf('hand_{l}', 'foot_{l}'), ik: LIMB_IK,
+});
+definePreset({
+  id: 'soma', label: 'SOMA', describe: "NVIDIA's SOMA body (GEM-X, Kimodo, BONES-SEED): Mixamo-like names with a three-bone spine, a two-bone neck, the thigh as {S}Leg and four-bone fingers",
+  root: 'Hips',
+  chains: { pelvis: ['Hips'], spine: ['Spine1', 'Spine2', 'Chest'], head: ['Neck1', 'Neck2', 'Head'],
+    ...limbs(['{S}Shoulder', '{S}Arm', '{S}ForeArm', '{S}Hand'], ['{S}Leg', '{S}Shin', '{S}Foot', '{S}ToeBase']),
+    ...Object.fromEntries(SIDES.flatMap((s) => FINGERS.map((f) => [chainId(s, f), (f === 'Thumb' ? [1, 2, 3] : [1, 2, 3, 4]).map((k) => `${s}Hand${f}${k}`)]))) },
+  goals: goalsOf('{S}Hand', '{S}Foot'), ik: LIMB_IK,
 });
 
 // a rig's bones fitted to a preset under one prefix: each chain's bones found, each below the one before
@@ -160,15 +174,15 @@ export function reportOf(skeleton) {
 export const isComplete = (report) => !report.missing.length && !report.undriven.length;
 export const reportLine = (r) => `${presets.get(r.preset)?.label ?? 'No preset'}: ${r.mapped} mapped${r.missing.length ? `, ${r.missing.length} chains missing` : ''}${r.undriven.length ? `, ${r.undriven.length} undriven` : ''}, ${r.tips.length + r.extra.length} unmapped`;
 
-// Aya's canonical skeleton ({ names, parents, rest offsets }, as a model file has it) as a Skeleton: its joints where
-// the T-pose has them, its floor under its toes; its axial bones turned as the corpus stands (the preset's neutral), the
-// limbs identity, so a character's rest, a standing pose, takes the corpus's standing posture and not its T-pose's
+// Aya's canonical skeleton ({ names, parents, rest offsets }, as a model file has it) as a Skeleton: its T-pose, each
+// bone's frame the world's but the head's, turned as the corpus holds it standing (the preset's neutral, summed down the
+// spine) so it faces ahead as a character's modelled head does; its floor under its toes
 export function canonicalSkeleton({ names, parents, rest }) {
   const at = []; names.forEach((_, b) => { at[b] = parents[b] < 0 ? [...rest[b]] : rest[b].map((v, k) => v + at[parents[b]][k]); });
-  const { neutral = {}, floor: under } = presets.get('aya'), pitch = (n) => (neutral[n] ?? 0) * Math.PI / 360, turned = [];
-  names.forEach((n, b) => { turned[b] = (parents[b] < 0 ? 0 : turned[parents[b]]) + pitch(n); });
-  const rotation = (n, b) => (n in neutral ? [Math.sin(turned[b]), 0, 0, Math.cos(turned[b])] : [0, 0, 0, 1]);
-  const bones = names.map((name, b) => ({ name, parent: parents[b], at: at[b], rotation: rotation(name, b) })), floor = Math.min(...at.map((p) => p[1])) - under;
+  const { neutral = {}, floor: under, chains } = presets.get('aya'), head = chains.head.at(-1);
+  const pitch = (b) => (b < 0 ? 0 : pitch(parents[b]) + (neutral[names[b]] ?? 0) * Math.PI / 360), facing = pitch(names.indexOf(head));
+  const bones = names.map((name, b) => ({ name, parent: parents[b], at: at[b], rotation: name === head ? [Math.sin(facing), 0, 0, Math.cos(facing)] : [0, 0, 0, 1] }));
+  const floor = Math.min(...at.map((p) => p[1])) - under;
   return detectSkeleton({ bones, floor }, 'canonical');
 }
 

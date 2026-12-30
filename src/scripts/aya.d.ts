@@ -35,6 +35,8 @@ declare module 'aya' {
     pieces: { id: string; vertices: number; centre: Vec3; bone: string | null }[];
     /** Pieces left undrawn this step, by id. */
     hide(ids: string[]): void;
+    /** A Wearable its Body wears, by id: show(n) draws its first n items from this step on (a quiver's arrows). */
+    wear(wearable: string): { show(n: number): void };
     see(shape: object): void;
     seeing: boolean;
     /** The node's own name. */

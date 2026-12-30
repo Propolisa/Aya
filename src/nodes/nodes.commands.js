@@ -19,12 +19,12 @@ import { foldsOf, insideGraph, isFolded, mainGraph, nodeOf, linkEdit, unlinkEdit
 import { BEHAVIOURS, behavioursIn } from './behaviours.js';
 import { machineAddEdit, machineGroupEdit, machineRenameEdit, machineUngroupEdit } from './machine.js';
 import { layout } from './layout.js';
-import { selection, clipboard, overlays } from './state.js';
-import { nodeView, isolatesOf } from './view.js';
+import { selection, clipboard, overlays, legendShown } from './state.js';
+import { nodeView, isolatesOf, seesOf, setEyes } from './view.js';
 import { copyNodes, pasteNodes } from './clipboard.js';
 
 defineTopic({ name: 'nodes', describe: 'The Node Editor shows a Character\'s motion process as a graph: its pipeline\'s stages, its layers and the rules it follows by behaviour, wired as the runtime runs them',
-  doc: 'Node keys: stage:<stage> (stage:synthesis), layer:<layer name> (layer:Reach), behaviour:<behaviour> (behaviour:traversal, behaviour:sit; behaviour:rules for rules of its own), and model, intent, gait, output. A rule is a row of its behaviour\'s node, rule:<rule id>; inside the behaviour (node.group_edit) it is a node. node.follow turns rules on or off; node.link places a layer after a node of its chain, or makes the character follow a rule or a behaviour\'s rules at a slot of the warp; node.insert puts a layer (new, by kind, or one already there) after a node; node.delete, node.mute_toggle, node.move and node.join act on nodes; node.arrange lays the graph out again. The Pipeline\'s stages, the Behaviours and a frame of value nodes made by hand show folded to one node (node.fold_toggle), as Blender\'s node groups do: node.group_edit enters one (group: pipeline, behaviours, finishing, frame:<index>), and its nodes keep their keys. Each runs the data path edit it maps to; the graph refuses what the runtime cannot run.' });
+  doc: 'Node keys: stage:<stage> (stage:synthesis), layer:<layer name> (layer:Reach), behaviour:<behaviour> (behaviour:traversal, behaviour:sit; behaviour:rules for rules of its own), and model, intent, gait, output. A rule is a row of its behaviour\'s node, rule:<rule id>; inside the behaviour (node.group_edit) it is a node. node.follow turns rules on or off; node.link places a layer after a node of its chain, or makes the character follow a rule or a behaviour\'s rules at a slot of the warp; node.insert puts a layer (new, by kind, or one already there) after a node; node.delete, node.mute_toggle, node.move and node.join act on nodes; node.arrange lays the graph out again. The Pipeline\'s stages, the Behaviours, each Slot and a frame of value nodes made by hand, the Character\'s or a Skillset\'s inside its Slot, show folded to one node (node.fold_toggle), as Blender\'s node groups do: node.group_edit enters one (group: pipeline, behaviours, finishing, slot:<name>, frame:<index>, skillset:<id>:frame:<index>), and its nodes keep their keys. Each runs the data path edit it maps to; the graph refuses what the runtime cannot run.' });
 
 defineTopic({ name: 'high-five', describe: 'How a behaviour is made from another: High Five from Touch Things (docs/high-five.md)',
   doc: '1. Select Touch Things in the Node Editor, Shift D: Touch Things.001, a local copy with its rule. 2. Tab into it; set the rule\'s name and label to High Five, tag high-five, height 1.2 to 2. 3. Its layers: Right Hand alone, timing strike, palm ahead; a Transform Bone Lean In before it. 4. Tab out, rename it, link it to the Warp\'s Rules. 5. Play by a target tagged high-five and press Use.' });
@@ -302,13 +302,13 @@ defineCommand({
 
 defineCommand({
   name: 'node.fold_toggle', label: 'Toggle Fold', effect: 'edit',
-  describe: "Fold a frame of the Character's graph to one node, as a node group, or open it: the Pipeline, Behaviours, Finishing or a frame of value nodes made by hand",
-  input: z.object({ character: Character, fold: z.string().optional().meta({ description: "pipeline, behaviours, finishing or frame:<index>; the active node's when left out" }) }),
+  describe: "Fold a frame of the Character's graph to one node, as a node group, or open it: the Pipeline, Behaviours, Finishing, a Slot or a frame of value nodes made by hand, the Character's or a Skillset's",
+  input: z.object({ character: Character, fold: z.string().optional().meta({ description: "pipeline, behaviours, finishing, slot:<name>, frame:<index> or skillset:<id>:frame:<index>; the active node's when left out" }) }),
   run: (ctx, { character, fold }) => {
-    const id = characterOf(ctx, character), c = ctx.doc.get(['characters', id]), folds = foldsOf(c), active = mainGraph(id, ctx.doc.data).full.nodes.get(selection.active);
+    const id = characterOf(ctx, character), c = ctx.doc.get(['characters', id]), sets = ctx.doc.data.skillsets, folds = foldsOf(c, sets), active = mainGraph(id, ctx.doc.data).full.nodes.get(selection.active);
     const key = fold ?? (folds[selection.active] ? selection.active : Object.keys(folds).find((k) => active && folds[k].has(active)));
     if (!folds[key]) fail('make a fold or a node in one active: the Pipeline, Behaviours, Finishing or a frame of value nodes');
-    apply(ctx, { command: 'data.set', input: { path: `${formatPath(['characters', id])}.ui.folds`, value: { ...c.ui?.folds, [key]: !isFolded(c, key) } } });
+    apply(ctx, { command: 'data.set', input: { path: `${formatPath(['characters', id])}.ui.folds`, value: { ...c.ui?.folds, [key]: !isFolded(c, key, sets) } } });
   },
 });
 
@@ -332,8 +332,10 @@ defineCommand({
     apply(ctx, { command: 'data.set', input: { path: `${formatPath(['characters', id])}.ui.wires`, value: { ...ctx.doc.get(['characters', id, 'ui', 'wires']), [wire]: variable } } });
   },
 });
-defineCommand({ name: 'node.wire_types_toggle', label: 'Wire Types', effect: 'view', describe: "Show a legend of the wires' types in the corner: each one's colour, socket shape and weight",
-  input: z.object({}), run: () => { overlays.wireTypes = !overlays.wireTypes; } });
+defineCommand({ name: 'node.wire_types_toggle', label: 'Wire Types', effect: 'view', describe: "Show a legend in the corner: each wire type's colour, socket shape and weight, and each kind of node's colour and icon; shown at first inside a Slot or a lane",
+  input: z.object({}), run: () => { overlays.wireTypes = !legendShown(); } });
+defineCommand({ name: 'node.live_values_toggle', label: 'Live Values', effect: 'view', describe: 'While the Character plays, show each changing value beside its socket and light it; a folded node\'s sockets count the values changing in their bus',
+  input: z.object({}), run: () => { overlays.liveValues = !overlays.liveValues; } });
 
 // ---- drivers: data on the Character, a node each feeding the property it drives
 const ownerOf = (ctx, path, character) => { const [collection, id] = parsePath(path); return collection === 'characters' ? characterOf(ctx, id) : characterOf(ctx, character); };
@@ -389,14 +391,13 @@ defineCommand({
 });
 defineCommand({
   name: 'node.overlay_toggle', label: 'Toggle Node Overlay', effect: 'view',
-  describe: 'Show what nodes see in the 3D Viewport while they are not selected, as their eye does: the target and line of an aim, the ground probe of a foot, a ray and its hit',
+  describe: "Show what nodes see in the 3D Viewport while they are not selected, as their eye does: the target and line of an aim, the ground probe of a foot, a ray and its hit, the Body's cloth colliders",
   input: z.object({ character: Character, nodes: Nodes }),
   run: (ctx, { character, nodes }) => {
-    const graph = graphOf(ctx, character), picked = selectedOr(nodes, graph).map((k) => graph.nodes.get(k)).filter((n) => n && isolatesOf(n));
-    if (!picked.length) fail('select a node that acts on the motion: Latent Synthesis, a layer or rules');
+    const graph = graphOf(ctx, character), picked = selectedOr(nodes, graph).map((k) => graph.nodes.get(k)).filter((n) => n && seesOf(n));
+    if (!picked.length) fail('select a node that sees: Latent Synthesis, a layer, rules or the Body');
     const was = nodeView.character === graph.id ? nodeView.eyes : [], on = !picked.every((n) => was.some((w) => w.node === n.key));
-    const others = was.filter((w) => !picked.some((n) => n.key === w.node));
-    Object.assign(nodeView, { character: graph.id, eyes: on ? [...others, ...picked.map((n) => ({ node: n.key, keys: isolatesOf(n) }))] : others });
+    setEyes(graph.id, picked.map((n) => ({ node: n.key, keys: seesOf(n) })), on);
   },
 });
 defineCommand({
@@ -421,7 +422,7 @@ function viewNode(ctx, character, asked) {
   const graph = graphOf(ctx, character), key = asked ?? (selection.character === graph.id ? selection.active : null), node = key && graph.nodes.get(key);
   if (key && !node) fail(`no node ${key}`);
   const off = !node || node.kind === 'output' || (nodeView.character === graph.id && nodeView.viewer?.node === key);
-  Object.assign(nodeView, { character: graph.id, viewer: off ? null : { node: key, key: graph.group ? null : node.watch ?? null, keys: isolatesOf(node), label: node.label } });
+  Object.assign(nodeView, { character: graph.id, viewer: off ? null : { node: key, key: graph.group ? null : node.watch ?? null, keys: seesOf(node), label: node.label } });
 }
 defineCommand({
   name: 'node.viewer_clear', label: 'Return to Output', effect: 'view', describe: 'Stop viewing a node: the 3D Viewport shows the output again',

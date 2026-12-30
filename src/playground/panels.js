@@ -9,7 +9,7 @@ export const PANELS = [
     { check: 'drive', label: 'Player control', on: true, title: 'Off: the Character stands where it is and the stick moves nothing' },
     { range: 'speed', label: 'Walk speed', min: 0.3, max: 6, step: 0.1, value: 1.2, out: '1.2 m/s' },
   ] },
-  { title: 'Scene', category: 'Scene', rows: [
+  { title: 'Scene', category: 'Scene', order: -1, rows: [
     { select: 'world', label: 'World', options: WORLDS, command: 'scene.world_set' },
     { check: 'keepPlace', label: 'Keep place', title: "A new world keeps the character where it stands when the world reaches there. Off: it starts at the world's start" },
     { el: SceneModels },

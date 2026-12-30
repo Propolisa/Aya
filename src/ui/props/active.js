@@ -1,14 +1,14 @@
 // The active datablock of each collection (ui.active), as Blender's context: the one the Properties editor shows. The
 // one datablock a change adds or edits becomes the active one, as what an operator works on does in Blender.
-import { formatPath } from '@/core/paths.js';
+import { formatPath, getAt, parsePath } from '@/core/paths.js';
 import { types } from '@/core/doc.js';
 import { ui } from '@/ui/registry.js';
 import { doc, state } from '@/aya.js';
 
-// the kinds a Character links by a field: their active one is the active Character's, as Blender's Data tab shows the
-// active object's data, and choosing another links it
-export const LINKED = { pipelines: 'pipeline', skeletons: 'skeleton', parkour: 'parkour' };
-const linkedId = (collection) => LINKED[collection] && state.value.characters?.[activeId('characters')]?.[LINKED[collection]];
+// the kinds another links by a field, as [its collection, the field]: their active one is the active one's, as
+// Blender's Data tab shows the active object's data, and choosing another links it (a Character's Body, a Body's Skeleton)
+export const LINKED = { bodies: ['characters', 'body.id'], pipelines: ['characters', 'pipeline'], parkour: ['characters', 'parkour'], skeletons: ['bodies', 'skeleton'] };
+const linkedId = (collection) => { const [by, field] = LINKED[collection] ?? []; return by && getAt(state.value[by]?.[activeId(by)], parsePath(field)); };
 
 export function activeId(collection) {
   const blocks = state.value[collection] ?? {}, id = linkedId(collection) || ui.active[collection];

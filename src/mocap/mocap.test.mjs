@@ -10,7 +10,7 @@ import { layerKinds } from '../motion/stages.js';
 import { ModelBody } from '../motion/body.js';
 import { CANONICAL_RIGHT } from '../motion/handedness.js';
 import { Pose, toCharacter, rotate } from '../motion/kinematics.js';
-import { PRESETS, scaleOf, withScale } from './match.js';
+import { PRESETS, drivenOf, scaleOf, weightsOf, withScale } from './match.js';
 import { follow } from './contacts.js';
 import '../motion/layers.js';
 import { readFileSync } from 'node:fs';
@@ -147,8 +147,15 @@ const at = worldPose(frames.at(-1), skel).at, j = (n) => at[skel.names.indexOf(n
 const takeForearm = unit(sub(j('RightWrist'), j('RightElbow'))), personForearm = unit(sub(person.RightWrist, person.RightElbow));
 assert.ok(angle(takeForearm, [personForearm[0] * rx, personForearm[1], personForearm[2] * Math.sign(j('RightToe')[2] - j('RightAnkle')[2])]) < 3, "the take's right forearm points the person's way");
 // the Body Match's one scale per part: animation (0), your pose (1), your touches (2), read back as set
-let scaled = PRESETS.hands.match;
-for (const v of [0, 0.4, 1, 1.6, 2]) { scaled = withScale(scaled, 'left_hand', v); assert.ok(Math.abs(scaleOf(scaled, 'left_hand') - v) < 1e-9, `the scale reads back ${v}`); }
-assert.deepEqual([scaled.left_hand, withScale(scaled, 'left_hand', 0).left_hand, withScale(scaled, 'left_hand', 0.5).follow.left_hand], ['positions', 'off', 0.5], 'off at 0, part way in below your pose');
+let scaled = { match: PRESETS.hands.match, weights: {} };
+const shareAt = (set, part) => scaleOf(drivenOf(set.match, set.weights), part);
+for (const v of [0, 0.4, 1, 1.6, 2]) { scaled = withScale(scaled.match, scaled.weights, 'left_hand', v); assert.ok(Math.abs(shareAt(scaled, 'left_hand') - v) < 1e-9, `the scale reads back ${v}`); }
+assert.deepEqual([scaled.match.left_hand, withScale(scaled.match, scaled.weights, 'left_hand', 0).match.left_hand, shareAt(withScale(scaled.match, scaled.weights, 'left_hand', 0.5), 'left_hand')], ['positions', 'off', 0.5], 'off at 0, part way in below your pose');
+// (one model: Body Match's share is the weights' mean, and setting it keeps a painted gradient)
+const painted = { match: PRESETS.wave.match, weights: { LeftShoulder: 0, LeftElbow: 0.5 } };
+assert.equal(shareAt(painted, 'left_arm'), 0.25, 'a part reads as its painted mean');
+const half = withScale(painted.match, painted.weights, 'left_arm', 0.5), w = weightsOf(half.match, half.weights);
+assert.ok(w.LeftShoulder < w.LeftElbow && Math.abs((w.LeftShoulder + w.LeftElbow) / 2 - 0.5) < 1e-9, 'raised to the share, the gradient kept');
+assert.equal(shareAt(withScale(painted.match, painted.weights, 'left_arm', 1), 'left_arm'), 1, 'and all the way to your pose');
 
 console.log('mocap ok');

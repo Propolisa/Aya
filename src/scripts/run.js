@@ -119,7 +119,9 @@ const entryOf = (id) => {
 export function syncScripts(all = {}) {
   blocks = all;
   const changed = new Set();
-  for (const [id, block] of Object.entries(all)) { const entry = entryOf(id); if (entry.block !== block) { load(entry, block); changed.add(id); } }
+  // (socket types first, so the interfaces using them read them)
+  const ordered = Object.entries(all).sort(([, a], [, b]) => (b.contract === 'type') - (a.contract === 'type'));
+  for (const [id, block] of ordered) { const entry = entryOf(id); if (entry.block !== block) { load(entry, block); changed.add(id); } }
   for (const [id, entry] of entries) if (!all[id]) { unregister(entry); entries.delete(id); changed.add(id); listeners.forEach((f) => f(id, null)); }
   // (an importer of what changed loads again, and its importers in turn)
   for (let more = true; more;) {

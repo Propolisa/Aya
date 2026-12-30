@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { areaApi, projectApi, projectsApi } from '../../server/project.js';
 import { examplesHandler } from '../../server/static-examples.js';
 import { devServerBackend } from './dev-server-backend.js';
+import { holds } from './backend.js';
 import { EXAMPLES_URL, localBackend } from './local-backend.js';
 import { MemoryDirectory } from './memory-fs.mjs';
 import { projectOf } from './store.js';
@@ -42,6 +43,9 @@ async function contract(label, backend) {
   assert.ok(projects.some((p) => p.name === 'project' && !p.example), `${label}: the working project is listed`);
   assert.deepEqual(projects.filter((p) => p.example).map(({ name, title, template }) => ({ name, title, template })), [{ name: 'ex', title: 'Ex', template: true }], `${label}: the examples are listed, templates marked`);
 
+  assert.ok(await holds(backend, null) && await holds(backend, 'example:ex'), `${label}: it holds the working project and the examples`);
+  assert.ok(!await holds(backend, 'missing'), `${label}: not a project it was never given`);
+  assert.equal(await backend.create('missing'), 'missing', `${label}: and asking makes none`);
   const fresh = await backend.create('untitled');
   assert.equal(fresh, 'untitled', `${label}: a new project takes the name asked`);
   assert.ok(!(await listed()).some((p) => p.name === fresh), `${label}: and is listed only once saved`);
@@ -49,6 +53,7 @@ async function contract(label, backend) {
   await store.write('actions/run', { clips: ['mine'] });
   await store.revisions.write('logs/actions/run.json', new TextEncoder().encode('{"revisions":[]}'));
   assert.ok((await listed()).some((p) => p.name === fresh), `${label}: a saved project is listed`);
+  assert.ok(await holds(backend, fresh), `${label}: and held`);
   assert.equal(await backend.create('untitled'), 'untitled-2', `${label}: a name taken gets -2`);
 
   const extended = await backend.copy({ from: 'ex', name: 'ex', example: true });

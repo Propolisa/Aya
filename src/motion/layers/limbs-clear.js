@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { defineLayer } from '../stages.js';
 import { springTo } from '../spring.js';
 import { axisAngle, distance, qconj, qmul, twoBoneIk } from '../kinematics.js';
-import { capsulesOf, scaleOf, endsOf } from '../../checks/body.js';
+import { capsulesOf, sizeOf, endsOf } from '../../checks/body.js';
 import { planted } from '../../checks/frames.js';
 import { closestOf, pairsOf } from '../../checks/self.js';
 import { carryHeld, skip } from './target.js';
@@ -39,7 +39,7 @@ defineLayer({
     // (each part's own body solids: the capsules the self check pairs it with)
     const pairs = pairsOf(skeleton), solidsOf = (part) => pairs.flatMap(([x, y]) => (x.part === part.part ? [y] : y.part === part.part ? [x] : []));
     limbs.forEach((l) => { l.solids = l.parts.map(solidsOf); });
-    let scale = null;
+    const scale = sizeOf(skeleton);
     const kept = new Float64Array(4);
     // a part's hit in the pose and the way out of it ({ at, way, far }), or null: up over the top for a leg whose hip
     // stands above it (a knee tucked over a rail or a ledge's edge, as a vault or mantle clears it), else through the
@@ -84,7 +84,6 @@ defineLayer({
       if (!f.world?.overlap) return;
       const on = (f.state.on ??= [1, 0]); springTo(on, s.aside.some((r) => f.rules?.includes(r)) ? 0 : 1, s.ease, f.dt);
       const weight = f.weight * Math.max(0, Math.min(1, on[0])), pose = f.pose.update(f.x, f.body);
-      scale ??= scaleOf(skeleton, Array.from(pose.joint));
       const state = (f.state.limbs ??= limbs.map(() => ({ turns: [0, 1, 2].map(() => [[0, 0], [0, 0], [0, 0]]), ways: [null, null, null] })));
       let moved = false;
       limbs.forEach((limb, i) => {

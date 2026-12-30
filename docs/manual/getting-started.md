@@ -33,6 +33,7 @@ bar. Each workspace arranges the editors for one job.
 | Motion | See the whole motion graph that moves a Character, and edit it |
 | Clips | Make and edit Clips: poses, keys, IK and tracks of other Clips |
 | Training | Train the model Characters move with from clip sets |
+| Colliders | Fit and edit the shape a Body's cloth keeps off, over the model as it plays |
 | Scripting | Write Scripts and custom nodes, in Aya or in your own editor |
 | Atlas, Gym, Data, Mocap | On the dev server: the map of every move, test scenarios, clip checks, and the camera as mocap |
 

@@ -1,5 +1,5 @@
 // The face cage seen on Akai: a face Clip made from a performance the Face Landmarker would see (the jaw opening, a
-// smile, the brows raised, the head turning a little) played as a Clip layer; the Face Cage editor fitting the cage by
+// smile, the brows raised, the head turning a little) played as a Clip layer; the Face editor fitting the cage by
 // the Landmarker on its copy in rest pose; a mouth corner dragged with Mirror on, its partner following. Pictures to <out>/face-*.png.
 // Usage: node scripts/face-cage-check.mjs <out folder>
 import { rmSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ const run = (name, input) => page.evaluate(([n, i]) => globalThis.aya.clips.run(
 await page.waitForFunction(() => globalThis.aya.cast().length > 0, null, { timeout: 120000, polling: 500 });
 const id = await page.evaluate(() => globalThis.aya.defaultCharacter());
 console.log('local:', await run('data.make_local', { path: `characters["${id}"]` }));
-console.log('model:', await run('data.set', { path: `characters["${id}"].model`, value: 'akai' }));
+console.log('body:', await run('data.set', { path: `characters["${id}"].body.id`, value: 'akai' }));
 
 // the performance, as the Landmarker's points over 3 s, made into a face Clip
 console.log('clip:', await page.evaluate(async (key) => {
@@ -43,7 +43,7 @@ console.log('clip:', await page.evaluate(async (key) => {
 console.log('layer:', await run('layer.add', { path: `characters["${id}"].layers`, kind: 'clip', settings: { clip: KEY } }));
 await page.waitForTimeout(6000);
 
-// the Face Cage editor: fitted in rest pose, its camera on the face
+// the Face editor: fitted in rest pose, its camera on the face
 const status = () => page.evaluate(() => globalThis.aya.face.state.status);
 const started = Date.now();
 console.log('edit:', await run('face.edit', {}), `${Date.now() - started} ms;`, await status());
@@ -62,7 +62,7 @@ for (let k = 1; k <= 10; k++) await page.mouse.move(corner.x + 3 * k, corner.y -
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${OUT}/face-tweak.png` });
 await page.mouse.up(); await page.waitForTimeout(1500);
-const after = await run('data.get', { path: `characters["${id}"].face.cage` });
+const after = await run('data.get', { path: 'bodies["akai"].face.cage' });
 const moved = (i) => [0, 1, 2].map((k) => +(after[3 * i + k] - before[3 * i + k]).toFixed(4));
 console.log('kept:', after?.length, 'moved 291:', moved(291), '61:', moved(61), '1:', moved(1));
 

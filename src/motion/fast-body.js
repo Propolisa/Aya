@@ -23,14 +23,14 @@ export class FastBody extends ModelBody {
   }
   // as body.js centreOfMass sums it
   massCentre(at) {
-    const { children, mass } = this.mass, c = [0, 0, 0];
+    const { children, mass, along } = this.mass, c = [0, 0, 0];
     for (let b = 0; b < at.length; b++) {
       if (!mass[b]) continue;
       const p = at[b], ends = children[b];
       for (let i = 0; i < 3; i++) {
         let end = p[i];
         if (ends.length) { end = 0; for (const k of ends) end = end + at[k][i] / ends.length; }
-        c[i] += mass[b] * (p[i] + end) / 2;
+        c[i] += mass[b] * (p[i] + along[b] * (end - p[i]));
       }
     }
     return c;

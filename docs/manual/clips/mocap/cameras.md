@@ -9,7 +9,7 @@ operators: []
 
 # Several Cameras
 
-One camera guesses depth. Two or three see it. **Add Camera** in the Mocap header adds other cameras on this
+One camera guesses depth. Two or three see it. The **Cameras** tab of the Mocap sidebar (N) adds other cameras on this
 computer, or phones: **Add Phone** shows a QR code to scan on the same network, and the phone's camera joins.
 
 1. **Place them** about 90° apart, chest height or higher, 2 to 4 m away, each seeing you head to foot. Prop phones

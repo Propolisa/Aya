@@ -17,7 +17,7 @@ import { CATEGORIES } from '../motion/stages.js';
 import { learns } from '../motion/model.js';
 import { editorAt, shown, toGraph } from './editor.js';
 import { crossingsOf, linkGeometry } from './layout.js';
-import { selection, overlays } from './state.js';
+import { selection, overlays, legendShown } from './state.js';
 import NodeEditor from './NodeEditor.vue';
 import NodeHeader from './NodeHeader.vue';
 import NodeSidebar from './NodeSidebar.vue';
@@ -59,6 +59,7 @@ defineKeymap('Node Editor', [
   ['alt G', 'node.group_ungroup'],
   ['TAB', 'node.group_edit'],
   ['shift A', 'wm.call_menu', { name: 'NODE_MT_add' }],
+  ['alt V', 'node.live_values_toggle'],
   ['RIGHTMOUSE', 'wm.call_menu', { name: 'NODE_MT_context_menu' }],
 ]);
 
@@ -66,7 +67,7 @@ const sidebarShown = () => { const area = screenLayout.value?.areas[ui.area]; re
 defineMenu({ id: 'NODE_MT_view', label: 'View', items: () => [
   { command: 'screen.region_toggle', input: { region: 'sidebar' }, label: 'Sidebar', checked: sidebarShown() }, '-',
   { command: 'view2d.view_all', label: 'Frame All' }, { command: 'view2d.view_selected', label: 'Frame Selected' }, '-',
-  { command: 'node.wire_types_toggle', label: 'Wire Types', checked: overlays.wireTypes }, '-',
+  { command: 'node.wire_types_toggle', label: 'Wire Types', checked: legendShown() }, { command: 'node.live_values_toggle', label: 'Live Values', checked: overlays.liveValues }, '-',
   'node.arrange', '-',
   { menu: 'SCREEN_MT_area' },
 ] });

@@ -15,8 +15,8 @@ const toward = (heading) => [Math.sin(heading), Math.cos(heading)];
 const seatTarget = (seat, using = false) => ({ name: seat.name ?? 'seat', at: [seat.at[0], seat.top, seat.at[1]], using });
 
 // the nearest seat edge along a direction within `far`: where the ground first rises into the height range from below
-function edgeAlong(s, rule, [ux, uz]) {
-  const top = (d) => s.world.ground(s.at[0] + ux * d, s.at[2] + uz * d) - s.base;
+function edgeAlong(s, world, rule, [ux, uz]) {
+  const top = (d) => world.ground(s.at[0] + ux * d, s.at[2] + uz * d) - s.base;
   for (let d = SEAT.step; d <= rule.distance; d += SEAT.step) {
     const here = top(d);
     if (here < rule.height[0]) continue;
@@ -27,15 +27,15 @@ function edgeAlong(s, rule, [ux, uz]) {
   return null;
 }
 // a chair near the body: its seat's centre, top, facing, size on the ground and how far its front lies ahead of its centre
-const chairs = (s, rule) => (s.world.markup?.(s.at, rule.distance) ?? []).filter((m) => m.tags.includes('seat') && m.centre && within(m.centre[1] + m.size[1] / 2 - s.base, rule.height))
+const chairs = (s, world, rule) => (world.markup?.(s.at, rule.distance) ?? []).filter((m) => m.tags.includes('seat') && m.centre && within(m.centre[1] + m.size[1] / 2 - s.base, rule.height))
   .map((m) => { const heading = m.yaw ?? 0, [fx, fz] = toward(heading); return { name: m.name, distance: Math.hypot(m.centre[0] - s.at[0], m.centre[2] - s.at[2]), top: m.centre[1] + m.size[1] / 2, at: [m.centre[0], m.centre[2]], heading, size: [m.size[0], m.size[2]], edge: (Math.abs(fx) * m.size[0] + Math.abs(fz) * m.size[2]) / 2 }; });
 
 defineSituation({
   kind: 'seat', label: 'Seat', describe: 'A chair, or a surface at sitting height (the height range) with room to sit, within the distance of the body',
-  find(s, rule) {
-    if (!s.world || s.seated || s.carrying) return null;
-    const marked = chairs(s, rule), onChair = ({ at }) => marked.some((c) => Math.abs(at[0] - c.at[0]) < c.size[0] / 2 + 0.1 && Math.abs(at[1] - c.at[1]) < c.size[1] / 2 + 0.1);
-    const ledges = Array.from({ length: SEAT.directions }, (_, k) => edgeAlong(s, rule, toward(2 * Math.PI * k / SEAT.directions))).filter((l) => l && !onChair(l));
+  find(s, rule, world) {
+    if (!world || s.seated || s.carrying) return null;
+    const marked = chairs(s, world, rule), onChair = ({ at }) => marked.some((c) => Math.abs(at[0] - c.at[0]) < c.size[0] / 2 + 0.1 && Math.abs(at[1] - c.at[1]) < c.size[1] / 2 + 0.1);
+    const ledges = Array.from({ length: SEAT.directions }, (_, k) => edgeAlong(s, world, rule, toward(2 * Math.PI * k / SEAT.directions))).filter((l) => l && !onChair(l));
     return [...marked, ...ledges].sort((a, b) => a.distance - b.distance)[0] ?? null;
   },
   target: seatTarget,

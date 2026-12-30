@@ -1,0 +1,223 @@
+{
+ "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+ "name": "Ayascript",
+ "scopeName": "source.ayascript",
+ "patterns": [
+  {
+   "include": "#repeat"
+  },
+  {
+   "include": "#command-line"
+  },
+  {
+   "include": "source.js"
+  }
+ ],
+ "injections": {
+  "L:source.ayascript meta.block.js - (string | comment)": {
+   "patterns": [
+    {
+     "include": "#repeat"
+    },
+    {
+     "include": "#command-line"
+    }
+   ]
+  }
+ },
+ "repository": {
+  "repeat": {
+   "begin": "^\\s*(repeat)\\b",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.loop.ayascript"
+    }
+   },
+   "end": "(\\{)\\s*$|$",
+   "endCaptures": {
+    "1": {
+     "name": "punctuation.definition.block.ayascript"
+    }
+   },
+   "patterns": [
+    {
+     "match": "\\b(as)\\b",
+     "name": "keyword.control.ayascript"
+    },
+    {
+     "include": "#value"
+    }
+   ]
+  },
+  "command-line": {
+   "begin": "^(\\s*)(?:(\\$[A-Za-z_][\\w$]*)\\s*(=)\\s*)?(?!(?:let|const|var|if|else|for|while|do|return|function|class|await|async|new|delete|typeof|void|throw|try|catch|finally|switch|case|break|continue|import|export|this|super|true|false|null|undefined|yield|repeat)\\b)([A-Za-z_][\\w.]*)(?=\\s|$)(?!\\s*(?:[=(.;:?,]|\\+\\+|--|[-+*/%&|^]=|=>))",
+   "beginCaptures": {
+    "2": {
+     "name": "variable.other.ayascript"
+    },
+    "3": {
+     "name": "keyword.operator.assignment.ayascript"
+    },
+    "4": {
+     "name": "entity.name.function.command.ayascript"
+    }
+   },
+   "end": "$",
+   "name": "meta.command-line.ayascript",
+   "patterns": [
+    {
+     "include": "#comment"
+    },
+    {
+     "match": "(?<=\\s)([A-Za-z_][\\w.]*)(=)",
+     "captures": {
+      "1": {
+       "name": "variable.parameter.key.ayascript"
+      },
+      "2": {
+       "name": "keyword.operator.assignment.ayascript"
+      }
+     }
+    },
+    {
+     "include": "#value"
+    }
+   ]
+  },
+  "comment": {
+   "patterns": [
+    {
+     "match": "//.*$",
+     "name": "comment.line.double-slash.ayascript"
+    },
+    {
+     "begin": "/\\*",
+     "end": "\\*/",
+     "name": "comment.block.ayascript"
+    }
+   ]
+  },
+  "value": {
+   "patterns": [
+    {
+     "include": "#comment"
+    },
+    {
+     "begin": "\"",
+     "end": "\"",
+     "name": "string.quoted.double.ayascript",
+     "patterns": [
+      {
+       "match": "\\\\.",
+       "name": "constant.character.escape.ayascript"
+      },
+      {
+       "match": "\\$\\{[^}]*\\}",
+       "name": "variable.other.interpolated.ayascript"
+      },
+      {
+       "match": "\\$[A-Za-z_][\\w$]*",
+       "name": "variable.other.interpolated.ayascript"
+      }
+     ]
+    },
+    {
+     "begin": "'",
+     "end": "'",
+     "name": "string.quoted.single.ayascript",
+     "patterns": [
+      {
+       "match": "\\\\.",
+       "name": "constant.character.escape.ayascript"
+      }
+     ]
+    },
+    {
+     "begin": "`",
+     "end": "`",
+     "name": "string.template.ayascript",
+     "patterns": [
+      {
+       "begin": "\\$\\{",
+       "end": "\\}",
+       "name": "meta.template.expression.ayascript",
+       "patterns": [
+        {
+         "include": "source.js"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "begin": "\\{",
+     "beginCaptures": {
+      "0": {
+       "name": "punctuation.section.embedded.begin.ayascript"
+      }
+     },
+     "end": "(\\})((?:mm|cm|km|m|ms|min|s|deg|rad|frames|f|px|%))?",
+     "endCaptures": {
+      "1": {
+       "name": "punctuation.section.embedded.end.ayascript"
+      },
+      "2": {
+       "name": "keyword.other.unit.ayascript"
+      }
+     },
+     "contentName": "meta.embedded.expression.ayascript",
+     "patterns": [
+      {
+       "include": "source.js"
+      }
+     ]
+    },
+    {
+     "begin": "\\[",
+     "end": "\\]",
+     "name": "meta.list.ayascript",
+     "patterns": [
+      {
+       "match": ",",
+       "name": "punctuation.separator.ayascript"
+      },
+      {
+       "include": "#value"
+      }
+     ]
+    },
+    {
+     "match": "([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)((?:mm|cm|km|m|ms|min|s|deg|rad|frames|f|px|%))?(?=[\\s,\\]}]|$)",
+     "captures": {
+      "1": {
+       "name": "constant.numeric.ayascript"
+      },
+      "2": {
+       "name": "keyword.other.unit.ayascript"
+      }
+     }
+    },
+    {
+     "match": "\\$[A-Za-z_][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*",
+     "name": "variable.other.ayascript"
+    },
+    {
+     "match": "@[\\w.-]+",
+     "name": "constant.other.reference.ayascript"
+    },
+    {
+     "match": "\\b(true|false|null)\\b",
+     "name": "constant.language.ayascript"
+    },
+    {
+     "match": ",",
+     "name": "punctuation.separator.ayascript"
+    },
+    {
+     "match": "[^\\s,\\[\\]{}\\\"'`]+",
+     "name": "string.unquoted.ayascript"
+    }
+   ]
+  }
+ }
+}

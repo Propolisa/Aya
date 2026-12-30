@@ -1,38 +1,38 @@
 {
  "compile": {
-  "version": 6,
-  "digest": "3bd7ba13e713d75f"
+  "version": 8,
+  "digest": "83ebb9830a17eb79"
  },
  "quality": {
   "version": 4,
-  "digest": "b14b9604e53dd28b"
+  "digest": "0ee7c9165472358f"
  },
  "rotations": {
-  "version": 1,
-  "digest": "b91f417f21faad82"
+  "version": 2,
+  "digest": "d3a7334088f66b7c"
  },
  "analyse": {
-  "version": 4,
-  "digest": "cbefecc5a5ed3159"
+  "version": 9,
+  "digest": "9ae283add3534acd"
  },
  "taxonomy": {
   "version": 1,
   "digest": "f2908b0f7d7d08d5"
  },
  "obstacles": {
-  "version": 2,
-  "digest": "d90ebe7942dedcec"
+  "version": 3,
+  "digest": "4e82e41a59cdd8b0"
  },
  "fit": {
   "version": 2,
-  "digest": "19dbfceef1f301f3"
+  "digest": "7c3a60b6cb79dcf8"
  },
  "export": {
-  "version": 10,
-  "digest": "2c1bc8a0e5ec779a"
+  "version": 11,
+  "digest": "1c19e47235752f2b"
  },
  "model": {
-  "version": 18,
-  "digest": "b0733284215e408d"
+  "version": 22,
+  "digest": "3c134c18b7c0e035"
  }
 }

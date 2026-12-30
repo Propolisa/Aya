@@ -8,7 +8,7 @@ import { bracketMatching, indentOnInput, syntaxHighlighting, HighlightStyle } fr
 import { lintGutter, setDiagnostics } from '@codemirror/lint';
 import { tags } from '@lezer/highlight';
 
-const theme = EditorView.theme({
+export const theme = EditorView.theme({
   '&': { height: '100%', color: 'var(--foreground)', backgroundColor: 'var(--view-back)', fontSize: 'var(--ui-text)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.5' },
@@ -22,26 +22,32 @@ const theme = EditorView.theme({
   '.cm-tooltip': { backgroundColor: 'var(--tooltip)', color: 'var(--tooltip-foreground)', border: 'none' },
 }, { dark: true });
 
-const highlight = HighlightStyle.define([
+export const highlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: 'var(--series-5)' },
   { tag: [tags.string, tags.special(tags.string)], color: 'var(--good)' },
   { tag: [tags.number, tags.bool, tags.null], color: 'var(--series-4)' },
   { tag: tags.comment, color: 'var(--muted-foreground)', fontStyle: 'italic' },
   { tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))], color: 'var(--series-1)' },
   { tag: tags.definition(tags.variableName), color: 'var(--series-7)' },
+  { tag: tags.macroName, color: 'var(--series-1)', fontWeight: '600' },
+  { tag: tags.propertyName, color: 'var(--series-7)' },
+  { tag: tags.special(tags.variableName), color: 'var(--series-3)' },
+  { tag: [tags.atom, tags.unit], color: 'var(--series-6)' },
+  { tag: tags.namespace, color: 'var(--series-2)' },
 ]);
 
 const fromElsewhere = Annotation.define();
 
 /** A code view in `parent`: load(text) shows a script afresh, with its own undo; sync(text) takes in a change made
- *  elsewhere (an undo, the assistant). changed(text) follows each edit; run() is Ctrl Enter or Alt P.
- *  @param {{ parent: Element, changed: (text: string) => void, run: () => void }} o */
-export function codeView({ parent, changed, run }) {
+ *  elsewhere (an undo, the assistant). changed(text) follows each edit; run() is Ctrl Enter or Alt P. language: its
+ *  language's extensions (JavaScript's by default; ayascript() for an Ayascript); keys: more keys, before the rest.
+ *  @param {{ parent: Element, changed: (text: string) => void, run: () => void, language?: object, keys?: object[] }} o */
+export function codeView({ parent, changed, run, language = javascript(), keys = [] }) {
   const runKeys = [{ key: 'Mod-Enter', run: () => (run(), true) }, { key: 'Alt-p', run: () => (run(), true) }];
   const extensions = [
     lineNumbers(), highlightActiveLineGutter(), highlightActiveLine(), drawSelection(), history(), indentOnInput(), bracketMatching(),
-    javascript(), syntaxHighlighting(highlight), theme, lintGutter(), EditorState.tabSize.of(2),
-    keymap.of([...runKeys, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+    language, syntaxHighlighting(highlight), theme, lintGutter(), EditorState.tabSize.of(2),
+    keymap.of([...keys, ...runKeys, ...defaultKeymap, ...historyKeymap, indentWithTab]),
     // (keys typed here stay here: the page's own keys, a jump on Space or full screen on F, never see them)
     EditorView.domEventHandlers({ keydown: (e) => { e.stopPropagation(); return false; } }),
     EditorView.updateListener.of((u) => { if (u.docChanged && !u.transactions.some((t) => t.annotation(fromElsewhere))) changed(u.state.doc.toString()); }),

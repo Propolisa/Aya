@@ -1,0 +1,23 @@
+{
+  "id": "archery-touch",
+  "name": "Archery Touch",
+  "device": "touch",
+  "context": "play",
+  "priority": 0,
+  "bindings": [
+    {
+      "name": "aim",
+      "action": "aim",
+      "controls": [
+        "touch/extra"
+      ]
+    },
+    {
+      "name": "fire",
+      "action": "fire",
+      "controls": [
+        "touch/use"
+      ]
+    }
+  ]
+}

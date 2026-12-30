@@ -29,7 +29,8 @@ const heap = () => {
 // (along: the stick's way, [x, z] unit, and bend: how much going off it costs, a step's time times 1 + bend (1 - cos)
 // of its angle off the way (a direct character keeps to the stick, an assisted one takes the best line); flow and
 // weight: the freerun mode's, in place of its own (how eagerly moves are taken))
-export function plan(map, from, goal, { freerun = false, speed = 3, budget = 8000, radius = Infinity, along = null, bend = 0, flow = null, weight = null } = {}) {
+// (crowd(x, z): s a metre walked there costs more, the others standing about it: crowd.js crowdCost)
+export function plan(map, from, goal, { freerun = false, speed = 3, budget = 8000, radius = Infinity, along = null, bend = 0, flow = null, weight = null, crowd = null } = {}) {
   const base = MODES[freerun ? 'freerun' : 'walk'], mode = freerun ? { ...base, flow: flow ?? base.flow, weight: weight ?? base.weight } : base, off = (dx, dz) => (along && bend ? 1 + bend * (1 - (dx * along[0] + dz * along[1]) / (Math.hypot(dx, dz) || 1)) : 1), start = keyOf(...cellOf(...from)), end = keyOf(...cellOf(...goal)), [gx, gz] = goal;
   const guess = (k) => { const [x, z] = centre(...ofKey(k)); return Math.hypot(x - gx, z - gz) / speed; };
   const cost = new Map([[start, 0]]), came = new Map(), open = heap(); open.push([guess(start), start]);
@@ -40,7 +41,7 @@ export function plan(map, from, goal, { freerun = false, speed = 3, budget = 800
     const h = guess(k); if (h < bestGuess) { best = k; bestGuess = h; }
     const [i, j] = ofKey(k), here = map.height(i, j), labels = map.labels(i, j), beside = (labels.length ? mode.beside : 0) + (flightSide(map, i, j) ? mode.flight : 0); // (s a cell beside an edge or a flight's side costs: walking keeps off ledges and to a flight's middle, freerunning runs along them)
     const relax = (n, c, link) => { const v = g + c, [x, z] = centre(...ofKey(n)); if (Math.hypot(x - from[0], z - from[1]) > radius) return; if (v < (cost.get(n) ?? Infinity)) { cost.set(n, v); came.set(n, [k, link]); open.push([v + guess(n), n]); } };
-    for (const [di, dj] of NEIGHBOURS) if (map.walkable(i, j, di, dj)) { const d = Math.hypot(di, dj) * CELL; relax(keyOf(i + di, j + dj), d / speed * off(di, dj) + Math.max(0, map.height(i + di, j + dj) - here) * GRADE + beside, null); }
+    for (const [di, dj] of NEIGHBOURS) if (map.walkable(i, j, di, dj)) { const d = Math.hypot(di, dj) * CELL, n = keyOf(i + di, j + dj); relax(n, d / speed * off(di, dj) + Math.max(0, map.height(i + di, j + dj) - here) * GRADE + beside + (crowd ? crowd(...centre(i + di, j + dj)) * d : 0), null); }
     for (const l of labels) if (l.usable && mode.takes(l)) {
       const [a, b] = ofKey(l.to), d = Math.hypot(a - i, b - j) * CELL;
       relax(l.to, Math.max(0.5 * d / speed, d / speed - mode.flow) * off(...l.dir) + mode.weight * Math.max(0.05, MOVE_TIME[l.kind] + PER_M[l.kind] * Math.abs(l.height) - d / speed), l);

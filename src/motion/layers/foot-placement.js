@@ -20,12 +20,18 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 const standing = (f, ankle, toe) => Math.max(0, ...(f.held ?? []).filter((h) => h.bone === ankle || h.bone === toe).map((h) => h.stands ?? 0));
 
 // the highest ground a foot comes down on: under its ankle and toe and, swinging, ahead of its toe along its travel
-// (`ahead` s of it), no higher than `step` over the body's floor (a wall's top is no tread)
+// (`ahead` s of it), no higher than `step` over the body's floor (a wall's top is no tread). A slope under the
+// foot is followed as it goes: ahead, only what stands over that slope's own line counts
 function treadOf(f, ankle, toe, [vx, vz], { ahead, step }) {
   const most = f.floor + step, under = (x, z) => { const g = f.ground(x, z); return g <= most ? g : -Infinity; };
   let top = Math.max(under(ankle[0], ankle[2]), under(toe[0], toe[2]));
   const reach = Math.hypot(vx, vz) * ahead, n = Math.ceil(reach / LOOK);
-  for (let k = 1; k <= n; k++) top = Math.max(top, under(toe[0] + vx * ahead * k / n, toe[2] + vz * ahead * k / n));
+  let grade = 0;
+  if (n) {
+    const at = under(toe[0], toe[2]), ux = (LOOK * vx * ahead) / reach, uz = (LOOK * vz * ahead) / reach, rise = under(toe[0] + ux, toe[2] + uz) - at, fell = at - under(toe[0] - ux, toe[2] - uz);
+    const on = Math.abs(rise) <= RISER, back = Math.abs(fell) <= RISER; grade = (on && back ? (rise + fell) / 2 : on ? rise : back ? fell : 0) / LOOK;
+  }
+  for (let k = 1; k <= n; k++) top = Math.max(top, under(toe[0] + vx * ahead * k / n, toe[2] + vz * ahead * k / n) - (grade * reach * k) / n);
   return Number.isFinite(top) ? top : f.floor;
 }
 
@@ -69,10 +75,10 @@ defineLayer({
     const raise = (f, pose) => legs.forEach((leg, i) => {
       const st = (f.state.treads ??= { rests: legs.map((l) => { const a = pose.joint[l.ankle]; return Math.max(REST, Math.min(2 * REST, a[1] - f.ground(a[0], a[2]))); }), stood: legs.map(() => 0), held: legs.map(() => 0), lasted: legs.map(() => CONTACT), left: legs.map(() => null), swung: legs.map(() => 0) });
       const ankle = pose.joint[leg.ankle], toe = pose.joint[toes[i]], hip = pose.joint[leg.hip], was = (f.state.toes ??= legs.map(() => null))[i] ?? toe;
-      const v = [(toe[0] - was[0]) / f.dt, (toe[2] - was[2]) / f.dt], fall = f.footfalls?.[i], tread = (x, z) => { const g = f.ground(x, z); return Math.abs(g - f.floor) <= s.step ? g : f.floor; };
+      const v = [(toe[0] - was[0]) / f.dt, (toe[2] - was[2]) / f.dt], fall = f.footfalls?.[i], stepped = (g) => (Math.abs(g - f.floor) <= s.step ? g : f.floor), tread = (x, z) => stepped(f.ground(x, z));
       const under = Math.max(f.ground(ankle[0], ankle[2]), f.ground(toe[0], toe[2])), held = standing(f, leg.ankle, toes[i]), off = Math.abs(under - f.floor), stands = off > RISER && off <= s.step ? held : 0;
       if (held > 0) { st.held[i] += f.dt; st.left[i] = null; } else { if (st.held[i] > 0) st.lasted[i] = st.held[i]; st.held[i] = 0; }
-      st.swung[i] = held > 0 ? 0 : st.swung[i] + f.dt; st.left[i] ??= held > 0 ? null : Math.abs(under - f.floor) <= s.step ? under : f.floor;
+      st.swung[i] = held > 0 ? 0 : st.swung[i] + f.dt; st.left[i] = held > 0 ? null : stepped(st.left[i] ?? under);
       // (on stairs, the floor the swing travels over here: from the tread it left to its footfall's, clearing what lies
       // between; elsewhere the tread ahead)
       const lands = fall && tread(...fall.at), planned = !!fall && st.left[i] !== null && Math.max(Math.abs(lands - f.floor), Math.abs(st.left[i] - f.floor)) > RISER;
@@ -103,7 +109,7 @@ defineLayer({
         // (eased only as far as it swings free: a foot the ground stage holds stands where that put it, almost at once)
         springTo(springs[i], rise[i], Math.max(MIN_HALFLIFE, s.halflife * (1 - support[i])), f.dt);
         goals[i].set(ankle); goals[i][1] += springs[i][0] * f.weight; down[i] = -springs[i][0] * f.weight;
-        feet[i].floor = floors[i]; groundNormal(feet[i].normal, f.ground, ankle[0], ankle[2], s.span, s.tilts === 'tread' ? RISER : Infinity);
+        feet[i].floor = floors[i]; feet[i].stands = support[i]; groundNormal(feet[i].normal, f.ground, ankle[0], ankle[2], s.span, s.tilts === 'tread' ? RISER : Infinity);
       });
       if (f.seeing) seeFeet(f, pose, legs, floors, feet, support);
       placeLegs(f, legs, goals, down, feet, s, f.state);

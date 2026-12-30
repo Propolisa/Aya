@@ -3,6 +3,8 @@
 // apply until acted on.
 import { stages, choiceFor, layerKinds } from '../motion/stages.js';
 import { learns } from '../motion/model.js';
+import { simulationRun } from '../geometry/cloth/solver.js';
+import { ownBody, skeletonOf } from '../models/body.js';
 import { weightsAt } from '../motion/layers/state-machine.js';
 
 const GAIT_MOVES = ['start', 'stop', 'turn'], FASTEST = 6, LATENT_FAST = 3;
@@ -25,7 +27,7 @@ export const stale = (pipeline, built) => staleStages(pipeline, built).length > 
 // Character's own; on: { data, character })
 function offSkeleton(node, pipeline, on) {
   if (!node.clips?.length || !on?.character) return null;
-  const wants = !pipeline || learns(pipeline) ? '' : on.character.skeleton, has = (id) => on.data.clips?.[id]?.skeleton ?? '';
+  const wants = !pipeline || learns(pipeline) ? '' : skeletonOf(ownBody(on.character, on.data), on.data), has = (id) => on.data.clips?.[id]?.skeleton ?? '';
   const clip = node.clips.find((id) => on.data.clips?.[id] && has(id) !== wants);
   return clip && { clip, has: has(clip), wants };
 }
@@ -80,6 +82,7 @@ const KINDS = {
   stategroup: inMachine(groupReadout),
   parameters: inMachine((n, m) => ({ rows: Object.fromEntries(n.outputs.map((s) => [s.id, { text: waits(m, s.id, n.buffer) ? 'pressed, waiting' : valueText(m.values?.[s.id], s.how), on: !!m.values?.[s.id] }])) })),
   character: (n, l) => ({ rows: valueRows(valuesOf(l), n.outputs) }),
+  body: () => { const run = simulationRun(); return run && { text: `simulating on the ${run.text}`, on: true }; },
   action: (n, l) => { const v = valuesOf(l)[n.name]; return { rows: { value: { text: valueText(v, ['true']), on: !!v } } }; },
   rule: (n, l) => (l.move?.rule === n.rule ? { text: moveText(l.move), on: true } : { text: 'waiting' }),
   behaviour: (n, l) => (n.rules.some((r) => r.on && r.id === l.move?.rule) ? { text: moveText(l.move), on: true, rule: l.move.rule } : null),

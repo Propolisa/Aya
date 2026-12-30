@@ -1,7 +1,8 @@
 // A player's Input Actions for one frame, as Enhanced Input evaluates them: each of its maps' bindings read on each of
 // its devices of the map's kind, through the binding's modifiers and trigger, then the bindings of an action combined.
 // Maps of a higher priority come first and claim their controls: a lower map's binding on a claimed control is
-// skipped, so a context stacked on top (a seat, a menu) takes the buttons it binds.
+// skipped, so a context stacked on top (a seat, a menu) takes the buttons it binds. Maps of one priority share theirs, as a
+// Skillset's Input Maps stack beside the Character's own.
 import { actions, ZERO } from './actions.js';
 import { lengthOf, modifiers, scaled } from './modifiers.js';
 import { triggers } from './triggers.js';
@@ -27,8 +28,9 @@ const asType = (v, type) => (type === 'axis2' ? (typeof v === 'number' ? [v, 0] 
 // the bindings each action has on these devices, those on controls a higher map claimed left out
 function bindingsOf(maps, devices) {
   const bound = new Map(), claimed = new Set();
+  let level = null, claims = [];
   for (const map of [...maps].sort((a, b) => b.priority - a.priority)) {
-    const claims = [];
+    if (map.priority !== level) { claims.forEach((p) => claimed.add(p)); claims = []; level = map.priority; }
     for (const device of devices.filter((d) => d.kind === map.device)) {
       for (const binding of map.bindings) {
         const paths = binding.controls.map((c) => `${device.id} ${c}`);
@@ -37,7 +39,6 @@ function bindingsOf(maps, devices) {
         (bound.get(binding.action) ?? bound.set(binding.action, []).get(binding.action)).push({ binding, device, key: `${map.id} ${binding.name} ${device.id}` });
       }
     }
-    claims.forEach((p) => claimed.add(p));
   }
   return bound;
 }

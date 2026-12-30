@@ -2,10 +2,12 @@
 // A number as Blender draws it: drag to scrub (Ctrl snaps, Shift is precise, Esc or a right click cancels), click the
 // arrows at its ends to step, click elsewhere or press Enter to type an expression, Ctrl wheel steps. A number bounded
 // on both sides is a slider: its fill shows where it sits and a drag across its width covers its range. A unit from
-// meta({ unit }) follows the value, as Blender's do.
+// meta({ unit }) follows the value, as Blender's do. One of meta({ scale: 'log' }) spans decades: shown and typed with an SI
+// prefix (units.js), scrubbed a decade every 200 pixels and stepped by a tenth of one.
 import { computed, ref } from 'vue';
 import { clampTo, numberSpec } from './schema.js';
 import { evaluate } from './expression.js';
+import { prefixed, unprefixed, scrubbed, significant } from './units.js';
 import { useButton } from './button.js';
 import { useTextEdit } from './text-edit.js';
 
@@ -18,15 +20,16 @@ const value = computed(() => props.modelValue ?? 0);
 const root = ref(null), mode = ref('idle'), hovered = ref(false);
 let press = null;
 
-const shown = (v) => `${spec.value.int ? v : v.toFixed(spec.value.precision)}${spec.value.unit ? ` ${spec.value.unit}` : ''}`;
+const shown = (v) => (spec.value.log ? prefixed(v, spec.value.unit) : `${spec.value.int ? v : v.toFixed(spec.value.precision)}${spec.value.unit ? ` ${spec.value.unit}` : ''}`);
 const fraction = computed(() => { const { min, max } = spec.value; return Math.min(1, Math.max(0, (value.value - min) / (max - min))); });
 const clamp = (v) => clampTo(spec.value, v);
 // a dragged value keeps the digits the field shows, so the project and the Info log stay readable
-const rounded = (v) => +v.toFixed(spec.value.precision);
+const rounded = (v) => (spec.value.log ? significant(v) : +v.toFixed(spec.value.precision));
 const commit = (v) => emit('commit', clamp(v));
-const step = (by) => commit(value.value + by * spec.value.step);
+const step = (by) => commit(spec.value.log ? scrubbed(value.value, by * 20) : value.value + by * spec.value.step);
 
-const edit = useTextEdit(root, () => (spec.value.int ? String(value.value) : String(+value.value.toFixed(spec.value.precision))), (text) => commit(evaluate(text)));
+const typed = () => (spec.value.log ? shown(value.value) : spec.value.int ? String(value.value) : String(+value.value.toFixed(spec.value.precision)));
+const edit = useTextEdit(root, typed, (text) => commit(spec.value.log ? unprefixed(text, spec.value.unit) : evaluate(text)));
 const { editing, draft, error, input } = edit;
 const handlers = useButton({ get path() { return props.path; }, get schema() { return props.schema; }, get label() { return props.label; },
   get value() { return value.value; }, commit, edit: edit.start });

@@ -21,8 +21,10 @@
 // on a parameter written or neither a plain name nor such a pattern, and on a function with a rest parameter, a value
 // form, async or a generator.
 import { walk } from '../ast.mjs';
+import { valuesOf } from './values-of.mjs';
 import { narrow, returnType, TYPED_KINDS } from '../types.mjs';
 import { usedAsNumber } from '../values.mjs';
+import { clearShape, isClear } from './shapes-flow.mjs';
 
 const ROUNDS = 10;
 const MOST_FORMS = 3;
@@ -35,7 +37,7 @@ function eligible(mods, typer) {
     const n = f.node;
     return !f.rest && !f.fresh && !f.valueParams && !n.async && !n.generator && n.params.some((p) => plainParam(p) || recordParam(p));
   });
-  return [...direct, ...mods.filter((m) => m.an).flatMap(literalMethods), ...mods.filter((m) => m.an).flatMap(functionValues), ...mods.filter((m) => m.an).flatMap(localFunctions), ...classMethods(typer)];
+  return [...direct, ...mods.filter((m) => m.an).flatMap((m) => literalMethods(m, typer, new Set(mods.flatMap((x) => x.directFns ?? [])))), ...mods.filter((m) => m.an).flatMap(functionValues), ...mods.filter((m) => m.an).flatMap(localFunctions), ...classMethods(typer)];
 }
 // a local function called only by its name (local-calls.mjs) of plain parameters, a defaulted one kept untyped: its
 // overloads C# local functions beside it, each call taking the one its arguments fit
@@ -59,11 +61,11 @@ function classMethods(typer) {
 }
 // a literal's method `{ arc(k, frame) { ... } }` or `{ arc: (k, frame) => ... }`: a function value, found by its key at
 // calls `x.arc(...)`; one of plain parameters reading no `this` or `arguments`
-function literalMethods(m) {
-  const out = [], direct = new Set(m.directFns);
+function literalMethods(m, typer, direct) {
+  const out = [];
   walk(m.ast.program, (n) => {
     if ((n.type !== 'ObjectMethod' && n.type !== 'ObjectProperty') || n.computed || n.key.type !== 'Identifier') return;
-    const named = n.type === 'ObjectProperty' && n.value.type === 'Identifier' && direct.has(n.value._b?.fn) ? n.value._b.fn : null;
+    const fn0 = n.type === 'ObjectProperty' && n.value.type === 'Identifier' ? typer.fnOf(n.value._b) : null, named = direct.has(fn0) ? fn0 : null;
     if (named) (named.keys ??= new Set()).add(n.key.name);
     const fn = n.type === 'ObjectMethod' ? (n.kind === 'method' ? n : null) : /^(Arrow)?Function/.test(n.value.type) ? n.value : null;
     if (!fn || fn.async || fn.generator || fn._fn.usesThis || fn._fn.usesArguments || !fn.params.length || !fn.params.every(plainParam)) return;
@@ -105,7 +107,15 @@ export const pickedFields = (p, t, shapeOf) => {
 };
 
 // every call of an eligible function, with the eligible function it is written in (null at a module's top)
-function callSites(mods, byNode, typer) {
+// whether a call through a key, x.k(...), is of f: true where x holds a literal giving k as f, false where every literal
+// x may be gives it otherwise, null where what x is is not known (values-of.mjs)
+function holds(n, f, values, typer) {
+  const ls = values.literalsOf(n.callee.object);
+  if (!ls) return null;
+  return [...ls].some((l) => l.properties.some((p) => p.type !== 'SpreadElement' && !p.computed && (p.key.name ?? p.key.value) === n.callee.property.name
+    && (p === f.node || p.value === f.node || (p.value?.type === 'Identifier' && typer.fnOf(p.value._b)?.node === f.node))));
+}
+function callSites(mods, byNode, typer, values) {
   const sites = [], methods = new Map();
   for (const { f } of byNode.values()) for (const k of f.method || f.classOf ? [f.name] : f.keys ?? []) methods.set(k, [...(methods.get(k) ?? []), f]);
   for (const m of mods) if (m.an) walk(m.ast.program, (n) => {
@@ -120,7 +130,13 @@ function callSites(mods, byNode, typer) {
       while (at && !(isFunction(at) && byNode.has(at) && byNode.get(at).m === m && (keyed || !byNode.get(at).f.keyed))) at = m.parent.get(at);
       return at ? byNode.get(at).f : null;
     };
-    for (const f of targets) for (const w of new Set([within(true), within(false)])) sites.push({ n, f, within: w });
+    // (and, for a function outside it, in the outermost, whose overloads type the functions in it too)
+    const outermost = () => {
+      let found = null;
+      for (let at = m.parent.get(n); at; at = m.parent.get(at)) if (isFunction(at) && byNode.has(at) && byNode.get(at).m === m && !byNode.get(at).f.keyed) found = byNode.get(at).f;
+      return found;
+    };
+    for (const f of targets) for (const w of new Set([within(true), within(false), f.local ? null : outermost()].filter((x, i) => i < 2 || x))) sites.push({ n, f, within: w, holds: named.includes(f) ? holds(n, f, values, typer) : null });
   });
   return sites;
 }
@@ -147,9 +163,11 @@ const fitsWrite = (t, n, typer) => {
   return v === 'V' || typer.meet(v, f.type) === f.type;
 };
 
-export function callSiteTypes(mods, typer) {
+export function callSiteTypes(mods, typer, resolve) {
   const fns = eligible(mods, typer), byNode = new Map(fns.map((x) => [x.f.node, x]));
-  const sites = callSites(mods, byNode, typer);
+  // (a function reached through a key takes its overloads from the calls proven to reach it, where there are any)
+  const all = callSites(mods, byNode, typer, valuesOf(mods, typer, resolve)), proven = new Set(all.filter((s) => s.holds).map((s) => s.f));
+  const sites = all.filter((s) => s.holds !== false && (s.holds || !proven.has(s.f)));
   const typed = (t) => t === 'd' || t === 'b' || TYPED_KINDS.has(t) || typer.objectType(t);
   // (each function's own candidates and known local functions, typed again in its overload)
   const inside = (node, x) => x.start >= node.start && x.end <= node.end;
@@ -196,6 +214,8 @@ export function callSiteTypes(mods, typer) {
       locals.forEach((b) => { if (b.type === '?') b.type = 'V'; });
       knowns.forEach((k) => { if (k.ret === '?') k.ret = 'V'; });
       const moved = writes.filter(([o], i) => typer.typeOf(o) !== before[i] && typer.objectType(typer.typeOf(o)));
+      // (a clear by a computed key through a value that holds a record there clears that record wherever it runs)
+      for (const [o, n] of moved) if (n.type === 'AssignmentExpression' && n.left.computed && isClear(n.right)) clearShape(typer.shapeOf(typer.typeOf(o)));
       if (moved.some(([o, n]) => !fitsWrite(typer.typeOf(o), n, typer))) return null;
       const ret = returnType(f, typer);
       return { types, ret: ret === '?' ? 'V' : ret, locals: new Map(locals.map((b) => [b, b.type])), knowns: new Map(knowns.map((k) => [k, k.ret])) };

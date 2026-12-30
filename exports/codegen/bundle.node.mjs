@@ -13,6 +13,8 @@ export function sourceBundle() {
   const files = {};
   for (const entry of [undefined, 'src/scripts/api.js', 'exports/runtime/shims/compile.js'])
     for (const file of moduleOrder(entry).order) if (!rel(file).startsWith(`${SCRIPTS}/`)) files[rel(file)] = host().read(file);
+  // (a kernel module's native C#, beside it: project.mjs nativeKernels)
+  for (const file of Object.keys(files)) if (host().exists(host().path.resolve(ROOT, file.replace(/\.js$/, '.cs.js')))) { const cs = file.replace(/\.js$/, '.cs.js'); files[cs] ??= host().read(host().path.resolve(ROOT, cs)); }
   return files;
 }
 

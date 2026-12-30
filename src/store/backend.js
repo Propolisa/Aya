@@ -10,4 +10,11 @@ import { localBackend } from './local-backend.js';
 import { DEV_SERVER } from '../core/dev-server.js';
 
 let chosen = null;
+// whether `backend` holds the project `name` (the working one, one saved, or an example by example:<name>), read from
+// its list so nothing is made by asking; one it cannot list counts as held
+export async function holds(backend, name) {
+  if (!name || name === 'project') return true;
+  const projects = await backend.list(name).then((l) => l.projects, () => null), example = name.startsWith('example:');
+  return !projects || projects.some((p) => p.name === (example ? name.slice(8) : name) && !!p.example === example);
+}
 export const backend = () => (chosen ??= DEV_SERVER ? devServerBackend({ hot: import.meta.hot }) : localBackend());

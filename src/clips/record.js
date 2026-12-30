@@ -7,7 +7,7 @@ import { run, saving, state } from '@/aya.js';
 import { defineCommand } from '@/core/commands.js';
 import { capture, setupNow, startCamera, startRecording, stopRecording } from '@/mocap/capture.js';
 import { keepTake } from '@/mocap/takes.js';
-import { session, fitCapture } from '@/mocap/session.js';
+import { session, fitCapture, mocapLayer } from '@/mocap/session.js';
 import { followed } from '@/playground/character.js';
 import { setView } from '@/playground/camera.js';
 import { viewport } from '@/viewport/stage.js';
@@ -15,6 +15,7 @@ import { clipEditor } from './editor.js';
 import { faceData } from './face.js';
 import { staged } from './clips.commands.js';
 import { clipKeys } from './library.js';
+import { weightsOf } from '@/mocap/match.js';
 
 export const DATASET = 'mocap';
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
@@ -61,13 +62,16 @@ async function stop() {
 // the camera saw one, the face where it saw one; a take read again into its Clip in place. The take keeps the pace it
 // was performed at; its strip plays it back at full speed. `here` keeps the Clip in the project, not Global, and
 // no strip of it. Its take's id
+// Every channel is kept as captured; the capture mask painted on the Mocap layer is kept as the Clip's influence.
 export async function keepInClip(read, start, settings = {}, { here = false } = {}) {
+  const s = mocapLayer.value?.settings, weights = s ? Object.fromEntries(Object.entries(weightsOf(s.match, s.weights)).filter(([, w]) => w < 1)) : null;
   const take = await keepTake(read, { ...setupNow(), detail: 'face', ...settings }).catch(() => null), face = faceData(read.samples);
   if (!take && !face) throw new Error('the camera saw no one in that take');
   const key = `${DATASET}/${take ?? `face-${stamp()}`}`;
   if (!clipKeys(state.value).includes(key)) {
-    if (face) staged.set(key, { face: face.face, shapes: face.shapes, ...(!take && { body: face.body }) });
+    if (face) staged.set(key, Object.fromEntries(Object.entries({ face: face.face, shapes: face.shapes, expression: face.expression, body: !take && face.body }).filter(([, v]) => v)));
     await run('clip.new', { key, here, ...(take && { take }), ...(face && { staged: key }) });
+    if (Object.keys(weights ?? {}).length) await run('clip.influence_set', { path: `clips["${key}"]`, weights });
     if (!here) await run('clip.strip_add', { path: clipEditor.path || undefined, clip: key, start, speed: 1 / clipEditor.pace });
     await run('clip.change_frame', { time: start });
   }
