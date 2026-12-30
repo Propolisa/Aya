@@ -10,11 +10,12 @@ import { qmul, qconj, qexp, qlog, qrot } from '../src/corpus/analysis.js';
 import { ClipBody } from '../src/clips/clip.js';
 import { smoothed } from '../src/clips/reduce.js';
 
-const FILE = 'src/clips/built-in.json', FPS = 30, SIDES = ['Left', 'Right'], ARM = /Collar|Shoulder|Elbow|Wrist/;
-// (a toe's height planted, m, as methods/ground.js has it; how far the hips come down so both flat feet are in reach, m;
+const FILE = 'src/clips/built-in.json', FPS = 30, SIDES = ['Left', 'Right'], UPPER = /Chest|Neck|Head|Collar|Shoulder|Elbow|Wrist/;
+// (a toe's height planted, m, as methods/ground.js has it; how far of its length a leg stretches at most, short of straight,
+// where a millimetre of the hips would throw the knee by centimetres, and over how many m of height one leg takes over from the other;
 // the hands' m/s under which a stretch is calm; what the takes shake faster
 // than is left out, Hz, and the frames a second kept)
-const TOE = 0.02, SETTLE = 0.012, CALM = 0.14, SHAKE = 4, KEPT = 15;
+const TOE = 0.02, STRETCH = 0.9988, CORNER = 0.003, CALM = 0.14, SHAKE = 4, KEPT = 15;
 
 const skeleton = await targetSkeleton(), names = skeleton.names, bone = (n) => names.indexOf(n);
 const add = (a, b, k = 1) => a.map((v, e) => v + k * b[e]), sub = (a, b) => add(a, b, -1), dot = (a, b) => a.reduce((s, v, e) => s + v * b[e], 0), len = (a) => Math.hypot(...a);
@@ -58,32 +59,53 @@ function joined(lives, tie) {
     return [...life.slice(T, -T), ...life.slice(-T).map((a, i) => ({ root: mix(a.root, next[i].root, u(i)), turns: a.turns.map((t, b) => mix(t, next[i].turns[b], u(i))) }))];
   });
 }
-// feet that stand held where they are on the whole, flat and turned out as the person has them, the knees answering
+// how far a body leans ahead from its ankles to its hips, and a stretch stood up about its ankles by such an angle
+const middle = (w, joint) => average(SIDES.map((s) => w.at[bone(s + joint)]));
+const leanOf = (posture) => { const w = world(posture), [, y, z] = sub(middle(w, 'Hip'), middle(w, 'Ankle')); return Math.atan2(z, y); };
+function stoodUp(frames, by) {
+  const turn = [Math.cos(by / 2), -Math.sin(by / 2), 0, 0];
+  return frames.map((f) => { const pivot = middle(world(f), 'Ankle'); return { root: add(pivot, qrot(turn, sub(f.root, pivot))), q: f.q.map((q, b) => (b ? q : qmul(turn, q))) }; });
+}
+// feet that stand held where they are on the whole, flat and turned out as the person has them, the hips as high as both
+// legs reach them, the knees answering over the toes
 function planted(frames) {
-  const low = frames.map((f) => ({ ...f, root: sub(f.root, [0, SETTLE, 0]) })), w = low.map(world);
+  const w = frames.map(world);
   const feet = SIDES.map((s) => {
     const [hip, knee, ankle, toe] = ['Hip', 'Knee', 'Ankle', 'Toe'].map((n) => bone(s + n)), along = skeleton.offsets[toe], [x, , z] = average(w.map((p) => p.at[ankle]));
     return { hip, knee, ankle, toe, at: [x, TOE - along[1], z], turn: about(yawOf(qrot(meanTurn(w.map((p) => p.turn[ankle])), along)) - yawOf(along)) };
   });
-  return low.map((f, i) => {
-    const q = [...f.q], { at, turn } = w[i];
+  // (how high each leg reaches the hips, and the lower of the two, going over from one to the other without a corner)
+  const height = w.map(({ at }) => {
+    const [l, r] = feet.map(({ hip, knee, ankle, at: goal }) => {
+      const [x, y, z] = sub(goal, at[hip]), reach = STRETCH * (len(sub(at[knee], at[hip])) + len(sub(at[ankle], at[knee])));
+      return y + Math.sqrt(reach * reach - x * x - z * z);
+    });
+    return (l + r - Math.hypot(l - r, CORNER)) / 2;
+  });
+  return frames.map((f, i) => {
+    const q = [...f.q], { turn } = w[i], at = w[i].at.map((v) => add(v, [0, height[i], 0]));
     for (const { hip, knee, ankle, toe, at: goal, turn: flat } of feet) {
-      const thigh = sub(at[knee], at[hip]), shin = sub(at[ankle], at[knee]), [a, b] = [len(thigh), len(shin)], way = unit(sub(goal, at[hip])), reach = Math.min(len(sub(goal, at[hip])), 0.9995 * (a + b));
-      const along = (a * a - b * b + reach * reach) / (2 * reach), pole = unit(add(thigh, way, -dot(thigh, way))), bent = add(way.map((v) => v * along), pole, Math.sqrt(Math.max(0, a * a - along * along)));
+      const thigh = sub(at[knee], at[hip]), shin = sub(at[ankle], at[knee]), [a, b] = [len(thigh), len(shin)], way = unit(sub(goal, at[hip])), reach = len(sub(goal, at[hip]));
+      const along = (a * a - b * b + reach * reach) / (2 * reach), toes = qrot(flat, [0, 0, 1]), pole = unit(add(toes, way, -dot(toes, way))), bent = add(way.map((v) => v * along), pole, Math.sqrt(Math.max(0, a * a - along * along)));
       const upper = qmul(arc(thigh, bent), turn[hip]), lower = qmul(arc(shin, add(way.map((v) => v * reach), bent, -1)), turn[knee]);
       q[hip] = unit(qmul(qconj(turn[skeleton.parents[hip]]), upper)); q[knee] = unit(qmul(qconj(upper), lower)); q[ankle] = unit(qmul(qconj(lower), flat)); q[toe] = [1, 0, 0, 0];
     }
-    return { root: f.root, q };
+    return { root: at[0], q };
   });
 }
 
-// him: how he stands in Rushed, alive as in two quiet takes and one in which he changes legs (his arms fidget in it, so
-// theirs are a quiet take's)
+// him: how he stands in Rushed, stood up and his arms hanging as in Neutral (there he is about to leave, his head 23 cm
+// before his ankles and his arms held off), and alive as in two quiet takes and one in which he changes legs: of that one only his hips'
+// way to the side, as he bows and fidgets in it, the rest a quiet take's
 const at100 = (name, from, to) => stretch('100style', `${name}_ID`, from, to);
 const [rushed, neutral, start] = [calm(await at100('Rushed', 7.9, 25.4)), calm(await at100('Neutral', 4.6, 28.5)), calm(await at100('StartStop', 8.4, 25))].map((frames) => ({ posture: postureOf(frames), life: lifeOf(frames) }));
-const change = lifeOf(await at100('CrowdAvoidance', 7.4, 21.2)), arms = joined([start.life], 2.5);
-const legs = change.map((f, i) => ({ ...f, turns: f.turns.map((t, b) => (ARM.test(names[b]) ? arms[i % arms.length].turns[b] : t)) }));
-const him = living(rushed.posture, joined([neutral.life, legs, start.life.slice(0, 7 * FPS)], 2.5));
+const change = lifeOf(await at100('CrowdAvoidance', 7.4, 21.2)), quiet = joined([start.life], 2.5);
+const shift = change.map((f, i) => {
+  const still = quiet[i % quiet.length];
+  return { root: [f.root[0], f.root[1], still.root[2]], turns: f.turns.map((t, b) => (UPPER.test(names[b]) ? still.turns[b] : b ? t : [still.turns[b][0], t[1], t[2]])) };
+});
+const relaxed = { ...rushed.posture, q: rushed.posture.q.map((q, b) => (/Shoulder|Elbow|Wrist/.test(names[b]) ? neutral.posture.q[b] : q)) };
+const him = stoodUp(living(relaxed, joined([neutral.life, shift, start.life.slice(0, 7 * FPS)], 2.5)), leanOf(rushed.posture) - leanOf(neutral.posture));
 // her: three upright stretches, all told from the first one's posture, so her weight goes where she has it
 const takes = await Promise.all([['Female1_D3_ConversationGestures', 6.5, 13.4], ['Female1_D3_ConversationGestures', 43.1, 49.5], ['Female1_D2_Wait', 33.3, 38.5]].map((t) => stretch('accad', ...t)));
 const hers = postureOf(takes[0]), her = living(hers, joined(takes.map((t) => lifeOf(t, hers)), 2));

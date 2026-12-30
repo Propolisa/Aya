@@ -18,7 +18,8 @@ import { faceData } from './face.js';
 import { encodeData, valuesOf } from './spectral.js';
 import { bake, editsOf, folded, formatOf, frameCount, keyPose, keyTimes, keysBody, played, removeKeys, setInterpolation, withEdits } from './formats.js';
 import { settled } from './fcurve.js';
-import { compared } from './reduce.js';
+import { compared, jointPoses } from './reduce.js';
+import { resolver, shippedClips } from './library.js';
 import { fieldEdited, jointsOf, solverFor } from './curve-edit.js';
 import { ikLimbs, ikSynced, targetAt, targetMoved, withIk, withoutIk } from './clip-ik.js';
 import { qmul, qconj, qlog } from '../corpus/analysis.js';
@@ -289,6 +290,16 @@ near(angleOf(pose(ClipBody.parse({ tracks: [{ strips: [{ clip: { ...partial, inf
   assert.ok(!ikLimbs(cleared).length && !cleared.data.points && !cleared.inputs.length, 'cleared, no IK is left');
   at(cleared.data.body, 'LeftWrist').forEach((v, e) => near(v, reach[e], 1e-6, `cleared, the pose stays [${e}]`));
 }
+// the Clips Aya's people stand in: upright all the way round, their hands by their hips
+for (const key of shippedClips) {
+  const w = jointPoses(played('body', resolver({})(key).data.body)), at = (p, n) => p[GAME_SKELETON.names.indexOf(n)].at, mid = (p, n) => at(p, `Left${n}`).map((v, e) => (v + at(p, `Right${n}`)[e]) / 2);
+  for (const p of w) {
+    const [hips, wrists, neck] = [mid(p, 'Hip'), mid(p, 'Wrist'), at(p, 'Neck')], rise = neck[1] - hips[1];
+    assert.ok(Math.hypot(neck[0] - hips[0], neck[2] - hips[2]) < rise * Math.tan(10 * Math.PI / 180), `${key}: its trunk within 10 degrees of upright`);
+    assert.ok(Math.abs(wrists[2] - hips[2]) < 0.15, `${key}: its hands by its hips`);
+  }
+}
+
 console.log('clips ok');
 
 { // (a capture's qualities: computed caches of its raw channels, an edit leaving its data authored)

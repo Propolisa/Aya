@@ -152,9 +152,14 @@ defineMethod('ground', {
         const keeps = (p) => locks[p]?.hold >= 1 && !locks[p].spring && (released !== 'whole' || (points[p].contact >= (holds === 'off' ? off : on) && within(locks[p].at, points[p])) || !locks[p ^ 1] || within(locks[p ^ 1].at, points[p ^ 1], overreach));
         // (the other foot bears the body while one steps)
         const stepping = restep ? stepBack(locks, points, dt, idle || (resteps === 'spot' && spot), settings, world) : null;
+        // (what carries a point let go: a heel its foot's toe while that is fully held, as the legs have it, else the motion)
+        const carrierOf = (p) => {
+          const toe = CONTACT_POINTS[p].endsWith('Ankle') && locks[p ^ 1], q = points[p ^ 1], by = !!toe && !toe.spring && toe.hold >= 1;
+          return { by, off: by ? toe.at.map((v, k) => v - q.at[k]) : STILL, speed: by ? (toe.was ?? q.at).map((v, k) => (v - q.at[k]) / dt) : STILL };
+        };
         return points.flatMap((q, p) => {
           if (locks[p]?.spring) {
-            const at = letGo(locks[p], q, dt, release);
+            const at = letGo(locks[p], q, dt, release, carrierOf(p));
             if (q.contact >= on && bears(q, at) && within(at, q)) locks[p] = { at, hold: 1 };
             else return locks[p].spring ? [{ point: p, hold: 1, lock: at, target: at }] : ((locks[p] = null), []);
           }
@@ -172,7 +177,7 @@ defineMethod('ground', {
           if (level) lock.at[1] = Math.min(lock.top, q.at[1]);
           if (springs(p) && lock.hold >= 1) {
             if (stepping || (q.contact >= (holds === 'off' ? off : on) && within(lock.at, q))) { lock.was = [...q.at]; return [{ point: p, hold: 1, lock: lock.at, target: [...lock.at] }]; }
-            springAway(lock, q, dt);
+            springAway(lock, q, dt, carrierOf(p));
             return [{ point: p, hold: 1, lock: [...lock.at], target: [...lock.at] }];
           }
           const want = stepping ? 1 : within(lock.at, q) ? smooth((q.contact - off) / (on - off)) : 0;
@@ -193,16 +198,21 @@ defineMethod('ground', {
   },
 });
 
+const STILL = [0, 0, 0], MOTION = { by: false, off: STILL, speed: STILL };
 // a lock let go: its offset from the motion's point and that offset's speed set to spring away, so it starts from rest
-function springAway(lock, q, dt) {
-  return Object.assign(lock, { spring: lock.at.map((v, k) => [v - q.at[k], (q.at[k] - (lock.was ?? q.at)[k]) / -dt]), hold: 0 });
+function springAway(lock, q, dt, { by, off, speed } = MOTION) {
+  return Object.assign(lock, { spring: lock.at.map((v, k) => [v - q.at[k] - off[k], (q.at[k] - (lock.was ?? q.at)[k]) / -dt - speed[k]]), carried: { by, off, speed }, hold: 0 });
 }
 
 // a let-go lock's offset from the motion's point sprung on a frame: where the point is now; the spring dropped once spent
-function letGo(lock, q, dt, halflife) {
+function letGo(lock, q, dt, halflife, carrier) {
+  // (handed from its toe to the motion or back, it goes on from where it is and as fast)
+  const was = lock.carried ?? MOTION;
+  if (was.by !== carrier.by) lock.spring.forEach((xv, k) => { xv[0] += was.off[k] - carrier.off[k]; xv[1] += was.speed[k] - carrier.speed[k]; });
+  lock.carried = carrier;
   lock.spring.forEach((xv) => springTo(xv, 0, halflife, dt));
   if (lock.spring.every(([x, v]) => Math.abs(x) < 1e-3 && Math.abs(v) < 1e-2)) lock.spring = null;
-  return q.at.map((v, k) => v + (lock.spring?.[k][0] ?? 0));
+  return q.at.map((v, k) => v + carrier.off[k] + (lock.spring?.[k][0] ?? 0));
 }
 
 // (CLEARING: s the way off what stands beside a stepping foot takes to settle half way, so a turn of that way glides)
