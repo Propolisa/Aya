@@ -7,7 +7,7 @@
 // model space by `toWorld` (an engine adapter gives its bound root's; a glTF read as it is is canonical-handed), so each
 // bone follows the canonical bone of its name.
 import { qmul, qconj, qrot, qlog, qexp } from '../corpus/analysis.js';
-import { armRoots, proportioned, sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf, presets } from './skeleton.js';
+import { armRoots, proportioned, reproportioned, sideOf, limbOf, FINGER_CHAINS, canonicalSkeleton, mapOf, presets } from './skeleton.js';
 import { springTo } from './spring.js';
 import { TO_ENGINE } from './handedness.js';
 import { FINGERS, palmBasis, fromBasis, basis, torsoOf, hipsOf, mid } from '../mocap/solve.js';
@@ -393,7 +393,7 @@ export function bindRetarget(skeleton, canonical, { toWorld = TO_ENGINE } = {}) 
   const hipsLocal = (p) => qrot(qconj(holder.turn), sub(apply(back, p), holder.at)).map((v) => v / skeleton.armature.scale);
 
   // the bones that sit elsewhere than the model's file has them, and where in their parent's space, for an engine to place once
-  const { bones: sits } = shaped, placed = (skeleton.shoulders ?? 1) === 1 ? [] : armRoots(shaped).map((i) => ({
+  const { bones: sits } = shaped, placed = !reproportioned(skeleton) ? [] : armRoots(shaped).map((i) => ({
     name: sits[i].name, at: qrot(qconj(toWxyz(sits[sits[i].parent].rotation)), sub(sits[i].at, sits[sits[i].parent].at)).map((v) => v / skeleton.armature.scale) }));
 
   const reset = () => { bends.clear(); held = feet.map(() => null); sink = [0, 0]; raise = null; grips = arms.map(() => [0, 0]); treads = feet.map(() => [0, 0]); };

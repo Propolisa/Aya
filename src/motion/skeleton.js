@@ -52,6 +52,7 @@ export const Skeleton = defineType({
       .meta({ description: 'The space its root bone is in' }),
     floor: z.number().default(0).meta({ description: 'Where its feet stand at rest, m up' }),
     shoulders: z.number().min(0.6).max(1.4).default(1).meta({ title: 'Shoulder Breadth', description: 'How long its collarbones are, 1 as modelled: its arms sit so much closer or farther apart, the skin following' }),
+    shouldersAhead: z.number().min(-0.1).max(0.1).default(0).meta({ title: 'Shoulders Ahead', unit: 'm', step: 0.005, precision: 3, description: 'How far ahead of where its model has them its arms sit, the skin following. A model bound with its arms out has its shoulders drawn back: on people they lie level with the hips or a little ahead, the back well behind the arms' }),
     chains: z.record(z.string(), Chain).default({}).meta({ description: 'Its named chains' }),
     map: z.record(z.string(), z.string()).default({}).meta({ description: 'Each bone\'s canonical bone, whose turn it takes' }),
     retarget: Retarget.prefault({}),
@@ -175,19 +176,27 @@ export function reportOf(skeleton) {
 export const isComplete = (report) => !report.missing.length && !report.undriven.length;
 export const reportLine = (r) => `${presets.get(r.preset)?.label ?? 'No preset'}: ${r.mapped} mapped${r.missing.length ? `, ${r.missing.length} chains missing` : ''}${r.undriven.length ? `, ${r.undriven.length} undriven` : ''}, ${r.tips.length + r.extra.length} unmapped`;
 
-// the arms' first bones of a Skeleton, by index, and the Skeleton with them as far apart as its shoulders are broad
+// the arms' first bones of a Skeleton, by index, and the Skeleton with them as far apart and ahead as its shoulders are
 export const armRoots = ({ bones, chains }) => ['left_arm', 'right_arm'].flatMap((id) => {
   const arm = chains[id]?.bones ?? [], upper = arm.indexOf(chains[id]?.goal) - 2; return upper > 0 ? [bones.findIndex((b) => b.name === arm[upper])] : [];
 });
+export const reproportioned = ({ shoulders = 1, shouldersAhead = 0 }) => shoulders !== 1 || shouldersAhead !== 0;
 export function proportioned(skeleton) {
-  if ((skeleton.shoulders ?? 1) === 1) return skeleton;
-  const bones = skeleton.bones.map((b) => ({ ...b }));
-  for (const root of armRoots(skeleton)) {
-    const by = bones[root].at.map((v, k) => (v - bones[bones[root].parent].at[k]) * (skeleton.shoulders - 1)), below = new Set([root]);
+  if (!reproportioned(skeleton)) return skeleton;
+  const { shoulders = 1, shouldersAhead = 0 } = skeleton, bones = skeleton.bones.map((b) => ({ ...b })), roots = armRoots(skeleton), ahead = aheadOf(skeleton, roots);
+  for (const root of roots) {
+    const by = bones[root].at.map((v, k) => (v - bones[bones[root].parent].at[k]) * (shoulders - 1) + ahead[k] * shouldersAhead), below = new Set([root]);
     bones.forEach((b, i) => { if (below.has(b.parent)) below.add(i); });
     for (const i of below) bones[i].at = bones[i].at.map((v, k) => v + by[k]);
   }
   return { ...skeleton, bones };
+}
+// the way a Skeleton faces at rest: square to its arms' roots and to the way up to them from its first bone
+function aheadOf({ bones }, [left, right]) {
+  if (right === undefined) return [0, 0, 0];
+  const [l, r, from] = [bones[left].at, bones[right].at, bones[0].at], across = l.map((v, k) => v - r[k]), up = l.map((v, k) => (v + r[k]) / 2 - from[k]);
+  const way = [0, 1, 2].map((k) => across[(k + 1) % 3] * up[(k + 2) % 3] - across[(k + 2) % 3] * up[(k + 1) % 3]), long = Math.hypot(...way) || 1;
+  return way.map((v) => v / long);
 }
 
 // Aya's canonical skeleton ({ names, parents, rest offsets }, as a model file has it) as a Skeleton: its T-pose, each
