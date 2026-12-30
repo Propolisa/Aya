@@ -25,6 +25,16 @@ export function ontoNeck({ scene, aya }, f) {
     return { at: add(p, scale(way, gone)), share: ease((u - LAID.under[0]) / (LAID.under[1] - LAID.under[0])) * ease((LAID.wide - wide) / 0.03) };
   };
 }
+/** whether a scene has them */
+export const hasNeck = (scene) => scene.children.some((n) => n.name === MUSCLES);
+/** a body's settings without them, as it is fitted to its model, whose own neck has none */
+export function bared(settings) {
+  const { scene } = settings; if (!settings.aya || !hasNeck(scene)) return settings;
+  const whole = (n) => (/^(Left|Right) Trapezius$/.test(n.name ?? '') ? { ...n, args: { ...n.args, r1: round(n.args.r1 / BAR) } } : n.children ? { ...n, children: n.children.map(whole) } : n);
+  return { ...settings, scene: { ...scene, children: scene.children.filter((n) => n.name !== MUSCLES).map(whole) } };
+}
+/** a body fitted anew, with them where its stack (`edits`) asks for them */
+export const neckedAs = (edits, settings) => (edits.some((e) => e.kind === 'build' && e.settings?.neck) ? necked(settings) : settings);
 /** a body's settings with these in its scene; as they are where they are there already, or it has no neck or shoulders of Aya's */
 export function necked(settings) {
   const { scene, bones, aya } = settings, frame = aya?.frame, all = shapesOf(scene), by = (name) => all.find((n) => n.name === name), neck = by('Neck'); if (!frame || !neck || scene.children.some((n) => n.name === MUSCLES) || SIDES.some((s) => !by(`${s} Trapezius`) || !by(`${s} Deltoid`))) return settings;

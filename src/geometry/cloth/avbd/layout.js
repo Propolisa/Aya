@@ -175,6 +175,9 @@ export const FIELDS = [
   ["cellStart", "I", "cells", 1],
   ["cellEnd", "I", "cells", 1],
   ["cellPoint", "I", "cellPlaces", 1],
+  // (a point's first of its collider's places whose shapes it is not kept off, past them all where it keeps off every one. The
+  // last of its kind: among the points' own it moved all those after it, and a step cost an eighth more)
+  ["passes", "I", "points", 1],
   ["cellCount", "A", "cells", 1],
   ["cellCursor", "A", "cells", 1],
   ["cellTaken", "A", "one", 1],

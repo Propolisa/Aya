@@ -6,7 +6,7 @@ import { footOf } from './anatomy.js';
 import { grownBy, shift } from './controls.js';
 import { regionOf } from './index.js';
 import { SHOE, SOLE } from './proportions.js';
-import { necked } from './neck.js';
+import { bared, necked } from './neck.js';
 import { legsApart, regionsOf, round, settled, shapesOf, thighsApart } from './settle.js';
 import { add, clamp, cross, dot, norm, scale, sub } from './vec.js';
 
@@ -46,8 +46,11 @@ export function legged(settings) {
   const idsOf = (n) => [n.id, ...(n.children ?? []).flatMap(idsOf)]; let last = Math.max(...idsOf(scene)); const numbered = (n) => (n.id === undefined ? { ...n, id: ++last, children: n.children.map(numbered) } : n);
   const apart = structuredClone({ ...scene, children: children.map(numbered) }); if (settings.aya.frame) thighsApart(apart, settings.aya.frame, scene.args.k / 0.012); return { ...settings, scene: apart };
 }
+// (a neck's muscles are there where they were asked for, with Shape the Model Too: else a body is as its model is)
+const asks = (v) => !!v && typeof v === 'object' && ((v.kind === 'build' && !!v.settings?.neck) || Object.entries(v).some(([k, x]) => k !== 'cage' && k !== 'inside' && k !== 'scene' && asks(x)));
 /** a stored Body with every Aya in it as they are now (core/doc.js migrate) */
 export function newer(stored) {
-  const visit = (v) => { if (Array.isArray(v)) { const all = v.map(visit); return all.some((x, i) => x !== v[i]) ? all : v; } if (!v || typeof v !== 'object') return v; if (v.scene && v.bones && v.aya) return necked(legged(footed(v))); const all = Object.entries(v).map(([k, x]) => [k, k === 'cage' || k === 'inside' ? x : visit(x)]); return all.some(([k, x]) => x !== v[k]) ? Object.fromEntries(all) : v; };
+  const neck = asks(stored) ? necked : bared;
+  const visit = (v) => { if (Array.isArray(v)) { const all = v.map(visit); return all.some((x, i) => x !== v[i]) ? all : v; } if (!v || typeof v !== 'object') return v; if (v.scene && v.bones && v.aya) return neck(legged(footed(v))); const all = Object.entries(v).map(([k, x]) => [k, k === 'cage' || k === 'inside' ? x : visit(x)]); return all.some(([k, x]) => x !== v[k]) ? Object.fromEntries(all) : v; };
   return { values: visit(stored) };
 }

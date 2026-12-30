@@ -15,7 +15,7 @@ import { placedProgram, placedScene, slotSkins, bodyCollider, conesPart, placedC
 import { SDF_HOST } from './sdf-host.js';
 import { standsOf } from './solid.js';
 
-const MOST_TIME = 1 / 30, MOST_ROD_TIME = 1 / 10, JUMP = 0.75, TURN = 1.2, QUIET = 1e-4, DROWSY = 30, SLACK = 1.02, COLLIDER = 1, ITERATIONS = 3, RAMP = 2e8, ROD_RAMP = 1e4;
+const MOST_TIME = 1 / 30, MOST_ROD_TIME = 1 / 10, JUMP = 0.75, FORGOTTEN = Math.log(100), TURN = 1.2, QUIET = 1e-4, DROWSY = 30, SLACK = 1.02, COLLIDER = 1, ITERATIONS = 3, RAMP = 2e8, ROD_RAMP = 1e4;
 
 // (Math.hypot is slow in the hot loops)
 const length = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
@@ -270,7 +270,7 @@ export function dropCloth(cloth) {
 // (how long a thread of its mesh is, m, in the middle: it takes two for it to lie on itself)
 const threadOf = (asset) => (asset.thread ??= asset.edgeLengths?.length ? Float64Array.from(asset.edgeLengths).sort()[asset.edgeLengths.length >> 1] : 0);
 // (half the width of its narrowest tube, m: from one point in TUBES straight in to the wall across; none in a flat cloth)
-const TUBES = 16;
+const TUBES = 16, ALL = 1 << 30;
 const acrossOf = (asset) => (asset.across ??= asset.rods ? undefined : (() => {
   const { rest: P, normals: N, triangles: T, count } = asset; let near = Infinity;
   for (let i = 0; i < count; i += TUBES) {
@@ -307,7 +307,7 @@ function instance(cloth, asset, s, bits) {
   const corners = asset.hinges, angles = asset.hingeAngles, weights = asset.hingeWeights, D = s.bendRigidity;
   for (let h = 0; h < angles.length; h++) hinges.push(corners[4 * h], corners[4 * h + 1], corners[4 * h + 2], corners[4 * h + 3], angles[h], D * weights[h]);
   const attachLength = asset.tetherLengths.map((l) => l * SLACK);
-  cloth.id = w.add({ positions: cloth.x, masses, springs, hinges, rods: asset.rods, ramp: asset.rods ? ROD_RAMP : RAMP, stride: (cloth.stride = s.stride ?? 1), fibre: s.fibre, round: s.round, gusts: s.gusts, radius, depth, stands: standsOf(asset.drawing, asset.count, s.fabricThickness), cut: asset.rest, own: s.collision && !asset.rods ? s.fabricThickness ?? 0 : 0, fold: 2 * threadOf(asset), across: acrossOf(asset), targetStiffness: shape, attachTo: asset.tetherTo, attachLength, gravity: s.gravity, damping: s.damping, friction: s.friction, thickness: s.thickness,
+  cloth.id = w.add({ positions: cloth.x, masses, springs, hinges, rods: asset.rods, ramp: asset.rods ? ROD_RAMP : RAMP, stride: (cloth.stride = s.stride ?? 1), fibre: s.fibre, round: s.round, gusts: s.gusts, radius, depth, stands: standsOf(asset.drawing, asset.count, s.fabricThickness), cut: asset.rest, own: s.collision && !asset.rods ? s.fabricThickness ?? 0 : 0, fold: 2 * threadOf(asset), across: acrossOf(asset), passes: asset.letBy && Number.isFinite(cloth.body.colliders?.lets) ? Array.from(asset.letBy, (by) => (by ? cloth.body.colliders.lets : ALL)) : undefined, targetStiffness: shape, attachTo: asset.tetherTo, attachLength, gravity: s.gravity, damping: s.damping, friction: s.friction, thickness: s.thickness,
     air: s.drag, density: s.density, absorbs: s.absorbs, dries: s.dries ? 1 / s.dries : 0, owner: cloth.body.owner, group: cloth.bit, mask: s.collision ? COLLIDER | bits | (over?.bit ?? 0) : 0, lies: over?.body.owner, contactRange: s.reach ?? 0.02 });
   w.setTargets(cloth.id, cloth.anchors, cloth.normals);
   if (had) w.reset(cloth.id, x, v); else if (cloth.started) w.reset(cloth.id, cloth.x, cloth.v);
@@ -449,7 +449,10 @@ export function prepareCloth(cloth, asset, frame, s, bits = 0) {
   frameOf(cloth, frame.skin, ref);
   // (a limb gone as far in a frame as the Body jumps by is out of its sleeve before it is met, and stood beside it for good)
   cloth.swept = sweptPast(cloth);
-  if (cloth.swept > JUMP && !asset.rods) { reset(cloth); return done(cloth, frame.skin, ref); }
+  // (so is one left still for longer than its Damping lets it remember how it moved, to a hundredth: a sleeve that went on from before
+  // a stall of half a second slipped down over its cuff)
+  const forgot = (frame.dt - MOST_TIME) * s.damping > FORGOTTEN;
+  if ((cloth.swept > JUMP || forgot) && !asset.rods) { reset(cloth); return done(cloth, frame.skin, ref); }
   points.setWind(cloth.id, s.wind ?? [0, 0, 0]);
   points.setWater(cloth.id, frame.water == null ? null : [frame.water, 0, 0]);
   cloth.stepped = true; cloth.dt = Math.min(frame.dt, body.pool.rods ? MOST_ROD_TIME : MOST_TIME); cloth.from.set(cloth.was);

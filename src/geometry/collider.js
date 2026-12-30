@@ -59,8 +59,9 @@ export function conesPart({ joints, ends, radii, collider = [], blend = [] }) {
 }
 
 /** parts as one collider, the first's surface and every other's hard: { scene, joints, slots, mirror? } with each shape a
- * slot's (its node id the slot, each slot a joint), placed each step by placedProgram */
-export function bodyCollider(parts) {
+ * slot's (its node id the slot, each slot a joint), placed each step by placedProgram. The slots of joints in `last` come after
+ * the rest, from `lets` on: what a garment's body is let by */
+export function bodyCollider(parts, last = new Set()) {
   const joints = [], slotOf = new Map(), places = [];
   const slot = (j) => {
     if (!slotOf.has(j)) { slotOf.set(j, joints.length); joints.push(j); places.push({ op: 'opTransform', args: { transform: MIRROR.map((v, k) => (k % 5 ? 0 : 1)) } }); }
@@ -78,9 +79,11 @@ export function bodyCollider(parts) {
     const children = (node.children ?? []).map((c) => visit(c, part, down)).filter(Boolean);
     return children.length ? { ...node, modifiers: kept, children } : null;
   };
+  if (last.size) { const met = new Set(), meet = (node, part) => { if (CATALOGUE[node.op]?.kind === 'shape') met.add(part.jointOf(node)); (node.children ?? []).forEach((c) => meet(c, part)); }; parts.forEach((p) => meet(p.scene, p)); [...met].filter((j) => j >= 0 && !last.has(j)).forEach(slot); }
+  const lets = last.size ? joints.length : Infinity;
   const scenes = parts.map((p) => visit(p.scene, p, [])).filter(Boolean);
   const scene = scenes.length ? { id: -1, op: 'opUnion', args: {}, material: {}, modifiers: [], children: scenes } : null;
-  return scene && { scene, joints: Int32Array.from(joints), places, parts };
+  return scene && { scene, joints: Int32Array.from(joints), places, parts, lets };
 }
 
 // a skin's matrix (16 column-major at o) inverted, then moved by origin: a world point relative to origin into the bind pose

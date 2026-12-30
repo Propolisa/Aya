@@ -144,8 +144,10 @@ function turnFace(scene, was, is, aya) {
   const [from, to] = [was, is].map((controls) => headUnder(aya, controls)), head = everyOf(scene).find((n) => n.name === 'Head');
   for (const n of head ? everyOf(head) : []) { const [a, b] = [to.get(called(n)), from.get(called(n))]; if (!a || !b) continue; n.args = plus(n.args, a.args, b.args); n.modifiers = n.modifiers?.map((m, i) => (a.modifiers?.[i] && b.modifiers?.[i] ? { ...m, args: plus(m.args, a.modifiers[i].args, b.modifiers[i].args) } : m)); }
 }
-function apply(scene, controls, frame, off) {
-  const turns = Object.entries(CONTROLS).flatMap(([key, { does }]) => (controls[key] ? does.map(([about, does2]) => [about, does2, controls[key]]) : [])); if (off) turns.reverse();
+// (Shoulders broadened the deltoids less at first: a body turned so keeps to it, `rule` 1, till Shoulders is turned again, or it could not be turned back to what was fitted)
+const FIRST = { shoulders: [...CONTROLS.shoulders.does.slice(0, 2), [/Deltoid/, { size: 0.04 }]] }, RULE = 2, ruleOf = (aya) => aya.rule ?? (aya.controls?.shoulders ? 1 : RULE);
+function apply(scene, controls, frame, off, rule = RULE) {
+  const turns = Object.entries(CONTROLS).flatMap(([key, { does: now }]) => (controls[key] ? ((rule === 1 && FIRST[key]) || now).map(([about, does2]) => [about, does2, controls[key]]) : [])); if (off) turns.reverse();
   for (const region of regionsOf(scene)) for (const [about, { blend }, v] of turns) if (blend && about.test(region.name)) region.args.k *= off ? 1 / factor(blend, v) : factor(blend, v);
   for (const shape of [...bodyOf(scene), ...shapesOf(scene).filter((n) => n.name === 'Neck')]) for (const [about, does, v] of turns) if (about.test(shape.name)) turn(shape, does, v, frame, off);
 }
@@ -157,7 +159,8 @@ const bodily = (controls) => Object.entries(controls).filter(([k, v]) => v && CO
 export function tuned(settings, controls) {
   const { aya: { drawn = {}, ...aya }, ...out } = structuredClone(settings), { scene } = out;
   for (const shape of shapesOf(scene)) if (drawn[shape.id]) shape.args = shift(shape.args, drawn[shape.id], -1);
-  apply(scene, aya.controls, aya.frame, true); turnFace(scene, aya.controls, controls, aya); apply(scene, controls, aya.frame, false);
+  const rule = ruleOf(aya), next = (controls.shoulders ?? 0) === (aya.controls.shoulders ?? 0) ? rule : RULE; aya.rule = next;
+  apply(scene, aya.controls, aya.frame, true, rule); turnFace(scene, aya.controls, controls, aya); apply(scene, controls, aya.frame, false, next);
   // (a body under the controls it was has its knobs drawn in as they were: a face's turn moves none)
   if (bodily(controls) === bodily(aya.controls)) { for (const shape of bodyOf(scene)) if (drawn[shape.id]) shape.args = shift(shape.args, drawn[shape.id], 1); return { ...out, aya: { ...aya, controls: { ...controls }, ...(Object.keys(drawn).length && { drawn }) } }; }
   const before = new Map(bodyOf(scene).map(({ id, args }) => [id, structuredClone(args)])), turned = Object.values(controls).some(Boolean);

@@ -13,10 +13,10 @@ import { buildIn, builtGlb } from './built-model.js';
 
 // its container: the mesh's arrays, each mesh's vertices it hides (of those it hides any of), the rest in the header
 const capsules = ({ joints, ends, radii }) => ({ joints: Array.from(joints), ends: Array.from(ends), radii: Array.from(radii) });
-function wornFile({ mesh, hidden, under, colliders = under, cloth, look, like, rigid = false, body = false, items = [] }) {
+function wornFile({ mesh, hidden, under, colliders = under, cloth, look, like, rigid = false, body = false, items = [], sleeves = null }) {
   const names = Object.keys(hidden).filter((n) => hidden[n].some((h) => h));
   const arrays = Object.fromEntries([...MESH.map((k) => [k, mesh[k]]), ...names.map((n, i) => [`hidden${i}`, Uint8Array.from(hidden[n])])]);
-  return writeContainer({ hidden: names, cloth, look: !!look, like, rigid, body, items, under: capsules(under), ...(colliders !== under && { colliders: capsules(colliders) }) }, arrays, WORN);
+  return writeContainer({ hidden: names, cloth, look: !!look, like, rigid, body, items, under: capsules(under), ...(sleeves && { sleeves: { arms: Array.from(sleeves.arms), passed: Array.from(sleeves.passed) } }), ...(colliders !== under && { colliders: capsules(colliders) }) }, arrays, WORN);
 }
 const wearableOf = (d, id) => Wearable.schema.parse(d.wearables?.[id] ?? builtIn('wearables', id) ?? {});
 

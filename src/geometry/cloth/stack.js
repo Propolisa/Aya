@@ -23,7 +23,8 @@ const SKIN_BLEND = 0.03;
 export function stackColliders(meshes, edits, under = [], mirror = false) {
   const authored = edits.find((e) => e.kind === 'collider' && e.enabled !== false);
   const gear = under.flatMap((u) => (u.colliders?.joints.length ? [conesPart(u.colliders)] : []));
-  if (authored) return bodyCollider([authoredPart(authored.settings, jointsByName(meshes), mirror), ...gear]);
+  const last = new Set(under.flatMap((u) => Array.from(u.sleeves?.passed ?? [])));
+  if (authored) return bodyCollider([authoredPart(authored.settings, jointsByName(meshes), mirror), ...gear], last);
   const body = bodyColliders(meshes.map((mesh) => {
     const vertices = mesh.positions.length / 3, skip = new Uint8Array(vertices);
     for (const e of edits) if (e.kind === 'cloth' && e.settings?.map?.mesh === mesh.name && e.settings.map.vertices === vertices) weightsOf(e.settings.map).forEach((w, v) => { if (w > 0) skip[v] = 1; });
@@ -36,7 +37,7 @@ export function stackColliders(meshes, edits, under = [], mirror = false) {
   const own = { joints: kept.map((k) => body.joints[k]), ends: kept.flatMap((k) => Array.from(body.ends.subarray(6 * k, 6 * k + 6))), radii: kept.flatMap((k) => [body.radii[2 * k], body.radii[2 * k + 1]]) };
   const skin = [own, ...parts.map((u) => u.under)], flat = (f) => skin.flatMap((c) => Array.from(f(c)));
   const joints = flat((c) => c.joints);
-  return bodyCollider([conesPart({ joints, ends: flat((c) => c.ends), radii: flat((c) => c.radii), blend: joints.map(() => SKIN_BLEND) }), ...gear]);
+  return bodyCollider([conesPart({ joints, ends: flat((c) => c.ends), radii: flat((c) => c.radii), blend: joints.map(() => SKIN_BLEND) }), ...gear], last);
 }
 
 // a joint's index by its bone's name, from the first mesh naming its skin's bones
@@ -198,7 +199,7 @@ function madeOf(meshes, e, fitted) {
       const like = meshes.find((m) => m.name === fitted.like) ?? covered;
       return { e, kind: SIMULATED.rigid, settings, covered: like, rigid: fitted, hides: fitted, part: { mesh: like.name, ...rigidPart(fitted.mesh, like.mirrored), ...look } };
     }
-    const mesh = (fitted.drawn ??= { ...fitted.mesh, mirrored: covered.mirrored }), asset = wornAsset(mesh);
+    const mesh = (fitted.drawn ??= { ...fitted.mesh, mirrored: covered.mirrored }), asset = wornAsset(mesh, fitted.sleeves);
     return { e, kind, settings, asset, mesh, covered, hides: fitted, part: { mesh: covered.name, ...regionPart(mesh, asset), colour: '', albedo: fitted.albedo ?? null, normal: fitted.normal ?? null } };
   }
   if (e.kind === 'cloth') {

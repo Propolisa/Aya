@@ -12,7 +12,6 @@ import { SHOE, SOLE } from './proportions.js';
 import { CONTROLS, drawnFace, expressedScene, LIMITS, mouthed, ownShare, PRESETS, tuned, turnedHead } from './controls.js';
 import { faceIn, mirrorOf } from './features.js';
 import { cone, headAt, headNodes, headOf, paired } from './head.js';
-import { necked } from './neck.js';
 import { bareness, bodyOf, legsApart, lineOf, rodsOf, round, settled, shapesOf, thighsApart } from './settle.js';
 
 export { FEET, soledBy } from './controls.js';
@@ -130,7 +129,7 @@ function* fitted(m, detail, skin, { head: was = null, ...known } = {}) {
   for (const side of ['Left', 'Right']) for (const [p, q] of MEET) { const [x, y] = [by.get(`${side} ${p}`), by.get(`${side} ${q}`)]; if (x && y) { x.b = y.a = even(x.b, y.a); x.r2 = y.r1 = even(x.r2, y.r1); } }
   const torso = regions.find((r) => r.name === 'Torso'), features = featuresOf(m, detail, distanceOf(compile(sceneOf(m, { regions: [torso] }).scene)), known), amounts = Object.fromEntries(features.map(({ kind, full }) => [kind, full]));
   const whole = settled(sceneOf(m, { regions, features, head, detail })); thighsApart(whole.scene, { at: m.place(m.hips), right: m.right }, m.tall);
-  return necked({ ...whole, amounts, head, aya: { detail, controls: {}, sole: m.shod ? round(SOLE * m.tall) : 0, head: { place: rounded(head.place), traits: head.traits, frame: Object.fromEntries(Object.entries(head.frame).map(([k, v]) => [k, v.map(round)])) }, frame: { at: m.place(m.hips).map(round), right: m.right.map(round), up: m.up.map(round), forward: m.forward.map(round), joints: Object.fromEntries(['Head', 'LeftWrist', 'RightWrist', 'LeftAnkle', 'RightAnkle'].map((n) => [n, m.bone(n)]).filter(([, b]) => b != null).map(([n, b]) => [n, m.place(b).map(round)])) } } });
+  return { ...whole, amounts, head, aya: { detail, controls: {}, sole: m.shod ? round(SOLE * m.tall) : 0, head: { place: rounded(head.place), traits: head.traits, frame: Object.fromEntries(Object.entries(head.frame).map(([k, v]) => [k, v.map(round)])) }, frame: { at: m.place(m.hips).map(round), right: m.right.map(round), up: m.up.map(round), forward: m.forward.map(round), joints: Object.fromEntries(['Head', 'LeftWrist', 'RightWrist', 'LeftAnkle', 'RightAnkle'].map((n) => [n, m.bone(n)]).filter(([, b]) => b != null).map(([n, b]) => [n, m.place(b).map(round)])) } } };
 }
 // (skin a feature of its own will reach: the masses may lie under it, not out past it)
 const limit = (p) => Object.assign([...p], { bare: true, clear: 0 });

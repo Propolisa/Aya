@@ -2,6 +2,7 @@
 // changes, so a drag or a fit is seen as it happens; and once it is settled, brought onto the model it is fitted to (aya/likeness.js).
 // Coloured by the shape each vertex is of.
 import { keptOf } from './told-apart.js';
+import { neckedMeshes } from '../build.js';
 import { compile } from '@propolisa/sdf';
 import { sideOf, whole } from '../aya/complexion.js';
 import { TEETH, teethOf, wholeTeeth } from '../aya/teeth.js';
@@ -224,7 +225,8 @@ export async function lightHere() { clearTimeout(refill); refill = 0; while (lig
 // ---- a likeness: once a body rests as it was fitted, what its shapes cannot bend to is laid over them, a part at a time
 // (once what is worn is fitted, for a body is seen without what its clothes hide: the same skin however fast they come)
 const dressed = async () => { const till = performance.now() + 20000; while (isFitting(viewHere()?.followed()?.bound) && performance.now() < till) await new Promise((r) => setTimeout(r, 50)); };
-const skins = async () => { await dressed(); const model = modelOf(viewHere()?.followed()); return model ? keptOf(model.meshes.map(({ name, positions, normals, indices }) => ({ name, positions: Float32Array.from(positions), normals: Float32Array.from(normals), indices: Uint32Array.from(indices) })).filter((m) => m.positions.length && m.normals.length && !NOT_SKIN.test(m.name ?? ''))) : null; };
+// (a neck its Body has been given the muscles of is the model's as that is built, as in Play: laid on them as one with the shoulders)
+const skins = async (settings) => { await dressed(); const model = modelOf(viewHere()?.followed()), made = model?.meshes.map(({ name, positions, normals, indices }) => ({ name, positions: Float32Array.from(positions), normals: Float32Array.from(normals), indices: Uint32Array.from(indices) })).filter((m) => m.positions.length && m.normals.length && !NOT_SKIN.test(m.name ?? '')); return made ? keptOf(settings ? await neckedMeshes(settings, made) : made) : null; };
 const OF_FACE = ['face', 'mouth', 'eyes', 'leftEar', 'rightEar'], HEADED = [...OF_FACE, 'head'], OTHERS = [...HEADED, 'neck', 'chest']; let likened = null;
 // (how much of its likeness a part keeps, and its shapes there told as one, by which a change is known)
 const shareOf = (t) => (t.name === 'body' ? 1 : t.face ? face?.share ?? 0 : own), keyOf = (t, now) => `${shareOf(t)} ${JSON.stringify(reaching(now[t.of], t.region))}`, keptOn = (share, scene, t) => `${share} ${JSON.stringify(roughly(reaching(scene, t.region)))}`;
@@ -260,7 +262,7 @@ async function warmed(scene, stale) {
 /** the Body `body`'s `settings` (as fitted, under no controls) brought onto its model's own skin; again only once it is another */
 export const liken = (...of) => making(likenedTo(...of));
 async function likenedTo(body, settings) {
-  if (!(await cardOf())) return; const another = settings.aya.likeness === 'gnm' && !!settings.aya.gnm?.another, key = JSON.stringify([settings.scene, settings.aya.parts ?? null, another]); if (likened === key) return; likened = key; const sources = await skins(); if (likened !== key) return; if (!sources?.length) { likened = null; return; }
+  if (!(await cardOf())) return; const another = settings.aya.likeness === 'gnm' && !!settings.aya.gnm?.another, key = JSON.stringify([settings.scene, settings.aya.parts ?? null, another]); if (likened === key) return; likened = key; const sources = await skins(settings); if (likened !== key) return; if (!sources?.length) { likened = null; return; }
   const whole = mouthed(settings), { scene } = whole, { eyes } = surfaces(scene), skin = sealed(scene), plan = planned(scene), face = plan.find((t) => t.name === 'face')?.region; if (!face || !eyes) return;
   // (the face first, its parts taking the quick ones' places as each is made, the rest of the body at once: a fine neck beside a quick chest leaves a gap; of a body that wears another's head, not what that covers)
   const zones = zonesOf(scene), stale = () => likened !== key, first = (t) => ['face', 'mouth', 'eyes', 'leftEar', 'rightEar', 'head', 'neck', 'left', 'right', 'chest'].indexOf(t.name);

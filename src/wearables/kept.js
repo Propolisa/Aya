@@ -3,7 +3,7 @@
 // each typed array (its path, type and length), then their bytes in turn.
 
 // (raised when the fit or the bake changes what it makes, so what was kept is made again)
-const MADE_BY = 50;
+const MADE_BY = 51;
 
 // what of a Wearable its fit is made from, so an edit to its cloth or name never fits it again. A part of the body, and what is cut over one, is
 // made from the shape of the Body too, where its stack has a Collider fitted with Aya

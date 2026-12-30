@@ -17,6 +17,8 @@ import { drawEase } from "./draw.js";
 const { SLOTS } = kernels;
 
 const CELLS = 4096;
+// (past every place of a collider)
+const ALL = 1 << 30;
 // (a collider with no bound: a sphere holding everything f32 squares)
 const UNBOUNDED = [0, 0, 0, 1e18];
 const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
@@ -95,6 +97,8 @@ export function keptSpans(runs, was, now) {
  * @property {number} [dries] how fast that dries, 1/s
  * @property {number} [owner] the body it belongs to: it meets that owner's collider and other sets only
  * @property {number} [group] collision group bits
+ * @property {Int32Array|number[]} [passes] per point: the first of its owner's collider's places whose shapes let it by, those after it too
+ *   (none do), as the arms in its own sleeves do a garment's body
  * @property {number} [mask] the groups of its owner's collider and other sets it keeps off
  * @property {number} [lies] another owner, whose sets of the groups in its mask it lies on too: the two share that owner's origin
  * @property {number} [contactRange] how near another set's point must be to push it off, m
@@ -1068,6 +1072,7 @@ export class PointWorld {
       W.attachTo[p] = s.attachTo?.[i] >= 0 ? at[s.attachTo[i]] : -1;
       W.attachLength[p] = s.attachLength?.[i] ?? 0;
       W.instance[p] = n;
+      W.passes[p] = s.passes?.[i] ?? ALL;
       W.rodAt[p] = -1;
       W.normal[3 * p + 1] = 1;
     }

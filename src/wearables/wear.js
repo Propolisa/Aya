@@ -53,7 +53,7 @@ defineGeometry({
   // what it applies as: its Wearable's cloth values over its own
   resolved: (settings) => ({ ...settings, ...wearableOf(settings.wearable)?.cloth }),
   issue(ctx) { const w = wornOf(ctx); return w.error ?? (w.pending || w.refits ? FITTING : null); },
-  under(ctx, entry) { const { out } = wornOf(ctx, entry); return out ? { hidden: out.hidden, under: out.under, colliders: out.colliders, body: out.body } : null; },
+  under(ctx, entry) { const { out } = wornOf(ctx, entry); return out ? { hidden: out.hidden, under: out.under, colliders: out.colliders, body: out.body, sleeves: out.sleeves } : null; },
   // the model's triangles under it taken out
   edit(ctx) {
     const out = dressedIn(ctx); if (!out) return [];
@@ -77,7 +77,7 @@ defineGeometry({
       ctx.state = rigidState(out.mesh, ctx.settings.wearable, out.items, { mesh, part, bodyPart: out.body ? out : null });
       return [{ mesh: part, shared: !out.look }];
     }
-    const asset = wornAsset(worn), drawn = regionPart(worn, asset);
+    const asset = wornAsset(worn, out.sleeves), drawn = regionPart(worn, asset);
     const part = partOf(`wear ${ctx.name}`, covered.mesh, ctx.scene, drawn.vertices, drawn.indices, drawn.uvs);
     Object.assign(part, { material: materialOf(`wear ${ctx.name}`, covered.mesh.material, out.look, ctx.scene), sideOrientation: covered.mesh.sideOrientation });
     if (out.look) knitted(part, (state.value.fabrics?.[ctx.settings.fabric] ?? builtIn('fabrics', ctx.settings.fabric))?.stitch, drawn);

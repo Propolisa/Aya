@@ -90,7 +90,9 @@ export function wornOn(body, garment, wearable, images = {}, form = null) {
     relaxed: undersized(shaped, relaxed, wearable.trim, under, UP), layers: shaped.layers };
   const hips = partNamed(skeleton, 'Hips'), rides = (v) => [0, 1, 2, 3].reduce((s, k) => s + (merged.joints[4 * v + k] === hips ? merged.weights[4 * v + k] : 0), 0) > 0.5;
   const colliders = wearable.shape && waistOf({ ...over, indices: over.indices.filter((_, k, all) => [0, 1, 2].every((e) => rides(all[k - (k % 3) + e]))) }, wearable.shape, hips, shaped.positions.reduce((low, y, k) => (k % 3 === 1 ? Math.min(low, y) : low), Infinity));
-  return { mesh, hidden, under: collidersOf(merged, binds, skeleton, chains), ...(colliders?.joints.length && { colliders: { joints: Int32Array.from(colliders.joints), ends: Float64Array.from(colliders.ends), radii: Float64Array.from(colliders.radii) } }), look: wearable.look === 'covered' ? lookOf(shaped, level.positions, merged, hidden, body.meshes, images, wearable.trim.raglan) : null };
+  // (the arms in its sleeves, by the skin's joints: all of each, and from the elbow on)
+  const from = (k) => { const roots = new Set([chains.left_arm, chains.right_arm].map((c) => skeleton.names.indexOf(c?.bones[k])).filter((b) => b >= 0)); return Int32Array.from(skeleton.names.keys()).filter((b) => { for (let p = b; p >= 0; p = skeleton.parents[p]) if (roots.has(p)) return true; return false; }); };
+  return { mesh, hidden, sleeves: { arms: from(1), passed: from(2) }, under: collidersOf(merged, binds, skeleton, chains), ...(colliders?.joints.length && { colliders: { joints: Int32Array.from(colliders.joints), ends: Float64Array.from(colliders.ends), radii: Float64Array.from(colliders.radii) } }), look: wearable.look === 'covered' ? lookOf(shaped, level.positions, merged, hidden, body.meshes, images, wearable.trim.raglan) : null };
 }
 
 // the way from b to a

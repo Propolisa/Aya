@@ -1,4 +1,4 @@
-The files in this folder are copied unchanged from avbd-babylon (branch character-cloth, commit c031229c789b79b81ea4eb3daf4ba924cb29cb0d),
+The files in this folder are copied unchanged from avbd-babylon (branch character-cloth, commit 3f8e7df6fe548fd179f2d6bd2394f7353b0167a7),
 src/native/store, with the targets generated there from kernels.js. Vendor again with node scripts/vendor-avbd.mjs; never edit
 them here.
 

@@ -8,5 +8,5 @@ export const WORN = 0x4e524f57, MESH = ['positions', 'uvs', 'indices', 'normals'
 export function readWorn(bytes) {
   const { header, arrays } = readContainer(bytes, (json) => json, WORN), capsules = ({ joints, ends, radii }) => ({ joints: Int32Array.from(joints), ends: Float64Array.from(ends), radii: Float64Array.from(radii) });
   return { mesh: Object.fromEntries(MESH.map((k) => [k, arrays[k]])), hidden: Object.fromEntries(header.hidden.map((n, i) => [n, arrays[`hidden${i}`]])),
-    under: capsules(header.under), colliders: header.colliders && capsules(header.colliders), cloth: header.cloth, look: header.look, like: header.like, rigid: !!header.rigid, body: !!header.body, items: header.items ?? [] };
+    under: capsules(header.under), colliders: header.colliders && capsules(header.colliders), cloth: header.cloth, look: header.look, like: header.like, rigid: !!header.rigid, body: !!header.body, items: header.items ?? [], ...(header.sleeves && { sleeves: header.sleeves }) };
 }

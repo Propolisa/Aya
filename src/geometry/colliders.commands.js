@@ -9,6 +9,7 @@ import { AYA_CONTROLS, AYA_DETAILS, bodySeen, FIT_METHODS, shapeOn, SMOOTHING } 
 import { HEADS } from '../models/heads.js';
 import { LIMITS, tuned } from './aya/index.js';
 import { newer } from './aya/older.js';
+import { bared, necked, neckedAs } from './aya/neck.js';
 import { Body as Bodies } from '../models/body.js';
 import { fitModelOf } from '../wearables/input.js';
 import { edit } from '@propolisa/sdf';
@@ -51,7 +52,7 @@ defineCommand({
     if (followed.bound.geometry?.applied.some((a) => a.kind.kind === 'wear' && !a.state)) throw new CommandError('what it wears is still being fitted to it: fit its Collider once that is done');
     // (fitted again, it keeps what an artist turned)
     const path = `bodies["${body}"].geometry`, at = edits.findIndex((e) => e.kind === 'collider'), controls = edits[at]?.settings.aya?.controls;
-    const settings = FIT_METHODS[method].fit(model.meshes, model.skeleton, { smoothing: { kind: smoothing, k: blend }, detail, controls, exact, kept: HEADS[ctx.doc.get(['bodies', body, 'model'])] });
+    const settings = neckedAs(edits, FIT_METHODS[method].fit(model.meshes, model.skeleton, { smoothing: { kind: smoothing, k: blend }, detail, controls, exact, kept: HEADS[ctx.doc.get(['bodies', body, 'model'])] }));
     if (at >= 0) setPath(ctx, { path: `${path}[${at}].settings`, value: settings });
     else setPath(ctx, { path, value: [...edits, { kind: 'collider', name: 'Collider', enabled: true, settings }] });
     return `${path}[${at >= 0 ? at : edits.length}]`;
@@ -78,7 +79,9 @@ defineCommand({
   input: z.object({ body: z.string().meta({ ref: 'bodies', description: 'The Body' }), on: z.boolean().default(true),
     neck: z.boolean().default(true).meta({ description: "Lay the model's own neck on its Body's too, its muscles and all; false for one modelled in a hood or a high collar, which would be pressed to the skin" }) }),
   run: (ctx, { body, on, neck }) => {
-    const { settings } = colliderOf(ctx, body); if (!settings.aya) throw new CommandError('its Collider is not fitted with Aya');
+    const { settings, path: own } = colliderOf(ctx, body); if (!settings.aya) throw new CommandError('its Collider is not fitted with Aya');
+    // (its neck's muscles come and go with it: without them it is as its model is)
+    const made = (on && neck ? necked : bared)(settings); if (made !== settings) setPath(ctx, { path: own, value: made });
     const path = `bodies["${body}"].geometry`, edits = ctx.doc.get(['bodies', body, 'geometry']) ?? [], others = edits.filter((e) => e.kind !== 'build'); const built = edits.find((e) => e.kind === 'build');
     if (on && built) { if (built.settings.neck !== neck) setPath(ctx, { path: `${path}[${edits.indexOf(built)}].settings.neck`, value: neck }); return path; }
     // (first of all, so what it wears is fitted to it as it then is)

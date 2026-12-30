@@ -726,6 +726,7 @@ function colliderContact(i, W) {
   const instanceRound = W.instanceRound;
   const shelter = W.shelter;
   const instance = W.instance;
+  const passes = W.passes;
   const instanceThickness = W.instanceThickness;
   const instanceCollider = W.instanceCollider;
   const instanceMask = W.instanceMask;
@@ -788,7 +789,12 @@ function colliderContact(i, W) {
     noContact(i, W);
     return;
   }
-  const m = 12 * (colliderProgram[3 * c + 1] + int(colliderNear(W, first, px, py, pz, qx, qy, qz, reach, 4)));
+  const place = int(colliderNear(W, first, px, py, pz, qx, qy, qz, reach, 4));
+  if (place >= passes[i]) {
+    noContact(i, W);
+    return;
+  }
+  const m = 12 * (colliderProgram[3 * c + 1] + place);
   const cx = covers * (moved(px, py, pz, m, 0, W) - px);
   const cy = covers * (moved(px, py, pz, m, 1, W) - py);
   const cz = covers * (moved(px, py, pz, m, 2, W) - pz);

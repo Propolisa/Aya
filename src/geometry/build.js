@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { FITTING, defineGeometry } from './registry.js';
 import { isBuilt } from './model-build.js';
+import { hasNeck } from './aya/neck.js';
 
 const B = () => globalThis.BABYLON, KINDS = () => [B().VertexBuffer.PositionKind, B().VertexBuffer.NormalKind];
 let worker = null, next = 0; const waits = new Map(), made = new WeakMap();
@@ -9,6 +10,11 @@ const asked = (told) => new Promise((done, fail) => {
   worker ??= Object.assign(new Worker(new URL('./build.worker.js', import.meta.url), { type: 'module' }), { onmessage: ({ data: { id, built, error } }) => { const { done, fail } = waits.get(id); waits.delete(id); if (error) fail(new Error(error)); else done(built); } });
   const id = next++; waits.set(id, { done, fail }); worker.postMessage({ id, ...told });
 });
+/** a model's `meshes` ({ name, positions, normals, indices }) with the neck its Body has by `settings`: as they are where that has no muscles of its own */
+export async function neckedMeshes(settings, meshes) {
+  if (!hasNeck(settings.scene)) return meshes; const on = meshes.filter((m) => isBuilt(m.name)), built = await asked({ settings: JSON.parse(JSON.stringify(settings)), from: settings.aya.controls, neck: true, meshes: on.map(({ positions, normals, indices }) => ({ positions, normals, indices })) });
+  return meshes.map((m) => { const b = built[on.indexOf(m)]; return b ? { ...m, positions: b.positions, normals: b.normals } : m; });
+}
 /** a mesh's own places and ways as its file has them, whatever build is on it */
 export const madeOf = (mesh) => made.get(mesh) ?? KINDS().map((k) => mesh.getVerticesData(k));
 const bodyOf = (ctx) => ctx.edits.find((e) => e.kind === 'collider' && e.enabled !== false && e.settings?.aya)?.settings, meshesOf = (ctx) => ctx.bound.model.meshes.filter((m) => m.skeleton && m.getTotalVertices() > 0 && isBuilt(m.name));

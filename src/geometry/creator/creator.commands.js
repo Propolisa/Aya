@@ -16,6 +16,7 @@ import { CUTS, DYES, FINISHES, FROM, HAIR, presetOf, SHADES } from '../aya/hair.
 import { STATIONS } from '../aya/lips.js';
 import { SHIRT, SHIRT_COLOURS, wholeShirt } from '../aya/shirt.js';
 import { MUSCLE_SETS, MUSCLES, wholeMuscles } from '../aya/muscles.js';
+import { neckedAs } from '../aya/neck.js';
 import { TEETH, TEETH_COLOURS, TEETH_SETS, wholeTeeth } from '../aya/teeth.js';
 import { modelOf } from '../colliders.commands.js';
 import { goTo } from './acting.js';
@@ -165,7 +166,7 @@ export async function fitTo(body, from, then = () => ({})) {
     let given; try { given = await from(model, edits[at]?.settings); } catch (e) { creator.fit = null; throw e; }
     const job = fitting({ meshes: given.meshes, skeleton: JSON.parse(JSON.stringify({ names: model.skeleton.names, parent: model.skeleton.parent, at: model.skeleton.at }, (_k, v) => (ArrayBuffer.isView(v) ? Array.from(v) : v))), options: { exact: true, known: given.known ?? null, controls: edits[at]?.settings.aya?.controls ?? {} } }, ({ settings, stage, step, of, off, slope }) => { if (creator.fit) Object.assign(creator.fit, { stage, step, of, ...(off && { off: 1000 * off[0], most: 1000 * off[1], slope: (180 / Math.PI) * slope[0], trail: [...creator.fit.trail, 1000 * off[1]] }), seconds: (performance.now() - began) / 1000 }); show(settings); });
     creator.fit.stop = job.stop;
-    try { const settings = await job.done; letGo(); if (settings) for (const kept of ['complexion', 'hair', 'teeth', 'shirt', 'parts']) { const had = edits[at]?.settings.aya?.[kept]; if (had) settings.aya[kept] = plain(had); } if (settings) Object.assign(settings.aya, await then(settings, given)); if (settings) await run('data.set', { path: `bodies["${body}"].geometry`, value: at >= 0 ? edits.map((e, i) => (i === at ? { ...e, settings } : e)) : [...edits, { kind: 'collider', name: 'Aya', enabled: true, settings }] }); return settings ? 'fitted' : 'stopped'; } finally { letGo(); creator.fit = null; }
+    try { const made = await job.done, settings = made && neckedAs(edits, made); letGo(); if (settings) for (const kept of ['complexion', 'hair', 'teeth', 'shirt', 'parts']) { const had = edits[at]?.settings.aya?.[kept]; if (had) settings.aya[kept] = plain(had); } if (settings) Object.assign(settings.aya, await then(settings, given)); if (settings) await run('data.set', { path: `bodies["${body}"].geometry`, value: at >= 0 ? edits.map((e, i) => (i === at ? { ...e, settings } : e)) : [...edits, { kind: 'collider', name: 'Aya', enabled: true, settings }] }); return settings ? 'fitted' : 'stopped'; } finally { letGo(); creator.fit = null; }
 }
 defineCommand({
   name: 'body.whose_face', label: 'Whose Face Is This', effect: 'edit',
